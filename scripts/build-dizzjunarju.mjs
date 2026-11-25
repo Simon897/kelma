@@ -13,6 +13,10 @@
 // - The word is spelt as Ġabra spells it, capitals included (Malti, Ingliż).
 // - Nouns get their gender from Ġabra: the entry's own gender, or that of the word form spelt like
 //   the headword. Where Ġabra gives none, or gives both, the label is plain "n.". Nothing is guessed.
+// - A word starting with a doubled consonant is spelt with its i in front (issikka, not ssikka): that
+//   is how it stands on its own or after a consonant; the i drops only after a vowel (hi ssikkat).
+//   The spelling without the i stays searchable. Where Ġabra has the word both ways, the two become
+//   one entry with every meaning of both, unless Ġabra gives them different roots.
 // - Words spelt the same get a number (dar 1, dar 2), most common first.
 // - Two rows for the same word and part of speech, where one's meanings are all in the other's,
 //   become one entry.
@@ -43,15 +47,27 @@ const EXCLUDE = {
   DUMPING: "English word",
   FORFAITING: "English word",
   BEIGE: "English word",
+  DRINK: "English word",
+  PANEL: "English word (from a trade glossary, 'GATT Panel'); the Maltese pannell is added by hand",
   APRIL: "proper noun",
   ŻVIZZERA: "proper noun",
   MEDITERRAN: "proper noun",
   "STIGMA|VERB": "listed as a verb meaning 'stigma'",
 };
+/** Sheet rows whose meaning was corrected by hand, so they can't match Ġabra's text: WORD|POS -> why. */
+const CORRECTED = {
+  "KOLJATURA|NOUN": "Ġabra's record has tiklil's id, root, tier and meaning glued on after 'etc'",
+};
 /** Rows whose part of speech in the source doesn't fit the meaning: shown with no label. */
 const NO_LABEL = new Set(["DAWWARA|INTJ", "QAQ|INTJ", "ŻELLIEQ|INTJ"]);
 /** Forms Ġabra doesn't have, added by hand: [{ word, pos?, kind, form, note }]. */
 const HAND_FORMS = new URL("../data/source/dizzjunarju-forms.json", import.meta.url);
+/**
+ * Words missing from the sheet, added by hand: [{ word, pos, tier, from, meaning?, gender?, root?, note }].
+ * from "gabra": a verified Ġabra entry the sheet doesn't have; meaning, gender and forms come from Ġabra.
+ * from "editor": not verified in Ġabra; the meaning and gender (m, f or pl) are written here.
+ */
+const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.json", import.meta.url), "utf8"));
 const LABEL = { VERB: "v.", ADJ: "aġġ.", ADV: "avv.", NUM: "num.", PRON: "pron.", ADP: "prep.", CONJ: "konġ.", INTJ: "interj." };
 
 const up = (s) => s.trim().toLocaleUpperCase("mt");
@@ -74,7 +90,7 @@ let rows = sheet
 const cleanCount = rows.length;
 
 /* ---------- Ġabra: spelling, gender ---------- */
-const need = new Set(rows.map((l) => l.word));
+const need = new Set([...rows.map((l) => l.word), ...ADDED.map((a) => up(a.word))]);
 const byId = new Map();
 const byWord = new Map();
 for (const d of bsonDocs(join(dir, "lexemes.bson"))) {
@@ -121,7 +137,7 @@ const genderOf = (lex) => {
 const nounLabel = (lex) => (lex.formNumbers.has("pl") && !lex.formNumbers.has("sg") ? "n.pl." : genderOf(lex) ? `n.${genderOf(lex)}.` : "n.");
 
 for (const r of rows) {
-  const score = (lex) => (norm(lex.glosses.join("; ")) === norm(r.gloss) ? 100 : 0) + ((lex.pos ?? null) === (r.pos ?? null) ? 30 : 0) + ((lex.root ?? "").toLowerCase() === (r.root ?? "") ? 5 : 0) + (lex.pending ? 0 : 3);
+  const score = (lex) => (norm(lex.glosses.join("; ")) === norm(r.gloss) || CORRECTED[`${r.word}|${r.pos}`] ? 100 : 0) +((lex.pos ?? null) === (r.pos ?? null) ? 30 : 0) + ((lex.root ?? "").toLowerCase() === (r.root ?? "") ? 5 : 0) + (lex.pending ? 0 : 3);
   const ranked = (byWord.get(r.word) ?? []).map((lex) => ({ lex, s: score(lex) })).sort((a, b) => b.s - a.s);
   if (!ranked.length || ranked[0].s < 130 || ranked[0].lex.pending) {
     console.error(`No verified Ġabra entry matches the sheet row ${r.word} (${r.pos}): ${r.gloss}`);
@@ -157,6 +173,67 @@ for (const group of groups.values()) {
   }
 }
 rows = rows.filter((r) => !merged.has(r));
+
+/* ---------- words added by hand ---------- */
+const GENDER_LABEL = { m: "n.m.", f: "n.f.", pl: "n.pl." };
+let fromGabra = 0;
+ADDED.forEach((a, k) => {
+  const word = up(a.word);
+  const fail = (why) => {
+    console.error(`dizzjunarju-added.json: ${a.word} (${a.pos}): ${why}`);
+    process.exit(1);
+  };
+  if (!(a.tier >= 1 && a.tier <= 5)) fail("needs a tier from 1 to 5");
+  if (rows.some((r) => r.word === word && r.pos === a.pos)) fail("already in the dictionary from the sheet; remove it here");
+  const r = { word, pos: a.pos, tier: a.tier, i: sheet.length + k };
+  if (a.from === "gabra") {
+    const lex = (byWord.get(word) ?? []).find((l) => l.pos === a.pos && !l.pending && l.glosses.length);
+    if (!lex) fail("no verified Ġabra entry with this part of speech");
+    Object.assign(r, { lex, lemma: lex.lemma, gloss: a.meaning ?? lex.glosses.join("; "), root: tidy(lex.root).toLowerCase() });
+    r.label = a.pos === "NOUN" ? nounLabel(lex) : (LABEL[a.pos] ?? "");
+    fromGabra++;
+  } else if (a.from === "editor") {
+    if (!a.meaning?.trim()) fail("an editor's word needs a meaning");
+    if (a.pos === "NOUN" && a.gender && !GENDER_LABEL[a.gender]) fail("gender must be m, f or pl");
+    const lex = { lemma: a.word.trim(), forms: [], formNumbers: new Set(), formGenders: new Set() };
+    Object.assign(r, { lex, lemma: lex.lemma, gloss: a.meaning, root: a.root ?? "" });
+    r.label = a.pos === "NOUN" ? (GENDER_LABEL[a.gender] ?? "n.") : (LABEL[a.pos] ?? "");
+  } else fail('"from" must be "gabra" or "editor"');
+  rows.push(r);
+});
+
+/* ---------- the i in front of a doubled consonant ---------- */
+const startsDouble = (w) => {
+  const c = [...w.toLocaleLowerCase("mt")];
+  return c.length > 2 && c[0] === c[1] && !"aeiou".includes(c[0]);
+};
+let withI = 0;
+for (const r of rows) {
+  if (!startsDouble(r.lemma)) continue;
+  r.bare = r.lemma.toLocaleLowerCase("mt");
+  r.lemma = "i" + r.lemma;
+  r.word = "I" + r.word;
+  withI++;
+}
+// The same word both ways (ssielet and issielet): keep the entry that was already spelt with the i
+// and give it the other one's meanings, forms and spelling. Different roots mean different words.
+const senseList = (g) => g.split(";").map((x) => x.trim()).filter(Boolean);
+const absorbed = new Set();
+for (const a of rows) {
+  if (!a.bare) continue;
+  const b = rows.find((x) => x !== a && !x.bare && !absorbed.has(x) && x.lemma.toLocaleLowerCase("mt") === a.lemma.toLocaleLowerCase("mt") && (!x.pos || !a.pos || x.pos === a.pos) && (!x.root || !a.root || x.root === a.root));
+  if (!b) continue;
+  const [first, second] = a.tier < b.tier ? [a, b] : [b, a];
+  const seen = new Set();
+  b.gloss = [...senseList(first.gloss), ...senseList(second.gloss)].filter((x) => !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).join("; ");
+  b.tier = Math.min(a.tier, b.tier);
+  b.root ||= a.root;
+  b.pos ||= a.pos;
+  b.label ||= a.label;
+  b.absorbed = [...(b.absorbed ?? []), a];
+  absorbed.add(a);
+}
+rows = rows.filter((r) => !absorbed.has(r));
 
 /* ---------- numbers for words spelt the same ---------- */
 const sameSpelling = new Map();
@@ -215,6 +292,9 @@ for (const r of rows) {
   };
   for (const k of SHOWN) for (const f of lex.forms) if (f.form !== own && kindOf(f, lex, r.pos) === k) put(k, f.form);
   for (const f of lex.forms) if (f.form !== own) put(null, f.form);
+  // a merged twin's forms, and the spelling without the i in front: searchable, not printed
+  for (const x of r.absorbed ?? []) for (const f of x.lex.forms) if (f.form !== own) put(null, f.form);
+  for (const b of [r.bare, ...(r.absorbed ?? []).map((x) => x.bare)]) if (b && b !== own) put(null, b);
   for (const h of byHand) if (h.word === r.word && (!h.pos || h.pos === r.pos) && h.form.toLocaleLowerCase("mt") !== own) put(h.kind, h.form.toLocaleLowerCase("mt"), true);
   r.shown = SHOWN.filter((k) => shown.get(k).length).map((k) => [k, shown.get(k).join(", ")]);
   r.forms = [...all].join(" ");
@@ -237,7 +317,8 @@ writeFileSync(new URL("../data/dizzjunarju/forms.json", import.meta.url), "[\n" 
 
 const count = (label) => out.filter((e) => e[1] === label).length;
 console.log(`Forms: ${withShown} entries show theirs; ${searchable} forms are searchable (data/dizzjunarju/forms.json).`);
-console.log(`Wrote ${out.length} entries to data/dizzjunarju/words.json (from ${cleanCount} clean sheet rows).`);
+console.log(`Wrote ${out.length} entries to data/dizzjunarju/words.json (from ${cleanCount} clean sheet rows, and ${ADDED.length} added by hand: ${fromGabra} from Ġabra, ${ADDED.length - fromGabra} written by the editor).`);
 console.log(`Archaic words, labelled "ark.": ${rows.filter((r) => r.archaic).length}.`);
+console.log(`Spelt with the i in front: ${withI}; ${absorbed.size} of them merged into the entry already spelt that way.`);
 console.log(`Left out by hand: ${excluded.length}. Merged as duplicates: ${merged.size}.`);
 console.log(`Nouns: ${count("n.m.")} n.m., ${count("n.f.")} n.f., ${count("n.pl.")} n.pl., ${count("n.")} with no gender in Ġabra.`);

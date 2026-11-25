@@ -1,4 +1,6 @@
 [
   { "word": "BEBBUX", "pos": "NOUN", "kind": "sing", "form": "bebbuxu", "note": "added 2026-11-15: one snail; in Ġabra as a form of bebbux, but single items of collectives are not printed from Ġabra" },
-  { "word": "BEBBUX", "pos": "NOUN", "kind": "sing", "form": "bebbuxa", "note": "added 2026-11-15: in the sheet as an unverified word of its own; Ġabra lists only bebbuxu under bebbux" }
+  { "word": "BEBBUX", "pos": "NOUN", "kind": "sing", "form": "bebbuxa", "note": "added 2026-11-15: in the sheet as an unverified word of its own; Ġabra lists only bebbuxu under bebbux" },
+  { "word": "TIĠIEĠA", "pos": "NOUN", "kind": "coll", "form": "tiġieġ", "note": "added 2026-11-18: hens, chickens; not in Ġabra as a form of tiġieġa" },
+  { "word": "PANNELL", "pos": "NOUN", "kind": "pl", "form": "pannelli", "note": "added 2026-11-23: pannell is added by hand, so Ġabra has no forms for it" }
 ]

@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import formRows from "../data/dizzjunarju/forms.json";
 import rows from "../data/dizzjunarju/words.json";
+import added from "../data/source/dizzjunarju-added.json";
+import handForms from "../data/source/dizzjunarju-forms.json";
 import sheet from "../data/source/word-sheet.json";
 import { ALPHABET, attachForms, buildEntries, FORM_LABEL, letters, MAX_LINES, normalise, paginate, searchExact, wantsRelated, wrapMeaning, type WordRow } from "../lib/dizzjunarju-book";
 
@@ -27,16 +29,17 @@ describe("dizzjunarju book: the word list", () => {
     }
   });
 
-  it("only has words from clean sheet rows (no flags, a meaning), plus archaic ones, marked", () => {
+  it("only has words from clean sheet rows (no flags, a meaning) or added by hand, plus archaic ones, marked", () => {
     const rowsOf = sheet as { word: string; gloss: string; flags: string[] }[];
     const clean = new Set(rowsOf.filter((l) => !l.flags.length && l.gloss.trim()).map((l) => l.word));
+    for (const a of added) clean.add(a.word.toLocaleUpperCase("mt"));
     const old = new Set(rowsOf.filter((l) => l.flags.length === 1 && l.flags[0] === "archaic" && l.gloss.trim()).map((l) => l.word));
     for (const r of words) {
       const w = r[0].toLocaleUpperCase("mt");
       if (r[7] === 1) {
         expect(old.has(w), r[0]).toBe(true);
         expect(r[4], `${r[0]}: an archaic word is tier 5`).toBe(5);
-      } else expect(clean.has(w), r[0]).toBe(true);
+      } else expect(clean.has(w) || (w.startsWith("I") && clean.has(w.slice(1))), r[0]).toBe(true); // ittieħed is the sheet's TTIEĦED with its i
     }
     expect(words.filter((r) => r[7] === 1).length).toBe(old.size);
     expect(ents.find((e) => e.w === "ġagħal")?.archaic).toBe(true);
@@ -45,7 +48,7 @@ describe("dizzjunarju book: the word list", () => {
 
   it("has no English-only spellings and none of the words left out by hand", () => {
     const all = new Set(words.map((r) => r[0].toLowerCase()));
-    for (const w of ["july", "positive", "merchandising", "barcode", "incoterms", "upstream", "downstream", "timeshare", "netting", "dumping", "forfaiting", "beige", "april", "żvizzera", "mediterran", "stigma"]) expect(all.has(w), w).toBe(false);
+    for (const w of ["july", "positive", "merchandising", "barcode", "incoterms", "upstream", "downstream", "timeshare", "netting", "dumping", "forfaiting", "beige", "drink", "panel", "april", "żvizzera", "mediterran", "stigma"]) expect(all.has(w), w).toBe(false);
     // c without a dot and y are not Maltese letters
     for (const [w] of words) expect(/[cy]/i.test(w), w).toBe(false);
   });
@@ -229,7 +232,7 @@ describe("dizzjunarju book: other forms of a word", () => {
     ]);
     expect(entry("kiteb", "v.").forms).toEqual([]);
     for (const e of ents) {
-      if (e.w === "bebbux") continue; // its forms are added by hand
+      if (handForms.some((h) => h.word === e.w.toLocaleUpperCase("mt"))) continue; // forms added by hand
       const allowed = e.pos === "aġġ." ? ["f", "pl", "comp"] : ["pl"];
       for (const [kind, forms] of e.forms) {
         expect(allowed, `${e.w}: ${kind}`).toContain(kind);
@@ -275,5 +278,35 @@ describe("dizzjunarju book: other forms of a word", () => {
     const b = row("kiteb");
     expect(a.kind === "entry" && b.kind === "entry" && a.lines.length === 1 && b.lines.length === 1).toBe(true);
     if (a.kind === "entry" && b.kind === "entry") expect(a.h - b.h).toBe(19);
+  });
+});
+
+describe("dizzjunarju book: the i in front of two consonants", () => {
+  const withForms = buildEntries(words);
+  attachForms(withForms, formRows as string[]);
+  const top = (q: string) => withForms[searchExact(withForms, q).hits[0]]?.w;
+
+  it("spells a word that starts with a doubled consonant with its i, once", () => {
+    for (const [w] of words) {
+      const c = letters(w);
+      expect(c.length > 2 && c[0] === c[1] && !"aeiou".includes(c[0]), w).toBe(false);
+    }
+    expect(words.filter((r) => r[0] === "ipprova")).toHaveLength(1);
+    expect(words.find((r) => r[0] === "ipprova")?.[2]).toBe("to try; to prove; to test");
+    expect(words.filter((r) => r[0] === "llum" || r[0] === "pprova")).toHaveLength(0);
+  });
+
+  it("keeps twins Ġabra gives different roots apart", () => {
+    expect(words.filter((r) => r[0] === "issara").map((r) => r[3]).sort()).toEqual(["s-r-j", "s-r-r"]);
+  });
+
+  it("finds a word typed with or without the i", () => {
+    expect(top("ssikka")).toBe("issikka");
+    expect(top("issikka")).toBe("issikka");
+    expect(top("pprova")).toBe("ipprova");
+    expect(top("ilsien")).toBe("lsien");
+    expect(top("lsien")).toBe("lsien");
+    expect(top("imnieħer")).toBe("mnieħer");
+    expect(top("ikla")).toBe("ikla"); // a real i, not one in front of two consonants
   });
 });

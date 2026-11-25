@@ -242,17 +242,32 @@ export interface ExactResult {
 }
 
 /**
+ * The same word with or without the i a Maltese word takes in front of two consonants: issikka and
+ * ssikka, ilsien and lsien (normalised spellings in, normalised spelling out), or "" when there's none.
+ */
+export function otherISpelling(n: string): string {
+  const twoConsonants = (w: string) => w.length > 2 && !/[aeiou]/.test(w[0]) && !/[aeiou]/.test(w[1]);
+  if (n.startsWith("i") && twoConsonants(n.slice(1))) return n.slice(1);
+  if (twoConsonants(n)) return "i" + n;
+  return "";
+}
+
+/**
  * Maltese headwords and English meanings at once. A reader typing "dog" wants kelb before
  * dogmatiku, so a meaning that is exactly the query outranks a headword that merely starts with it.
  * Between equals, the more common word (lower tier) comes first.
  *
  * Other forms count too, once forms.json has loaded: "kotba" finds ktieb, "bebbuxu" finds bebbux,
  * "jikteb" finds kiteb. A form typed in full ranks just under the headword itself.
+ *
+ * The i in front of two consonants is optional both ways: "ssikka" finds issikka and "ilsien" finds
+ * lsien, just under an exact match.
  */
 export function searchExact(ents: Entry[], query: string, limit = 5): ExactResult {
   const raw = String(query || "").toLowerCase().replace(/\s+/g, " ").trim();
   const nq = normalise(raw);
   if (!nq) return { raw, hits: [], isMaltese: false, malteseTop: false, via: {} };
+  const alt = otherISpelling(nq);
   const eq = raw.replace(/^(to|a|an|the) /, "");
   const words = (s: string) => s.split(" ").length;
   const wholeWord = (s: string) => {
@@ -267,6 +282,9 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
     if (e.n === nq) {
       sc = 200;
       isMaltese = true;
+    } else if (alt && e.n === alt) {
+      sc = 195;
+      isMaltese = true;
     } else if (e.n.startsWith(nq)) sc = 90 - 2 * (e.n.length - nq.length);
     else if (nq.length > 2 && e.n.includes(nq)) sc = 25;
     if (sc < 150) {
@@ -275,7 +293,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
       let found = "";
       for (let k = 0; k < e.fn.length; k++) {
         const f = e.fn[k];
-        const v = f === nq ? 150 : nq.length > 3 && f.startsWith(nq) ? 70 - 2 * (f.length - nq.length) : 0;
+        const v = f === nq ? 150 : alt && f === alt ? 145 : nq.length > 3 && f.startsWith(nq) ? 70 - 2 * (f.length - nq.length) : 0;
         if (v > best) {
           best = v;
           found = e.fw[k];
@@ -284,7 +302,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
       if (best > sc) {
         sc = best;
         via[i] = found;
-        if (best === 150) isMaltese = true;
+        if (best >= 145) isMaltese = true;
       }
     }
     let maltese = sc > 0;

@@ -1,0 +1,13 @@
+[
+  { "word": "mara", "pos": "NOUN", "tier": 1, "from": "gabra", "note": "Verified in Ġabra but missing from the word sheet (no frequency data)." },
+  { "word": "ġurdien", "pos": "NOUN", "tier": 2, "from": "gabra", "note": "Verified in Ġabra but missing from the word sheet (no frequency data)." },
+  { "word": "diffiċli", "pos": "ADJ", "tier": 1, "from": "gabra", "note": "Verified in Ġabra but missing from the word sheet (no frequency data)." },
+  { "word": "nanna", "pos": "NOUN", "gender": "f", "tier": 2, "from": "editor", "meaning": "grandmother; granny", "note": "Only a pending entry in Ġabra; not in the word sheet." },
+  { "word": "volpi", "pos": "NOUN", "gender": "f", "tier": 3, "from": "editor", "meaning": "fox", "note": "Only a pending entry in Ġabra; not in the word sheet." },
+  { "word": "delfin", "pos": "NOUN", "gender": "m", "tier": 3, "from": "editor", "meaning": "dolphin", "note": "Only a pending entry in Ġabra; not in the word sheet." },
+  { "word": "minestra", "pos": "NOUN", "gender": "f", "tier": 2, "from": "editor", "meaning": "a thick vegetable soup", "note": "Not in Ġabra." },
+  { "word": "kosksu", "pos": "NOUN", "gender": "m", "tier": 3, "from": "editor", "meaning": "small bead-shaped pasta, often cooked in a soup with broad beans", "note": "Not in Ġabra." },
+  { "word": "brokkoli", "pos": "NOUN", "gender": "m", "tier": 3, "from": "editor", "meaning": "broccoli", "note": "Not in Ġabra." },
+  { "word": "kuxxin", "pos": "NOUN", "gender": "m", "tier": 3, "from": "editor", "meaning": "cushion", "note": "Not in Ġabra." },
+  { "word": "pannell", "pos": "NOUN", "gender": "m", "tier": 3, "from": "editor", "meaning": "panel; a flat section of a door, wall or vehicle; a board of controls or switches; a group of experts or judges", "note": "Not in Ġabra, which has only the English 'panel' (left out)." }
+]
