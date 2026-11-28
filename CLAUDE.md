@@ -1,0 +1,53 @@
+# Kelma: guide for Claude
+
+Kelma is a small static site of Maltese word games plus a Maltese–English dictionary (Next.js static export,
+no backend). The README is the full reference; this file is the map and the rules every chat follows.
+
+## Areas
+
+| Area | Guide | Agent | What's in it |
+|---|---|---|---|
+| Games | [docs/claude/games.md](docs/claude/games.md) | `games` | Kelma (Normali, Diffiċli), Sellum, Għerq, Fil (weekly), word of the day |
+| Dictionary | [docs/claude/dizzjunarju.md](docs/claude/dizzjunarju.md) | `dizzjunarju` | The Dizzjunarju book, its word list, the review sheet, growing the dictionary |
+| Site | this file and the README | the main chat | Home page and street scene, about page, shared layout, design tokens, deploying |
+
+Before working in an area, read its guide. When you make or learn a decision in an area (the user chose
+something, rejected something, or a rule changed), write it into that area's guide in the same change, so
+every chat sees it. The main development chat handles anything that crosses areas, and commits and pushes.
+
+## Commands
+
+```bash
+npm run dev     # http://localhost:3000 (.claude/launch.json has it as "dev")
+npm test        # vitest: tests/*.test.ts
+npm run build   # scripts/validate-data.mjs (all games' data and Fil's grids), then the static export to out/
+```
+
+## Rules
+
+- **Nothing goes live without the user's OK.** A push to `main` deploys to GitHub Pages
+  (simon897.github.io/kelma) through `.github/workflows/deploy.yml`, which runs the tests and the build.
+  Commit only the files of the task at hand: the user keeps unrelated work uncommitted (for example
+  `.gitignore`, `prototypes/`, `nano-banana/`, `kelma-design-system.zip`). Check a commit builds with the
+  live base path: `MSYS_NO_PATHCONV=1 NEXT_PUBLIC_BASE_PATH=/kelma npm run build` in Git Bash.
+- **One chat edits at a time.** All chats share this folder, and Google Drive syncs it: files can be
+  briefly locked (retry), and an edit synced up while the user works online can cost them work. Never
+  write `dizzjunarju-review.xlsx` (see the dictionary guide).
+- **Maltese letters:** a tile is one character, so GĦ and IE take two tiles in every game. The other
+  letters are ċ ġ ħ ż (no c or y in Maltese).
+- **Words and meanings come from Ġabra** (University of Malta, MLRS, CC BY 4.0), credited on the site.
+  No proper nouns, place names or English-only words in any word list. Meanings written by hand are
+  marked as such in the source files, and are never copied from another dictionary.
+- **Maltese UI text** is in `lib/i18n/mt.ts`, with English in `lib/i18n/en.ts` (same keys). New Maltese
+  strings get `// REVIEW` for a native speaker.
+- **Look and feel:** `PRODUCT.md` (partly out of date: it predates Għerq and Fil) and the tokens at the
+  top of `app/globals.css`. Paper-cut style for scenes, flat tiles for games; phone first, 375 px wide;
+  WCAG AA contrast measured in code; reduced motion respected. Use the tokens, not new hex values.
+- **Epochs and storage keys are permanent** once a game is live (`lib/day-index.ts`, `lib/storage.ts`):
+  changing one moves every player's saved games.
+
+## Source data
+
+The Ġabra lexicon dump is `~/Downloads/gabra_data_2026-06-01.tar.gz` (Ġabra's site no longer serves it:
+keep a safe copy). Several builds need it unpacked, for example `node scripts/build-dizzjunarju.mjs <folder>`;
+unpack it into a temporary folder, not into the project.
