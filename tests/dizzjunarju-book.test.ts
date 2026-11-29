@@ -4,10 +4,12 @@ import formRows from "../data/dizzjunarju/forms.json";
 import rows from "../data/dizzjunarju/words.json";
 import added from "../data/source/dizzjunarju-added.json";
 import handForms from "../data/source/dizzjunarju-forms.json";
+import reviewAnswers from "../data/source/dizzjunarju-review.json";
 import sheet from "../data/source/word-sheet.json";
 import { ALPHABET, attachForms, buildEntries, FORM_LABEL, letters, MAX_LINES, normalise, paginate, searchExact, wantsRelated, wrapMeaning, type WordRow } from "../lib/dizzjunarju-book";
 
 const words = rows as WordRow[];
+const review = reviewAnswers as { ref: number; answer: string; do: string; entry?: { word: string; archaic?: boolean; forms?: string[][] } }[];
 const ents = buildEntries(words);
 attachForms(ents, formRows as string[]);
 // Every character 8px wide: enough to exercise the page breaks without a browser.
@@ -29,11 +31,17 @@ describe("dizzjunarju book: the word list", () => {
     }
   });
 
-  it("only has words from clean sheet rows (no flags, a meaning) or added by hand, plus archaic ones, marked", () => {
+  it("only has words from clean sheet rows (no flags, a meaning), added by hand or approved in the review sheet, plus archaic ones, marked", () => {
     const rowsOf = sheet as { word: string; gloss: string; flags: string[] }[];
     const clean = new Set(rowsOf.filter((l) => !l.flags.length && l.gloss.trim()).map((l) => l.word));
     for (const a of added) clean.add(a.word.toLocaleUpperCase("mt"));
     const old = new Set(rowsOf.filter((l) => l.flags.length === 1 && l.flags[0] === "archaic" && l.gloss.trim()).map((l) => l.word));
+    for (const r of review) {
+      if (r.do !== "add" || !r.entry) continue;
+      // a word the editor approved in the review sheet: a new entry, or an archaic one
+      (r.entry.archaic ? old : clean).add(r.entry.word.toLocaleUpperCase("mt"));
+      expect(["add", "fix", ""], `ref ${r.ref}: only approved rows become entries`).toContain(r.answer);
+    }
     for (const r of words) {
       const w = r[0].toLocaleUpperCase("mt");
       if (r[7] === 1) {
@@ -233,6 +241,7 @@ describe("dizzjunarju book: other forms of a word", () => {
     expect(entry("kiteb", "v.").forms).toEqual([]);
     for (const e of ents) {
       if (handForms.some((h) => h.word === e.w.toLocaleUpperCase("mt"))) continue; // forms added by hand
+      if (review.some((r) => (r.entry?.word === e.w && r.entry.forms) || (r.do === "form" && (r as { of?: string }).of === e.w))) continue; // and from the review sheet
       const allowed = e.pos === "aġġ." ? ["f", "pl", "comp"] : ["pl"];
       for (const [kind, forms] of e.forms) {
         expect(allowed, `${e.w}: ${kind}`).toContain(kind);

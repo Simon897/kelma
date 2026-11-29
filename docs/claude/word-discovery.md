@@ -1,0 +1,281 @@
+# Word discovery: finding words the Dizzjunarju is missing
+
+The standing word-discovery chat reads Maltese text, counts its words, takes away every word the
+dictionary or Ġabra already has, and judges what's left. Nothing found here goes into the dictionary
+directly: candidates are reviewed by the user first (see [dizzjunarju.md](dizzjunarju.md)).
+
+## How to rerun it
+
+Large files stay outside the project (it syncs to Google Drive): use a temp or scratch folder.
+
+```bash
+# 1. the text: Maltese Wikipedia articles (about 27 MB; dumps.wikimedia.org/mtwiki/latest/)
+curl -LO https://dumps.wikimedia.org/mtwiki/latest/mtwiki-latest-pages-articles.xml.bz2
+bunzip2 -k mtwiki-latest-pages-articles.xml.bz2
+# 2. an English word list (dwyl/english-words, public domain)
+curl -LO https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt
+# 3. the Ġabra dump, unpacked to temp (gives tmp/gabra with lexemes.bson and wordforms.bson)
+tar xzf ~/Downloads/gabra_data_2026-06-01.tar.gz -C <temp>
+
+node scripts/discovery/count-wikipedia.mjs <temp>/mtwiki-latest-pages-articles.xml <temp>/out   # ~15 s
+node --max-old-space-size=6000 scripts/discovery/find-candidates.mjs \
+  <temp>/out/wiki-counts.tsv <temp>/tmp/gabra <temp>/words_alpha.txt <temp>/out           # ~1.5 min
+node scripts/discovery/make-review-list.mjs <temp>/out data/discovery/candidates-<date>.csv 300
+```
+
+Out come `gabra-known.tsv` and `gabra-unknown.tsv` (ranked candidates, with Ġabra's entries, the
+lower-case share, the English-neighbour share, one example sentence and a guessed base form),
+`likely-forms.tsv` (words that look like forms of a known word), `filtered.tsv` (every word dropped, and
+why) and `summary.json`. `make-review-list.mjs` turns the top N of each list into a CSV for the user to
+import into Google Sheets and answer. The pilot's judgements are in `scripts/discovery/pilot-judgements.tsv`.
+
+### What the scripts do
+
+- `maltese-text.mjs` strips wiki markup (templates, tables, refs, files, categories) and splits words the
+  Maltese way: the article comes off (il-, ix-, tal-, fil-, fl-, mill-, għall-, bħall-, ġol- …, also
+  before a number, as in fl-1990), elided b' f' m' x' s' t' come off, a final apostrophe stays (ta', ma',
+  erba'), and compounds split on hyphens. Words are lower-cased; words with digits are skipped.
+- `count-wikipedia.mjs` reads articles only (no redirects). For each word: frequency, number of articles,
+  how often it's written in lower case away from the start of a sentence, how often it sits next to an
+  English function word (the, of, and …), and a first example sentence.
+- `find-candidates.mjs`, in this order:
+  1. drops dictionary headwords and every form in `forms.json`, under either i-spelling
+     (`otherISpelling`) and with a trailing hyphen (il-);
+  2. looks every word up in Ġabra's lemmas and 4.5 million word forms (both i-spellings). A word whose
+     Ġabra entry is a dictionary headword is a form of a known word, and goes;
+  3. drops non-Maltese letters (c, y, anything outside a–z ċ ġ ħ ż and accented vowels), single letters,
+     and words in fewer than 3 articles;
+  4. drops likely proper nouns: written in lower case less than 60% of the time (30% for words Ġabra
+     knows, since nazzjonali, istitut, assoċjazzjoni are capitalised in names);
+  5. drops English, only for words Ġabra doesn't know, and only when the word is on the English list
+     *and* is an English function word or sits next to one at least 15% of the time. (The plain list
+     wrongly threw out li, blat, sew, irid, spiss and martu, which are also obscure English words.)
+  6. drops plain-letter words of 4+ letters that are a known word without its ċ ġ ħ ż (ghal, hafna,
+     bhala). Shorter ones stay: hu and hi are real words;
+  7. drops particles of foreign names (de, di, del, von, et, al, la …) that Ġabra doesn't know;
+  8. splits what's left into **known to Ġabra** (pending, or verified but not in the word sheet) and
+     **unknown to Ġabra**, each ranked by number of articles, then frequency;
+  9. guesses whether each word is a form of a known word (added 2026-11-29): takes off a verb prefix
+     (j-, t-, n-, ji-, ti-, ni-) and an ending (pronouns -hom -ha -u …, plurals -i -iet -ijiet, verb
+     endings -u -aw -ew -et, negative -x), puts back -a, -u, -i or nothing, and looks for a dictionary
+     headword, then a Ġabra lemma or another candidate. Words unknown to Ġabra that match move to
+     `likely-forms.tsv`; words Ġabra knows stay, with the guess in a column. On the pilot's top 100 it
+     caught 28 of the 48 forms and wrongly tagged 1 of the 44 real words (ajru). It misses irregular
+     forms (oħra, dik, sitt): those are added to the dictionary by hand when found.
+
+## Pilot results (2026-11-28, Wikipedia dump of 2026-11-01)
+
+8,089 articles, 247,952 distinct words. 17,336 are in the dictionary, and 3,429 more are Ġabra forms of
+dictionary words. Dropped: 118,843 in fewer than 3 articles, 68,448 with non-Maltese letters, 18,977
+mostly capitalised, 400 English, 221 missing ċ/ġ/ħ/ż, 50 single letters. Left: **1,211 candidates known
+to Ġabra** (186 with a verified Ġabra lemma; 260 already in the word sheet) and **19,037 unknown to
+Ġabra** (7,230 of them in 10+ articles).
+
+### Hit rate in the top 100
+
+| | real new headword | form of a word | spelling variant | other language | proper noun | typo/junk |
+|---|---|---|---|---|---|---|
+| Known to Ġabra | **67** | 31 | 2 | 0 | 0 | 0 |
+| Unknown to Ġabra | **43** | 50 | 1 | 5 | 0 | 1 |
+
+"Form of a word" includes forms of words that are missing themselves (attivitajiet of attività,
+abitanti of abitant, jospita of ospita): those point to more new headwords.
+
+### The main finding
+
+The dictionary is missing many of the **commonest words in Maltese**, not just rare ones: li, ma, biex,
+spiss, sew, blat, ġurnata, diġà, kważi, iżjed, inqas, imma, anke, bla, ewwel, tielet, billi (and, just
+below the top 100, għand and ġo). Most aren't in the word sheet at all (it left out words with no
+frequency data), and some (li, ewwel, blat, sew, oħra, dik, kollha) aren't in Ġabra either, not even as
+forms. Some basic words in the dictionary also lack common forms (oħra, dik, kollha, erba', sitt, ikun, ġej).
+
+Ġabra's pending glosses for these are often wrong or junk, as expected from its suggestion form: din
+"faith" for the demonstrative, imorru "Good", għalih "aloof", jmiss "idk", għaddiet "??", peress
+"xrt67", mingħand "?", eżistenti "exsistance", and kapulavur filed as an adjective.
+
+### Real new headwords, known to Ġabra (67)
+
+Frequency, articles, a note, and the first example sentence with its article. The examples come from
+Wikipedia (CC BY-SA 4.0): if any is kept in the dictionary, credit "Wikipedija" and the article, and
+share-alike applies to it.
+
+| word | freq | articles | note | example *(article)* |
+|---|---|---|---|---|
+| biex | 21888 | 4226 | conj. "in order to"; verified in Ġabra, not in the word sheet. | Fl-1091, il-Konti Ruġġieru żbarka Malta b'qawwa militari biex juri l-kobor u s-sovranità tiegħu bħala l-mexxej ta' Malta. *(Malta)* |
+| ma | 20282 | 3913 | negative particle "not"; verified in Ġabra. | Dan l-ilsien għandu sisien u għerq semitiku, ta' djalett Għarbi li ġej mit-Tramuntana tal-Afrika, għalhekk qatt ma kellu rabta mill-qrib mal-Għarbi Klassiku. *(Lingwa Maltija)* |
+| nazzjonali | 9302 | 2378 | adj. "national"; verified (often capitalised in names). | Il-Malti huwa l-ilsien nazzjonali tar-Repubblika ta' Malta. *(Lingwa Maltija)* |
+| magħruf | 4298 | 2353 | adj. "known, famous"; Ġabra pending (Falzon2013). *In the review sheet (pending).* | L-eqdem dokument magħruf bil-Malti, Il-Kantilena (Xidew il-Qada) ta’ Pietru Caxaro, imur mis-seklu 15. *(Lingwa Maltija)* |
+| mhux | 6185 | 2342 | negative particle "not". *In the review sheet (pending).* | Madanakollu, meta partit jikseb il-maġġoranza tal-voti imma mhux tas-siġġijiet, il-partit jingħata aktar siġġijiet biex jiġi assigurat maġġoranza parlamentari. *(Malta)* |
+| inqas | 3681 | 1840 | adv. "less". | Tajjeb li naraw li għalkemm il-klassi mgħallma tal-pajjiż kienet żgħira fl-għadd u għaldaqstant inqas meta mqabbla man-nies kollha, din ma kinitx … *(Lingwa Maltija)* |
+| kważi | 2651 | 1384 | adv. "almost"; verified. | Hija u l-Polonja huma l-uniċi membri tal-Unjoni Ewropea bi projbizzjonijiet kważi totali fuq il-proċedura. *(Malta)* |
+| peress | 2662 | 1360 | conj. "since" (peress li). *In the review sheet (pending).* | Il-provista tal-ilma toffri sfida għal Malta, peress li fiż-żmien sħun tas-sajf il-preċipitazzjoni tkun waħda minima filwaqt li dan ikun ukoll iż-żmien fejn … *(Malta)* |
+| sabiex | 2679 | 1317 | conj. "in order to". *In the review sheet (pending).* | Imbagħad stati oħra mill-Italja ċentrali u tan-Nofsinhar issieħbu mal-Piemonte sabiex ikun jista' jinħoloq stat akbar. *(Italja)* |
+| iżjed | 4121 | 1313 | adv. "more"; verified. | Jekk ngħoddu wkoll il-proċess ta’ kodifikazzjoni tal-kanoni bibliku, it-testi bibliċi ħadu iżjed minn elf sena biex jinkitbu. *(Bibbja)* |
+| spiss | 2046 | 1140 | adv. "often". | Ġieli tbiegħed minn Malta biex jeħles mill-azzjonijiet ħżiena li spiss kienu jsirulu minn xi wħud. *(Pietru Pawl Saydon)* |
+| ġurnata | 1730 | 1052 | n. "day"; verified, not in the word sheet. | Illum il-ġurnata, il-Belt Valletta tilqa' fi ħdanha għadd ta' dipartimenti u ministeri governattivi, mijiet ta' ħwienet u uffiċiji ta' kumpaniji … *(Valletta)* |
+| importanza | 1572 | 1030 | n. "importance"; verified. | Dan tal-aħħar kien jaħkem fost il-professjonisti u kleriċi li kellhom rispett u importanza fost in-nies bla tagħlim. *(Lingwa Maltija)* |
+| oriġinali | 1703 | 989 | adj. "original"; verified. | Fil-pjanijiet oriġinali, l-Ordni ried jibni menqa fiha jkunu jistgħu jirmiġġjaw xi bastimenti. *(Valletta)* |
+| anke | 1374 | 909 | adv. "even"; already pending in the review sheet. *In the review sheet (pending).* | Il-fatti wara t-tradizzjoni, jekk hemm xi ħaġa, mhumiex magħrufa, u anke jekk Erculanju huwiex imsemmi hekk minħabba fiha. *(Vesuvju)* |
+| imma | 2366 | 883 | conj. "but". | Għaxar snin wara, fl-1974, Malta saret Repubblika imma Malta żammet l-istatus tagħha bħala membru tal-Commonwealth. *(Malta)* |
+| jiġifieri | 1397 | 837 | adv. "that is to say"; verified. | Iskrizzjoni minn Capua [6] għal IOVI VESVVIO tindika li kien meqjum bħala poter ta 'Ġove; jiġifieri, Vesuvju Ġupiter. *(Vesuvju)* |
+| soċjali | 1866 | 809 | adj. "social"; verified. | Marks - awtur tar-rumanz soċjali Tejbilhom Ħajjithom *(Lingwa Maltija)* |
+| bla | 1232 | 804 | prep. "without". | Dan tal-aħħar kien jaħkem fost il-professjonisti u kleriċi li kellhom rispett u importanza fost in-nies bla tagħlim. *(Lingwa Maltija)* |
+| diġà | 1089 | 754 | adv. "already"; verified. | Ix-xogħol ma rnexxiex u minflok fl-ispazju li kien diġà tħaffer inħolqot roqgħa bini li bdiet tissejjaħ "Il-Mandraġġ" ambjent li fejn bdew jgħixu nies foqra. *(Valletta)* |
+| ġeografija | 866 | 745 | n. "geography"; verified. | L-istudju xjentifiku dwar il-varjazzjoni skont post u spazju tal-fenomeni fiżiċi, bijoloġiċi u umani fuq id-Dinja jissejjaħ ġeografija, li ġejja … *(Ġeografija)* |
+| xulxin | 1079 | 709 | pron. "each other"; verified. | Peress li l-kliem ta’ oriġini Għarbija huma l-biċċa l-kbira tagħhom kliem bażiku ta’ kuljum, huma l-aktar użati fost il-Maltin meta jitkellmu ma’ xulxin. *(Lingwa Maltija)* |
+| assoċjazzjoni | 1077 | 682 | n. "association"; verified (often capitalised in names). | In-negozjanti kienu ngħaqdu bħala assoċjazzjoni u fl-1856 inbniet La Borsa (The Exchange) fi triq ir-Repubblika (dak iż-żmien imsejħa Strada Rjali). *(Malta)* |
+| speċjali | 1075 | 666 | adj. "special"; verified. | L-element ta' konvenjenza politika beda jaqbad art ġmielu hekk kif l-ekonomija u l-kummerċ tjiebu, u dan ġara b'mod speċjali meta faqqgħet il-gwerra … *(Lingwa Maltija)* |
+| żieda | 1247 | 630 | n. "increase"; verified. | Fl-1869, mal-ftuħ tal-Kanal tas-Swejz kien hemm żieda massiva fil-vapuri li kienu jidħlu Malta. *(Malta)* |
+| annwali | 887 | 540 | adj. "yearly"; verified. | Fl-edizzjoni tal-2015 tar-Rapport annwali dwar il-Libertà tal-Ħsieb mill-Unjoni Internazzjonali Umanista u Etika, Malta kienet fil-kategorija ta’ … *(Malta)* |
+| attività | 818 | 537 | n. "activity"; verified. | Aktar reċenti, fl-1928, żewġt irħula ntradmu kważi għalkollox minn xmara ta' lava, u fl-1947, frott l-attività vulkanika, iffurmaw żewġ krateri ġodda. *(Etna)* |
+| kwalunkwe | 774 | 507 | det. "any". *In the review sheet (pending).* | Blogger, mill-banda l-oħra, għandu l-liberta' li jaffronta kwalunkwe tema bi kliem iċ-ċittadin fit-triq, ħafna drabi mingħajr ir-restrizzjoni … *(Blogg)* |
+| imgħoddi | 690 | 480 | n./adj. "the past". | Il-Malti huwa lsien magħmul minn bċejjeċ lingwistiċi mħalltin li juru iż-żminijiet li għadda minnhom il-ġens fl-imgħoddi, imgħoddi mimli ħakmiet barranin … *(Lingwa Maltija)* |
+| difiża | 945 | 473 | n. "defence"; verified. | Malta kellha l-klassi politika tagħha, il-qrati tagħha, reliġjon organizzata, u bażi infrastrutturali ta' marsiet u difiża tajbin ħafna għal dak iż-żmien. *(Lingwa Maltija)* |
+| mużikali | 1038 | 460 | adj. "musical"; verified. | Fil-Polonja, hemm aktar minn 500 istituzzjoni ta' livell universitarju, b’fakultajiet tekniċi, mediċi, ekonomiċi, agrikoli, pedagoġiċi, teoloġiċi, mużikali, … *(Polonja)* |
+| reliġjon | 988 | 456 | n. "religion"; verified. | Malta kellha l-klassi politika tagħha, il-qrati tagħha, reliġjon organizzata, u bażi infrastrutturali ta' marsiet u difiża tajbin ħafna għal dak iż-żmien. *(Lingwa Maltija)* |
+| ġieħ | 619 | 442 | n. "honour, reputation"; verified. | Fit-12 ta' Settembru 2014 inkixef il-monument f’ġieħ il-President Guido De Marco quddiem il-bini tal-qorti. *(Guido de Marco)* |
+| studju | 620 | 434 | n. "study"; Ġabra has no gloss. | Billi ġie l-ewwel wieħed fl-eżamijiet u għadda lill-istudenti tal-fakultajiet kollha, ingħata borża ta' studju mill-Gvern biex seta' jissokta l-istudji … *(Pietru Pawl Saydon)* |
+| sempliċi | 645 | 425 | adj. "simple"; verified. | Dun Karm ikkuntentah u kitiblu tliet strofi sempliċi fuq mużika tal-Maestro Ġużè Abela Scolaro. *(Dun Karm Psaila)* |
+| regolari | 535 | 411 | adj. "regular"; verified. | Fil-Kunsill tal-UE, il-ministri tal-pajjiżi membri jiltaqgħu b'mod regolari biex jadottaw il-liġijiet tal-UE u jikkoordinaw il-politika ta' bejniethom. *(Malta)* |
+| kwalità | 543 | 401 | n. "quality"; verified. | Il-Griegi kienu jsejħu lill-gżira Μελίτη (Melite) li tfisser "għasel" jew "għasel ħelu" possibbilment minħabba l-produzzjoni ta' kwalità tal-għasel bnin Malti. *(Malta)* |
+| verżjoni | 665 | 392 | n. "version"; verified. | Hija verżjoni riformata tal-Esperanto (lingwa maħluqa minn L. *(Ido)* |
+| eżistenti | 548 | 392 | adj. "existing"; Ġabra gloss "exsistance" is wrong. | Zamenhof) li fl-1907 ġiet magħżula uffiċjalment mid-Delegazzjoni għall-Adozzjoni ta' Lingwa Awżiljarja Internazzjonali bħala l-aqwa proġett lingwistiku … *(Ido)* |
+| żvilupp | 563 | 389 | n. "development"; verified. | Inkubatur Għal proġetti li għadhom fi stat ta' żvilupp *(Il-Paġna prinċipali)* |
+| studja | 494 | 389 | v. "to study". | Dun Karm studja l-Filosofija fl-1888 u t-Teoloġija fl-1890 fl-Università ta' Malta. *(Dun Karm Psaila)* |
+| etimoloġija | 446 | 378 | n. "etymology". | Din il-metatesi ġiet attestata bil-Kajkavian, iżda t-tifsira ta '"bank tax-xmara" hija mitlufa fil-Kroat modern u l-etimoloġija popolari tassoċjaha minflok … *(Żagreb)* |
+| peniżola | 1266 | 376 | n. "peninsula". | Wara l-Assedju l-Kbir tal-1565, l-Ordni ddeċida li jibni belt ġdida fuq il-peniżola ta' Xiberras, bl-intenzjoni li il-belt isservi wkoll bħala fortizza li … *(Valletta)* |
+| serje | 755 | 375 | n. "series"; verified. | Apparti dawn u ħafna binjiet oħra miftuħa għall-pubbliku wieħed jista' jammira il-fortifikazzjonijiet, mibnija bħala serje ta' bastjuni u ravellini, b'għoli … *(Valletta)* |
+| mingħand | 493 | 374 | prep. "from (someone)"; one Ġabra gloss is "?". *In the review sheet (pending).* | Is-suldati Taljani ħadu l-Lazio fl-1870 mingħand il-Papa. *(Italja)* |
+| istabbiliment | 569 | 364 | n. "establishment"; Ġabra has no gloss. *In the review sheet (pending).* | L-Albanija ddikjarat l-indipendenza tagħha mill-Imperu Ottoman fit-28 ta' Novembru, 1912, flimkien ma' l-istabbiliment tas-Senat u l-Gvern mill-Assemblea … *(Albanija)* |
+| wiesa' | 485 | 351 | adj. "wide". *In the review sheet (pending).* | forma tal-għerf: din il-kategorija wiesa’ tinkludi it-testi kollha li ma joqogħdux fl-oħrajn. *(Bibbja)* |
+| kapaċi | 479 | 349 | adj. "able"; verified. | Il-Kostituzzjoni ta' Malta tgħid li l-President għandu jaħtar bħala Prim Ministru dak il-membru tal-Kamra li hu l-aktar kapaċi li jmexxi l-maġġoranza … *(Malta)* |
+| legali | 602 | 340 | adj. "legal"; verified. | Hu kien miżżewweġ lil Violet (imwielda Saliba), fejn kellhom tifel, Mario, u żewġt ibniet, Gianella u Fiorella, ilkoll membri tal-professjoni legali. *(Guido de Marco)* |
+| agrikoltura | 625 | 339 | n. "agriculture". *In the review sheet (pending).* | L-era Neolitika fl-Albanija bdiet madwar is-sena 7000 QK u huwa evidenzjat fis-sejbiet li jindikaw id-domestikazzjoni tan-nagħaġ u l-mogħoż u l-agrikoltura … *(Albanija)* |
+| kapulavur | 394 | 334 | n. "masterpiece" (Ġabra says ADJ). | Karatteristika oħra importanti ta’ Caravaggio hi l-kompożizzjoni tal-pittura bis-saħħa tad-dawl bħal ma naraw fil-kapulavur tiegħu, ‘il-Qtugħ ir-Ras ta’ San … *(Michelangelo Merisi da Caravaggio)* |
+| però | 629 | 327 | conj. "but, however". | L-ilsien uffiċjali tal-Italja huwa t-Taljan però f'xi żoni żgħar wieħed jista' saħansitra jisma' l-Ġermaniż, is-Sloven jew il-Franċiż. *(Italja)* |
+| negozju | 522 | 327 | n. "business"; verified. | L-ekonomija tal-Mediterran ġiet ideskritta bħala "Awtostrada" tan-negozju tad-dinja, u numru ta' vapuri kienu jidħlu Malta għal faħam u proviżjon ieħor … *(Malta)* |
+| globali | 645 | 320 | adj. "global"; verified. | Malajr, Vonnie tispiċċa fil-mira ta’ skwadra mibgħuta biex joqtluha, hekk kif tiskopri konfoffa mill-aktar sofistikata biex il-qtil ta’ Bush isir avveniment … *(Alfred Sant)* |
+| fawna | 553 | 312 | n. "fauna". | Il-flora u l-fawna fil-Polonja hija dik tal-Ewropa Kontinentali, biċ-ċikonja bajda u l-ajkla ta' denbu abjad magħżula bħala annimali nazzjonali, u l-peprin … *(Polonja)* |
+| malli | 348 | 294 | conj. "as soon as". *In the review sheet (pending).* | Dan ir-rumanz inħataf malli deher, u llum ma tista ssib tixtrih imkien. *(Alfred Sant)* |
+| leġġenda | 488 | 293 | n. "legend". | Hemm ukoll numru ta’ knejjes tal-grotta, fosthom il-grotta tal-Mellieħa, li hija Santwarju tat-Twelid tal-Madonna fejn, skont il-leġġenda, San Luqa pinġa … *(Malta)* |
+| inizjali | 364 | 289 | adj. "initial". *In the review sheet (pending).* | It-terminu li jużaw dawn hu Tanak, li mhux kelma bl-ilsien Lhudi imma akronimu (T-N-K) magħmul mill-inizjali tal-partijiet li fihom inġabru is-36 ktieb: *(Bibbja)* |
+| għajr | 358 | 288 | prep. "except". *In the review sheet (pending).* | Sema ieħor ma tafx għajr il-wiċċ t'ommha *(Dun Karm Psaila)* |
+| sussegwenti | 350 | 286 | adj. "subsequent" (Ġabra says ADV). | L-espansjoni territorjali sussegwenti wasslet għall-ħolqien tar-Renju tal-Polonja fl-1025. *(Polonja)* |
+| kemxejn | 343 | 267 | adv. "somewhat". | Il-Moldova għandha klima moderatament kontinentali; Il-viċinanza tagħha mal-Baħar l-Iswed tagħmel il-klima kemxejn kiesħa fil-ħarifa u fix-xitwa u … *(Moldova)* |
+| kaċċa | 605 | 261 | n. "hunting"; verified. | Fi żmien meta l-Ordni ta' San Ġwann kien il-Birgu, din l-art kienet tintuża għall-kaċċa. *(L-Isla)* |
+| apposta | 325 | 259 | adv. "on purpose". | Hemm moskea Musulmana waħda mibnija apposta, il-Moskea Mariam Al-Batool, għalkemm hemm ukoll ftit moskej improvizzati li jinsabu fi djar Musulmani mifruxa … *(Malta)* |
+| reċentement | 288 | 253 | adv. "recently". | Matul it-Tieni Gwerra Dinjija, il-Ġermanja, l-Italja u l-Ungerija okkupaw u annessaw is-Slovenja, b'żona żgħira trasferita lill-Istat Indipendenti … *(Slovenja)* |
+| faċilment | 298 | 250 | adv. "easily"; verified. | F'din il-parti tal-Italja wieħed jista' faċilment jilloka l-gżira maġġuri ta' Sqallija, il-gżira ta' Sardinja u l-izgħar stati indipendenti li huma fi ħdan … *(Italja)* |
+| midja | 430 | 248 | n. "media"; Ġabra has no gloss. *In the review sheet (pending).* | Ir-rapporti kollha li dehru fil-midja barranija għamlu refe­renza għall-fatt li Mintoff kien politiku dominanti fix-xena politika Maltija, li ġġieled kontra … *(Dom Mintoff)* |
+| kodiċi | 460 | 240 | n. "code". | Fil-21 ta’ Novembru 2022, il-gvern immexxi mill-Partit Laburista ppropona abbozz ta’ liġi li “jintroduċi klawżola ġdida fil-kodiċi kriminali tal-pajjiż li … *(Malta)* |
+
+### Real new headwords, unknown to Ġabra (43)
+
+These have no Ġabra meaning: each would need a meaning written and checked.
+
+| word | freq | articles | note | example *(article)* |
+|---|---|---|---|---|
+| li | 155363 | 7064 | conj./pron. "that, who, which"; Ġabra lacks it. | Il-Wikipedija hi mmexxija mill-Fondazzjoni Wikimedia, fondazzjoni mingħajr fini ta' lukru, li tospita proġetti oħra b'kontenut ħieles u multilingwi. *(Il-Paġna prinċipali)* |
+| ewwel | 18515 | 4366 | "first" (ordinal). | L-ewwel lessiku sistematiku huwa dak ta’ Giovanni Pietro Francesco Agius de Soldanis, li kiteb ukoll l-ewwel grammatika sistematika tal-lingwa u ppropona … *(Lingwa Maltija)* |
+| abbażi | 1895 | 1516 | prep. "on the basis of" (abbażi ta'). | Il-Belt ġiet iddikjarata Sit ta’ Wirt Dinji minħabba l-valur universali straordinarju tagħha abbażi ta’ żewġ kriterji tal-għażla tal-UNESCO minn għaxra (fi … *(Valletta)* |
+| sinifikanti | 2715 | 1457 | adj. "significant". | Sejba arkeoloġika sinifikanti mill-protostorja tal-Polonja hija insedjament imsaħħaħ f'Biskupin, attribwit għall-kultura Lusatian tal-Bronż tard (nofs … *(Polonja)* |
+| billi | 2696 | 1377 | conj. "by (doing), since". | Dan jinkiseb billi ssir enfasi fuq iż-żamma tal-ilmijiet territorjali ta’ Malta u l-integrità tal-ispazju tal-ajru. *(Malta)* |
+| tielet | 2461 | 1314 | "third" (ordinal). | F'din il-belt jiġu ċċelebrati żewġ festi prinċipali, dik ta' San Ġorġ, li l-festa liturġika tiegħu taħbat nhar it-23 ta' April, iżda tkun iċċelebrata … *(Rabat (Għawdex))* |
+| la | 5821 | 1148 | conj. "neither, not even" (la … u lanqas); also "la" in Italian/French names. | Dizzjunarju manuskritt bikri, Dizionario Italiano e Maltese, ġie skopert fil-Biblioteca Vallicelliana f’Ruma fis-snin tmenin, flimkien ma’ grammatika, … *(Lingwa Maltija)* |
+| arkitettura | 2467 | 1006 | n. "architecture". | Il-Belt Valletta għandha arkitettura mħallta għax fiha hemm binjiet bi stil Manneristiku, Barokk, Neoklassiku u anki dawk b'arkitettura moderna. *(Valletta)* |
+| notevoli | 1499 | 963 | adj. "notable". | Wara t-Tieni Gwerra Dinjija, il-Mellieħa rat żviluppi notevoli, b'aktar bini, titjib ta' toroq u fl-infrastruttura (bħas-sistemi tad-dawl elettriku, drenaġġ … *(Mellieħa)* |
+| eks | 1525 | 916 | "former" (eks-President); a prefix-like loan. | Bejn l-1961 u l-1963, mietu seba' attivisti Laburisti, fosthom il-kittieb prolifiku u l-eks-Ministru Ġużè Ellul Mercer, li kollha ġew midfuna fil-"miżbla". *(Dom Mintoff)* |
+| sew | 1287 | 845 | adv. "well, properly; both … and". | Bil-mod il-mod, l-influwenza tar-renju l-ġdid fi Sqallija u ta' dawk li ġew wara bdiet kulma jmur tinħass, u sal-aħħar tas-seklu ħdax bdiet dieħla sew … *(Malta)* |
+| eċċezzjonali | 918 | 803 | adj. "exceptional". | Għas-sentejn ta' wara, il-Commonwealth kienet waħda mill-potenzi l-kbar tal-Ewropa, rregolata b’mod eċċezzjonali. *(Polonja)* |
+| erja | 1337 | 747 | n. "area". | Il-Polonja hija maqsuma f'sittax-il Voivodship u hija l-ħames l-aktar stat membru popolat tal-Unjoni Ewropea (UE), b'aktar minn 38 miljun ruħ, u s-seba' … *(Polonja)* |
+| monumentali | 941 | 722 | adj. "monumental". | Hija tinsab fil-kumpless monumentali restawrat (Popov toranj, l-Osservatorju, il-Granarju Zakmardi) tal-Kunvent tal-Klarissi ta' qabel, mill-1650. *(Żagreb)* |
+| pereżempju | 1319 | 698 | adv. "for example" (written as one word). | Malta tiddependi fuq ir-riżervi ta' taħt l-art tal-ilma ħelu (40 fil-mija), li jinġieb minn sistema ta' riżervi tal-ilma msejħin galleriji, bħal pereżempju, … *(Malta)* |
+| era | 1312 | 680 | n. "era". | Skavi Neolitiċi indikaw żvilupp wiesa 'f'dik l-era; L-ewwel evidenza tal-produzzjoni tal-ġobon Ewropew (5500 QK) ġiet skoperta fil-Kuyavia Pollakka, u … *(Polonja)* |
+| ippjanar | 817 | 666 | n. "planning". | Wara x-xoljiment tas-sistema komunista tiegħu, il-pajjiż għadda minn ippjanar ċentrali għal ekonomija tas-suq miftuħ. *(Albanija)* |
+| minbarra | 892 | 636 | prep. "besides, apart from". | L-Italja hija peniżola, fis-sens li hija mdawra mill-baħar min-naħat kollha minbarra waħda (tat-Tramuntana tagħha). *(Italja)* |
+| rigward | 998 | 633 | prep./n. "regarding". | dmax — Miktub minn Ray de Bono, dan il-blogg jittratta aħbarijiet u ġrajjiet kurrenti, u jħeġġeġ nies (kemm Maltin u barranin) b'opinjonijiet diversi sabiex … *(Blogg)* |
+| skambju | 654 | 599 | n. "exchange". | Għalkemm il-pajjiż huwa teknikament mingħajr kosta, fl-1999 il-Moldova akkwistat mill-Ukrajna (bi skambju li ċediet medda ta' triq ikkontestata fil-Lvant … *(Moldova)* |
+| rjali | 1508 | 598 | adj. "royal". | Ukoll, Otto ta lil Boleslaw regalia rjali u replika tal-Lanza Mqaddsa, li aktar tard intużaw fl-inkurunazzjoni tiegħu bħala l-ewwel Re tal-Polonja f'ċ. *(Polonja)* |
+| pied | 2134 | 588 | n. "foot" (the measure; plural piedi). | L-ogħla punt tal-Polonja hija l-Muntanja Rysy f'elevazzjoni ta' 2,501 metru (8,205 pied), li tinsab fit-Tatras. *(Polonja)* |
+| insedjament | 1192 | 585 | n. "settlement". | Sejba arkeoloġika sinifikanti mill-protostorja tal-Polonja hija insedjament imsaħħaħ f'Biskupin, attribwit għall-kultura Lusatian tal-Bronż tard (nofs … *(Polonja)* |
+| blat | 1979 | 582 | n. "rock". | Gżejjer żgħar, blat fil-baħar u skolli. *(Malta)* |
+| konservazzjoni | 1355 | 570 | n. "conservation". | Barra minn hekk, l-Albanija stabbilixxiet sħubija mal-Unjoni Internazzjonali għall-Konservazzjoni tan-Natura (IUCN), li tavvanza l-isforzi tagħha ta' … *(Albanija)* |
+| total | 886 | 556 | n. "total" (minn total ta' 253). | Konsegwentement, id-delegazzjoni ffurmat kumitat ta’ ħidma li l-membri tiegħu ġew eletti b’242 vot minn total ta’ 253. *(Ido)* |
+| bijografija | 582 | 520 | n. "biography". | minkejja li għall-ewwel il-Prim Ministru Robert Abela, il-kap tal-partit, laqa’ l-bijografija bil-ferħ, wara ċaħad li jkollu x’jaqsam magħha, għalkemm qatt … *(Dom Mintoff)* |
+| stabbilixxa | 798 | 516 | v. "to establish". | Mas-seklu dsatax ħafna kliem Taljan kien stabbilixxa ruħu sew. *(Malta)* |
+| reġjonali | 1023 | 499 | adj. "regional". | Malta għandha rappreżentant wieħed fil-Kumitat Ewropew tar-Reġjuni, l-assemblea tal-UE tar-rappreżentanti reġjonali u lokali. *(Malta)* |
+| sede | 957 | 494 | n. "seat, headquarters". | Iż-żewġ baned għandhom is-sede tagħhom fiż-żewġ teatri ewlenin tal-Gżira: it-Teatru Astra tas-Soċjetà Filarmonika La Stella, u t-Teatru Aurora tas-Socjetà … *(Rabat (Għawdex))* |
+| muniċipalità | 1043 | 480 | n. "municipality". | Mill-2022, il-voivodeships huma suddiviżi fi 380 kontea (powiats), li huma frammentati aktar f'2,477 muniċipalità (gminas). *(Polonja)* |
+| ajru | 1057 | 474 | n./adj. "air" (Forzi tal-Ajru). | Malta sofriet aktar minn 3,000 attakk mill-ajru, għall-ewwel mill-Qawwa Ajrunawtika Taljana u mbagħad mill-Fliegerkorps Ġermaniż li kien stazzjonat fi Sqallija. *(Malta)* |
+| abitant | 1215 | 459 | n. "inhabitant". | Il-Belt għandha popolazzjoni ta' 5,197 abitant (sal-2024). *(Valletta)* |
+| inizjalment | 573 | 452 | adv. "initially". | Mibda fil-bidu tas-seklu 10, il-Polani kienu jaslu biex jiddominaw tribujiet Lechitic oħra fir-reġjun, inizjalment jiffurmaw federazzjoni tribali u aktar … *(Polonja)* |
+| kostali | 928 | 451 | adj. "coastal". | It-theżżiża nħasset f'Tirana u ‘l bogħod sa Taranto, l-Italja, u Belgrad, is-Serbja, filwaqt li l-agħar żoni milquta kienu l-belt kostali ta' Durrës u … *(Albanija)* |
+| kontinentali | 848 | 421 | adj. "continental". | Il-klima tal-Polonja hija tranżizzjonali moderata, u tvarja minn oċeaniċi fil-majjistral għal kontinentali fix-Xlokk. *(Polonja)* |
+| restawr | 924 | 418 | n. "restoration". | Dan imbagħad wassal għal pressjoni akbar mill-Italja u laħaq il-qofol tagħha fir-restawr ta' Zog għall-awtorità. *(Albanija)* |
+| okkupazzjoni | 776 | 418 | n. "occupation". | Il-moviment tar-reżistenza fi żmien il-gwerra, u l-Armia Krajowa (Armata tad-Dar), ġġieldu kontra l-okkupazzjoni Ġermaniża. *(Polonja)* |
+| statali | 799 | 409 | adj. "state (owned)". | L-Innu jindaqq kuljum fuq il-mezzi tax-xandir, u anki waqt il-qadi uffiċjali tal-President ta' Malta, tal-Prim Ministru ta' Malta, u dawk tal-personaġġi … *(L-Innu Malti)* |
+| ġestjoni | 742 | 407 | n. "management". | L-UNESCO kemm-il darba tintervjeni biex twissi lill-awtoritajiet li jieħdu ħsieb il-ġestjoni ta’ Sit ta’ Wirt Dinji, meta tħoss li xi proġett jista’ … *(Valletta)* |
+| sussegwentement | 496 | 403 | adv. "subsequently". | L-Imperatur sussegwentement wiegħed li jirrispetta l-privileġġi u d-drittijiet politiċi kollha tar-Renju tal-Kroazja, u r-Reġina Maria Teresa tat … *(Kroazja)* |
+| intern | 604 | 384 | adj./n. "internal; interior" (inkwiet intern). | Inkwiet intern fil-Partit Laburista u jaqa' l-Gvern. *(Alfred Sant)* |
+| finalment | 480 | 380 | adv. "finally". | Il-belt issemmiet għall-ewwel darba fis-seklu 14 bl-ismijiet Warseuiensis (1321) u Varschewia (1342), imbagħad Warschouia (1482), aktar tard saret Warszowa … *(Varsavja)* |
+
+### The rest of the top 100s
+
+Known to Ġabra:
+
+- **form** (31): din (feminine of dan ("this"); Ġabra's lemma din "faith" is a different word); magħrufa (feminine of magħruf); kellha (of kellu ("she had"); Ġabra wrongly files it under kelel); fih (of fi + -h ("in him")); fiha (of fi + -ha ("in her")); oħrajn (plural of ieħor); imsejjaħ (participle of sejjaħ ("called")); attivitajiet (plural of attività (itself missing, rank 31)); magħhom (of ma' + -hom ("with them")); għalih (of għal + -h ("for him"); Ġabra gloss "aloof" is wrong); istudji (plural of studju (i-spelling)); isiru (of sar ("they become"); Ġabra gloss "happened" is a guess); nnifsu (reflexive "himself", of nifs); miktub (participle of kiteb); msejjaħ (participle of sejjaħ); stmat (participle of stma ("estimated"; verb missing too)); studji (plural of studju); maqsum (participle of qasam); għaddiet (of għadda ("she passed"); Ġabra gloss "??"); faċilitajiet (plural of faċilità (missing too)); mibni (participle of bena); innifsu (reflexive "himself", of nifs); ilhom (of ilu + -hom); martu (of mara ("his wife"); pending in the review sheet); imorru (of mar ("they go"); Ġabra gloss "Good" is junk); magħquda (feminine of magħqud ("united"; missing too)); jismu (of isem ("his name")); jibdew (of beda); jmiss (of mess ("next, touching"); one Ġabra gloss is "idk"); mezzi (plural of mezz (verified in Ġabra, missing from the dictionary)); ngħataw (of ngħata)
+- **variant** (2): iżvilupp (i-spelling of żvilupp (counted there)); istudju (i-spelling of studju)
+
+Unknown to Ġabra:
+
+- **form** (50): oħra (feminine of ieħor); kollha (of kollu); hu (short form of huwa ("he is")); erba' (of erbgħa (before a noun)); dik (feminine of dak); minnhom (of minn + -hom); fosthom (of fost + -hom); hi (short form of hija, of huwa); sitt (of sitta (before a noun)); jinkludu (of inkluda); rrikonoxxut (participle of irrikonoxxa (missing too), i dropped after a vowel); ikun (of kien (jkun after a consonant)); jinkludi (of inkluda); fihom (of fi + -hom); wħud (of wieħed (uħud "some", after a vowel)); imsejħa (participle of sejjaħ (feminine)); jiffurmaw (of ifforma / iffurma); ikunu (of kien); isir (of sar ("to become")); maħsub (participle of ħaseb); ddeżinjat (participle of iddeżinja (missing too)); ġej (participle of ġie); sentejn (dual of sena (a real dual)); ġejjin (participle of ġie (plural)); maqsuma (participle of qasam); mibnija (participle of bena); minnu (of minn + -u); abitanti (plural of abitant (missing, rank 59)); mhumiex (negative of huma); miegħu (of ma' + -u); missieru (of missier ("his father")); tantx (of tant with -x ("not much")); ilha (of ilu + -ha); msejħa (participle of sejjaħ (feminine)); jitqies (of tqies ("to be considered"; missing too)); ċittadini (plural of ċittadin (missing too)); iddeżinjati (participle of iddeżinja (plural)); viżitaturi (plural of viżitatur (missing too)); letterarji (plural of letterarju (missing too)); mifruxa (participle of firex); ngħatat (of ngħata); jibda (of beda); minnha (of minn + -ha); ġejja (participle of ġie (feminine)); immexxija (participle of mexxa (feminine)); nstabu (of nstab ("to be found"; missing too)); jospita (of ospita (missing too)); ijiem (plural of jum (jiem after a consonant)); mhuwiex (negative of huwa); tospita (of ospita)
+- **foreign** (5): de ("de" in foreign names (de Soldanis, de Valette)); al (Arabic al- in names); di (Italian "di" in names and titles); del (Italian/Spanish "del" in names); et (Latin "et" (et al.))
+- **junk** (1): km (abbreviation of kilometru)
+- **variant** (1): istatus (i-spelling of status (status itself was dropped as English))
+
+### Further down
+
+Spot checks (not judged one by one) around ranks 500, 2,000 and 6,000 of the unknown list: still roughly
+a third real headwords (konsulent, ipoteżi, preistorja, spedizzjoni, filosfu, reat, oligarkija), but more
+technical, with more inflected forms (jiddependi, tokkupa, ikkollegata) and English creeping in (networks,
+tornadoes, grilled). The known list still gives real words at rank 500 (birrerija, katekiżmu, terrur,
+metafora, falkun).
+
+## Known weaknesses, and what would raise the hit rate
+
+- **Forms are still over a third of the unknown list** after the form step (participles like maħsub,
+  immexxija, mhedda; i-spellings like ikun, ijiem; negatives like mhumiex). Participles (m-/im-) would be
+  the next rule to add.
+- **Ġabra lacks basic forms** (oħra, dik, kollha, ewwel), so "unknown to Ġabra" doesn't mean rare.
+- The proper-noun and English tests go by counts, so a few words slip through either way (la, de, era).
+- Wikipedia's Maltese is formal, full of Italian-based loanwords (-azzjoni, -ali, -ment), with many bot
+  articles on places. Spoken and everyday words are thin.
+
+## Decisions
+
+- 2026-11-28: pilot run on Maltese Wikipedia (the user approved the download). Code in
+  `scripts/discovery/`, judgements in `pilot-judgements.tsv`, large files outside the project. No
+  dictionary change made.
+- 2026-11-29: the user said to go ahead with the recommendation, adding words only where Claude is very
+  confident (he hadn't reviewed them himself). Done, on top of the Dizzjunarju chat's review-sheet round
+  of the same day:
+  - **160 words from verified Ġabra entries** (`"from": "gabra"` in `dizzjunarju-added.json`), with
+    Ġabra's meaning word for word; four have only a spelling fixed (favour, disillusioned, selfishness,
+    programme). Left out: English (panel, upstream, downstream, positive, beige), entries with no meaning
+    (modifikat, kompless, multilingwali), elisions of two words (band'oħra, xort'oħra, mezz'asta),
+    EU-only meanings (esklużjoni "debarment", ċessjoni "assignment", kummerċjalizzazzjoni "marketing"),
+    żina (two different words in one spelling), żejjed (Ġabra calls it a noun; iżżejjed went in) and
+    żemżem.
+  - **60 words with meanings written by the editor** (`"from": "editor"`): basic words Ġabra lacks or
+    has only pending (li, ewwel, tieni, tielet, billi, sew, blat, għand, ġo, spiss, imma, bla, però …)
+    and clear loanwords (arkitettura, sinifikanti, abitant, ċittadin …), with 8 plurals in
+    `dizzjunarju-forms.json`. Noun gender only where certain; otherwise plain "n.". Left out as unclear:
+    la, eks, ajru, intern. Rows still pending in the review sheet (istabbiliment, midja, wiesa') were
+    left to the review.
+  - **21 irregular forms** added as search forms (oħra, oħrajn, dik, din, hu, hi, sitt, erba', tlett,
+    ikun, kollha, ġej …).
+  - Tiers from the number of Wikipedia articles using the word: 300+ → 1, 80+ → 2, 20+ → 3, else 4.
+  - Second round, unknown to Ġabra, top 100 after these additions and the form step: 49 real new
+    headwords, 38 forms, 7 English or foreign, 4 junk, 2 spelling variants (judged without a file).
+  - The next 600 candidates (300 of each list) are in `data/discovery/candidates-2026-11-29.csv` for
+    the user to review. Nothing from it is added without his answers.

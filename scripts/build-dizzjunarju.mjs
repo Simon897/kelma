@@ -53,6 +53,7 @@ const EXCLUDE = {
   ŻVIZZERA: "proper noun",
   MEDITERRAN: "proper noun",
   "STIGMA|VERB": "listed as a verb meaning 'stigma'",
+  "WATA|VERB": "the editor says 'to be useful' is wrong (review sheet, ref 7149, 2026-11-29)",
 };
 /** Sheet rows whose meaning was corrected by hand, so they can't match Ġabra's text: WORD|POS -> why. */
 const CORRECTED = {
@@ -68,6 +69,17 @@ const HAND_FORMS = new URL("../data/source/dizzjunarju-forms.json", import.meta.
  * from "editor": not verified in Ġabra; the meaning and gender (m, f or pl) are written here.
  */
 const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.json", import.meta.url), "utf8"));
+/**
+ * The editor's answers from the review sheet of unverified words (dizzjunarju-review.xlsx), one record
+ * per answered row, by the sheet's Ref: { ref, word, answer, do, ... }. What each "do" means:
+ *   add      a new entry: entry { word, pos?, gender?, meaning, tier, archaic?, forms? [[kind, form]] }
+ *   form     the word is a form of the entry `of`: kind "search" (found by search, not printed) or a
+ *            printed kind (pl, f, comp)
+ *   meaning  changes the meaning of the entry `of` (pos optional): `add` appends senses it doesn't have,
+ *            `replace` replaces it
+ *   skip, held   nothing (held rows wait for an answer to `question`)
+ */
+const REVIEW = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-review.json", import.meta.url), "utf8"));
 const LABEL = { VERB: "v.", ADJ: "aġġ.", ADV: "avv.", NUM: "num.", PRON: "pron.", ADP: "prep.", CONJ: "konġ.", INTJ: "interj." };
 
 const up = (s) => s.trim().toLocaleUpperCase("mt");
@@ -202,6 +214,35 @@ ADDED.forEach((a, k) => {
   rows.push(r);
 });
 
+/* ---------- words added from the review sheet ---------- */
+const reviewForms = [];
+let fromReview = 0;
+for (const rec of REVIEW) {
+  const fail = (why) => {
+    console.error(`dizzjunarju-review.json: ref ${rec.ref} (${rec.word}): ${why}`);
+    process.exit(1);
+  };
+  if (rec.do === "form") {
+    if (!rec.of || !rec.form || !rec.kind) fail("a form needs of, kind and form");
+    reviewForms.push({ word: up(rec.of), kind: rec.kind, form: rec.form, note: `review sheet, ref ${rec.ref}` });
+    continue;
+  }
+  if (rec.do !== "add") continue;
+  const a = rec.entry;
+  const word = up(a.word);
+  if (!a.meaning?.trim()) fail("needs a meaning");
+  if (!(a.tier >= 1 && a.tier <= 5)) fail("needs a tier from 1 to 5");
+  if (a.pos === "NOUN" && a.gender && !GENDER_LABEL[a.gender]) fail("gender must be m, f or pl");
+  if (rows.some((r) => r.word === word && (r.pos ?? null) === (a.pos ?? null))) fail("already in the dictionary with this part of speech");
+  const lex = { lemma: a.word.trim(), forms: [], formNumbers: new Set(), formGenders: new Set() };
+  const r = { word, pos: a.pos ?? null, tier: a.tier, i: sheet.length + ADDED.length + rec.ref, lex, lemma: lex.lemma, gloss: a.meaning, root: "" };
+  r.label = a.pos === "NOUN" ? (GENDER_LABEL[a.gender] ?? "n.") : (LABEL[a.pos] ?? "");
+  if (a.archaic) r.archaic = true;
+  for (const [kind, form] of a.forms ?? []) reviewForms.push({ word, kind, form, note: `review sheet, ref ${rec.ref}` });
+  rows.push(r);
+  fromReview++;
+}
+
 /* ---------- the i in front of a doubled consonant ---------- */
 const startsDouble = (w) => {
   const c = [...w.toLocaleLowerCase("mt")];
@@ -235,6 +276,27 @@ for (const a of rows) {
 }
 rows = rows.filter((r) => !absorbed.has(r));
 
+/* ---------- meanings changed from the review sheet ---------- */
+let reviewMeanings = 0;
+for (const rec of REVIEW) {
+  if (rec.do !== "meaning") continue;
+  const fail = (why) => {
+    console.error(`dizzjunarju-review.json: ref ${rec.ref} (${rec.word}): ${why}`);
+    process.exit(1);
+  };
+  const hits = rows.filter((r) => r.lemma.toLocaleLowerCase("mt") === rec.of.toLocaleLowerCase("mt") && (!rec.pos || r.pos === rec.pos));
+  if (hits.length !== 1) fail(`${hits.length} entries are spelt ${rec.of}; give a pos`);
+  const r = hits[0];
+  if (rec.replace?.trim()) r.gloss = rec.replace.trim();
+  else if (rec.add?.trim()) {
+    const have = new Set(senseList(r.gloss).map((x) => x.toLowerCase()));
+    const extra = senseList(rec.add).filter((x) => !have.has(x.toLowerCase()) && have.add(x.toLowerCase()));
+    if (!extra.length) fail(`${rec.of} already has all of "${rec.add}"`);
+    r.gloss = [...senseList(r.gloss), ...extra].join("; ");
+  } else fail("a meaning change needs add or replace");
+  reviewMeanings++;
+}
+
 /* ---------- numbers for words spelt the same ---------- */
 const sameSpelling = new Map();
 for (const r of rows) sameSpelling.set(r.lemma.toLocaleLowerCase("mt"), [...(sameSpelling.get(r.lemma.toLocaleLowerCase("mt")) ?? []), r]);
@@ -257,10 +319,11 @@ for (const group of sameSpelling.values()) {
 //   sing  one of a collective (bebbux: bebbuxu)      coll  the collective of a single item
 //   f, m  feminine, masculine      pl, dual, comp  plural, dual, comparative
 const SHOWN = ["sing", "coll", "f", "m", "pl", "dual", "comp"];
-const byHand = existsSync(HAND_FORMS) ? JSON.parse(readFileSync(HAND_FORMS, "utf8")) : [];
+// kind "search" (forms from the review sheet): found by search, never printed.
+const byHand = [...(existsSync(HAND_FORMS) ? JSON.parse(readFileSync(HAND_FORMS, "utf8")) : []), ...reviewForms];
 for (const h of byHand) {
-  if (!SHOWN.includes(h.kind) || !rows.some((r) => r.word === h.word)) {
-    console.error(`${HAND_FORMS.pathname.split("/").pop()}: no entry ${h.word}, or unknown kind ${h.kind}`);
+  if (!(SHOWN.includes(h.kind) || h.kind === "search") || !rows.some((r) => r.word === h.word)) {
+    console.error(`${h.note?.startsWith("review") ? "dizzjunarju-review.json" : HAND_FORMS.pathname.split("/").pop()}: no entry ${h.word}, or unknown kind ${h.kind}`);
     process.exit(1);
   }
 }
@@ -295,7 +358,7 @@ for (const r of rows) {
   // a merged twin's forms, and the spelling without the i in front: searchable, not printed
   for (const x of r.absorbed ?? []) for (const f of x.lex.forms) if (f.form !== own) put(null, f.form);
   for (const b of [r.bare, ...(r.absorbed ?? []).map((x) => x.bare)]) if (b && b !== own) put(null, b);
-  for (const h of byHand) if (h.word === r.word && (!h.pos || h.pos === r.pos) && h.form.toLocaleLowerCase("mt") !== own) put(h.kind, h.form.toLocaleLowerCase("mt"), true);
+  for (const h of byHand) if (h.word === r.word && (!h.pos || h.pos === r.pos) && h.form.toLocaleLowerCase("mt") !== own) put(h.kind === "search" ? null : h.kind, h.form.toLocaleLowerCase("mt"), true);
   r.shown = SHOWN.filter((k) => shown.get(k).length).map((k) => [k, shown.get(k).join(", ")]);
   r.forms = [...all].join(" ");
   if (r.shown.length) withShown++;
@@ -318,6 +381,7 @@ writeFileSync(new URL("../data/dizzjunarju/forms.json", import.meta.url), "[\n" 
 const count = (label) => out.filter((e) => e[1] === label).length;
 console.log(`Forms: ${withShown} entries show theirs; ${searchable} forms are searchable (data/dizzjunarju/forms.json).`);
 console.log(`Wrote ${out.length} entries to data/dizzjunarju/words.json (from ${cleanCount} clean sheet rows, and ${ADDED.length} added by hand: ${fromGabra} from Ġabra, ${ADDED.length - fromGabra} written by the editor).`);
+console.log(`From the review sheet: ${fromReview} new entries, ${reviewForms.length} forms, ${reviewMeanings} meanings changed; ${REVIEW.filter((r) => r.do === "held").length} rows held for an answer.`);
 console.log(`Archaic words, labelled "ark.": ${rows.filter((r) => r.archaic).length}.`);
 console.log(`Spelt with the i in front: ${withI}; ${absorbed.size} of them merged into the entry already spelt that way.`);
 console.log(`Left out by hand: ${excluded.length}. Merged as duplicates: ${merged.size}.`);

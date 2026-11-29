@@ -65,7 +65,30 @@ Unverified ("pending") sheet words are reviewed by the user in a **native Google
   the folder syncs to Google Drive, and a regenerated file once cost him a day of answers. Read his
   answers from the Google Sheet in the built-in browser (he signs in there), through the sheet's
   `/gviz/tq?tqx=out:csv&sheet=Review` URL. Don't download into the synced folder unasked.
-- The step that applies his answers to the dictionary isn't written yet.
+- **His answered copy (2026-11-29)** is the uploaded `dizzjunarju-review.xlsx` opened in Google Sheets
+  (id `13ncIvEek2YDGhz5cBFq-UJe_6qbjw6Ys`, gid `278642030`), not the native sheet above, which holds an
+  older, partial set of answers. Read it with Claude in Chrome: open the sheet, then `fetch` its
+  `/gviz/tq?tqx=out:csv&gid=278642030` URL from the page (opening the CSV URL directly downloads a file).
+- **Applying his answers:** `data/source/dizzjunarju-review.json` has one record per answered row (by
+  Ref), saying what was done with it: `add` (a new entry), `form` (a search form, or a printed plural,
+  feminine or comparative, of another entry), `meaning` (adds to or replaces an entry's meaning),
+  `skip` (with the reason) or `held` (waiting for his answer to `question`). `build-dizzjunarju.mjs`
+  reads it. Each record is decided by hand from his answer: check spellings (gh for għ, h for ħ, g for
+  ġ), existing entries (with and without the i in front, with and without the apostrophe), and
+  inflected forms, before adding. The first round (2026-11-29): 281 entries, 80 forms, 58 meanings; he
+  answered the 24 held rows the same day. He had wata deleted ("to be useful" is wrong; EXCLUDE).
+- **How his answers are applied** (his decisions, 2026-11-29):
+  - Inflected forms (verb forms, words with a pronoun ending like martu or ħbieha, plurals) become
+    search forms of their main word, not entries. Only a form whose main word isn't in the dictionary
+    gets an entry of its own.
+  - "Add to existing word": Ġabra's meaning stays first and his follows, repeats removed. "Replace":
+    his meaning replaces Ġabra's. Either way the entry is marked as hand-edited.
+  - Place names and surnames stay out, even when he approved the row. Where the row also has a real
+    meaning (qlejgħa "small fortress"), only that part goes in.
+  - His corrected meanings mostly came from Google's AI overviews, so possibly from other dictionaries:
+    each one is rewritten in our own short words (and marked as written by hand), never pasted.
+  - Meanings are in British English (he left out "organizza" for its American spelling).
+  - A headword is one word (he left out "ski tal-baħar": "more than one word").
 - About three quarters of the pending rows come from Ġabra's public suggestion form (source
   `UserFeedback`): unchecked, and some meanings are junk ("?", "no idea", "I am sorry", or the joke
   "If I knew I would not need a dictionary" on sintesi). Rows from academic word lists (Spagnol 2011,
@@ -80,3 +103,12 @@ Unverified ("pending") sheet words are reviewed by the user in a **native Google
   Wikipedia (CC BY-SA), filters out known forms, English, proper nouns and typos, and reports how many of
   the top candidates are real new headwords. If it's worth it: add the EU texts, drafted meanings with
   example sentences, and candidates sent to the review sheet. Nothing is ever published without review.
+- **Pilot done** (2026-11-28): see [word-discovery.md](word-discovery.md) for the scripts, the results
+  and how to rerun. Top-100 hit rate: 67 real new headwords among words Ġabra knows, 43 among words it
+  doesn't. Main finding: many of the commonest Maltese words are missing (li, ma, biex, spiss, ġurnata,
+  diġà, ewwel), most of them not in the word sheet at all.
+- **First additions from word discovery** (2026-11-29, the user's go-ahead "if you're very confident"):
+  160 verified Ġabra entries and 60 words with meanings written by the editor, all in
+  `dizzjunarju-added.json` with a note saying where they came from, plus 21 irregular forms (oħra, dik,
+  hu, sitt, erba' …) as search forms. Tiers for these come from how many Wikipedia articles use the word.
+  The next candidates wait for his review (`data/discovery/`). Details in word-discovery.md.

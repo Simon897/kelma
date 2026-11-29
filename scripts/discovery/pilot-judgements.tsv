@@ -1,0 +1,201 @@
+group	word	class	reason
+known	biex	new	conj. "in order to"; verified in Ġabra, not in the word sheet
+known	ma	new	negative particle "not"; verified in Ġabra
+known	din	form	feminine of dan ("this"); Ġabra's lemma din "faith" is a different word
+known	nazzjonali	new	adj. "national"; verified (often capitalised in names)
+known	magħruf	new	adj. "known, famous"; Ġabra pending (Falzon2013)
+known	mhux	new	negative particle "not"
+known	magħrufa	form	feminine of magħruf
+known	inqas	new	adv. "less"
+known	kellha	form	of kellu ("she had"); Ġabra wrongly files it under kelel
+known	fih	form	of fi + -h ("in him")
+known	kważi	new	adv. "almost"; verified
+known	peress	new	conj. "since" (peress li)
+known	fiha	form	of fi + -ha ("in her")
+known	sabiex	new	conj. "in order to"
+known	iżjed	new	adv. "more"; verified
+known	oħrajn	form	plural of ieħor
+known	iżvilupp	variant	i-spelling of żvilupp (counted there)
+known	spiss	new	adv. "often"
+known	ġurnata	new	n. "day"; verified, not in the word sheet
+known	importanza	new	n. "importance"; verified
+known	oriġinali	new	adj. "original"; verified
+known	anke	new	adv. "even"; already pending in the review sheet
+known	imma	new	conj. "but"
+known	jiġifieri	new	adv. "that is to say"; verified
+known	soċjali	new	adj. "social"; verified
+known	bla	new	prep. "without"
+known	diġà	new	adv. "already"; verified
+known	ġeografija	new	n. "geography"; verified
+known	imsejjaħ	form	participle of sejjaħ ("called")
+known	xulxin	new	pron. "each other"; verified
+known	assoċjazzjoni	new	n. "association"; verified (often capitalised in names)
+known	speċjali	new	adj. "special"; verified
+known	żieda	new	n. "increase"; verified
+known	attivitajiet	form	plural of attività (itself missing, rank 31)
+known	annwali	new	adj. "yearly"; verified
+known	attività	new	n. "activity"; verified
+known	magħhom	form	of ma' + -hom ("with them")
+known	għalih	form	of għal + -h ("for him"); Ġabra gloss "aloof" is wrong
+known	kwalunkwe	new	det. "any"
+known	imgħoddi	new	n./adj. "the past"
+known	difiża	new	n. "defence"; verified
+known	istudji	form	plural of studju (i-spelling)
+known	mużikali	new	adj. "musical"; verified
+known	reliġjon	new	n. "religion"; verified
+known	isiru	form	of sar ("they become"); Ġabra gloss "happened" is a guess
+known	ġieħ	new	n. "honour, reputation"; verified
+known	studju	new	n. "study"; Ġabra has no gloss
+known	sempliċi	new	adj. "simple"; verified
+known	regolari	new	adj. "regular"; verified
+known	kwalità	new	n. "quality"; verified
+known	istudju	variant	i-spelling of studju
+known	verżjoni	new	n. "version"; verified
+known	eżistenti	new	adj. "existing"; Ġabra gloss "exsistance" is wrong
+known	nnifsu	form	reflexive "himself", of nifs
+known	żvilupp	new	n. "development"; verified
+known	studja	new	v. "to study"
+known	miktub	form	participle of kiteb
+known	etimoloġija	new	n. "etymology"
+known	peniżola	new	n. "peninsula"
+known	serje	new	n. "series"; verified
+known	mingħand	new	prep. "from (someone)"; one Ġabra gloss is "?"
+known	msejjaħ	form	participle of sejjaħ
+known	istabbiliment	new	n. "establishment"; Ġabra has no gloss
+known	stmat	form	participle of stma ("estimated"; verb missing too)
+known	wiesa'	new	adj. "wide"
+known	kapaċi	new	adj. "able"; verified
+known	studji	form	plural of studju
+known	legali	new	adj. "legal"; verified
+known	agrikoltura	new	n. "agriculture"
+known	kapulavur	new	n. "masterpiece" (Ġabra says ADJ)
+known	maqsum	form	participle of qasam
+known	però	new	conj. "but, however"
+known	negozju	new	n. "business"; verified
+known	għaddiet	form	of għadda ("she passed"); Ġabra gloss "??"
+known	globali	new	adj. "global"; verified
+known	faċilitajiet	form	plural of faċilità (missing too)
+known	fawna	new	n. "fauna"
+known	mibni	form	participle of bena
+known	innifsu	form	reflexive "himself", of nifs
+known	ilhom	form	of ilu + -hom
+known	martu	form	of mara ("his wife"); pending in the review sheet
+known	malli	new	conj. "as soon as"
+known	leġġenda	new	n. "legend"
+known	inizjali	new	adj. "initial"
+known	għajr	new	prep. "except"
+known	sussegwenti	new	adj. "subsequent" (Ġabra says ADV)
+known	imorru	form	of mar ("they go"); Ġabra gloss "Good" is junk
+known	magħquda	form	feminine of magħqud ("united"; missing too)
+known	jismu	form	of isem ("his name")
+known	jibdew	form	of beda
+known	kemxejn	new	adv. "somewhat"
+known	kaċċa	new	n. "hunting"; verified
+known	apposta	new	adv. "on purpose"
+known	jmiss	form	of mess ("next, touching"); one Ġabra gloss is "idk"
+known	reċentement	new	adv. "recently"
+known	faċilment	new	adv. "easily"; verified
+known	midja	new	n. "media"; Ġabra has no gloss
+known	mezzi	form	plural of mezz (verified in Ġabra, missing from the dictionary)
+known	ngħataw	form	of ngħata
+known	kodiċi	new	n. "code"
+unknown	li	new	conj./pron. "that, who, which"; Ġabra lacks it
+unknown	ewwel	new	"first" (ordinal)
+unknown	oħra	form	feminine of ieħor
+unknown	kollha	form	of kollu
+unknown	hu	form	short form of huwa ("he is")
+unknown	de	foreign	"de" in foreign names (de Soldanis, de Valette)
+unknown	erba'	form	of erbgħa (before a noun)
+unknown	dik	form	feminine of dak
+unknown	minnhom	form	of minn + -hom
+unknown	fosthom	form	of fost + -hom
+unknown	abbażi	new	prep. "on the basis of" (abbażi ta')
+unknown	sinifikanti	new	adj. "significant"
+unknown	billi	new	conj. "by (doing), since"
+unknown	hi	form	short form of hija, of huwa
+unknown	tielet	new	"third" (ordinal)
+unknown	sitt	form	of sitta (before a noun)
+unknown	jinkludu	form	of inkluda
+unknown	rrikonoxxut	form	participle of irrikonoxxa (missing too), i dropped after a vowel
+unknown	ikun	form	of kien (jkun after a consonant)
+unknown	jinkludi	form	of inkluda
+unknown	la	new	conj. "neither, not even" (la … u lanqas); also "la" in Italian/French names
+unknown	arkitettura	new	n. "architecture"
+unknown	notevoli	new	adj. "notable"
+unknown	eks	new	"former" (eks-President); a prefix-like loan
+unknown	fihom	form	of fi + -hom
+unknown	sew	new	adv. "well, properly; both … and"
+unknown	eċċezzjonali	new	adj. "exceptional"
+unknown	wħud	form	of wieħed (uħud "some", after a vowel)
+unknown	imsejħa	form	participle of sejjaħ (feminine)
+unknown	km	junk	abbreviation of kilometru
+unknown	erja	new	n. "area"
+unknown	monumentali	new	adj. "monumental"
+unknown	pereżempju	new	adv. "for example" (written as one word)
+unknown	era	new	n. "era"
+unknown	jiffurmaw	form	of ifforma / iffurma
+unknown	ippjanar	new	n. "planning"
+unknown	ikunu	form	of kien
+unknown	isir	form	of sar ("to become")
+unknown	maħsub	form	participle of ħaseb
+unknown	minbarra	new	prep. "besides, apart from"
+unknown	ddeżinjat	form	participle of iddeżinja (missing too)
+unknown	rigward	new	prep./n. "regarding"
+unknown	ġej	form	participle of ġie
+unknown	al	foreign	Arabic al- in names
+unknown	skambju	new	n. "exchange"
+unknown	rjali	new	adj. "royal"
+unknown	pied	new	n. "foot" (the measure; plural piedi)
+unknown	insedjament	new	n. "settlement"
+unknown	blat	new	n. "rock"
+unknown	konservazzjoni	new	n. "conservation"
+unknown	sentejn	form	dual of sena (a real dual)
+unknown	total	new	n. "total" (minn total ta' 253)
+unknown	ġejjin	form	participle of ġie (plural)
+unknown	maqsuma	form	participle of qasam
+unknown	mibnija	form	participle of bena
+unknown	minnu	form	of minn + -u
+unknown	abitanti	form	plural of abitant (missing, rank 59)
+unknown	mhumiex	form	negative of huma
+unknown	bijografija	new	n. "biography"
+unknown	stabbilixxa	new	v. "to establish"
+unknown	miegħu	form	of ma' + -u
+unknown	missieru	form	of missier ("his father")
+unknown	tantx	form	of tant with -x ("not much")
+unknown	reġjonali	new	adj. "regional"
+unknown	ilha	form	of ilu + -ha
+unknown	sede	new	n. "seat, headquarters"
+unknown	di	foreign	Italian "di" in names and titles
+unknown	muniċipalità	new	n. "municipality"
+unknown	ajru	new	n./adj. "air" (Forzi tal-Ajru)
+unknown	msejħa	form	participle of sejjaħ (feminine)
+unknown	del	foreign	Italian/Spanish "del" in names
+unknown	jitqies	form	of tqies ("to be considered"; missing too)
+unknown	abitant	new	n. "inhabitant"
+unknown	ċittadini	form	plural of ċittadin (missing too)
+unknown	inizjalment	new	adv. "initially"
+unknown	iddeżinjati	form	participle of iddeżinja (plural)
+unknown	kostali	new	adj. "coastal"
+unknown	viżitaturi	form	plural of viżitatur (missing too)
+unknown	istatus	variant	i-spelling of status (status itself was dropped as English)
+unknown	letterarji	form	plural of letterarju (missing too)
+unknown	kontinentali	new	adj. "continental"
+unknown	mifruxa	form	participle of firex
+unknown	restawr	new	n. "restoration"
+unknown	okkupazzjoni	new	n. "occupation"
+unknown	ngħatat	form	of ngħata
+unknown	jibda	form	of beda
+unknown	minnha	form	of minn + -ha
+unknown	statali	new	adj. "state (owned)"
+unknown	ġestjoni	new	n. "management"
+unknown	sussegwentement	new	adv. "subsequently"
+unknown	ġejja	form	participle of ġie (feminine)
+unknown	immexxija	form	participle of mexxa (feminine)
+unknown	intern	new	adj./n. "internal; interior" (inkwiet intern)
+unknown	et	foreign	Latin "et" (et al.)
+unknown	nstabu	form	of nstab ("to be found"; missing too)
+unknown	jospita	form	of ospita (missing too)
+unknown	finalment	new	adv. "finally"
+unknown	ijiem	form	plural of jum (jiem after a consonant)
+unknown	mhuwiex	form	negative of huwa
+unknown	tospita	form	of ospita
