@@ -8,6 +8,7 @@
 //   splits the remaining words most evenly. A relative measure, not what a person would need.
 // - traps: valid guesses one tile away from the word in place (the _ARRA problem).
 import { readFileSync, writeFileSync } from "node:fs";
+import { dictionaryAnswers } from "./build-kelma.mjs";
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../data/${p}`, import.meta.url), "utf8"));
 
@@ -79,7 +80,8 @@ if (process.argv[1]?.endsWith("kelma-difficulty.mjs")) {
   };
   const traps = (answer) => guesses.filter((w) => w.reduce((d, l, i) => d + (l !== answer[i]), 0) === 1).length;
 
-  const out = [...read("source/answer-candidates.json"), ...read("source/kelma-approved.json")]
+  // Every word build-kelma.mjs could pick: the dictionary's noun and adjective entries, and hand approvals.
+  const out = [...dictionaryAnswers(read("dizzjunarju/words.json")), ...read("source/kelma-approved.json")]
     .filter((c, i, all) => tiles(c.word).length === 5 && all.findIndex((x) => x.word === c.word) === i)
     .map((c) => {
       const t = tiles(c.word);

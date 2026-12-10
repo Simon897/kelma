@@ -1,21 +1,21 @@
 import { isBonus, rootKey, type GherqPuzzle, type Lexicon } from "./game.ts";
 
 /** Core words (the ones the stars count) per puzzle; bonus words come on top. */
-export const MIN_WORDS = 6;
-export const MAX_WORDS = 20;
-export const MIN_ONE_POINT = 3;
-export const ROOT_COOLDOWN = 365;
+// Loosened 2026-12-08 (the user: "Yes, do that"): only 57 roots passed 6–20 words, 3 one-point words and
+// plain roots, so Għerq ran out after 57 days. Now 5–25, 2, J/W roots allowed, and a root may return
+// after 120 days.
+export const MIN_WORDS = 5;
+export const MAX_WORDS = 25;
+export const MIN_ONE_POINT = 2;
+/** Days before a root may come back. */
+export const ROOT_COOLDOWN = 120;
 
-/** Radicals that turn into vowels or vanish in many forms (ĦIEN from Ħ-J-N, MEXA from M-X-J). */
-const WEAK = new Set(["J", "W", "'"]);
 /**
- * Only plain three-letter roots make puzzles: exactly three radicals, and no weak one (J, W, ')
- * in the middle or at the end, where it hides inside the words and makes the family hard to see.
- * A W or J at the start stays visible (WAQAF, WILED), so it's allowed.
+ * Three-letter roots make puzzles. A J or W anywhere is allowed (since 2026-12-08: ĦIEN from Ħ-J-N,
+ * MEXA from M-X-J), but not the glottal stop ', which leaves no letter to see in the words.
  */
 export function isSimpleRoot(root: string[]): boolean {
-  const r = root.map((x) => x.toLocaleUpperCase("mt"));
-  return r.length === 3 && r[0] !== "'" && !WEAK.has(r[1]) && !WEAK.has(r[2]);
+  return root.length === 3 && !root.includes("'");
 }
 
 /** Build-time checks for data/gherq/puzzles.json. Returns a list of problems (empty = OK). */
@@ -32,7 +32,7 @@ export function validateGherq(puzzles: GherqPuzzle[], lexicon: Lexicon): string[
   for (const p of [...puzzles].sort((a, b) => a.day - b.day)) {
     const at = `gherq day ${p.day} (${p.root?.join("-")})`;
     const key = rootKey(p.root ?? []);
-    if (!isSimpleRoot(p.root ?? [])) errors.push(`${at}: only plain three-letter roots (no J, W or ' in the middle or at the end)`);
+    if (!isSimpleRoot(p.root ?? [])) errors.push(`${at}: only three-letter roots without '`);
     const prev = lastSeen.get(key);
     if (prev !== undefined && p.day - prev < ROOT_COOLDOWN) errors.push(`${at}: root repeats within ${ROOT_COOLDOWN} days (day ${prev})`);
     lastSeen.set(key, p.day);

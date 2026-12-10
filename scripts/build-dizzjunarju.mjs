@@ -49,7 +49,6 @@ const EXCLUDE = {
   BEIGE: "English word",
   DRINK: "English word",
   PANEL: "English word (from a trade glossary, 'GATT Panel'); the Maltese pannell is added by hand",
-  APRIL: "proper noun",
   ŻVIZZERA: "proper noun",
   MEDITERRAN: "proper noun",
   "STIGMA|VERB": "listed as a verb meaning 'stigma'",
@@ -64,7 +63,8 @@ const NO_LABEL = new Set(["DAWWARA|INTJ", "QAQ|INTJ", "ŻELLIEQ|INTJ"]);
 /** Forms Ġabra doesn't have, added by hand: [{ word, pos?, kind, form, note }]. */
 const HAND_FORMS = new URL("../data/source/dizzjunarju-forms.json", import.meta.url);
 /**
- * Words missing from the sheet, added by hand: [{ word, pos, tier, from, meaning?, gender?, root?, note }].
+ * Words missing from the sheet, added by hand: [{ word, pos, tier, from, meaning?, gender?, root?, archaic?, note }].
+ * archaic: true labels the entry ark. and gives it tier 5, as for the sheet's archaic rows.
  * from "gabra": a verified Ġabra entry the sheet doesn't have; meaning, gender and forms come from Ġabra.
  * from "editor": not verified in Ġabra; the meaning and gender (m, f or pl) are written here.
  */
@@ -74,7 +74,8 @@ const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.
  * per answered row, by the sheet's Ref: { ref, word, answer, do, ... }. What each "do" means:
  *   add      a new entry: entry { word, pos?, gender?, meaning, tier, archaic?, forms? [[kind, form]] }
  *   form     the word is a form of the entry `of`: kind "search" (found by search, not printed) or a
- *            printed kind (pl, f, comp)
+ *            printed kind (pl, f, comp); pos? (when `of` has several entries), also? [more forms],
+ *            add? (senses to append to `of`, as for meaning)
  *   meaning  changes the meaning of the entry `of` (pos optional): `add` appends senses it doesn't have,
  *            `replace` replaces it
  *   skip, held   nothing (held rows wait for an answer to `question`)
@@ -112,6 +113,8 @@ for (const d of bsonDocs(join(dir, "lexemes.bson"))) {
     pos: d.pos ?? null,
     gender: d.gender ?? null,
     pending: !!d.pending,
+    archaic: !!d.archaic,
+    hypothetical: !!d.hypothetical,
     glosses: (d.glosses ?? []).map((g) => (g.gloss ?? "").trim()).filter(Boolean),
     root: d.root?.radicals ?? null,
     formGenders: new Set(),
@@ -132,7 +135,8 @@ for (const w of bsonDocs(join(dir, "wordforms.bson"))) {
   }
   // Other forms of the word: plurals, feminines, and a verb's plain conjugation (no "him", "to her"
   // or negative endings, which would be hundreds of forms per verb). Unverified forms are left out.
-  if (w.pending || w.possessor || w.dir_obj || w.ind_obj || w.polarity === "neg" || !/^[a-zċġħżàèìòù'-]+$/.test(form)) continue;
+  // a one-letter form is a slip in Ġabra (speċjalista lists "a", which made a search for "a" open it)
+  if (w.pending || w.possessor || w.dir_obj || w.ind_obj || w.polarity === "neg" || !/^[a-zċġħżàèìòù'-]{2,}$/.test(form)) continue;
   // Ġabra's duals are left out altogether, from the entry and from the search: most are built by
   // rule and not real words (badtejn, wardtajn, żebbuġtejn), with nothing to tell them from the
   // real ones (jumejn, sagħtejn). Real duals go in dizzjunarju-forms.json by hand, kind "dual".
@@ -199,7 +203,9 @@ ADDED.forEach((a, k) => {
   if (rows.some((r) => r.word === word && r.pos === a.pos)) fail("already in the dictionary from the sheet; remove it here");
   const r = { word, pos: a.pos, tier: a.tier, i: sheet.length + k };
   if (a.from === "gabra") {
-    const lex = (byWord.get(word) ?? []).find((l) => l.pos === a.pos && !l.pending && l.glosses.length);
+    // never a hypothetical entry (a form Ġabra built by rule, not one in real use); an archaic addition
+    // takes the entry marked archaic (ħawwaħ has a hypothetical archaic verb and a real one)
+    const lex = (byWord.get(word) ?? []).find((l) => l.pos === a.pos && !l.pending && !l.hypothetical && l.glosses.length && (!a.archaic || l.archaic));
     if (!lex) fail("no verified Ġabra entry with this part of speech");
     Object.assign(r, { lex, lemma: lex.lemma, gloss: a.meaning ?? lex.glosses.join("; "), root: tidy(lex.root).toLowerCase() });
     r.label = a.pos === "NOUN" ? nounLabel(lex) : (LABEL[a.pos] ?? "");
@@ -211,6 +217,11 @@ ADDED.forEach((a, k) => {
     Object.assign(r, { lex, lemma: lex.lemma, gloss: a.meaning, root: a.root ?? "" });
     r.label = a.pos === "NOUN" ? (GENDER_LABEL[a.gender] ?? "n.") : (LABEL[a.pos] ?? "");
   } else fail('"from" must be "gabra" or "editor"');
+  // "archaic": true labels it ark. and, like the sheet's archaic rows, puts it at tier 5
+  if (a.archaic) {
+    r.archaic = true;
+    r.tier = 5;
+  }
   rows.push(r);
 });
 
@@ -224,7 +235,7 @@ for (const rec of REVIEW) {
   };
   if (rec.do === "form") {
     if (!rec.of || !rec.form || !rec.kind) fail("a form needs of, kind and form");
-    reviewForms.push({ word: up(rec.of), kind: rec.kind, form: rec.form, note: `review sheet, ref ${rec.ref}` });
+    for (const form of [rec.form, ...(rec.also ?? [])]) reviewForms.push({ word: up(rec.of), ...(rec.pos ? { pos: rec.pos } : {}), kind: rec.kind, form, note: `review sheet, ref ${rec.ref}` });
     continue;
   }
   if (rec.do !== "add") continue;
@@ -279,7 +290,8 @@ rows = rows.filter((r) => !absorbed.has(r));
 /* ---------- meanings changed from the review sheet ---------- */
 let reviewMeanings = 0;
 for (const rec of REVIEW) {
-  if (rec.do !== "meaning") continue;
+  // a form can also bring senses its entry doesn't have (a second spelling, merged: ġieb into ġab)
+  if (rec.do !== "meaning" && !(rec.do === "form" && rec.add)) continue;
   const fail = (why) => {
     console.error(`dizzjunarju-review.json: ref ${rec.ref} (${rec.word}): ${why}`);
     process.exit(1);
@@ -295,6 +307,16 @@ for (const rec of REVIEW) {
     r.gloss = [...senseList(r.gloss), ...extra].join("; ");
   } else fail("a meaning change needs add or replace");
   reviewMeanings++;
+}
+
+/* ---------- English capitals ---------- */
+// Month names start with a capital in English, and a small letter in Maltese; the sheet has some
+// English ones in small letters, and Ġabra spells April with a capital (2026-12-09).
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+for (const r of rows) {
+  if (r.pos !== "NOUN" || !MONTHS.includes(r.gloss.trim().toLowerCase())) continue;
+  r.gloss = r.gloss.trim()[0].toUpperCase() + r.gloss.trim().slice(1).toLowerCase();
+  r.lemma = r.lemma.toLocaleLowerCase("mt");
 }
 
 /* ---------- numbers for words spelt the same ---------- */

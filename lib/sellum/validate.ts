@@ -10,7 +10,11 @@ export interface SellumPuzzle {
   example: string[];
 }
 
-export const MIN_ROUTES = 2;
+/**
+ * Every puzzle must be solvable. New puzzles get at least 2 routes (NEW_MIN_ROUTES in the build); 9 days
+ * already played (27–69) dropped to 1 when the guesses became dictionary-only (2026-12-08) and keep it.
+ */
+export const MIN_ROUTES = 1;
 
 /** Build-time checks for data/sellum/puzzles.json. Returns a list of problems (empty = OK). */
 export function validateSellum(puzzles: SellumPuzzle[], validGuesses: string[], graph?: WordGraph): string[] {

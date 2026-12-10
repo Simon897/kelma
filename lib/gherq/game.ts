@@ -36,7 +36,7 @@ export const rootLabel = (root: string[]) => root.join("-");
 
 /**
  * Points by word familiarity: tiers 1–2 → 1, tier 3 → 2. Uncommon and rare words (tiers 4–5, or
- * no data) are bonus words worth 3: they count if found, but no star ever needs them.
+ * no data) are bonus words worth 3: their points count towards the stars, but no star needs them.
  */
 export function pointsForTier(tier: number | null | undefined): 1 | 2 | 3 {
   if (tier === 1 || tier === 2) return 1;
@@ -46,7 +46,7 @@ export function pointsForTier(tier: number | null | undefined): 1 | 2 | 3 {
 
 /** A bonus word: a rare word of the root (3 points, a golden pod), never needed for the stars. */
 export const isBonus = (w: GherqWord) => w.points === 3;
-/** The words the stars are counted on: everything but the bonus words. */
+/** The clue words: everything but the bonus words. Their points set the star thresholds. */
 export const coreWords = (p: GherqPuzzle) => p.words.filter((w) => !isBonus(w));
 export const bonusWords = (p: GherqPuzzle) => p.words.filter(isBonus);
 
@@ -89,15 +89,20 @@ export function classifyEntry(
   return { kind: rootsOf(lexicon[entry]).includes(rootKey(puzzle.root)) ? "excluded" : "wrong-root" };
 }
 
-/** Points for the stars: core words only. */
+/** Points the star thresholds are set on: core words only. */
 export const totalPoints = (p: GherqPuzzle) => coreWords(p).reduce((s, w) => s + w.points, 0);
 export function earnedPoints(p: GherqPuzzle, found: ReadonlySet<string>): number {
   return coreWords(p).reduce((s, w) => s + (found.has(w.word) ? w.points : 0), 0);
 }
-/** Extra points from bonus words found (shown on top, never counted for stars). */
+/** Extra points from bonus words found (shown on top of the core points). */
 export function bonusPoints(p: GherqPuzzle, found: ReadonlySet<string>): number {
   return bonusWords(p).reduce((s, w) => s + (found.has(w.word) ? w.points : 0), 0);
 }
+/**
+ * Points towards the stars: core and bonus words together, against the core total (since
+ * 2026-12-08, the user's choice). A bonus word brings five stars closer; none is ever needed.
+ */
+export const starPoints = (p: GherqPuzzle, found: ReadonlySet<string>) => earnedPoints(p, found) + bonusPoints(p, found);
 /** Core words found (what the share line and progress count). */
 export const coreFound = (p: GherqPuzzle, found: ReadonlySet<string>) => coreWords(p).filter((w) => found.has(w.word)).length;
 

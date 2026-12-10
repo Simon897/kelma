@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { validateData, type AnswerEntry } from "../lib/validate-data";
+import { validateData, type AnswerEntry, validateInDictionary } from "../lib/validate-data";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../data/kelma/${f}`, import.meta.url), "utf8"));
 const guesses = ["SKOLA", "KAMRA", "ĦSIEB", "BAĦAR"];
@@ -8,7 +8,7 @@ const e = (day: number, word: string): AnswerEntry => ({ day, word, gloss: "x" }
 
 describe("validateData", () => {
   it("passes the shipped data", () => {
-    expect(validateData({ normali: read("normali.json"), tqila: read("tqila.json") }, read("valid-guesses.json"))).toEqual([]);
+    expect(validateData({ answers: read("answers.json") }, read("valid-guesses.json"))).toEqual([]);
   });
 
   it("passes a good list", () => {
@@ -37,5 +37,12 @@ describe("validateData", () => {
 
   it("fails on a plain C, which Maltese doesn't have", () => {
     expect(validateData({ a: [e(0, "CAMRA")] }, ["CAMRA"]).join()).toMatch(/outside the uppercase Maltese alphabet/);
+  });
+});
+
+describe("every game word is in the dictionary", () => {
+  it("passes headwords in any case and names the missing ones", () => {
+    expect(validateInDictionary({ gherq: ["ĦARAQ", "ħruq"] }, ["ħaraq", "ħruq"])).toEqual([]);
+    expect(validateInDictionary({ gherq: ["ĦARAQ", "TAĦRIQ"] }, ["ħaraq"])).toEqual(["gherq: 1 words not in the Dizzjunarju: TAĦRIQ"]);
   });
 });

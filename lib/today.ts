@@ -13,8 +13,8 @@ export type Progress = "none" | "partial" | "done";
 export const NEW_DAY_EVENT = "kelma:new-day";
 
 /**
- * Today's progress in each game (browser only: reads localStorage). Kelma counts as done when both
- * modes are; Għerq is "partial" once a word is found and "done" with every core word or a reveal.
+ * Today's progress in each game (browser only: reads localStorage). Kelma is done once today's game
+ * is finished; Għerq is "partial" once a word is found and "done" with every core word or a reveal.
  * Fil is weekly: this week's puzzle, "partial" once a word is found and "done" when solved.
  */
 export function gamesToday(): Record<GameKey, Progress> {
@@ -23,7 +23,7 @@ export function gamesToday(): Record<GameKey, Progress> {
   const gPuzzle = getGherqPuzzle(gDay);
   return {
     gherq: gherqProgressToday(gDay, gPuzzle ? coreWords(gPuzzle).map((w) => w.word) : null),
-    kelma: isDoneToday("normali", kDay) && isDoneToday("tqila", kDay) ? "done" : "none",
+    kelma: isDoneToday(kDay) ? "done" : "none",
     sellum: isSellumDoneToday(sellumDayIndex()) ? "done" : "none",
     fil: filProgressThisWeek(),
   };

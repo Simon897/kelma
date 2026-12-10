@@ -1,0 +1,2011 @@
+[
+  {
+    "day": 0,
+    "word": "SMIGĦ",
+    "gloss": "hearing; audition",
+    "root": "s-m-għ"
+  },
+  {
+    "day": 1,
+    "word": "TAXXA",
+    "gloss": "tax; excise"
+  },
+  {
+    "day": 2,
+    "word": "ĦARIR",
+    "gloss": "silk",
+    "root": "ħ-r-r"
+  },
+  {
+    "day": 3,
+    "word": "RAĠUN",
+    "gloss": "being right (għandek raġun, you are right); reason"
+  },
+  {
+    "day": 4,
+    "word": "AJKLA",
+    "gloss": "eagle"
+  },
+  {
+    "day": 5,
+    "word": "NEFQA",
+    "gloss": "expense",
+    "root": "n-f-q"
+  },
+  {
+    "day": 6,
+    "word": "BEJTA",
+    "gloss": "a nest; a den",
+    "root": "b-j-t"
+  },
+  {
+    "day": 7,
+    "word": "MOTTO",
+    "gloss": "slogan; motto"
+  },
+  {
+    "day": 8,
+    "word": "XLOKK",
+    "gloss": "southeast; sirocco"
+  },
+  {
+    "day": 9,
+    "word": "ATTUR",
+    "gloss": "actor; player"
+  },
+  {
+    "day": 10,
+    "word": "POSTA",
+    "gloss": "mail; post office"
+  },
+  {
+    "day": 11,
+    "word": "MARID",
+    "gloss": "sick; ill",
+    "root": "m-r-d"
+  },
+  {
+    "day": 12,
+    "word": "ĠOBON",
+    "gloss": "cheese"
+  },
+  {
+    "day": 13,
+    "word": "BARKA",
+    "gloss": "a blessing",
+    "root": "b-r-k"
+  },
+  {
+    "day": 14,
+    "word": "STESS",
+    "gloss": "same; self"
+  },
+  {
+    "day": 15,
+    "word": "BLATA",
+    "gloss": "rock; boulder",
+    "root": "b-l-t"
+  },
+  {
+    "day": 16,
+    "word": "SKART",
+    "gloss": "rubbish; trash"
+  },
+  {
+    "day": 17,
+    "word": "ŻJARA",
+    "gloss": "visit",
+    "root": "ż-w-r"
+  },
+  {
+    "day": 18,
+    "word": "SERJU",
+    "gloss": "serious"
+  },
+  {
+    "day": 19,
+    "word": "MASSA",
+    "gloss": "mass"
+  },
+  {
+    "day": 20,
+    "word": "QROLL",
+    "gloss": "coral"
+  },
+  {
+    "day": 21,
+    "word": "VAPUR",
+    "gloss": "ship; vessel"
+  },
+  {
+    "day": 22,
+    "word": "ĠISEM",
+    "gloss": "body",
+    "root": "ġ-s-m"
+  },
+  {
+    "day": 23,
+    "word": "AĦBAR",
+    "gloss": "a piece of news",
+    "root": "ħ-b-r"
+  },
+  {
+    "day": 24,
+    "word": "DAWRA",
+    "gloss": "a turn; a twist",
+    "root": "d-w-r"
+  },
+  {
+    "day": 25,
+    "word": "OĦXON",
+    "gloss": "fat (used of a person or animal); thick (used e.g. of a book)",
+    "root": "ħ-x-n"
+  },
+  {
+    "day": 26,
+    "word": "XEWQA",
+    "gloss": "desire; will",
+    "root": "x-w-q"
+  },
+  {
+    "day": 27,
+    "word": "ĠABRA",
+    "gloss": "collection; set",
+    "root": "ġ-b-r"
+  },
+  {
+    "day": 28,
+    "word": "ATTIV",
+    "gloss": "active"
+  },
+  {
+    "day": 29,
+    "word": "ĦĠIEĠ",
+    "gloss": "glass",
+    "root": "ħ-ġ-ġ"
+  },
+  {
+    "day": 30,
+    "word": "LIBSA",
+    "gloss": "dress; suit",
+    "root": "l-b-s"
+  },
+  {
+    "day": 31,
+    "word": "ĠMIEL",
+    "gloss": "beauty; aesthetic gratification",
+    "root": "ġ-m-l"
+  },
+  {
+    "day": 32,
+    "word": "FLOKK",
+    "gloss": "any upper garment (e.g. t-shirt, blouse, jumper)"
+  },
+  {
+    "day": 33,
+    "word": "TEĦID",
+    "gloss": "the act of taking something",
+    "root": "'-ħ-d"
+  },
+  {
+    "day": 34,
+    "word": "FAĦAM",
+    "gloss": "charcoal; coal",
+    "root": "f-ħ-m"
+  },
+  {
+    "day": 35,
+    "word": "XIBKA",
+    "gloss": "fishing net; net",
+    "root": "x-b-k"
+  },
+  {
+    "day": 36,
+    "word": "PERIT",
+    "gloss": "architect"
+  },
+  {
+    "day": 37,
+    "word": "KITBA",
+    "gloss": "writing; the act of writing",
+    "root": "k-t-b"
+  },
+  {
+    "day": 38,
+    "word": "KANAL",
+    "gloss": "channel"
+  },
+  {
+    "day": 39,
+    "word": "POPLU",
+    "gloss": "people (collective of people comprising a nation)"
+  },
+  {
+    "day": 40,
+    "word": "QABŻA",
+    "gloss": "a jump; a quick visit",
+    "root": "q-b-ż"
+  },
+  {
+    "day": 41,
+    "word": "VOLUM",
+    "gloss": "volume"
+  },
+  {
+    "day": 42,
+    "word": "KARTA",
+    "gloss": "paper",
+    "root": "k-r-t"
+  },
+  {
+    "day": 43,
+    "word": "ĦTIJA",
+    "gloss": "guilt; fault",
+    "root": "ħ-t-j"
+  },
+  {
+    "day": 44,
+    "word": "DARBA",
+    "gloss": "once; a single time",
+    "root": "d-r-b"
+  },
+  {
+    "day": 45,
+    "word": "SOMMA",
+    "gloss": "sum; amount"
+  },
+  {
+    "day": 46,
+    "word": "MARDA",
+    "gloss": "disease; illness",
+    "root": "m-r-d"
+  },
+  {
+    "day": 47,
+    "word": "FOLLA",
+    "gloss": "crowd; throng",
+    "root": "f-l-l"
+  },
+  {
+    "day": 48,
+    "word": "BTALA",
+    "gloss": "a holiday; a feast day",
+    "root": "b-t-l"
+  },
+  {
+    "day": 49,
+    "word": "OĊEAN",
+    "gloss": "ocean"
+  },
+  {
+    "day": 50,
+    "word": "RABTA",
+    "gloss": "bond; tie",
+    "root": "r-b-t"
+  },
+  {
+    "day": 51,
+    "word": "QARIB",
+    "gloss": "related; close to",
+    "root": "q-r-b"
+  },
+  {
+    "day": 52,
+    "word": "XEJRA",
+    "gloss": "disposition; tendency",
+    "root": "x-j-r"
+  },
+  {
+    "day": 53,
+    "word": "ISWED",
+    "gloss": "black",
+    "root": "s-w-d"
+  },
+  {
+    "day": 54,
+    "word": "PASSA",
+    "gloss": "epidemic; contagion (especially of flu or the common cold)",
+    "root": "p-s-j"
+  },
+  {
+    "day": 55,
+    "word": "SFOND",
+    "gloss": "background"
+  },
+  {
+    "day": 56,
+    "word": "QASIR",
+    "gloss": "short; of short duration",
+    "root": "q-s-r"
+  },
+  {
+    "day": 57,
+    "word": "PONTA",
+    "gloss": "tip; pimple"
+  },
+  {
+    "day": 58,
+    "word": "ELETT",
+    "gloss": "elected"
+  },
+  {
+    "day": 59,
+    "word": "GĦADU",
+    "gloss": "enemy"
+  },
+  {
+    "day": 60,
+    "word": "FRISK",
+    "gloss": "cool; fresh"
+  },
+  {
+    "day": 61,
+    "word": "SLIEM",
+    "gloss": "peace",
+    "root": "s-l-m"
+  },
+  {
+    "day": 62,
+    "word": "FROTT",
+    "gloss": "fruit"
+  },
+  {
+    "day": 63,
+    "word": "ARMAR",
+    "gloss": "equipment; street decorations",
+    "root": "r-m-j"
+  },
+  {
+    "day": 64,
+    "word": "ŻWIEĠ",
+    "gloss": "marriage; wedding",
+    "root": "ż-w-ġ"
+  },
+  {
+    "day": 65,
+    "word": "GRAVI",
+    "gloss": "serious; grave"
+  },
+  {
+    "day": 66,
+    "word": "FENEK",
+    "gloss": "rabbit"
+  },
+  {
+    "day": 67,
+    "word": "PLATT",
+    "gloss": "dish; plate"
+  },
+  {
+    "day": 68,
+    "word": "ĠILDA",
+    "gloss": "leather; skin",
+    "root": "ġ-l-d"
+  },
+  {
+    "day": 69,
+    "word": "SIĠĠU",
+    "gloss": "chair"
+  },
+  {
+    "day": 70,
+    "word": "MUTUR",
+    "gloss": "motor; engine"
+  },
+  {
+    "day": 71,
+    "word": "KWART",
+    "gloss": "quarter; quart"
+  },
+  {
+    "day": 72,
+    "word": "XORTI",
+    "gloss": "destiny; fate"
+  },
+  {
+    "day": 73,
+    "word": "KRIŻI",
+    "gloss": "crisis"
+  },
+  {
+    "day": 74,
+    "word": "BIDWI",
+    "gloss": "farmer",
+    "root": "b-d-w"
+  },
+  {
+    "day": 75,
+    "word": "PARIR",
+    "gloss": "advice; counsel"
+  },
+  {
+    "day": 76,
+    "word": "TIEQA",
+    "gloss": "window"
+  },
+  {
+    "day": 77,
+    "word": "ĦMIEĠ",
+    "gloss": "dirt; filth",
+    "root": "ħ-m-ġ"
+  },
+  {
+    "day": 78,
+    "word": "REALI",
+    "gloss": "real"
+  },
+  {
+    "day": 79,
+    "word": "XIFER",
+    "gloss": "edge; verge",
+    "root": "x-f-r"
+  },
+  {
+    "day": 80,
+    "word": "ĦABEL",
+    "gloss": "rope",
+    "root": "ħ-b-l"
+  },
+  {
+    "day": 81,
+    "word": "POETA",
+    "gloss": "poet"
+  },
+  {
+    "day": 82,
+    "word": "SAGRU",
+    "gloss": "sacred; holy"
+  },
+  {
+    "day": 83,
+    "word": "GVERN",
+    "gloss": "government"
+  },
+  {
+    "day": 84,
+    "word": "WAQFA",
+    "gloss": "a stop; a pause",
+    "root": "w-q-f"
+  },
+  {
+    "day": 85,
+    "word": "NANNU",
+    "gloss": "grandfather"
+  },
+  {
+    "day": 86,
+    "word": "TOTAL",
+    "gloss": "total"
+  },
+  {
+    "day": 87,
+    "word": "NUMRU",
+    "gloss": "number"
+  },
+  {
+    "day": 88,
+    "word": "KAWZA",
+    "gloss": "cause"
+  },
+  {
+    "day": 89,
+    "word": "BIĊĊA",
+    "gloss": "a piece; a slice",
+    "root": "b-ċ-ċ"
+  },
+  {
+    "day": 90,
+    "word": "RADJU",
+    "gloss": "radio"
+  },
+  {
+    "day": 91,
+    "word": "ĦASRA",
+    "gloss": "pity; shame",
+    "root": "ħ-s-r"
+  },
+  {
+    "day": 92,
+    "word": "LULJU",
+    "gloss": "July"
+  },
+  {
+    "day": 93,
+    "word": "SIDER",
+    "gloss": "chest; breasts",
+    "root": "s-d-r"
+  },
+  {
+    "day": 94,
+    "word": "LEĦEN",
+    "gloss": "voice; tone of voice",
+    "root": "l-ħ-n"
+  },
+  {
+    "day": 95,
+    "word": "RAĠEL",
+    "gloss": "man; husband",
+    "root": "r-ġ-l"
+  },
+  {
+    "day": 96,
+    "word": "BITĦA",
+    "gloss": "yard; courtyard",
+    "root": "b-t-ħ"
+  },
+  {
+    "day": 97,
+    "word": "ITTRA",
+    "gloss": "letter"
+  },
+  {
+    "day": 98,
+    "word": "MAPPA",
+    "gloss": "map"
+  },
+  {
+    "day": 99,
+    "word": "SKALA",
+    "gloss": "scale"
+  },
+  {
+    "day": 100,
+    "word": "TADAM",
+    "gloss": "tomato"
+  },
+  {
+    "day": 101,
+    "word": "NIKET",
+    "gloss": "sorrow; grief",
+    "root": "n-k-t"
+  },
+  {
+    "day": 102,
+    "word": "BANJU",
+    "gloss": "bath; tub"
+  },
+  {
+    "day": 103,
+    "word": "KOLLA",
+    "gloss": "glue"
+  },
+  {
+    "day": 104,
+    "word": "ĠNIEN",
+    "gloss": "garden",
+    "root": "ġ-n-n"
+  },
+  {
+    "day": 105,
+    "word": "XITWA",
+    "gloss": "winter",
+    "root": "x-t-w"
+  },
+  {
+    "day": 106,
+    "word": "LENTI",
+    "gloss": "lens"
+  },
+  {
+    "day": 107,
+    "word": "ANTIK",
+    "gloss": "antique; old"
+  },
+  {
+    "day": 108,
+    "word": "MERTU",
+    "gloss": "merit"
+  },
+  {
+    "day": 109,
+    "word": "NIXFA",
+    "gloss": "drought; spell of dry weather",
+    "root": "n-x-f"
+  },
+  {
+    "day": 110,
+    "word": "FESTA",
+    "gloss": "feast; village feast dedicated to a patron saint"
+  },
+  {
+    "day": 111,
+    "word": "SULAR",
+    "gloss": "storey; floor"
+  },
+  {
+    "day": 112,
+    "word": "ANĠLU",
+    "gloss": "angel"
+  },
+  {
+    "day": 113,
+    "word": "RIEDA",
+    "gloss": "will; desire for sth.",
+    "root": "r-j-d"
+  },
+  {
+    "day": 114,
+    "word": "LINJA",
+    "gloss": "line"
+  },
+  {
+    "day": 115,
+    "word": "LAQAM",
+    "gloss": "nickname; moniker",
+    "root": "l-q-m"
+  },
+  {
+    "day": 116,
+    "word": "MIXJA",
+    "gloss": "walk; gait",
+    "root": "m-x-j"
+  },
+  {
+    "day": 117,
+    "word": "SAQAF",
+    "gloss": "roof; ceiling",
+    "root": "s-q-f"
+  },
+  {
+    "day": 118,
+    "word": "PARTI",
+    "gloss": "part; component"
+  },
+  {
+    "day": 119,
+    "word": "ISFAR",
+    "gloss": "yellow",
+    "root": "s-f-r"
+  },
+  {
+    "day": 120,
+    "word": "ĠEWWA",
+    "gloss": "indoors; inside"
+  },
+  {
+    "day": 121,
+    "word": "XORTA",
+    "gloss": "kind"
+  },
+  {
+    "day": 122,
+    "word": "INJAM",
+    "gloss": "timber; wood"
+  },
+  {
+    "day": 123,
+    "word": "FRAŻI",
+    "gloss": "phrase; sentence"
+  },
+  {
+    "day": 124,
+    "word": "VJAĠĠ",
+    "gloss": "journey; tour"
+  },
+  {
+    "day": 125,
+    "word": "KELMA",
+    "gloss": "a word; an exchange between two or more people",
+    "root": "k-l-m"
+  },
+  {
+    "day": 126,
+    "word": "ĦADID",
+    "gloss": "iron"
+  },
+  {
+    "day": 127,
+    "word": "UĠIGĦ",
+    "gloss": "ache; pain",
+    "root": "w-ġ-għ"
+  },
+  {
+    "day": 128,
+    "word": "DIETA",
+    "gloss": "diet"
+  },
+  {
+    "day": 129,
+    "word": "REQQA",
+    "gloss": "caution; scruples",
+    "root": "r-q-q"
+  },
+  {
+    "day": 130,
+    "word": "ĠEBEL",
+    "gloss": "rocks; stones",
+    "root": "ġ-b-l"
+  },
+  {
+    "day": 131,
+    "word": "ĦAĠAR",
+    "gloss": "stones; rocks",
+    "root": "ħ-ġ-r"
+  },
+  {
+    "day": 132,
+    "word": "TELFA",
+    "gloss": "defeat; vanquishment",
+    "root": "t-l-f"
+  },
+  {
+    "day": 133,
+    "word": "KMAND",
+    "gloss": "command; precept"
+  },
+  {
+    "day": 134,
+    "word": "QASMA",
+    "gloss": "crack; crevice",
+    "root": "q-s-m"
+  },
+  {
+    "day": 135,
+    "word": "GWIDA",
+    "gloss": "guide"
+  },
+  {
+    "day": 136,
+    "word": "BIDLA",
+    "gloss": "a change; an exchange",
+    "root": "b-d-l"
+  },
+  {
+    "day": 137,
+    "word": "SILTA",
+    "gloss": "excerpt",
+    "root": "s-l-t"
+  },
+  {
+    "day": 138,
+    "word": "SEJĦA",
+    "gloss": "a call; a summons",
+    "root": "s-j-ħ"
+  },
+  {
+    "day": 139,
+    "word": "ĦIDMA",
+    "gloss": "work",
+    "root": "ħ-d-m"
+  },
+  {
+    "day": 140,
+    "word": "BEJGĦ",
+    "gloss": "sale; the act of selling",
+    "root": "b-j-għ"
+  },
+  {
+    "day": 141,
+    "word": "DRAMM",
+    "gloss": "drama; play"
+  },
+  {
+    "day": 142,
+    "word": "LVANT",
+    "gloss": "east"
+  },
+  {
+    "day": 143,
+    "word": "ĦABTA",
+    "gloss": "bump; coup",
+    "root": "ħ-b-t"
+  },
+  {
+    "day": 144,
+    "word": "MULTA",
+    "gloss": "fine"
+  },
+  {
+    "day": 145,
+    "word": "TAFAL",
+    "gloss": "clay",
+    "root": "t-f-l"
+  },
+  {
+    "day": 146,
+    "word": "FANAL",
+    "gloss": "lantern; lighthouse"
+  },
+  {
+    "day": 147,
+    "word": "NISEL",
+    "gloss": "lineage; offspring",
+    "root": "n-s-l"
+  },
+  {
+    "day": 148,
+    "word": "GĦAJN",
+    "gloss": "spring (water); source",
+    "root": "għ-j-n"
+  },
+  {
+    "day": 149,
+    "word": "ORGNI",
+    "gloss": "organ (the musical instrument)"
+  },
+  {
+    "day": 150,
+    "word": "GĦERF",
+    "gloss": "knowledge; wisdom",
+    "root": "għ-r-f"
+  },
+  {
+    "day": 151,
+    "word": "ISQOF",
+    "gloss": "bishop",
+    "root": "s-q-f"
+  },
+  {
+    "day": 152,
+    "word": "SAFRA",
+    "gloss": "a trip; a vacation abroad",
+    "root": "s-f-r"
+  },
+  {
+    "day": 153,
+    "word": "KBURI",
+    "gloss": "proud; haughty",
+    "root": "k-b-r"
+  },
+  {
+    "day": 154,
+    "word": "DEHRA",
+    "gloss": "appearance; vision (in the supernatural sense)",
+    "root": "d-h-r"
+  },
+  {
+    "day": 155,
+    "word": "QEDEM",
+    "gloss": "ancient times; prehistory",
+    "root": "q-d-m"
+  },
+  {
+    "day": 156,
+    "word": "DAQQA",
+    "gloss": "a strike; a punch",
+    "root": "d-q-q"
+  },
+  {
+    "day": 157,
+    "word": "WASLA",
+    "gloss": "arrival",
+    "root": "w-s-l"
+  },
+  {
+    "day": 158,
+    "word": "KAWŻA",
+    "gloss": "cause; reason"
+  },
+  {
+    "day": 159,
+    "word": "METRU",
+    "gloss": "metre"
+  },
+  {
+    "day": 160,
+    "word": "XITAN",
+    "gloss": "devil; demon",
+    "root": "x-j-t-n"
+  },
+  {
+    "day": 161,
+    "word": "QOTON",
+    "gloss": "cotton",
+    "root": "q-t-n"
+  },
+  {
+    "day": 162,
+    "word": "ŻGĦIR",
+    "gloss": "small; tiny",
+    "root": "ż-għ-r"
+  },
+  {
+    "day": 163,
+    "word": "MARKA",
+    "gloss": "brand; mark"
+  },
+  {
+    "day": 164,
+    "word": "MUŻEW",
+    "gloss": "museum"
+  },
+  {
+    "day": 165,
+    "word": "SEHEM",
+    "gloss": "share; the part one plays in sth.",
+    "root": "s-h-m"
+  },
+  {
+    "day": 166,
+    "word": "RAMEL",
+    "gloss": "sand",
+    "root": "r-m-l"
+  },
+  {
+    "day": 167,
+    "word": "KOSTA",
+    "gloss": "coast"
+  },
+  {
+    "day": 168,
+    "word": "DEĊIŻ",
+    "gloss": "decided; firm"
+  },
+  {
+    "day": 169,
+    "word": "SANTU",
+    "gloss": "saint"
+  },
+  {
+    "day": 170,
+    "word": "SKONT",
+    "gloss": "discount; rebate"
+  },
+  {
+    "day": 171,
+    "word": "ARBLU",
+    "gloss": "mast; pole"
+  },
+  {
+    "day": 172,
+    "word": "PROVA",
+    "gloss": "trial; ordeal"
+  },
+  {
+    "day": 173,
+    "word": "BAĠIT",
+    "gloss": "budget"
+  },
+  {
+    "day": 174,
+    "word": "ĦADRA",
+    "gloss": "green (feminine of aħdar); a wedding party",
+    "root": "ħ-d-r"
+  },
+  {
+    "day": 175,
+    "word": "ĦARĠA",
+    "gloss": "outing; edition (of a periodical)",
+    "root": "ħ-r-ġ"
+  },
+  {
+    "day": 176,
+    "word": "SABIĦ",
+    "gloss": "beautiful; handsome",
+    "root": "s-b-ħ"
+  },
+  {
+    "day": 177,
+    "word": "QGĦAD",
+    "gloss": "staying put; unemployment",
+    "root": "q-għ-d"
+  },
+  {
+    "day": 178,
+    "word": "TOQBA",
+    "gloss": "hole",
+    "root": "t-q-b"
+  },
+  {
+    "day": 179,
+    "word": "GĦERQ",
+    "gloss": "root",
+    "root": "għ-r-q"
+  },
+  {
+    "day": 180,
+    "word": "DUBJU",
+    "gloss": "doubt; quandary"
+  },
+  {
+    "day": 181,
+    "word": "BŻONN",
+    "gloss": "need; want"
+  },
+  {
+    "day": 182,
+    "word": "ĦANUT",
+    "gloss": "shop; store"
+  },
+  {
+    "day": 183,
+    "word": "ĦABIB",
+    "gloss": "friend",
+    "root": "ħ-b-b"
+  },
+  {
+    "day": 184,
+    "word": "ĦSARA",
+    "gloss": "damage; harm",
+    "root": "ħ-s-r"
+  },
+  {
+    "day": 185,
+    "word": "TGĦIN",
+    "gloss": "to help (a form of għen); stabbing with a dagger",
+    "root": "t-għ-n"
+  },
+  {
+    "day": 186,
+    "word": "NADIF",
+    "gloss": "clean; neat",
+    "root": "n-d-f"
+  },
+  {
+    "day": 187,
+    "word": "BAĦAR",
+    "gloss": "sea",
+    "root": "b-ħ-r"
+  },
+  {
+    "day": 188,
+    "word": "FEHMA",
+    "gloss": "opinion; standpoint",
+    "root": "f-h-m"
+  },
+  {
+    "day": 189,
+    "word": "BRONŻ",
+    "gloss": "bronze"
+  },
+  {
+    "day": 190,
+    "word": "KOMDU",
+    "gloss": "convenient; cosy"
+  },
+  {
+    "day": 191,
+    "word": "AVVIŻ",
+    "gloss": "notice; poster",
+    "root": "v-ż-j"
+  },
+  {
+    "day": 192,
+    "word": "BINJA",
+    "gloss": "a building; a piece of construction",
+    "root": "b-n-j"
+  },
+  {
+    "day": 193,
+    "word": "FIRDA",
+    "gloss": "separation",
+    "root": "f-r-d"
+  },
+  {
+    "day": 194,
+    "word": "MEJDA",
+    "gloss": "table"
+  },
+  {
+    "day": 195,
+    "word": "GRUPP",
+    "gloss": "group; troupe"
+  },
+  {
+    "day": 196,
+    "word": "VISTA",
+    "gloss": "eyesight; sight"
+  },
+  {
+    "day": 197,
+    "word": "BAJJA",
+    "gloss": "bay"
+  },
+  {
+    "day": 198,
+    "word": "DRITT",
+    "gloss": "the truth; the morally correct option"
+  },
+  {
+    "day": 199,
+    "word": "GŻIRA",
+    "gloss": "island"
+  },
+  {
+    "day": 200,
+    "word": "ĦAXIX",
+    "gloss": "grass; vegetables",
+    "root": "ħ-x-x"
+  },
+  {
+    "day": 201,
+    "word": "GĦAWM",
+    "gloss": "swimming",
+    "root": "għ-w-m"
+  },
+  {
+    "day": 202,
+    "word": "KLIMA",
+    "gloss": "climate"
+  },
+  {
+    "day": 203,
+    "word": "PJANU",
+    "gloss": "piano"
+  },
+  {
+    "day": 204,
+    "word": "GĦOLI",
+    "gloss": "aloud; high",
+    "root": "għ-l-j"
+  },
+  {
+    "day": 205,
+    "word": "TMIEM",
+    "gloss": "end; termination",
+    "root": "t-m-m"
+  },
+  {
+    "day": 206,
+    "word": "BAĊIR",
+    "gloss": "dock"
+  },
+  {
+    "day": 207,
+    "word": "IKRAH",
+    "gloss": "ugly; unappealing",
+    "root": "k-r-h"
+  },
+  {
+    "day": 208,
+    "word": "LISTA",
+    "gloss": "list"
+  },
+  {
+    "day": 209,
+    "word": "SERQA",
+    "gloss": "a robbery",
+    "root": "s-r-q"
+  },
+  {
+    "day": 210,
+    "word": "QABAR",
+    "gloss": "grave; tomb",
+    "root": "q-b-r"
+  },
+  {
+    "day": 211,
+    "word": "XAHAR",
+    "gloss": "month",
+    "root": "x-h-r"
+  },
+  {
+    "day": 212,
+    "word": "ISLAM",
+    "gloss": "Islam",
+    "root": "s-l-m"
+  },
+  {
+    "day": 213,
+    "word": "FUTUR",
+    "gloss": "future"
+  },
+  {
+    "day": 214,
+    "word": "DWANA",
+    "gloss": "customs"
+  },
+  {
+    "day": 215,
+    "word": "ĠENNA",
+    "gloss": "heaven; paradise"
+  },
+  {
+    "day": 216,
+    "word": "BORRA",
+    "gloss": "snow; sleet",
+    "root": "b-r-r"
+  },
+  {
+    "day": 217,
+    "word": "ŻBALL",
+    "gloss": "error; mistake",
+    "root": "ż-b-l"
+  },
+  {
+    "day": 218,
+    "word": "KAMRA",
+    "gloss": "room; chamber",
+    "root": "k-m-r-j"
+  },
+  {
+    "day": 219,
+    "word": "EPOKA",
+    "gloss": "epoch"
+  },
+  {
+    "day": 220,
+    "word": "ĦAMSA",
+    "gloss": "five",
+    "root": "ħ-m-s"
+  },
+  {
+    "day": 221,
+    "word": "FORUM",
+    "gloss": "forum"
+  },
+  {
+    "day": 222,
+    "word": "QOSOR",
+    "gloss": "brevity; shortness",
+    "root": "q-s-r"
+  },
+  {
+    "day": 223,
+    "word": "AZZAR",
+    "gloss": "steel"
+  },
+  {
+    "day": 224,
+    "word": "KORSA",
+    "gloss": "racing track (often in the context of horse racing)"
+  },
+  {
+    "day": 225,
+    "word": "DAĦLA",
+    "gloss": "entrance; introduction (to a written work)",
+    "root": "d-ħ-l"
+  },
+  {
+    "day": 226,
+    "word": "SEKLU",
+    "gloss": "century"
+  },
+  {
+    "day": 227,
+    "word": "SALIB",
+    "gloss": "crucifix; cross",
+    "root": "s-l-b"
+  },
+  {
+    "day": 228,
+    "word": "KALMA",
+    "gloss": "calm; calmness"
+  },
+  {
+    "day": 229,
+    "word": "KAŻIN",
+    "gloss": "club; casino"
+  },
+  {
+    "day": 230,
+    "word": "SEJBA",
+    "gloss": "a trove",
+    "root": "s-j-b"
+  },
+  {
+    "day": 231,
+    "word": "AĦĦAR",
+    "gloss": "last; final",
+    "root": "w-ħ-r"
+  },
+  {
+    "day": 232,
+    "word": "ĦJIEL",
+    "gloss": "clue; notion",
+    "root": "ħ-j-l"
+  },
+  {
+    "day": 233,
+    "word": "SERRA",
+    "gloss": "hothouse"
+  },
+  {
+    "day": 234,
+    "word": "ĦSIEB",
+    "gloss": "thought; the concept or idea behind sth.",
+    "root": "ħ-s-b"
+  },
+  {
+    "day": 235,
+    "word": "DINJA",
+    "gloss": "earth; world",
+    "root": "d-n-j"
+  },
+  {
+    "day": 236,
+    "word": "PESTA",
+    "gloss": "plague"
+  },
+  {
+    "day": 237,
+    "word": "KLERU",
+    "gloss": "clergy"
+  },
+  {
+    "day": 238,
+    "word": "ESTIŻ",
+    "gloss": "extended"
+  },
+  {
+    "day": 239,
+    "word": "REBĦA",
+    "gloss": "triumph; victory",
+    "root": "r-b-ħ"
+  },
+  {
+    "day": 240,
+    "word": "SPIŻA",
+    "gloss": "expense; cost"
+  },
+  {
+    "day": 241,
+    "word": "ŻAMMA",
+    "gloss": "holding; tenure",
+    "root": "ż-m-m"
+  },
+  {
+    "day": 242,
+    "word": "FAQAR",
+    "gloss": "poverty",
+    "root": "f-q-r"
+  },
+  {
+    "day": 243,
+    "word": "SKIET",
+    "gloss": "silence",
+    "root": "s-k-t"
+  },
+  {
+    "day": 244,
+    "word": "MKIEN",
+    "gloss": "place; somewhere",
+    "root": "k-w-n"
+  },
+  {
+    "day": 245,
+    "word": "IEBES",
+    "gloss": "hard; strict",
+    "root": "j-b-s"
+  },
+  {
+    "day": 246,
+    "word": "KWIET",
+    "gloss": "peaceful; quiet"
+  },
+  {
+    "day": 247,
+    "word": "LEMIN",
+    "gloss": "right"
+  },
+  {
+    "day": 248,
+    "word": "SAĦĦA",
+    "gloss": "strength; health",
+    "root": "s-ħ-ħ"
+  },
+  {
+    "day": 249,
+    "word": "TIFEL",
+    "gloss": "boy; male child",
+    "root": "t-f-l"
+  },
+  {
+    "day": 250,
+    "word": "NIŻLA",
+    "gloss": "a hill",
+    "root": "n-ż-l"
+  },
+  {
+    "day": 251,
+    "word": "BIRRA",
+    "gloss": "beer"
+  },
+  {
+    "day": 252,
+    "word": "MEDJA",
+    "gloss": "average"
+  },
+  {
+    "day": 253,
+    "word": "QALBA",
+    "gloss": "core; kernel",
+    "root": "q-l-b"
+  },
+  {
+    "day": 254,
+    "word": "KULUR",
+    "gloss": "color; dye"
+  },
+  {
+    "day": 255,
+    "word": "FAĊLI",
+    "gloss": "easy"
+  },
+  {
+    "day": 256,
+    "word": "ĠLIED",
+    "gloss": "fight; quarrel",
+    "root": "ġ-l-d"
+  },
+  {
+    "day": 257,
+    "word": "SPORT",
+    "gloss": "sport"
+  },
+  {
+    "day": 258,
+    "word": "UNIKU",
+    "gloss": "unique"
+  },
+  {
+    "day": 259,
+    "word": "FAWNA",
+    "gloss": "fauna"
+  },
+  {
+    "day": 260,
+    "word": "QORTI",
+    "gloss": "lawcourt; court house"
+  },
+  {
+    "day": 261,
+    "word": "EŻATT",
+    "gloss": "exact; precise"
+  },
+  {
+    "day": 262,
+    "word": "PINNA",
+    "gloss": "pen; fountain pen"
+  },
+  {
+    "day": 263,
+    "word": "KOPJA",
+    "gloss": "copy"
+  },
+  {
+    "day": 264,
+    "word": "TALBA",
+    "gloss": "prayer; request",
+    "root": "t-l-b"
+  },
+  {
+    "day": 265,
+    "word": "ĊIFRA",
+    "gloss": "estimate; quantity"
+  },
+  {
+    "day": 266,
+    "word": "VILLA",
+    "gloss": "villa"
+  },
+  {
+    "day": 267,
+    "word": "AĦDAR",
+    "gloss": "green; verdant",
+    "root": "ħ-d-r"
+  },
+  {
+    "day": 268,
+    "word": "RIGAL",
+    "gloss": "present; gift"
+  },
+  {
+    "day": 269,
+    "word": "KTIEB",
+    "gloss": "book; ledger",
+    "root": "k-t-b"
+  },
+  {
+    "day": 270,
+    "word": "KAĊĊA",
+    "gloss": "hunt; game (the animals or birds hunted)",
+    "root": "k-ċ-ċ"
+  },
+  {
+    "day": 271,
+    "word": "RENJU",
+    "gloss": "reign"
+  },
+  {
+    "day": 272,
+    "word": "NUTAR",
+    "gloss": "notary"
+  },
+  {
+    "day": 273,
+    "word": "ĦAKMA",
+    "gloss": "colonisation; subordination",
+    "root": "ħ-k-m"
+  },
+  {
+    "day": 274,
+    "word": "PREZZ",
+    "gloss": "price; charge"
+  },
+  {
+    "day": 275,
+    "word": "EŻAMI",
+    "gloss": "examination; test"
+  },
+  {
+    "day": 276,
+    "word": "QAWWI",
+    "gloss": "strong; hard",
+    "root": "q-w-j"
+  },
+  {
+    "day": 277,
+    "word": "KLABB",
+    "gloss": "club"
+  },
+  {
+    "day": 278,
+    "word": "TQALA",
+    "gloss": "pregnancy",
+    "root": "t-q-l"
+  },
+  {
+    "day": 279,
+    "word": "KOBOR",
+    "gloss": "large size; importance",
+    "root": "k-b-r"
+  },
+  {
+    "day": 280,
+    "word": "VALUR",
+    "gloss": "value"
+  },
+  {
+    "day": 281,
+    "word": "GĦANI",
+    "gloss": "rich; affluent",
+    "root": "għ-n-j"
+  },
+  {
+    "day": 282,
+    "word": "SERJE",
+    "gloss": "series; television serial"
+  },
+  {
+    "day": 283,
+    "word": "ARENA",
+    "gloss": "arena; stadium"
+  },
+  {
+    "day": 284,
+    "word": "BORŻA",
+    "gloss": "paper bag; pouch"
+  },
+  {
+    "day": 285,
+    "word": "ĦAJJA",
+    "gloss": "life",
+    "root": "ħ-j-j"
+  },
+  {
+    "day": 286,
+    "word": "QAMAR",
+    "gloss": "moon",
+    "root": "q-m-r"
+  },
+  {
+    "day": 287,
+    "word": "GIDEB",
+    "gloss": "lies; untruths",
+    "root": "g-d-b"
+  },
+  {
+    "day": 288,
+    "word": "ĊIRKU",
+    "gloss": "circle; circus",
+    "root": "ċ-r-k"
+  },
+  {
+    "day": 289,
+    "word": "SIĠRA",
+    "gloss": "tree",
+    "root": "s-ġ-r"
+  },
+  {
+    "day": 290,
+    "word": "TARKA",
+    "gloss": "shield"
+  },
+  {
+    "day": 291,
+    "word": "XMARA",
+    "gloss": "river",
+    "root": "x-m-r"
+  },
+  {
+    "day": 292,
+    "word": "ĦAFIF",
+    "gloss": "light; agile",
+    "root": "ħ-f-f"
+  },
+  {
+    "day": 293,
+    "word": "FAVUR",
+    "gloss": "favour"
+  },
+  {
+    "day": 294,
+    "word": "DRAPP",
+    "gloss": "cloth; fabric"
+  },
+  {
+    "day": 295,
+    "word": "FORMA",
+    "gloss": "shape; mould"
+  },
+  {
+    "day": 296,
+    "word": "KĊINA",
+    "gloss": "kitchen; cuisine",
+    "root": "k-ċ-n-r"
+  },
+  {
+    "day": 297,
+    "word": "ARMAT",
+    "gloss": "armed; set up",
+    "root": "r-m-j"
+  },
+  {
+    "day": 298,
+    "word": "MEJJU",
+    "gloss": "May"
+  },
+  {
+    "day": 299,
+    "word": "QOFOL",
+    "gloss": "latch or bolt; the heart of the matter",
+    "root": "q-f-l"
+  },
+  {
+    "day": 300,
+    "word": "QLIGĦ",
+    "gloss": "financial profit; digging",
+    "root": "q-l-għ"
+  },
+  {
+    "day": 301,
+    "word": "ABJAD",
+    "gloss": "white",
+    "root": "b-j-d"
+  },
+  {
+    "day": 302,
+    "word": "TRAKK",
+    "gloss": "truck"
+  },
+  {
+    "day": 303,
+    "word": "SĦANA",
+    "gloss": "warmth; high temperature",
+    "root": "s-ħ-n"
+  },
+  {
+    "day": 304,
+    "word": "FIRMA",
+    "gloss": "signature"
+  },
+  {
+    "day": 305,
+    "word": "BQIJA",
+    "gloss": "remainder; change (of money)",
+    "root": "b-q-għ"
+  },
+  {
+    "day": 306,
+    "word": "ĦEĠĠA",
+    "gloss": "enthusiasm; encouragement",
+    "root": "ħ-ġ-ġ"
+  },
+  {
+    "day": 307,
+    "word": "NANNA",
+    "gloss": "grandmother; granny"
+  },
+  {
+    "day": 308,
+    "word": "ALTAR",
+    "gloss": "altar"
+  },
+  {
+    "day": 309,
+    "word": "VJOLA",
+    "gloss": "purple; violet"
+  },
+  {
+    "day": 310,
+    "word": "SKOLA",
+    "gloss": "school"
+  },
+  {
+    "day": 311,
+    "word": "DAHAR",
+    "gloss": "back",
+    "root": "d-h-r"
+  },
+  {
+    "day": 312,
+    "word": "FAMUŻ",
+    "gloss": "famous; superb (when used as an interjection)"
+  },
+  {
+    "day": 313,
+    "word": "ROTOT",
+    "gloss": "delivery; dispatching"
+  },
+  {
+    "day": 314,
+    "word": "SFORZ",
+    "gloss": "strain; endeavour"
+  },
+  {
+    "day": 315,
+    "word": "SPTAR",
+    "gloss": "hospital"
+  },
+  {
+    "day": 316,
+    "word": "QADIM",
+    "gloss": "old; aged",
+    "root": "q-d-m"
+  },
+  {
+    "day": 317,
+    "word": "RAWND",
+    "gloss": "round (e.g. in a game)"
+  },
+  {
+    "day": 318,
+    "word": "RJALI",
+    "gloss": "royal"
+  },
+  {
+    "day": 319,
+    "word": "DEHEB",
+    "gloss": "gold",
+    "root": "d-h-b"
+  },
+  {
+    "day": 320,
+    "word": "FIDDA",
+    "gloss": "silver",
+    "root": "f-d-d"
+  },
+  {
+    "day": 321,
+    "word": "FAXXA",
+    "gloss": "bandage; strip",
+    "root": "f-x-x"
+  },
+  {
+    "day": 322,
+    "word": "ABBUŻ",
+    "gloss": "abuse"
+  },
+  {
+    "day": 323,
+    "word": "BOLLA",
+    "gloss": "stamp"
+  },
+  {
+    "day": 324,
+    "word": "RAĦAL",
+    "gloss": "village",
+    "root": "r-ħ-l"
+  },
+  {
+    "day": 325,
+    "word": "LAĦAM",
+    "gloss": "meat; flesh",
+    "root": "l-ħ-m"
+  },
+  {
+    "day": 326,
+    "word": "QAWRA",
+    "gloss": "a creek; a brook",
+    "root": "q-w-r"
+  },
+  {
+    "day": 327,
+    "word": "DISKA",
+    "gloss": "disk; record"
+  },
+  {
+    "day": 328,
+    "word": "PATRI",
+    "gloss": "monk; male member of a religious order"
+  },
+  {
+    "day": 329,
+    "word": "DROGA",
+    "gloss": "drug; illicit substance"
+  },
+  {
+    "day": 330,
+    "word": "WAĦDU",
+    "gloss": "alone; lone",
+    "root": "w-ħ-d"
+  },
+  {
+    "day": 331,
+    "word": "SKUŻA",
+    "gloss": "excuse; apology"
+  },
+  {
+    "day": 332,
+    "word": "TABIB",
+    "gloss": "doctor",
+    "root": "t-b-b"
+  },
+  {
+    "day": 333,
+    "word": "AĦRAX",
+    "gloss": "rough; coarse",
+    "root": "ħ-r-x"
+  },
+  {
+    "day": 334,
+    "word": "BERĠA",
+    "gloss": "auberge"
+  },
+  {
+    "day": 335,
+    "word": "SAHRA",
+    "gloss": "vigil; overtime",
+    "root": "s-h-r"
+  },
+  {
+    "day": 336,
+    "word": "SODDA",
+    "gloss": "bed",
+    "root": "s-d-d"
+  },
+  {
+    "day": 337,
+    "word": "OPERA",
+    "gloss": "opera"
+  },
+  {
+    "day": 338,
+    "word": "MEDDA",
+    "gloss": "length; stretch",
+    "root": "m-d-d"
+  },
+  {
+    "day": 339,
+    "word": "SKEMA",
+    "gloss": "scheme; schema"
+  },
+  {
+    "day": 340,
+    "word": "ROTTA",
+    "gloss": "course; route"
+  },
+  {
+    "day": 341,
+    "word": "QOXRA",
+    "gloss": "crust; shell",
+    "root": "q-x-r"
+  },
+  {
+    "day": 342,
+    "word": "PALMA",
+    "gloss": "palm tree",
+    "root": "p-l-m"
+  },
+  {
+    "day": 343,
+    "word": "XKIEL",
+    "gloss": "impediment; hindrance",
+    "root": "x-k-l"
+  },
+  {
+    "day": 344,
+    "word": "KWOTA",
+    "gloss": "quota"
+  },
+  {
+    "day": 345,
+    "word": "SENAT",
+    "gloss": "senate"
+  },
+  {
+    "day": 346,
+    "word": "BOMBA",
+    "gloss": "bomb"
+  },
+  {
+    "day": 347,
+    "word": "ORDNI",
+    "gloss": "order; command"
+  },
+  {
+    "day": 348,
+    "word": "RITMU",
+    "gloss": "rhythm"
+  },
+  {
+    "day": 349,
+    "word": "LEJLA",
+    "gloss": "evening; night",
+    "root": "l-j-l"
+  },
+  {
+    "day": 350,
+    "word": "VIĊIN",
+    "gloss": "close; near"
+  },
+  {
+    "day": 351,
+    "word": "ROKNA",
+    "gloss": "corner",
+    "root": "r-k-n"
+  },
+  {
+    "day": 352,
+    "word": "ĦASIL",
+    "gloss": "laundry; washing",
+    "root": "ħ-s-l"
+  },
+  {
+    "day": 353,
+    "word": "ĦALIB",
+    "gloss": "milk",
+    "root": "ħ-l-b"
+  },
+  {
+    "day": 354,
+    "word": "QATTA",
+    "gloss": "a bunch; a sheaf",
+    "root": "q-t-t"
+  },
+  {
+    "day": 355,
+    "word": "QAFAS",
+    "gloss": "framework; central structure",
+    "root": "q-f-s"
+  },
+  {
+    "day": 356,
+    "word": "TEŻOR",
+    "gloss": "treasure"
+  },
+  {
+    "day": 357,
+    "word": "AWTUR",
+    "gloss": "author"
+  },
+  {
+    "day": 358,
+    "word": "ĦAŻIN",
+    "gloss": "bad; wicked",
+    "root": "ħ-ż-n"
+  },
+  {
+    "day": 359,
+    "word": "TORRI",
+    "gloss": "tower"
+  },
+  {
+    "day": 360,
+    "word": "ŻIEDA",
+    "gloss": "increase; increase in salary",
+    "root": "ż-j-d"
+  },
+  {
+    "day": 361,
+    "word": "DITTA",
+    "gloss": "brand; company"
+  },
+  {
+    "day": 362,
+    "word": "STIMA",
+    "gloss": "estimate"
+  },
+  {
+    "day": 363,
+    "word": "BANDA",
+    "gloss": "band; musical ensemble",
+    "root": "b-n-d-j"
+  },
+  {
+    "day": 364,
+    "word": "POTER",
+    "gloss": "power"
+  }
+]

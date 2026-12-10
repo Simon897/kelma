@@ -70,20 +70,6 @@ export function HowPage({ lang }: { lang: Lang }) {
           </figure>
         </Section>
 
-        <Section title={d.howModesTitle}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="stone rounded-tile border-2 border-ink bg-limestone-50 p-4 shadow-block-sm">
-              <p className="display-caps text-lg">{d.modeNormali}</p>
-              <p className="mt-1.5 text-[0.95rem]">{d.howNormaliBody}</p>
-            </div>
-            <div className="stone rounded-tile border-2 border-ink bg-limestone-50 p-4 shadow-block-sm">
-              <p className="display-caps text-lg">{d.modeTqila}</p>
-              <p className="mt-1.5 text-[0.95rem]">{d.howTqilaBody}</p>
-            </div>
-          </div>
-          <p>{d.howModesShared}</p>
-        </Section>
-
         <Section title={d.howLettersTitle}>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Row word="GĦAJN" states={["tbd", "tbd", "empty", "empty", "empty"]} lang={lang} />
@@ -126,16 +112,10 @@ export function HowPage({ lang }: { lang: Lang }) {
 
         <div className="flex flex-wrap gap-3 border-t-2 border-ink/80 pt-8">
           <Link
-            href={href("normali", lang)}
+            href={href("kelma", lang)}
             className="btn-block inline-flex min-h-12 items-center rounded-tile border-2 border-ink bg-sea px-5 text-limestone-50 hover:bg-sea-deep"
           >
-            <span className="button-caps text-lg">{d.modeNormali}</span>
-          </Link>
-          <Link
-            href={href("tqila", lang)}
-            className="btn-block inline-flex min-h-12 items-center rounded-tile border-2 border-ink bg-sea px-5 text-limestone-50 hover:bg-sea-deep"
-          >
-            <span className="button-caps text-lg">{d.modeTqila}</span>
+            <span className="button-caps text-lg">{d.playKelma}</span>
           </Link>
         </div>
       </main>

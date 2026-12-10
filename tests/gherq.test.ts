@@ -17,6 +17,7 @@ import {
   pointsForTier,
   recordStars,
   starThresholds,
+  starPoints,
   starsFor,
   totalPoints,
   type GherqPuzzle,
@@ -99,17 +100,20 @@ describe("points and stars", () => {
     expect(starsFor(3, 9, 2)).toBe(2);
   });
   it("the first word gives one star, every core word gives five", () => {
-    expect(totalPoints(KTB)).toBe(9); // the two 3-point bonus words don't count
+    expect(totalPoints(KTB)).toBe(9); // the two 3-point bonus words don't raise the total
     expect(starsFor(0, 9, 0)).toBe(0);
     expect(starsFor(1, 9, 1)).toBe(1);
     const core = new Set(coreWords(KTB).map((w) => w.word));
     expect(starsFor(earnedPoints(KTB, core), 9, core.size)).toBe(5);
   });
-  it("bonus words add points on top but never move the stars", () => {
+  it("bonus points count towards the stars, against the core total", () => {
     const some = new Set(["KITEB", "KTEJJEB", "KITTIEBI"]);
     expect(earnedPoints(KTB, some)).toBe(1);
     expect(bonusPoints(KTB, some)).toBe(6);
-    expect(starsFor(earnedPoints(KTB, some), 9, some.size)).toBe(1);
+    expect(starPoints(KTB, some)).toBe(7);
+    expect(starsFor(starPoints(KTB, some), 9, some.size)).toBe(4); // 7 of 9: three thresholds passed
+    const core = new Set(coreWords(KTB).map((w) => w.word));
+    expect(starPoints(KTB, core)).toBe(9); // five stars needs no bonus word
   });
   it("says how far the next star is", () => {
     expect(nextStarIn(1, 9, 1)).toBe(2); // 25% of 9 rounds up to 3
@@ -173,15 +177,15 @@ describe("share text", () => {
 });
 
 describe("root shape", () => {
-  it("allows plain three-letter roots, including a W or J at the start and doubled letters", () => {
-    for (const r of ["k-t-b", "ħ-m-r", "għ-r-q", "ħ-q-q", "w-q-f", "j-b-s"]) expect(isSimpleRoot(r.split("-"))).toBe(true);
+  it("allows three-letter roots, with a W or J anywhere and doubled letters", () => {
+    for (const r of ["k-t-b", "ħ-m-r", "għ-r-q", "ħ-q-q", "w-q-f", "j-b-s", "d-w-m", "ħ-j-n", "b-n-j", "ħ-l-w"]) expect(isSimpleRoot(r.split("-"))).toBe(true);
   });
-  it("rejects weak middle or final radicals and roots that aren't three letters", () => {
-    for (const r of ["d-w-m", "ħ-j-n", "b-n-j", "ħ-l-w", "q-r-'", "x-n-d-r", "b-ż-b-ż"]) expect(isSimpleRoot(r.split("-"))).toBe(false);
+  it("rejects roots with ' and roots that aren't three letters", () => {
+    for (const r of ["q-r-'", "x-n-d-r", "b-ż-b-ż"]) expect(isSimpleRoot(r.split("-"))).toBe(false);
   });
-  it("rejects a puzzle on a weak root", () => {
-    const errors = validateGherq([{ ...KTB, root: ["D", "W", "M"] }], LEX).join("\n");
-    expect(errors).toMatch(/plain three-letter roots/);
+  it("rejects a puzzle on a root with '", () => {
+    const errors = validateGherq([{ ...KTB, root: ["Q", "R", "'"] }], LEX).join("\n");
+    expect(errors).toMatch(/three-letter roots without '/);
   });
 });
 
@@ -192,13 +196,13 @@ describe("puzzle validator", () => {
   });
   it("rejects word counts, points, duplicates, wrong roots and day gaps", () => {
     const join = (p: Partial<GherqPuzzle>[]) => validateGherq(p as GherqPuzzle[], LEX).join("\n");
-    expect(join([{ ...KTB, words: KTB.words.slice(0, 5) }])).toMatch(/5 core words, needs 6–20/);
+    expect(join([{ ...KTB, words: KTB.words.slice(0, 4) }])).toMatch(/4 core words, needs 5–25/);
     expect(join([{ ...KTB, words: KTB.words.map((w) => ({ ...w, points: 2 as const })) }])).toMatch(/one-point/);
     expect(join([{ ...KTB, words: [...KTB.words.slice(0, 7), { ...KTB.words[7], points: 4 as 1 }] }])).toMatch(/points 4/);
     expect(join([{ ...KTB, words: [...KTB.words, { word: "KITTIEBA", alts: [], pos: "NOUN", gloss: "x", points: 2 }] }])).toMatch(/appears twice/);
     expect(join([{ ...KTB, words: [...KTB.words, { word: "BAĦAR", alts: [], pos: "NOUN", gloss: "sea", points: 1 }] }])).toMatch(/root k-t-b/);
     expect(join([KTB, { ...KTB, day: 2 }])).toMatch(/no repeats or gaps/);
-    expect(join([KTB, { ...KTB, day: 1 }])).toMatch(/root repeats within 365/);
+    expect(join([KTB, { ...KTB, day: 1 }])).toMatch(/root repeats within 120/);
   });
 });
 

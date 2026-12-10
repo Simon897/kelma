@@ -52,42 +52,30 @@ describe("recordGame", () => {
   });
 });
 
-describe("per-mode independence", () => {
-  it("finishing Normali leaves Tqila's state and stats untouched", () => {
-    saveState("tqila", { day: 1, guesses: ["KAMRA"], status: "playing" });
-    completeGame("tqila", 0, "KWIET", true, 2);
-    const tqilaStats = JSON.stringify(loadStats("tqila"));
-
-    saveState("normali", { day: 1, guesses: ["SKOLA", "KAMRA"], status: "won" });
-    completeGame("normali", 1, "KAMRA", true, 2);
-
-    expect(JSON.stringify(loadStats("tqila"))).toBe(tqilaStats);
-    expect(loadStats("normali").played).toBe(1);
-    expect(loadStats("normali").currentStreak).toBe(1);
-    expect(loadState("tqila", 1)).toEqual({ day: 1, guesses: ["KAMRA"], status: "playing" });
-    expect(isDoneToday("normali", 1)).toBe(true);
-    expect(isDoneToday("tqila", 1)).toBe(false);
-    expect(storage.keys().sort()).toEqual([
-      "kelma:normali:state",
-      "kelma:normali:stats",
-      "kelma:tqila:state",
-      "kelma:tqila:stats",
-    ]);
+describe("saved game and stats", () => {
+  it("keeps Kelma's game and stats under the keys from when it had a Normali mode", () => {
+    saveState({ day: 1, guesses: ["SKOLA", "KAMRA"], status: "won" });
+    completeGame(1, "KAMRA", true, 2);
+    expect(loadStats().played).toBe(1);
+    expect(loadStats().currentStreak).toBe(1);
+    expect(loadState(1)).toEqual({ day: 1, guesses: ["SKOLA", "KAMRA"], status: "won" });
+    expect(isDoneToday(1)).toBe(true);
+    expect(isDoneToday(2)).toBe(false);
+    expect(storage.keys().sort()).toEqual(["kelma:normali:state", "kelma:normali:stats"]);
   });
 
   it("fires game_end exactly once per game, even after a reload", () => {
     const spy = vi.spyOn(analytics, "track");
-    completeGame("normali", 2, "MEJDA", false, 6);
-    completeGame("normali", 2, "MEJDA", false, 6); // the page reloads after finishing
-    completeGame("tqila", 2, "ĦSIEB", true, 3); // other mode is its own game
-    expect(spy).toHaveBeenCalledTimes(2);
-    expect(spy).toHaveBeenCalledWith("game_end", { mode: "normali", day: 2, word: "MEJDA", won: false, guesses: 6 });
+    completeGame(2, "MEJDA", false, 6);
+    completeGame(2, "MEJDA", false, 6); // the page reloads after finishing
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith("game_end", { game: "kelma", day: 2, word: "MEJDA", won: false, guesses: 6 });
     spy.mockRestore();
   });
 
   it("does not restore a saved game from another day", () => {
-    saveState("normali", { day: 1, guesses: ["SKOLA"], status: "playing" });
-    expect(loadState("normali", 2).guesses).toEqual([]);
+    saveState({ day: 1, guesses: ["SKOLA"], status: "playing" });
+    expect(loadState(2).guesses).toEqual([]);
   });
 
   it("survives storage that throws", () => {
@@ -95,7 +83,7 @@ describe("per-mode independence", () => {
       throw new Error("blocked");
     };
     vi.stubGlobal("window", { localStorage: { getItem: blocked, setItem: blocked } });
-    expect(loadStats("normali").played).toBe(0);
-    expect(() => completeGame("normali", 0, "SKOLA", true, 1)).not.toThrow();
+    expect(loadStats().played).toBe(0);
+    expect(() => completeGame(0, "SKOLA", true, 1)).not.toThrow();
   });
 });

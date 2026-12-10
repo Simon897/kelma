@@ -16,8 +16,9 @@ import {
 } from "@/lib/game";
 import { completeGame, loadState, loadStats, saveState } from "@/lib/game-store";
 import { isValidGuess } from "@/lib/guesses";
+import { reportRejected } from "@/lib/rejected-words";
 import { t, type Lang } from "@/lib/i18n";
-import { getEntry, otherMode, type Mode } from "@/lib/modes";
+import { getEntry } from "@/lib/answers";
 import { href } from "@/lib/routes";
 import { applySettings, loadSettings, saveSettings, type Settings } from "@/lib/settings";
 import { shareText } from "@/lib/share";
@@ -41,7 +42,7 @@ interface Loaded {
   entry: AnswerEntry | null;
 }
 
-export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
+export function Game({ lang }: { lang: Lang }) {
   const d = t(lang);
 
   // Date and storage are read only after mount, so server HTML stays stable.
@@ -78,26 +79,26 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
 
   useEffect(() => {
     const day = dayIndex();
-    const entry = getEntry(mode, day);
+    const entry = getEntry(day);
     const s = loadSettings();
     applySettings(s);
     setSettings(s);
     setLoaded({ day, entry });
     if (!entry) return;
-    const saved = loadState(mode, day);
+    const saved = loadState(day);
     setGuesses(saved.guesses);
     setStatus(saved.status);
     // Finished before a reload: completeGame is idempotent, so stats and analytics still fire once.
     if (saved.status !== "playing") {
-      setStats(completeGame(mode, day, entry.word, saved.status === "won", saved.guesses.length));
+      setStats(completeGame(day, entry.word, saved.status === "won", saved.guesses.length));
     } else {
-      setStats(loadStats(mode));
+      setStats(loadStats());
     }
     if (!readJSON<boolean>(KEYS.seenHelp)) {
       writeJSON(KEYS.seenHelp, true);
       setPanel("help");
     }
-  }, [mode]);
+  }, []);
 
   const solution = loaded?.entry?.word ?? null;
   const finished = status !== "playing";
@@ -120,6 +121,7 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
     if (!isValidGuess(word)) {
       setShakeKey((k) => k + 1);
       showToast(d.notInList);
+      reportRejected(word, "kelma", lang);
       return;
     }
     const next = [...guesses, word];
@@ -132,8 +134,8 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
     setCurrent([]);
     setRevealRow(row);
     setStatus(nextStatus);
-    saveState(mode, { day: loaded.day, guesses: next, status: nextStatus });
-    const newStats = nextStatus !== "playing" ? completeGame(mode, loaded.day, solution, won, next.length) : null;
+    saveState({ day: loaded.day, guesses: next, status: nextStatus });
+    const newStats = nextStatus !== "playing" ? completeGame(loaded.day, solution, won, next.length) : null;
 
     later(() => {
       locked.current = false;
@@ -163,7 +165,7 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
 
     // Let the player see the finished board before anything covers it.
     if (nextStatus !== "playing") later(() => setPanel("stats"), RESULT_DELAY_MS);
-  }, [current, d, guesses, later, loaded, mode, showToast, solution]);
+  }, [current, d, guesses, lang, later, loaded, showToast, solution]);
 
   const onKey = useCallback(
     (key: string) => {
@@ -208,7 +210,6 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
   const share = useCallback(async () => {
     if (!loaded || !solution) return;
     const text = shareText({
-      mode,
       day: loaded.day,
       guesses,
       solution,
@@ -236,10 +237,8 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
         later(() => setCopied(false), 2000);
       }
     }
-  }, [d, guesses, later, loaded, mode, settings.highContrast, showToast, solution, status]);
+  }, [d, guesses, later, loaded, settings.highContrast, showToast, solution, status]);
 
-  const other = otherMode(mode);
-  const modeName = (m: Mode) => (m === "normali" ? d.modeNormali : d.modeTqila);
   const onElapsed = useCallback(() => setNewDay(true), []);
 
   let body: React.ReactNode;
@@ -287,7 +286,6 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
     <div className="flex h-dvh flex-col overflow-hidden">
       <GameHeader
         lang={lang}
-        mode={mode}
         d={d}
         onHelp={() => setPanel("help")}
         onStats={() => setPanel("stats")}
@@ -317,12 +315,12 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
       <Modal
         open={panel === "stats"}
         onClose={() => setPanel("none")}
-        title={finished ? (status === "won" ? d.resultTitleWon : d.wordWas) : d.statsFor(modeName(mode))}
+        title={finished ? (status === "won" ? d.resultTitleWon : d.wordWas) : d.statsFor("Kelma")}
         closeLabel={d.close}
       >
         <div className="space-y-5">
           {finished && loaded?.entry && <WordEntry entry={loaded.entry} won={status === "won"} d={d} showLabel={status === "won"} />}
-          {finished && <h3 className="text-sm font-bold">{d.statsFor(modeName(mode))}</h3>}
+          {finished && <h3 className="text-sm font-bold">{d.statsFor("Kelma")}</h3>}
           <StatsBlock
             stats={stats}
             today={loaded?.day ?? 0}
@@ -351,13 +349,6 @@ export function Game({ lang, mode }: { lang: Lang; mode: Mode }) {
                   {copied ? d.copiedShort : d.share}
                 </button>
               </div>
-              <Link
-                href={href(other, lang)}
-                className="flex min-h-11 items-center justify-between rounded-tile border-2 border-ink px-4 py-2 font-bold hover:bg-limestone-200"
-              >
-                {d.tryOther[mode]}
-                <ArrowIcon className="size-5" />
-              </Link>
             </>
           )}
         </div>

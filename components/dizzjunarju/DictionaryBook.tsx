@@ -1,7 +1,7 @@
 "use client";
 
 import { Component, createRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
+import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
 import { loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict } from "@/lib/i18n";
 import { asset } from "@/lib/site";
@@ -123,12 +123,56 @@ interface Sheet {
 }
 type Zone = "tr" | "br" | "tl" | "bl" | null;
 
-export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
+/** How a special book looks: its cover and board colours, title and front-page blurb. */
+export interface BookLook {
+  title: string;
+  blurb: string;
+  book: string;
+  board: string;
+  /** set large on a plain cover instead of the cover picture: "k-t-b", "ark." */
+  emblem: string;
+}
+
+/** A fixed theme: entries (rows of words.json) in it. A theme with a parent is a subtopic of it. */
+export interface Theme {
+  id: string;
+  mt: string;
+  en: string;
+  parent?: string;
+  rows: number[];
+}
+
+/** A subtopic shows only with at least this many words. */
+const MIN_SUBTOPIC = 8;
+/** word class filters: the label each one keeps */
+const WORD_CLASS = { n: (pos: string) => pos.startsWith("n"), v: (pos: string) => pos === "v.", a: (pos: string) => pos === "aġġ." } as const;
+type WordClass = keyof typeof WORD_CLASS;
+
+interface BookProps {
+  d: Dict;
+  /** a special book: its own cover, colours and title */
+  look?: BookLook;
+  /** a special book's entries, chosen and ordered from the whole dictionary */
+  select?: (all: Entry[]) => Entry[];
+  /** the theme row below the book: word class, themes, and a theme the reader types */
+  themes?: Theme[];
+}
+
+export class DictionaryBook extends Component<BookProps, { tick: number }> {
   state = { tick: 0 };
 
   private box = createRef<HTMLDivElement>();
   private probe = createRef<HTMLSpanElement>();
+  /** the book's entries: the whole dictionary, or a special book's, then narrowed by word class and theme */
   private ents: Entry[] | null = null;
+  /** the whole dictionary */
+  private all: Entry[] | null = null;
+  private theme: string | null = null;
+  private wordClass: WordClass | null = null;
+  private own: { text: string; rows: Set<number> } | null = null;
+  private ownOpen = false;
+  private ownText = "";
+  private ownState: "idle" | "loading" | "off" = "idle";
   private layout: Layout | null = null;
   private geo: Geo = { single: false, W: 520, H: 760, pad: 38, scale: 1 };
   private boxWidth = 0;
@@ -177,7 +221,8 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
     if (arrival?.q) this.q = arrival.q;
     loadEntries().then((ents) => {
       if (!this.mounted) return;
-      this.ents = ents;
+      this.all = ents;
+      this.ents = this.pick();
       this.relayout();
       this.open();
       // Plurals, feminines and verb forms become searchable once their file arrives.
@@ -204,6 +249,64 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
     this.observer?.disconnect();
     if (this.raf) cancelAnimationFrame(this.raf);
     clearTimeout(this.relatedTimer);
+  }
+
+  private get c() {
+    return { book: this.props.look?.book ?? BOOK, board: this.props.look?.board ?? BOARD };
+  }
+
+  /** The entries this book shows now. */
+  private pick(): Entry[] {
+    let list = this.props.select ? this.props.select(this.all!) : this.all!;
+    if (this.wordClass) {
+      const keep = WORD_CLASS[this.wordClass];
+      list = list.filter((e) => keep(e.pos));
+    }
+    if (this.theme === "own" && this.own) {
+      const rows = this.own.rows;
+      list = list.filter((e) => rows.has(e.ri));
+    } else if (this.theme) {
+      const t = this.props.themes?.find((x) => x.id === this.theme);
+      if (t) {
+        const rows = new Set(t.rows);
+        list = list.filter((e) => rows.has(e.ri));
+      }
+    }
+    return list;
+  }
+  /** A new theme or word class: a new set of pages, opened at the first word. */
+  private reselect() {
+    if (!this.all) return;
+    this.ents = this.pick();
+    this.layout = null;
+    this.hl = null;
+    this.related = null;
+    this.setQuery("", false);
+    this.relayout();
+    if (this.layout && this.ents.length) this.cur = this.viewOf(0);
+    this.redraw();
+  }
+  private setTheme(id: string | null) {
+    this.theme = id;
+    if (id !== "own") this.ownOpen = false;
+    this.reselect();
+  }
+  private async runOwn() {
+    const text = this.ownText.trim();
+    if (!text || !this.all) return;
+    this.ownState = "loading";
+    this.redraw();
+    try {
+      const engine = await loadRelated(this.all);
+      const ids = await engine.theme(text);
+      this.own = { text, rows: new Set(ids.map((id) => this.all![id].ri)) };
+      this.ownState = "idle";
+      this.setTheme("own");
+    } catch (e) {
+      this.ownState = "off";
+      console.warn("[dizzjunarju] typed themes are off:", e);
+      this.redraw();
+    }
   }
 
   private redraw() {
@@ -244,7 +347,8 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
     const { single, W, H, pad } = this.geo;
     const first = this.firstEntryInView();
     this.fontProbe = this.fontWidth();
-    this.layout = paginate(this.ents, { lineWidth: W - 2 * pad - 4, rowsHeight: H - 100, perView: single ? 1 : 2 }, this.measurer());
+    // A short book (a theme, the old words) packs its pages: no big letter opening each section.
+    this.layout = paginate(this.ents, { lineWidth: W - 2 * pad - 4, rowsHeight: H - 100, perView: single ? 1 : 2, openers: this.ents.length > 600 }, this.measurer());
     this.flips = [];
     this.drag = null;
     this.cur = first != null ? this.viewOf(first) : Math.min(this.cur, this.views() - 1);
@@ -571,9 +675,11 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
           this.relatedState = "loading";
           this.redraw();
         }
-        const engine = await loadRelated(this.ents!);
+        const engine = await loadRelated(this.all!);
         this.relatedState = "ready";
-        const ids = await engine.search(raw);
+        // related words come from the whole dictionary; the book shows those it has
+        const pos = new Map(this.ents!.map((e, i) => [e.ri, i]));
+        const ids = (await engine.search(raw)).map((id) => pos.get(this.all![id].ri)).filter((i): i is number => i != null);
         if (this.relatedWait === raw) this.related = { q: raw, ids };
       } catch (e) {
         this.relatedState = "off";
@@ -762,10 +868,16 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
     if (r.kind === "opener")
       return (
         <div key={`o${k}`} style={{ height: OPENER_H, marginBottom: ROW_GAP, display: "flex", alignItems: "center", gap: 16 }}>
-          <div lang="mt" style={{ ...display, width: 72, height: 72, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: BOOK, color: PAPER, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: "var(--shadow-block)", fontSize: 30, lineHeight: 1 }}>
+          <div lang="mt" style={{ ...display, width: 72, height: 72, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: this.c.book, color: PAPER, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: "var(--shadow-block)", fontSize: 30, lineHeight: 1 }}>
             {r.letter}
           </div>
           <div style={{ flexGrow: 1, height: 2, background: INK }} />
+        </div>
+      );
+    if (r.kind === "group")
+      return (
+        <div key={"g" + k} lang="mt" style={{ height: GROUP_H, marginBottom: ROW_GAP, display: "flex", alignItems: "flex-end", borderBottom: "2px solid " + this.c.book }}>
+          <span style={{ ...display, fontSize: 17, lineHeight: "26px", color: this.c.book, letterSpacing: "0.08em" }}>{r.label}</span>
         </div>
       );
     const e = this.ents![r.i];
@@ -783,7 +895,7 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
     }
     return (
       <div key={r.i} style={{ height: r.h, marginBottom: ROW_GAP }}>
-        {this.entryHead(e.w, e.hn, e.pos, e.root, e.tier, mark, e.archaic)}
+        {this.entryHead(e.w, e.hn, e.pos, e.group ? "" : e.root, e.tier, mark, e.archaic)}
         {e.forms.length > 0 && (
           <div lang="mt" style={{ height: FORMS_H, fontSize: 14, lineHeight: `${FORMS_H}px`, color: SOFT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {e.forms.map(([kind, forms], k) => (
@@ -812,9 +924,9 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
       <div style={{ position: "absolute", inset: 0, overflowY: "auto", padding: small ? "28px 22px 20px" : "56px 48px 0", display: "flex", flexDirection: "column", gap: small ? 16 : 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div lang="mt" style={{ ...display, fontSize: small ? 28 : 36, lineHeight: "40px" }}>
-            {d.dictTitle}
+            {this.props.look?.title ?? d.dictTitle}
           </div>
-          <div style={{ fontSize: small ? 16 : 18, lineHeight: small ? "24px" : "29px", color: SOFT }}>{d.dictFrontBlurb}</div>
+          <div style={{ fontSize: small ? 16 : 18, lineHeight: small ? "24px" : "29px", color: SOFT }}>{this.props.look?.blurb ?? d.dictFrontBlurb}</div>
         </div>
         <div style={{ height: 2, flexShrink: 0, background: INK }} />
         <div style={{ ...display, fontSize: 20, lineHeight: "28px" }}>{d.dictHowTitle}</div>
@@ -872,14 +984,20 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
    */
   private cover(glint = 0) {
     const d = this.props.d;
+    const look = this.props.look;
     const { W, H } = this.geo;
     const small = W < 440;
     const stretch = this.artFits();
     return (
-      <div role="img" aria-label={`${d.dictTitle}. ${d.dictCatAlt}`} style={{ position: "absolute", inset: 0, overflow: "hidden", backgroundColor: BOOK, backgroundImage: `url(${COVER_ART})`, backgroundSize: stretch ? "100% 100%" : "cover", backgroundPosition: "center bottom" }}>
+      <div role="img" aria-label={look ? look.title : `${d.dictTitle}. ${d.dictCatAlt}`} style={{ position: "absolute", inset: 0, overflow: "hidden", backgroundColor: this.c.book, backgroundImage: look ? undefined : `url(${COVER_ART})`, backgroundSize: stretch ? "100% 100%" : "cover", backgroundPosition: "center bottom" }}>
+        {look && (
+          <div aria-hidden lang="mt" style={{ ...display, position: "absolute", left: small ? 14 : 22, right: small ? 14 : 22, bottom: small ? 14 : 22, top: "34%", border: `2px solid color-mix(in srgb, ${PAPER} 55%, transparent)`, borderRadius: 2, display: "flex", alignItems: "center", justifyContent: "center", color: PAPER, fontSize: small ? 40 : 64, letterSpacing: "0.08em" }}>
+            {look.emblem}
+          </div>
+        )}
         <div style={{ position: "absolute", left: 0, right: 0, top: !stretch ? 18 : small ? "8%" : "11%", display: "flex", flexDirection: "column", alignItems: "center", gap: small ? 10 : 16, color: PAPER }}>
           <div lang="mt" style={{ ...display, fontSize: small ? 28 : 46, lineHeight: 1 }}>
-            {d.dictTitle}
+            {look?.title ?? d.dictTitle}
           </div>
           {H >= 480 && (
             <>
@@ -907,7 +1025,7 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
     const ph = this.opening(now);
     const hinge = W + 22;
     const peak = (x: number) => 1 - Math.abs(2 * x - 1);
-    const board: CSSProperties = { position: "absolute", top: 0, height: H + 20, background: BOARD, border: `2px solid ${INK}` };
+    const board: CSSProperties = { position: "absolute", top: 0, height: H + 20, background: this.c.board, border: `2px solid ${INK}` };
     const page = (index: number, left: number, right: boolean, fold: number): Sheet => ({ key: `open-${index}`, page: index, left, origin: "center center", transform: "none", z: 1, opacity: 1, shade: "none", blur: false, right, fold });
     const current = (this.layout && (this.layout.pageLetter[0] ?? this.layout.pageLetter[1])) || "a";
     const leftShown = ph.reduced ? ph.fade > 0 : ph.landT > 0;
@@ -933,7 +1051,7 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
         </div>
 
         {coverShown && (
-          <div style={{ position: "absolute", left: hinge, top: 0, width: hinge, height: H + 20, background: BOARD, border: `2px solid ${INK}`, borderLeft: 0, borderRadius: "0 2px 2px 0", transformOrigin: "0 50%", transform: `rotateY(${(-90 * ph.lift).toFixed(2)}deg)`, opacity: ph.reduced ? 1 - ph.fade : 1 }}>
+          <div style={{ position: "absolute", left: hinge, top: 0, width: hinge, height: H + 20, background: this.c.board, border: `2px solid ${INK}`, borderLeft: 0, borderRadius: "0 2px 2px 0", transformOrigin: "0 50%", transform: `rotateY(${(-90 * ph.lift).toFixed(2)}deg)`, opacity: ph.reduced ? 1 - ph.fade : 1 }}>
             <div style={{ position: "absolute", left: 0, top: 8, width: W, height: H }}>{this.cover(ph.liftT)}</div>
             <div aria-hidden style={{ position: "absolute", inset: 0, background: INK, opacity: 0.42 * ph.lift, pointerEvents: "none" }} />
           </div>
@@ -951,7 +1069,7 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
     const { W, H } = this.geo;
     const ph = this.opening(now);
     const peak = (x: number) => 1 - Math.abs(2 * x - 1);
-    const board: CSSProperties = { position: "absolute", top: -2, height: H + 16, background: BOARD, border: `2px solid ${INK}` };
+    const board: CSSProperties = { position: "absolute", top: -2, height: H + 16, background: this.c.board, border: `2px solid ${INK}` };
     return (
       <>
         <div aria-hidden style={{ position: "absolute", left: 6, top: 6, width: Math.min(200, W), height: H, background: `linear-gradient(to right, ${ink(0.34)}, ${ink(0)})`, opacity: peak(ph.swing), pointerEvents: "none" }} />
@@ -1016,7 +1134,9 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
       const p = this.layout?.letterPage[l];
       if (p != null) this.jump(Math.floor(p / this.per()), null);
     };
-    const common: CSSProperties = { display: "flex", alignItems: "center", background: on ? BOOK : PAPER, color: on ? PAPER : INK, border: `1px solid ${INK}`, fontSize: 12, fontWeight: 700, lineHeight: 1, textTransform: "uppercase", cursor: "pointer" };
+    // letters with no words in this book stay, dimmed, so the tabs don't jump about
+    const empty = this.layout != null && this.layout.letterPage[l] == null;
+    const common: CSSProperties = { display: "flex", alignItems: "center", background: on ? this.c.book : PAPER, color: on ? PAPER : INK, border: `1px solid ${INK}`, fontSize: 12, fontWeight: 700, lineHeight: 1, textTransform: "uppercase", cursor: empty ? "default" : "pointer", opacity: empty ? 0.35 : 1 };
     return side ? (
       <button key={l} type="button" lang="mt" className="dict-tab" onClick={go} aria-label={d.dictLetter(l.toUpperCase())} aria-current={on || undefined} style={{ ...common, flex: "1 1 0", minHeight: 0, width: on ? 52 : 40, padding: "0 8px 0 0", justifyContent: "flex-end", borderLeft: 0, borderRadius: "0 2px 2px 0" }}>
         {l}
@@ -1140,6 +1260,129 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
     );
   }
 
+  /** One row below the book: word class, the fixed themes, and a theme the reader types; the open theme's subtopics under it. */
+  private themeRow() {
+    const d = this.props.d;
+    const themes = this.props.themes!;
+    // Two levels: the main themes in the row, and the open theme's subtopics in a row under it.
+    const tops = themes.filter((t) => !t.parent);
+    const kidsOf = (id: string) => themes.filter((t) => t.parent === id && t.rows.length >= MIN_SUBTOPIC);
+    const cur = themes.find((t) => t.id === this.theme);
+    const top = cur ? (cur.parent ?? cur.id) : null;
+    const kids = top ? kidsOf(top) : [];
+    const chip =(on: boolean, extra: CSSProperties = {}): CSSProperties => ({
+      flex: "0 0 auto",
+      height: 40,
+      padding: "0 14px",
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 6,
+      borderRadius: 9999,
+      cursor: "pointer",
+      border: `2px solid ${on ? this.c.book : INK}`,
+      background: on ? this.c.book : PAPER,
+      color: on ? PAPER : INK,
+      fontFamily: "var(--font-sans)",
+      fontWeight: 700,
+      fontSize: 14,
+      whiteSpace: "nowrap",
+      ...extra,
+    });
+    const x = (
+      <span aria-hidden style={{ fontSize: 17, lineHeight: 1, marginLeft: 2 }}>
+        ×
+      </span>
+    );
+    return (
+      <div style={{ width: "100%", maxWidth: 780, padding: "0 12px", display: "flex", flexDirection: "column", gap: 8 }}>
+        <div role="group" aria-label={d.dictThemes} className="dict-chips" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, padding: "2px 2px 4px" }}>
+          {(
+            [
+              ["n", d.dictNouns],
+              ["v", d.dictVerbs],
+              ["a", d.dictAdjectives],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={this.wordClass === k}
+              onClick={() => {
+                this.wordClass = this.wordClass === k ? null : k;
+                this.reselect();
+              }}
+              style={chip(this.wordClass === k)}
+            >
+              {label}
+              {this.wordClass === k && x}
+            </button>
+          ))}
+          <span aria-hidden style={{ flex: "0 0 auto", width: 2, margin: "6px 2px", background: "var(--color-limestone-400)" }} />
+          {tops.map((t) => (
+            <button key={t.id} type="button" lang="mt" title={t.en} aria-pressed={top === t.id} aria-expanded={kidsOf(t.id).length ? top === t.id : undefined} onClick={() => this.setTheme(top === t.id ? null : t.id)} style={chip(top === t.id)}>
+              {t.mt}
+              {top === t.id && x}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-pressed={this.theme === "own"}
+            aria-expanded={this.ownOpen}
+            onClick={() => {
+              if (this.theme === "own") return this.setTheme(null);
+              this.ownOpen = !this.ownOpen;
+              this.redraw();
+            }}
+            style={chip(this.theme === "own", { borderStyle: this.theme === "own" ? "solid" : "dashed" })}
+          >
+            {this.theme === "own" && this.own ? (
+              <>
+                “{this.own.text}”{x}
+              </>
+            ) : (
+              d.dictOwnTheme
+            )}
+          </button>
+        </div>
+        {top && kids.length > 0 && (
+          <div role="group" aria-label={themes.find((t) => t.id === top)?.mt} className="dict-chips" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, padding: "0 2px 4px" }}>
+            {[{ id: top, mt: d.dictThemeAll, en: "" }, ...kids].map((t) => (
+              <button key={t.id} type="button" lang="mt" title={t.en || undefined} aria-pressed={this.theme === t.id} onClick={() => this.setTheme(t.id)} style={chip(this.theme === t.id, { height: 36, fontSize: 13, padding: "0 12px", border: `1.5px solid ${this.theme === t.id ? this.c.book : INK}` })}>
+                {t.mt}
+              </button>
+            ))}
+          </div>
+        )}
+        {this.ownOpen && this.theme !== "own" && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void this.runOwn();
+            }}
+            style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}
+          >
+            <input
+              type="text"
+              autoFocus
+              aria-label={d.dictOwnTheme}
+              placeholder={d.dictOwnPlaceholder}
+              value={this.ownText}
+              onChange={(e) => {
+                this.ownText = e.target.value;
+                this.redraw();
+              }}
+              style={{ flex: "1 1 220px", minWidth: 0, height: 44, padding: "0 12px", background: PAPER, color: INK, border: `2px dashed ${SEA}`, borderRadius: 2, fontSize: 16 }}
+            />
+            <button type="submit" disabled={this.ownState === "loading"} style={{ height: 44, padding: "0 16px", background: SEA, color: PAPER, border: `2px solid ${INK}`, borderRadius: 2, fontWeight: 700, cursor: "pointer" }}>
+              {this.ownState === "loading" ? d.dictOwnLoading : d.dictOwnGo}
+            </button>
+            <div style={{ flexBasis: "100%", fontSize: 13, color: this.ownState === "off" ? "var(--color-luzzu)" : SOFT }}>{this.ownState === "off" ? d.dictOwnOff : d.dictOwnHint}</div>
+          </form>
+        )}
+      </div>
+    );
+  }
+
   render() {
     const d = this.props.d;
     const now = typeof performance !== "undefined" ? performance.now() : 0;
@@ -1166,7 +1409,7 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
           <nav aria-label={d.dictJump} style={{ display: "flex", gap: 4, maxWidth: "100%", overflowX: "auto", padding: "2px 2px 6px" }}>
             {ALPHABET.map((l) => this.letterTab(l, current, false))}
           </nav>
-          <div style={{ position: "relative", width: W + 20, height: H + 16, background: BOARD, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: "var(--shadow-block)", ...(o < 1 ? { perspective: 1600, perspectiveOrigin: "6px 50%" } : null) }}>
+          <div style={{ position: "relative", width: W + 20, height: H + 16, background: this.c.board, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: "var(--shadow-block)", ...(o < 1 ? { perspective: 1600, perspectiveOrigin: "6px 50%" } : null) }}>
             <div aria-hidden style={{ position: "absolute", top: 10, left: 6 + W, width: rw, height: H - 8, background: PAGE_EDGES }} />
             <div {...stageHandlers} style={{ position: "absolute", left: 6, top: 6, width: W, height: H, perspective: 2200, touchAction: "pan-y" }}>
               {ready ? this.sheets(now).map((s) => this.sheet(s, now)) : loadingPage}
@@ -1190,7 +1433,7 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
               this.openingBook(now)
             ) : (
               <div style={{ position: "relative", width: 2 * W + 84, height: H + 20, flexShrink: 0 }}>
-                <div aria-hidden style={{ position: "absolute", top: 0, left: 0, width: 2 * W + 44, height: H + 20, background: BOARD, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: `6px 6px 0 0 ${ink(0.18)}` }} />
+                <div aria-hidden style={{ position: "absolute", top: 0, left: 0, width: 2 * W + 44, height: H + 20, background: this.c.board, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: `6px 6px 0 0 ${ink(0.18)}` }} />
                 <div aria-hidden style={{ position: "absolute", top: 14, left: 22 - lw, width: lw, height: H - 8, background: PAGE_EDGES, transition: "width .3s, left .3s" }} />
                 <div aria-hidden style={{ position: "absolute", top: 14, left: 2 * W + 22, width: rw, height: H - 8, background: PAGE_EDGES, transition: "width .3s" }} />
                 <nav aria-label={d.dictJump} style={{ position: "absolute", left: 2 * W + 28, top: 10, height: H, display: "flex", flexDirection: "column", gap: 1 }}>
@@ -1219,6 +1462,7 @@ export class DictionaryBook extends Component<{ d: Dict }, { tick: number }> {
         <span ref={this.probe} aria-hidden className="font-sans" style={{ position: "absolute", visibility: "hidden", pointerEvents: "none" }} />
         <div style={{ width: "100%", display: "flex", justifyContent: "center", padding: "0 12px" }}>{this.searchBar()}</div>
         {book}
+        {this.props.themes && this.themeRow()}
       </div>
     );
   }

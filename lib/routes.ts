@@ -1,11 +1,10 @@
 import type { Lang } from "./i18n";
 
-export type PageKey = "home" | "normali" | "tqila" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about";
+export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about";
 
 const PATHS: Record<PageKey, Record<Lang, string>> = {
   home: { mt: "/", en: "/en" },
-  normali: { mt: "/normali", en: "/en/normal" },
-  tqila: { mt: "/tqila", en: "/en/hard" },
+  kelma: { mt: "/kelma", en: "/en/kelma" },
   how: { mt: "/kif-tahdem", en: "/en/how-it-works" },
   sellum: { mt: "/sellum", en: "/en/sellum" },
   sellumHow: { mt: "/sellum/kif-tahdem", en: "/en/sellum/how-it-works" },

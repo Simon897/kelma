@@ -4,8 +4,9 @@
  * Keys are permanent once launched: renaming one wipes every player's streak.
  */
 export const KEYS = {
-  state: (mode: "normali" | "tqila") => `kelma:${mode}:state`,
-  stats: (mode: "normali" | "tqila") => `kelma:${mode}:stats`,
+  /** Kelma's game and stats. Named "normali" from when Kelma had two modes (merged 2026-12-08); kept so saves carry over. */
+  state: "kelma:normali:state",
+  stats: "kelma:normali:stats",
   lang: "kelma:lang",
   settings: "kelma:settings",
   seenHelp: "kelma:seen-help",
@@ -21,6 +22,8 @@ export const KEYS = {
   /** One Fil puzzle's progress, by week number (1 = Ġimgħa 1). */
   filState: (week: number) => `kelma:fil:week:${week}`,
   filSeenHelp: "kelma:fil:seen-help",
+  /** Refused guesses this device has already reported (lib/rejected-words.ts). */
+  rejectedSent: "kelma:rejected-sent",
 } as const;
 
 export function readJSON<T>(key: string): T | null {

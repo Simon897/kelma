@@ -1,6 +1,6 @@
 # Kelma
 
-A daily Maltese word game: five letters, six guesses, two modes (Normali and Diffiċli; the code and URL still call it `tqila`), each with its own daily word.
+A daily Maltese word game: five letters, six guesses, one word a day for everyone at `/kelma`. (It had two modes, Normali and Diffiċli, until 2026-12-08; their old pages forward to `/kelma`.)
 
 There is no backend. All puzzle data is static JSON in `data/kelma/`, and the browser picks today's entry from the date in `Europe/Malta` (`lib/day-index.ts`). One build serves every day until the data runs out.
 
@@ -17,14 +17,13 @@ npm start            # serves out/ on http://localhost:4173 (clean URLs + 404)
 ## Data contract
 
 ```
-data/kelma/normali.json        Normali answers, indexed by day
-data/kelma/tqila.json          Tqila answers, indexed by day
-data/kelma/valid-guesses.json  every accepted guess (flat uppercase array)
+data/kelma/answers.json        the answers, indexed by day
+data/kelma/valid-guesses.json  every accepted guess (flat uppercase array): every 5-tile Dizzjunarju headword and listed form
 ```
 
 Each answer entry is `{ day, word, gloss, root?, note? }`. `word` is exactly 5 Unicode characters, uppercase (GĦ and IE are two tiles). No difficulty tiers ship to the client.
 
-The lists are built by how hard each word is to solve, not just how common it is. `scripts/kelma-difficulty.mjs` (about 5 minutes) has a solver play every candidate and writes `data/source/kelma-difficulty.json`; `scripts/build-kelma.mjs --from N` then fills days N–364. Normali takes tier 1–2 words only, every tier-1 word before any tier-2 word, and within a tier the easiest to solve (few repeats, few unusual letters such as X, Ż or Q, few one-letter-off traps); Diffiċli takes the hardest that the solver still gets in 6 guesses. Days before N are never changed, so pass tomorrow's day index. Words you approve by hand go in `data/source/kelma-approved.json` (`{ word, tier, gloss, note }`): they join the candidates with that spelling and meaning even if the sheet flags them or has no meaning, and must also be in `valid-guesses.json`. Words you reject by hand go in `data/source/kelma-rejected.json` (`{ word, note }`): they are never answers in either mode.
+The list is built from the Dizzjunarju. `scripts/build-kelma.mjs --from N` fills days N–364 with the commonest words, by how often they are used in real Maltese text (`data/source/kelma-usage.json`, written by `node scripts/kelma-usage.mjs <wiki-counts.tsv> <Leipzig words files…>` from the word-discovery counts), among words whose main dictionary entry is a tier 1–3 noun or adjective, with that entry's meaning on the card. `scripts/kelma-difficulty.mjs` (about 4 minutes) has a solver play every candidate and writes `data/source/kelma-difficulty.json`; words the solver needs more than 6 guesses for are left out. Days before N are never changed, so pass tomorrow's day index. Words you approve by hand go in `data/source/kelma-approved.json` (`{ word, tier, gloss, note }`): they skip the dictionary, tier and usage checks, and must also be in `valid-guesses.json`. Words you reject by hand go in `data/source/kelma-rejected.json` (`{ word, note }`): they are never answers.
 
 ```bash
 node scripts/kelma-difficulty.mjs
@@ -43,7 +42,7 @@ The home page shows one rare word a day from `data/kelma/word-of-day.json`: Ġab
 node scripts/import-word-of-day.mjs path/to/gabra-word-tiers-general.xlsx
 ```
 
-The import shuffles the list in a fixed order. Day N shows entry N mod length, and the list wraps around after about four years. A word that's also a Kelma answer (in either mode, on any day) is skipped, so the word of the day never gives a puzzle away. Re-importing changes the schedule from that day on.
+The import shuffles the list in a fixed order. Day N shows entry N mod length, and the list wraps around after about four years. A word that's also a Kelma answer (on any day) is skipped, so the word of the day never gives a puzzle away. Re-importing changes the schedule from that day on.
 
 ## Sellum (word ladder)
 
@@ -51,31 +50,31 @@ A daily ladder from a start word to a target in exactly 4 one-letter steps, with
 
 ```
 data/sellum/puzzles.json        one entry per day: { day, start, target, routes, example }
-data/sellum/glosses.json        word -> gloss, or { lemma, gloss } for inflected forms (loaded at game end)
+data/sellum/glosses.json        word -> gloss, or { lemma, gloss } for inflected forms (loaded at game end), from the Dizzjunarju
 data/source/answer-candidates.json   generator input: [{ word, tier, gloss, flags }]
 ```
 
 Regenerate the schedule (365 days) and the glosses:
 
 ```bash
-node scripts/build-sellum.ts --from 18   # tomorrow's day index
-node scripts/build-sellum-glosses.mjs path/to/Kelma-word-tiers.xlsx
+node scripts/build-sellum.ts --from 70   # tomorrow's day index
+node scripts/build-sellum-glosses.mjs
 ```
 
-A pair qualifies when start and target are tier 1–3 with no flags, they differ in exactly 4 places and are 4 steps apart (so every step puts one of the target's letters in place, never a detour through a letter the target doesn't have), there are at least 2 shortest routes in total, and at least 1 of those uses only dictionary words (tier 1–5, no flags). That gives 418 pairs; until day 17 ladders could detour. `--from N` keeps days before N. Start and target words rest for 45 days, pairs never repeat, and consecutive days don't share a start or target first letter. The build checks every puzzle (words in the list, distance exactly 4, a legal example, the route count, and no gaps in the days).
+A pair qualifies when start and target are tier 1–3 Dizzjunarju headwords with no flags, they differ in exactly 4 places and are 4 steps apart (so every step puts one of the target's letters in place, never a detour through a letter the target doesn't have), there are at least 2 shortest routes in total, and at least 1 of those uses only dictionary words (tier 1–5, no flags). With the dictionary-only guess list (since 2026-12-08) that gives 382 pairs; until day 17 ladders could detour. `--from N` keeps days before N (their route counts are recounted; the check needs at least 1 route, since 9 played days dropped to 1). Start and target words rest for 35 days, pairs never repeat, and consecutive days don't share a start or target first letter. The build checks every puzzle (words in the list, distance exactly 4, a legal example, the route count, and no gaps in the days).
 
 Sellum has its own epoch, `SELLUM_EPOCH` in `lib/day-index.ts` (provisional), and its own storage keys: `kelma:sellum:state` and `kelma:sellum:stats`.
 
 ## Għerq (root words)
 
-Each day gives one root (K-T-B). The player finds the dictionary words that grow from it, scoring points by rarity (tiers 1–2: 1, tier 3: 2) towards five stars. Uncommon and rare words (tiers 4–5, or no data) are bonus words: 3 points and a golden pod if found, but never needed for the stars, never hinted and not in the length counts. There are no lives or time limit. Hints reveal the meaning of the lowest-point word not yet found. Giving up shows the whole family; of the bonus words, only those found are listed, with a count of the rest. A plural, feminine or verb form of one of today's words gets a hint towards its dictionary form instead of "not a word".
+Each day gives one root (K-T-B). The player finds the dictionary words that grow from it, scoring points by rarity (tiers 1–2: 1, tier 3: 2) towards five stars. Uncommon and rare words (tiers 4–5, or no data) are bonus words: 3 points and a golden pod if found. Their points count towards the stars (against the core total), but no star ever needs them; they are never hinted and not in the length counts. There are no lives or time limit. Hints reveal the meaning of the lowest-point word not yet found. Giving up shows the whole family; of the bonus words, only those found are listed, with a count of the rest. A plural, feminine or verb form of one of today's words gets a hint towards its dictionary form instead of "not a word".
 
 ```
 data/gherq/puzzles.json   one entry per day: { day, root, words: [{ word, alts, pos, gloss, points }] }
 data/gherq/lexicon.json     spelling -> root (or roots, or null): separates "not from this root" from "not a word"; lazy-loaded
 data/gherq/forms.json       plural/feminine/verb form of a puzzle word -> { root: "pl" | "f" | "verb" }: "try the singular"; lazy-loaded
-data/source/lexemes.json    generator input: [{ word, alts, root, pos, gloss, tier, flags }]
-data/source/wordforms.json  generator input: { HEADWORD: { FORM: kind } }
+data/dizzjunarju/words.json generator input: the dictionary's words, roots, meanings and tiers
+data/source/wordforms.json  generator input: { HEADWORD: { FORM: kind } } (for the "try the singular" hints)
 data/source/word-sheet.json tiers and flags from the word-tiers sheet
 ```
 
@@ -84,9 +83,9 @@ node scripts/import-gabra.mjs path/to/gabra   # the unpacked dump folder (lexeme
 node scripts/build-gherq.ts
 ```
 
-The generator keeps plain three-letter roots (no weak J, W or ' in the middle or at the end, so no Ħ-J-N or B-N-J; a W or J at the start is fine) with 6–20 core (tier 1–3) noun/verb/adjective words, at least 3 of them worth 1 point; bonus words come on top. The build rejects any other root. It puts easier roots early in the week, never lets consecutive days share a radical, and never repeats a root within 365 days. It skips k-t-b, which the how-to-play page shows in full.
+The generator keeps three-letter roots (J or W anywhere is fine, ' is not) with 5–25 core (tier 1–3) noun/verb/adjective words, at least 2 of them worth 1 point; bonus words come on top. A short hand list in the build drops loan families that only share a spelling (P-S-J, W-Ż-J) and misfiled words. The build rejects any other root. It puts easier roots early in the week, never lets consecutive days share a radical, and lets a root come back only after 120 days, the longest-unplayed first, so 138 roots fill the year. It skips k-t-b, which the how-to-play page shows in full.
 
-`lexemes.json` is every verified Ġabra headword (not pending, archaic, hypothetical, multi-word, a proper noun or a place name) with its alternative spellings, from the dump `gabra_data_2026-06-01.tar.gz`. Tiers and flags come from `word-sheet.json` (`node scripts/placeholder-gherq-lexemes.mjs <xlsx>`); a word the sheet doesn't have has no tier, so it is a bonus word. Core words still need a tier, which is why there are 57 days. Days already in `puzzles.json` keep their root when rebuilding, so played puzzles don't change. Ġabra's site no longer serves the dump: keep a safe copy.
+Since 2026-12-08 Għerq is built from the Dizzjunarju, so every word it shows or accepts is a dictionary headword, spelt as the dictionary spells it; `npm run build` fails on any game word (Kelma, word of the day, Sellum, Għerq, Fil and its bonus words) that is not one. `lexemes.json` (still used by the root review) is every verified Ġabra headword (not pending, archaic, hypothetical, multi-word, a proper noun or a place name) with its alternative spellings, from the dump `gabra_data_2026-06-01.tar.gz`. Tiers and flags come from `word-sheet.json` (`node scripts/placeholder-gherq-lexemes.mjs <xlsx>`); a word the sheet doesn't have has no tier, so it is a bonus word. Days already in `puzzles.json` keep their root when rebuilding, so played puzzles don't change. Ġabra's site no longer serves the dump: keep a safe copy.
 
 Many sheet words have no root. To fill the gaps by hand:
 
@@ -168,7 +167,7 @@ Progress is saved per week (`kelma:fil:week:N`): found words, bonus words, hint 
 ## Permanent things (don't change after launch)
 
 - `EPOCH` in `lib/day-index.ts` (day 0). Changing it shifts every saved game and streak.
-- Storage keys in `lib/storage.ts`: `kelma:{normali,tqila}:{state,stats}`, `kelma:{lang,settings,seen-help}`, Fil's `kelma:fil:week:N`, `kelma:fil:seen-help`.
+- Storage keys in `lib/storage.ts`: `kelma:normali:{state,stats}` (Kelma; named from its old Normali mode), `kelma:rejected-sent`, `kelma:{lang,settings,seen-help}`, Fil's `kelma:fil:week:N`, `kelma:fil:seen-help`.
 - `FIL_EPOCH` in `lib/day-index.ts` (week 0, Sunday `2026-11-15`, when Fil went live). Changing it renumbers every week.
 
 ## Open items before launch

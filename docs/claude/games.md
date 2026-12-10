@@ -8,32 +8,121 @@ All games share: the date in Malta (`lib/day-index.ts`), safe storage (`lib/stor
 Fil, each with a rail colour), today's progress (`lib/today.ts`) and the build's data check
 (`scripts/validate-data.mjs`). Every game ends by teaching: each word is shown with its Ġabra meaning.
 
-## Kelma (Normali and Diffiċli)
+**Every word in every game must be a Dizzjunarju headword** (2026-12-08, the user's rule: "All words in
+all games MUST be in the dictionary"). That covers Kelma's answers, the word of the day, Sellum's start,
+target and example ladders, every Għerq word, and Fil's theme and bonus words. They are spelt as the
+dictionary spells them (ISSAĦĦAN, not SSAĦĦAN). `validateInDictionary` in `lib/validate-data.ts` fails the
+build otherwise. Accepted guesses in Kelma and Sellum (`valid-guesses.json`) are dictionary-only too
+(the user: "Yes, dictionary only"): every 5-tile headword and every form the dictionary lists (KOTBA under
+KTIEB), archaic words included. That cut the list from 8,770 to 5,439. The 3,354 dropped were older Ġabra
+words, many of them machine-made (ILMIU, IQBUU). A refused guess is still logged for word discovery.
 
-- Five letters, six guesses; Diffiċli is still `tqila` in code and URLs. `components/Game.tsx`, `lib/game.ts`.
-- Data: `data/kelma/normali.json`, `tqila.json`, `valid-guesses.json`.
-- Build: `node scripts/kelma-difficulty.mjs` (about 5 minutes), then `node scripts/build-kelma.mjs --from N`
+## Kelma (daily word)
+
+- Five letters, six guesses, one word a day for everyone at `/kelma` (`/en/kelma`).
+  `components/Game.tsx`, `lib/game.ts`, `lib/answers.ts`.
+- **One mode** (2026-12-08, the user: "let's go forward with one game mode"): Normali and Diffiċli merged
+  into a single daily Kelma, like the other games: one shared word a day, one streak. It should suit
+  native speakers and be within a learner's reach. A second mode can come back after launch if players
+  ask. (He first wanted Normali for learners and Diffiċli for natives; a learner-only list was too small
+  for 365 days.) The old pages `/normali`, `/tqila`, `/en/normal`, `/en/hard` forward to `/kelma`
+  (`components/Forward.tsx`); the home card has one Ilgħab button; shares read "Kelma #12 3/6".
+- Data: `data/kelma/answers.json`, `valid-guesses.json`.
+- **How answers are picked** (`scripts/build-kelma.mjs`): the main Dizzjunarju entry is a tier 1–3 noun
+  or adjective (its meaning goes on the card), the word is used at least 0.5 times per million words of
+  Maltese text, and the solver gets it in 6 guesses; then the 365 most used. Usage counts:
+  `node scripts/kelma-usage.mjs <wiki-counts.tsv> <Leipzig *-words.txt …>` writes
+  `data/source/kelma-usage.json` (inputs from the word-discovery runs, outside the project).
+- Build: `node scripts/kelma-difficulty.mjs` (about 4 minutes), then `node scripts/build-kelma.mjs --from N`
   with N = tomorrow's day index (days before N never change). Hand overrides:
   `data/source/kelma-approved.json`, `data/source/kelma-rejected.json`.
+- **His review of the list:** `data/source/kelma-answers-review.csv` (2026-12-08): the 365 words, with notes on
+  borderline ones (nationalities, months, ISLAM, ĦAMSA, KAWŻA and KAWZA both in). Words he strikes go in
+  `kelma-rejected.json`, then rebuild from day 0 while the epoch is provisional.
+- **His review (2026-12-08):** "on the whole they look good"; leave out **country-related words**.
+  Rejected: KROAT, ĊINIŻ, DANIŻ, RUMAN, LATIN, MALTI, LHUDI, ARMEN, ĊILEN; and MIXLI (a past participle).
+- **English loanwords are allowed** (2026-12-08): he first asked to leave them out (TRAKK, KLABB, RAWND,
+  SPORT, BAĠIT, FLOKK, BLOGG, plus the earlier TOTAL, FORUM, VODKA, GRASS, KOLON), then, shown the list,
+  said "re-add them back". All 12 are answers again if common enough; 8 made the 365 (VODKA, GRASS,
+  KOLON and BLOGG are too rarely used). ADULT, IDEAL and SKEDA stay too ("Keep them"). Still open: ISLAM,
+  the months LULJU and MEJJU, ĦAMSA, and KAWŻA and KAWZA both in the list.
+- **Everyday reading first** (2026-12-08, the user's OK through the main chat, "Yes, both"): when an
+  answer (Kelma) or a ladder word (Sellum) is its own headword and also a form of another headword
+  whose reading is the everyday one, the card shows both, the everyday one first: ĦADRA reads "green
+  (feminine of aħdar); a wedding party", not just "a wedding party". The words come from
+  `data/dizzjunarju/form-first.json` (word → the headword it's a form of), the list the dictionary's
+  search uses too, so games and dictionary agree. `scripts/lib/form-first.mjs`, used by build-kelma and
+  build-sellum-glosses.
 - Word of the day on the home page: `data/kelma/word-of-day.json`, `scripts/import-word-of-day.mjs`. It never
   shows a word that's a Kelma answer.
-- Epoch `EPOCH` (provisional). Storage `kelma:{normali,tqila}:{state,stats}`.
+- Epoch `EPOCH` (provisional). Storage `kelma:normali:{state,stats}` (named from the old Normali mode and
+  kept so saves carry over; the old `kelma:tqila:*` keys are no longer used).
+- **The dictionary feeds Kelma** (2026-12-08, the user: "input every 5 letter word in the dictionary"):
+  every 5-tile Dizzjunarju headword and search form is a valid guess (`valid-guesses.json`, kept in
+  Maltese order, `localeCompare(…, "mt")`). After a dictionary change, add the new ones again. New answer
+  words from the dictionary go in `kelma-approved.json` with a note saying where they came from; left
+  out as answers: past participles (MIBNI, MIKSI, MIFNI), comparatives (ISĦAĦ), plurals (AFIDI),
+  historical titles (KALIF) and tier 5. (Loans that read as English were left out here too, but he has
+  since allowed English loans; see his review above.)
+  The guess list also drives Sellum: after changing it, check no ladder gets shorter than 4 steps and
+  update a puzzle's `routes` count if more shortest routes appear.
+- **Answers come from the dictionary** (2026-12-08, the user: "Fix them first", after PANEL turned up
+  in Normali): `build-kelma.mjs` takes an answer only if the Dizzjunarju's main entry for it (lowest tier,
+  on a tie the one it lists first) is a noun or adjective, and shows that entry's meaning. So words the
+  dictionary leaves out (PANEL, APRIL, DRINK), numbers, and words that are mostly verbs (ĦATAR "to
+  elect", not "stick"; QASAM, SEWWA, ĦAŻEN) are never answers. Hand-approved words skip the check (STMAT
+  stays). QORMI rejected: a place name. The 6-guess solver cap drops KAXXA, WIRJA and PAĠNA (7–8 solver
+  guesses). The words left out earlier (MIKSI, KALIF …) are in `kelma-rejected.json`.
+- **Rejected guesses are logged** (2026-12-08, the user wants them as a way to find missing words):
+  Kelma and Sellum send a refused guess to the suggestion box's Apps Script (`lib/rejected-words.ts`,
+  `kind=rejected` in `scripts/suggestion-box.gs`), which counts it on the sheet's "Rejected guesses" tab.
+  Anonymous (the sheet keeps only the word and the game), once per word per device (`kelma:rejected-sent`), nothing
+  sent in dev. The sheet's script must be redeployed as a new version for it to start counting.
 
 ## Sellum (word ladder)
 
 - Start to target in exactly 4 one-letter steps, 3 lives; any shortest route counts.
   `components/sellum/`, `lib/sellum/`.
 - Data: `data/sellum/puzzles.json`, `glosses.json`. Build: `node scripts/build-sellum.ts --from N`, then
-  `node scripts/build-sellum-glosses.mjs <xlsx>`.
+  `node scripts/build-sellum-glosses.mjs` (no sheet since 2026-12-08: meanings come from the dictionary,
+  a form shows "form of X").
+- Dictionary-only guesses (2026-12-08) left fewer ladders: days 70–364 were rebuilt (`--from 70`), with
+  start and target required to be headwords. The word rest was shortened from 45 to 35 days, since 45
+  only filled 330 days. Days 0–69 kept their ladders and had their route counts recounted. Nine of them
+  (27, 28, 32, 40, 41, 48, 54, 64, 69) now have only one route, so the data check asks for at least 1
+  (`MIN_ROUTES`), while the build still gives new puzzles at least 2 (`NEW_MIN_ROUTES`).
 - Epoch `SELLUM_EPOCH` (provisional). Storage `kelma:sellum:{state,stats}`.
 
 ## Għerq (root words)
 
 - One root a day; find the words that grow from it, towards five stars. `components/gherq/`, `lib/gherq/`.
-- Data: `data/gherq/` (puzzles, lexicon, forms); inputs `data/source/lexemes.json`, `wordforms.json`,
-  `word-sheet.json`, `root-review.json`. Build: `node scripts/import-gabra.mjs <dump folder>`, then
-  `node scripts/build-gherq.ts` (played days keep their root). Root review:
-  `make-root-review.mjs` / `apply-root-review.mjs`.
+- Built from the Dizzjunarju (`data/dizzjunarju/words.json`: word, root, meaning, tier) since 2026-12-08;
+  before that from Ġabra's raw lexicon, which put 281 words (mostly bonus) and 153 alternative spellings
+  that aren't in the dictionary into the game. No alternative spellings now. Rebuild Għerq after the
+  dictionary changes. All 365 days kept their roots; their word lists changed.
+- Data: `data/gherq/` (puzzles, lexicon, forms); inputs `data/dizzjunarju/words.json`, `wordforms.json`
+  (only for "try the singular" hints). Build: `node scripts/build-gherq.ts` (every day already in
+  `puzzles.json` keeps its root). The old root review (`make-root-review.mjs` / `apply-root-review.mjs`,
+  `root-review.json`) fed `lexemes.json`, which Għerq no longer reads; the dictionary agrees with it except
+  for 7 words, none of them a problem in Għerq (ĦALLA's three meanings sit under three roots).
+- Which roots make a puzzle (`lib/gherq/validate.ts`, loosened 2026-12-08 because only 57 roots passed
+  and Għerq ran out on 24 November; the user approved): three-letter roots, J or W allowed anywhere (not
+  '), 5–25 core words, at least 2 worth one point. That gives 138 roots. A root may come back after
+  `ROOT_COOLDOWN` = 120 days (it was "never within 365"); the schedule picks the longest-unplayed root
+  first. The build fills 365 days and pins every day already in `puzzles.json`.
+- Hand-checked when J/W roots came in (`NOT_ROOTS` / `WRONG_ROOT` in `scripts/build-gherq.ts`): P-S-J
+  and W-Ż-J are dropped (Italian loans that only share a spelling: PASSAPORT, UŻUFRUTTWARJU), and so are
+  TGĦARWIN and SSEWWAQ (misfiled). Italian verbs that Maltese folds into a root pattern stay, as Ġabra
+  has them (RAMA/ARMAR, FALLA/FALLUT, PEJJEP). Two headwords that list each other as spellings
+  (QURDIENA/QORDIENA) merge into one word.
+- Bonus words count towards the stars (2026-12-08, the user's choice over "required for five stars"
+  and "a separate full-tree finish"): their 3 points add to the clue words' points (`starPoints` in
+  `lib/gherq/game.ts`), against thresholds set on the clue words' total, so no bonus word is ever needed
+  but each one brings five stars closer. Five stars ends the day, so a player can finish before finding
+  every clue word; the result lists the missed ones. The result line stays "clue points/total +N bonus".
+- When the day ends (five stars or giving up) the result lists every word: missed clue words struck
+  through ("ma sibtiex"), and all bonus words, found ones first and the rest muted, never marked missed
+  (2026-12-08, the user asked; before, only found bonus words showed, with a count of the rest).
 - The cat Daisy lives in this scene (`components/gherq/Cat.tsx`); `?catdebug` on `/gherq` in dev.
 - Epoch `GHERQ_EPOCH` (provisional). Storage `kelma:gherq:*`.
 
@@ -44,6 +133,19 @@ Fil, each with a rail colour), today's progress (`lib/today.ts`) and the build's
   routes `/fil` and `/en/fil`; the home card is luzzu red (`--color-luzzu`).
 - Data: `data/source/fil-themes.json` (theme and candidate words per week, in order) and the built
   `data/fil/puzzles.json`. Grid code: `scripts/lib/fil-grid.mjs`.
+- **A word's meaning:** Fil shows the dictionary's first meaning of each word. A theme can name the one it
+  means in `senses` (`"senses": {"GĦAJN": "eye"}`), and the build picks the meaning that mentions it
+  (2026-12-08: week 1 showed KANNELLA as "cinnamon" and week 2 GĦAJN as "spring; source"; both fixed, grids
+  unchanged).
+- **Daily Fil is being considered** (2026-12-08: the user asked whether Fil could go daily, after seeing
+  puzzles on Reddit). Decided: no copying other people's puzzles; themes are Fil's own, from the dictionary.
+  A draft bank of 52 themes is in `data/source/fil-themes-draft.json` with a review list in
+  `fil-themes-draft.md`. Every word is a headword and every theme fills a grid. Awaiting the user's review;
+  how often Fil runs is still open. The missing-words list went to the dictionary chat (2026-12-09, the
+  user said yes); 15 words it found under the dictionary's own spellings (LJUN, BALIENA, QANPIENA, ...) were
+  added to the draft themes. A theme's `senses` hint chooses between entries, not senses inside one entry.
+  All twelve months are headwords since 2026-12-09 (the user's call, via the dictionary chat): the draft
+  Months theme has all twelve, and MARZU, APRIL and ĠUNJU joined Kelma's guess list and Sellum's meanings.
 - **Weekly job:** the five puzzles last until Sunday 13 December 2026. To add weeks, append themes to
   `fil-themes.json` (every word must be a Dizzjunarju headword, with enough letters to fill 48 tiles with
   6–9 words), then `node scripts/build-fil.mjs` and `node scripts/validate-fil.mjs`. The build keeps every

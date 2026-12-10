@@ -1,6 +1,6 @@
 // Build-time content check. Runs before `next build` and fails it on any broken contract.
 import { readFileSync } from "node:fs";
-import { validateData, validateWordOfDay } from "../lib/validate-data.ts";
+import { validateData, validateInDictionary, validateWordOfDay } from "../lib/validate-data.ts";
 import { validateSellum } from "../lib/sellum/validate.ts";
 import { validateGherq } from "../lib/gherq/validate.ts";
 import { validateFil } from "./validate-fil.mjs";
@@ -8,11 +8,26 @@ import { validateFil } from "./validate-fil.mjs";
 const read = (f, dir = "kelma") => JSON.parse(readFileSync(new URL(`../data/${dir}/${f}`, import.meta.url), "utf8"));
 
 const errors = [
-  ...validateData({ normali: read("normali.json"), tqila: read("tqila.json") }, read("valid-guesses.json")),
+  ...validateData({ answers: read("answers.json") }, read("valid-guesses.json")),
   ...validateWordOfDay(read("word-of-day.json")),
   ...validateSellum(read("puzzles.json", "sellum"), read("valid-guesses.json")),
   ...validateGherq(read("puzzles.json", "gherq"), read("lexicon.json", "gherq")),
   ...validateFil(read("puzzles.json", "fil")),
+  ...validateInDictionary(
+    {
+      kelma: read("answers.json").map((e) => e.word),
+      "word-of-day": read("word-of-day.json").map((e) => e.word),
+      sellum: read("puzzles.json", "sellum").flatMap((p) => [p.start, p.target, ...p.example]),
+      gherq: read("puzzles.json", "gherq").flatMap((p) => p.words.flatMap((w) => [w.word, ...w.alts])),
+      fil: read("puzzles.json", "fil").flatMap((p) => [...p.words.map((w) => w.word), ...p.bonus]),
+    },
+    read("words.json", "dizzjunarju").map((r) => r[0]),
+  ),
+  // Guesses (Kelma and Sellum) may also be a form the dictionary lists under a headword (KOTBA).
+  ...validateInDictionary(
+    { "valid-guesses": read("valid-guesses.json") },
+    [...read("words.json", "dizzjunarju").map((r) => r[0]), ...read("forms.json", "dizzjunarju").flatMap((f) => (f ? f.split(" ") : []))],
+  ),
 ];
 
 if (errors.length) {

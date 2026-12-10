@@ -77,3 +77,17 @@ export function validateWordOfDay(list: unknown): string[] {
   });
   return errors;
 }
+
+/**
+ * Every word a game shows or asks for must be a Dizzjunarju headword (2026-12-08, the user's rule).
+ * `games` maps a label ("gherq") to its words; `headwords` are words.json's first column.
+ */
+export function validateInDictionary(games: Record<string, string[]>, headwords: string[]): string[] {
+  const head = new Set(headwords.map((w) => w.toLocaleUpperCase("mt")));
+  const errors: string[] = [];
+  for (const [game, words] of Object.entries(games)) {
+    const missing = [...new Set(words.map((w) => w.toLocaleUpperCase("mt")))].filter((w) => !head.has(w));
+    if (missing.length) errors.push(`${game}: ${missing.length} words not in the Dizzjunarju: ${missing.slice(0, 12).join(", ")}${missing.length > 12 ? ", …" : ""}`);
+  }
+  return errors;
+}

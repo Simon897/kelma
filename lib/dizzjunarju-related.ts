@@ -20,6 +20,12 @@ const MIN_SIMILARITY = 0.55;
 export interface Related {
   /** Entry indexes, closest meaning first. */
   search(query: string): Promise<number[]>;
+  /**
+   * A theme typed by the reader: a few English words, separated by commas ("beach, sand, swimming").
+   * Every entry with a meaning close to any of them, closest first (up to 150). Single words work far
+   * better than a sentence, since the meanings are short.
+   */
+  theme(words: string): Promise<number[]>;
 }
 
 type Embedder = (text: string, options: { pooling: "mean"; normalize: boolean }) => Promise<{ data: Float32Array }>;
@@ -54,7 +60,26 @@ async function load(ents: Entry[]): Promise<Related> {
   ents.forEach((e, i) => (sorted[e.ri] = i));
   const embed = await mod.pipeline("feature-extraction", MODEL, { dtype: "q8" });
 
+  const THEME_MIN = 0.5;
   return {
+    async theme(words) {
+      const parts = words.split(/[,;]/).map((x) => x.trim()).filter(Boolean).slice(0, 12);
+      if (!parts.length) return [];
+      const vecs = await Promise.all(parts.map((p) => embed(p, { pooling: "mean", normalize: true }).then((r) => r.data)));
+      const best = new Map<number, number>();
+      for (let i = 0; i < senses; i++) {
+        const o = i * DIM;
+        for (const v of vecs) {
+          let s = 0;
+          for (let j = 0; j < DIM; j++) s += v[j] * vectors[o + j];
+          s /= 127;
+          if (s < THEME_MIN) continue;
+          const id = sorted[owner[i]];
+          if ((best.get(id) ?? 0) < s) best.set(id, s);
+        }
+      }
+      return [...best.keys()].sort((a, b) => best.get(b)! - best.get(a)!).slice(0, 150);
+    },
     async search(query) {
       const q = (await embed(query, { pooling: "mean", normalize: true })).data;
       const best = new Map<number, number>();

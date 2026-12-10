@@ -16,6 +16,9 @@
  * Each word gets one row. Suggesting a word that's already on the sheet adds 1 to "Times
  * suggested" and appends any new description, so popular words rise to the top when you sort.
  * Suggestions are anonymous: nothing about the sender is stored (Apps Script can't see it anyway).
+ *
+ * The same web app also counts guesses Kelma and Sellum refused, on the "Rejected guesses" tab
+ * (requests with kind=rejected; see rejected() below), to find words missing from the list.
  */
 
 const SHEET_NAME = "Suggestions";
@@ -25,8 +28,14 @@ const MAX_DESCRIPTION = 500;
 /** All senders together: at most this many suggestions per 10 minutes, to stop a script flooding the sheet. */
 const MAX_PER_10_MIN = 60;
 
+const REJECTED_SHEET = "Rejected guesses";
+const REJECTED_HEADERS = ["Word", "Times rejected", "Games", "First rejected", "Last rejected", "Status"];
+/** All players together: at most this many rejected guesses per 10 minutes. */
+const MAX_REJECTED_PER_10_MIN = 300;
+
 function doPost(e) {
   const p = (e && e.parameter) || {};
+  if (p.kind === "rejected") return rejected(p);
   // A hidden field people never see; bots that fill in every field give themselves away.
   if (p.website) return reply({ ok: true });
 
@@ -63,6 +72,57 @@ function doPost(e) {
     lock.releaseLock();
   }
   return reply({ ok: true });
+}
+
+/**
+ * A guess Kelma or Sellum refused as "not in the word list" (lib/rejected-words.ts), so missing
+ * words can be found. Each device sends a word once, so "Times rejected" is roughly how many
+ * players tried it. Only the word and the game are stored.
+ */
+function rejected(p) {
+  const word = String(p.word || "").toUpperCase();
+  // Five tiles of Maltese letters, as the games' keyboards type them.
+  if (!/^[ABCDEFGHIJKLMNOPQRSTUVWXYZĊĠĦŻ]{5}$/.test(word)) return reply({ ok: false, error: "word" });
+  const game = ["kelma", "sellum"].indexOf(p.game) >= 0 ? p.game : "?";
+
+  const cache = CacheService.getScriptCache();
+  const count = Number(cache.get("rejected") || 0);
+  if (count >= MAX_REJECTED_PER_10_MIN) return reply({ ok: false, error: "busy" });
+  cache.put("rejected", String(count + 1), 600);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getRejectedSheet();
+    const now = new Date();
+    const last = sheet.getLastRow();
+    const words = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
+    const at = words.findIndex((r) => String(r[0]) === word);
+    if (at === -1) {
+      sheet.appendRow([word, 1, game, now, now, "New"]);
+    } else {
+      const cells = sheet.getRange(at + 2, 2, 1, 4);
+      const [times, games, first] = cells.getValues()[0];
+      const list = String(games || "").split(", ").filter(String);
+      if (list.indexOf(game) === -1) list.push(game);
+      cells.setValues([[Number(times || 1) + 1, list.join(", "), first, now]]);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return reply({ ok: true });
+}
+
+function getRejectedSheet() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = book.getSheetByName(REJECTED_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(REJECTED_SHEET);
+    sheet.appendRow(REJECTED_HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, REJECTED_HEADERS.length).setFontWeight("bold");
+  }
+  return sheet;
 }
 
 /** Opening the URL in a browser: a sign that the deployment works. */

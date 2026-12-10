@@ -6,8 +6,8 @@
 // published week never changes. One that fails is laid out again with exactly the same words.
 // A new week picks 6–9 of its theme's `words` adding up to 48 letters.
 // Words must be Dizzjunarju headwords (data/dizzjunarju/words.json), which give their English meanings.
-// Each puzzle also gets its bonus words, for the hints: every clean word-sheet word of 4+ letters
-// that can be traced in its grid.
+// Each puzzle also gets its bonus words, for the hints: every Dizzjunarju headword of 4+ letters
+// that can be traced in its grid (since 2026-12-08: every word in every game is a dictionary word).
 import { readFileSync, writeFileSync } from "node:fs";
 import { checkPuzzle, layOut, pickWords, rng, traceableWords } from "./lib/fil-grid.mjs";
 
@@ -22,13 +22,23 @@ try {
 }
 
 const up = (s) => s.toLocaleUpperCase("mt");
-const meaning = new Map();
-for (const r of read("../data/dizzjunarju/words.json")) if (!meaning.has(up(r[0]))) meaning.set(up(r[0]), r[2]);
+const meaning = new Map(); // word -> every meaning the dictionary gives it, in its order
+for (const r of read("../data/dizzjunarju/words.json")) (meaning.get(up(r[0])) ?? meaning.set(up(r[0]), []).get(up(r[0]))).push(r[2]);
+// The meaning shown: the first one, unless the theme names the sense it means in `senses`
+// ({ "GĦAJN": "eye" }: GĦAJN's first meaning is "spring"; since 2026-12-08).
+const meaningFor = (word, th) => {
+  const hint = th.senses?.[word];
+  const all = meaning.get(word);
+  if (!hint) return all[0];
+  const m = all.find((g) => g.toLowerCase().includes(hint.toLowerCase()));
+  if (!m) throw new Error(`${th.id}: no meaning of ${word} mentions "${hint}"`);
+  return m;
+};
 const short = (m) => m.replace(/\([^)]*\)/g, "").split(";").map((s) => s.trim()).filter(Boolean).slice(0, 2).join("; ");
 
-// Valid words for the hints: clean word-sheet rows (no flags, a meaning), letters only.
+// Valid words for the hints: dictionary headwords, letters only.
 const LETTERS = /^[A-ZĊĠĦŻ]+$/u;
-const valid = new Set(read("../data/source/word-sheet.json").filter((w) => !w.flags.length && w.gloss && LETTERS.test(w.word)).map((w) => w.word));
+const valid = new Set([...meaning.keys()].filter((w) => LETTERS.test(w)));
 
 const report = [];
 const puzzles = themes.map((th, i) => {
@@ -50,7 +60,7 @@ const puzzles = themes.map((th, i) => {
     report.push({ week, id: th.id, why: old ? checkPuzzle(old) : ["new"] });
   }
   for (const w of layout.words) if (!meaning.has(w.word)) throw new Error(`${th.id}: ${w.word} isn't a Dizzjunarju headword`);
-  const words = layout.words.map(({ word, path }) => ({ word, gloss: short(meaning.get(word)), path }));
+  const words = layout.words.map(({ word, path }) => ({ word, gloss: short(meaningFor(word, th)), path }));
   const own = new Set(words.map((w) => w.word));
   const bonus = [...traceableWords(layout.grid, valid)].filter((w) => !own.has(w)).sort();
   return { week, id: th.id, theme: th.theme, grid: layout.grid, words, bonus };

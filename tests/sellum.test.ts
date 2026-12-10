@@ -138,7 +138,7 @@ describe("puzzle validator", () => {
   });
   it("rejects too few routes, a wrong route count, and repeated or skipped days", () => {
     const tiny = buildGraph(["AAAAA", "BAAAA", "BBAAA", "BBBAA", "BBBBA"]);
-    expect(validateSellum([{ ...good, routes: 1, example: good.example }], [], tiny).join()).toMatch(/at least 2/);
+    expect(validateSellum([{ ...good, routes: 0, example: good.example }], [], tiny).join()).toMatch(/at least 1/);
     expect(check([{ ...good, routes: 5 }])).toMatch(/there are 3/);
     expect(check([good, { ...good, day: 0 }])).toMatch(/no repeats or gaps/);
     expect(check([good, { ...good, day: 2 }])).toMatch(/no repeats or gaps/);

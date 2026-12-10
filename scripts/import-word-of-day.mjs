@@ -5,7 +5,7 @@
 // Keeps only rows on the "Words" tab that are final tier 5, have a meaning, and have no flags,
 // then fixes their order with a seeded shuffle. The site shows entry (day mod length), so
 // re-running this with a new sheet changes the schedule from that day on.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { readSheet } from "./lib/xlsx.mjs";
 
 const SEED = 0x6b656c6d; // "kelm"
@@ -46,7 +46,14 @@ for (const r of rows) {
   if (!prev) byWord.set(word, { word, gloss });
   else if (!prev.gloss.split("; ").includes(gloss)) prev.gloss = `${prev.gloss}; ${gloss}`;
 }
-const pool = [...byWord.values()];
+// Every word must be a Dizzjunarju headword (2026-12-08, the user's rule), spelt as the dictionary
+// spells it: a verb the sheet gives without its leading i (ddennes) becomes the headword (iddennes).
+const head = new Set(JSON.parse(readFileSync(new URL("../data/dizzjunarju/words.json", import.meta.url), "utf8")).map((r) => r[0]));
+const pool = [];
+for (const e of byWord.values()) {
+  const word = head.has(e.word) ? e.word : head.has("i" + e.word) ? "i" + e.word : null;
+  if (word && !pool.some((p) => p.word === word)) pool.push({ ...e, word });
+}
 
 const rand = mulberry32(SEED);
 for (let i = pool.length - 1; i > 0; i--) {

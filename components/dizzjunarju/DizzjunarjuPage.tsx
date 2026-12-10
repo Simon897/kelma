@@ -9,7 +9,11 @@ import { GABRA_URL } from "@/lib/site";
 import { CatLogo } from "../CatLogo";
 import { ArrowIcon } from "../Icons";
 import { LangToggle } from "../LangToggle";
-import { COVER_ART, DictionaryBook } from "./DictionaryBook";
+import { useEffect, useState } from "react";
+import oldThemes from "@/data/dizzjunarju/themes.json";
+import themes from "@/data/dizzjunarju/themes-wordnet.json";
+import { SPECIAL_BOOKS, type SpecialBookId } from "@/lib/dizzjunarju-books";
+import { COVER_ART, DictionaryBook, type Theme } from "./DictionaryBook";
 import { SuggestBox } from "./SuggestBox";
 
 /**
@@ -22,10 +26,20 @@ import { SuggestBox } from "./SuggestBox";
  * dictCarousel and dictSourceBody. To bring it back, render a <WordCarousel> per CATEGORY_KEYS
  * entry, as this file did before the book (see its git history).
  */
-export function DizzjunarjuPage({ lang }: { lang: Lang }) {
+/** The filter row under the book (prototype): shelved by the user on 2026-12-05. */
+const SHOW_FILTERS = false;
+
+export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBookId }) {
   const d = t(lang);
+  // A special book from the shelf (prototype): its own cover, colours and words; no theme row.
+  const special = book ? SPECIAL_BOOKS[book] : null;
+  const look = book && special ? { title: book === "gheruq" ? d.dictRootsTitle : d.dictOldTitle, blurb: book === "gheruq" ? d.dictRootsBlurb : d.dictOldBlurb, book: special.book, board: special.board, emblem: special.emblem } : undefined;
   // The closed cover is the first thing on the page: fetch its art straight away.
   preload(COVER_ART, { as: "image" });
+  // Prototype: the themes come from WordNet (prototypes/dizzjunarju-filters/build-wordnet.mjs);
+  // ?temi=qodma shows the earlier ones, worked out from the related-word vectors, to compare.
+  const [old, setOld] = useState(false);
+  useEffect(() => setOld(new URLSearchParams(window.location.search).get("temi") === "qodma"), []);
 
   return (
     <div className={`min-h-svh ${plexSerif.variable}`}>
@@ -41,13 +55,23 @@ export function DizzjunarjuPage({ lang }: { lang: Lang }) {
 
       <main className="mx-auto max-w-[1320px] pb-10 pt-1 min-[900px]:pt-4">
         <div className="flex flex-col items-center px-4 text-center min-[900px]:pb-5">
+          {look && (
+            <Link href={href("dizzjunarju", lang)} className="mb-1 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-sea-deep underline underline-offset-2 min-[900px]:mb-3">
+              <ArrowIcon className="size-4 rotate-180" />
+              {d.dictBackToMain}
+            </Link>
+          )}
           <h1 lang="mt" className="display-caps text-4xl max-[899px]:sr-only">
-            {d.dictTitle}
+            {look?.title ?? d.dictTitle}
           </h1>
-          <p className="mt-2 font-medium text-ink-soft max-[899px]:hidden">{d.dictSubtitle}</p>
+          <p className="mt-2 font-medium text-ink-soft max-[899px]:hidden">{look?.blurb ?? d.dictSubtitle}</p>
         </div>
 
-        <DictionaryBook d={d} />
+        {/* key: a different book is a new book, opened from its cover */}
+        {/* The filters (themes, word class) are shelved for now (2026-12-05): set SHOW_FILTERS to bring them back. */}
+        <DictionaryBook key={(book ?? "main") + (old ? "-old" : "")} d={d} look={look} select={special?.select} themes={look || !SHOW_FILTERS ? undefined : ((old ? oldThemes : themes) as Theme[])} />
+
+        {/* The bookshelf (BookShelf, special books in lib/dizzjunarju-books.ts) is off for now (2026-12-05). */}
 
         <SuggestBox d={d} lang={lang} />
 

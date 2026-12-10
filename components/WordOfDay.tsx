@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { dayIndex, formatMaltaDate } from "@/lib/day-index";
 import { t, type Lang } from "@/lib/i18n";
-import { allAnswerWords } from "@/lib/modes";
+import { allAnswerWords } from "@/lib/answers";
 import { pickWordOfDay, type WordOfDay as Entry } from "@/lib/word-of-day";
 
 /**

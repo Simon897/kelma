@@ -1,6 +1,6 @@
 // Generates data/sellum/puzzles.json: 365 daily word ladders.
 //
-//   node scripts/build-sellum.ts [--from N] [days]   (days before N are kept as they are)
+//   node scripts/build-sellum.ts [--from N] [days]   (days before N keep their ladder; route counts are recounted)
 //
 // Input: data/source/answer-candidates.json  [{ word, tier, gloss, flags }]
 //        data/kelma/valid-guesses.json       (the graph every route may use)
@@ -10,18 +10,19 @@
 //     target's letters in place: no detour through a letter the target doesn't have
 //   - at least 1 shortest route uses only dictionary words (tier 1–5, no flags), and at least
 //     2 shortest routes exist in total (any valid words; that's the number on the end screen)
-// The schedule then never repeats a pair, keeps any start/target word out for 45 days (60 left too few days),
+// The schedule then never repeats a pair, keeps any start/target word out for WORD_COOLDOWN (35) days,
 // and never runs consecutive puzzles with the same start letter or the same target letter.
 import { readFileSync, writeFileSync } from "node:fs";
 import { LADDER_STEPS, buildGraph, countShortestRoutes, diffCount, distancesFrom, shortestRoutes } from "../lib/sellum/graph.ts";
-import { MIN_ROUTES, validateSellum, type SellumPuzzle } from "../lib/sellum/validate.ts";
+import { validateSellum, type SellumPuzzle } from "../lib/sellum/validate.ts";
 
 const args = process.argv.slice(2);
 const fromAt = args.indexOf("--from");
 const FROM = fromAt >= 0 ? Number(args[fromAt + 1]) : 0;
 const DAYS = Number(args.filter((_, i) => fromAt < 0 || (i !== fromAt && i !== fromAt + 1))[0] ?? 365);
-const WORD_COOLDOWN = 45;
-// Direct ladders are rarer: 1 dictionary route (with MIN_ROUTES = 2) gives 418 pairs.
+const WORD_COOLDOWN = 35; // 45 until 2026-12-08: the dictionary-only guess list leaves 382 pairs, too few for 45
+// Direct ladders are rarer: 1 dictionary route (with NEW_MIN_ROUTES = 2) gives 418 pairs.
+const NEW_MIN_ROUTES = 2;
 const MIN_DICTIONARY_ROUTES = 1;
 const SEED = 0x53656c6c; // "Sell"
 
@@ -37,7 +38,9 @@ const valid: string[] = read("data/kelma/valid-guesses.json");
 const candidates: Candidate[] = read("data/source/answer-candidates.json");
 
 const graph = buildGraph(valid);
-const clean = (c: Candidate) => graph.has(c.word) && (!c.flags || c.flags.length === 0) && typeof c.tier === "number";
+// Start and target must be Dizzjunarju headwords (every game word is, since 2026-12-08), not just forms.
+const headwords = new Set((read("data/dizzjunarju/words.json") as [string][]).map((r) => r[0].toLocaleUpperCase("mt")));
+const clean = (c: Candidate) => graph.has(c.word) && headwords.has(c.word) && (!c.flags || c.flags.length === 0) && typeof c.tier === "number";
 const common = new Set(candidates.filter((c) => clean(c) && (c.tier as number) <= 3).map((c) => c.word));
 const dictionary = new Set(candidates.filter((c) => clean(c) && (c.tier as number) <= 5).map((c) => c.word));
 
@@ -74,7 +77,7 @@ for (const a of commonList) {
     const dictRoutes = countShortestRoutes(graph, a, toB, (w) => dictionary.has(w));
     if (dictRoutes < MIN_DICTIONARY_ROUTES) continue;
     const routes = countShortestRoutes(graph, a, toB);
-    if (routes < MIN_ROUTES) continue;
+    if (routes < NEW_MIN_ROUTES) continue;
     const example = shortestRoutes(graph, a, toB, (w) => dictionary.has(w), 1)[0];
     pairs.push({ a, b, routes, example });
   }
@@ -88,7 +91,10 @@ const TRIES = 400;
 const first = (w: string) => Array.from(w)[0];
 type Oriented = [start: string, target: string, example: string[]];
 
-const kept: SellumPuzzle[] = (read("data/sellum/puzzles.json") as SellumPuzzle[]).slice(0, FROM);
+// Kept days keep their ladder; their route count is recounted on today's guess list.
+const kept: SellumPuzzle[] = (read("data/sellum/puzzles.json") as SellumPuzzle[])
+  .slice(0, FROM)
+  .map((p) => ({ ...p, routes: countShortestRoutes(graph, p.start, distancesFrom(graph, p.target)) }));
 const keptPair = new Set(kept.map((p) => [p.start, p.target].sort().join("|")));
 
 function schedule(order: Pair[]): { puzzles: SellumPuzzle[]; relaxed: number } {
@@ -140,7 +146,7 @@ for (let i = 1; i < TRIES && best.puzzles.length < DAYS; i++) {
 }
 const { puzzles, relaxed } = best;
 if (puzzles.length < DAYS) {
-  console.warn(`Only ${puzzles.length} of ${DAYS} days fit the rules (60-day word cooldown, no repeated pairs).`);
+  console.warn(`Only ${puzzles.length} of ${DAYS} days fit the rules (${WORD_COOLDOWN}-day word cooldown, no repeated pairs).`);
 }
 
 const errors = validateSellum(puzzles, valid, graph);

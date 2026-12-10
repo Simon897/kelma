@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { allAnswerWords } from "../lib/modes";
+import { allAnswerWords } from "../lib/answers";
 import { validateWordOfDay } from "../lib/validate-data";
 import { pickWordOfDay, toAnswerForm } from "../lib/word-of-day";
 
@@ -38,7 +38,8 @@ describe("pickWordOfDay", () => {
   it("with the shipped data, no day in the next 5 years shows an answer from either mode", () => {
     const shipped = JSON.parse(readFileSync(new URL("../data/kelma/word-of-day.json", import.meta.url), "utf8"));
     const answers = allAnswerWords();
-    expect(answers.has("SBULA")).toBe(true);
+    // The answer list loaded: 365 days, no word twice.
+    expect(answers.size).toBe(365);
     for (let day = -30; day < 365 * 5; day++) {
       const w = pickWordOfDay(shipped, day, answers);
       expect(w).not.toBeNull();

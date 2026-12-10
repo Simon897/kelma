@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import formFirst from "../data/dizzjunarju/form-first.json";
 import { describe, expect, it } from "vitest";
 import formRows from "../data/dizzjunarju/forms.json";
 import rows from "../data/dizzjunarju/words.json";
@@ -6,7 +7,7 @@ import added from "../data/source/dizzjunarju-added.json";
 import handForms from "../data/source/dizzjunarju-forms.json";
 import reviewAnswers from "../data/source/dizzjunarju-review.json";
 import sheet from "../data/source/word-sheet.json";
-import { ALPHABET, attachForms, buildEntries, FORM_LABEL, letters, MAX_LINES, normalise, paginate, searchExact, wantsRelated, wrapMeaning, type WordRow } from "../lib/dizzjunarju-book";
+import { ALPHABET, attachForms, buildEntries, FORM_LABEL, letters, MAX_LINES, normalise, paginate, searchExact, wantsRelated, withoutArticle, wrapMeaning, type WordRow } from "../lib/dizzjunarju-book";
 
 const words = rows as WordRow[];
 const review = reviewAnswers as { ref: number; answer: string; do: string; entry?: { word: string; archaic?: boolean; forms?: string[][] } }[];
@@ -34,8 +35,9 @@ describe("dizzjunarju book: the word list", () => {
   it("only has words from clean sheet rows (no flags, a meaning), added by hand or approved in the review sheet, plus archaic ones, marked", () => {
     const rowsOf = sheet as { word: string; gloss: string; flags: string[] }[];
     const clean = new Set(rowsOf.filter((l) => !l.flags.length && l.gloss.trim()).map((l) => l.word));
-    for (const a of added) clean.add(a.word.toLocaleUpperCase("mt"));
     const old = new Set(rowsOf.filter((l) => l.flags.length === 1 && l.flags[0] === "archaic" && l.gloss.trim()).map((l) => l.word));
+    // added by hand: archaic ones (marked so in Ġabra) are labelled, the rest aren't
+    for (const a of added) ("archaic" in a && a.archaic ? old : clean).add(a.word.toLocaleUpperCase("mt"));
     for (const r of review) {
       if (r.do !== "add" || !r.entry) continue;
       // a word the editor approved in the review sheet: a new entry, or an archaic one
@@ -56,7 +58,7 @@ describe("dizzjunarju book: the word list", () => {
 
   it("has no English-only spellings and none of the words left out by hand", () => {
     const all = new Set(words.map((r) => r[0].toLowerCase()));
-    for (const w of ["july", "positive", "merchandising", "barcode", "incoterms", "upstream", "downstream", "timeshare", "netting", "dumping", "forfaiting", "beige", "drink", "panel", "april", "żvizzera", "mediterran", "stigma"]) expect(all.has(w), w).toBe(false);
+    for (const w of ["july", "positive", "merchandising", "barcode", "incoterms", "upstream", "downstream", "timeshare", "netting", "dumping", "forfaiting", "beige", "drink", "panel", "żvizzera", "mediterran", "stigma"]) expect(all.has(w), w).toBe(false);
     // c without a dot and y are not Maltese letters
     for (const [w] of words) expect(/[cy]/i.test(w), w).toBe(false);
   });
@@ -122,7 +124,7 @@ describe("dizzjunarju book: pages", () => {
     layout.pages.forEach((p, idx) => {
       let used = 0;
       for (const r of p.rows) {
-        used += (r.kind === "opener" ? 100 : r.h) + 10;
+        used += (r.kind === "opener" ? 100 : r.kind === "group" ? 30 : r.h) + 10;
         if (r.kind === "entry") {
           seen.push(r.i);
           expect(layout.wordPage[r.i]).toBe(idx);
@@ -317,5 +319,85 @@ describe("dizzjunarju book: the i in front of two consonants", () => {
     expect(top("lsien")).toBe("lsien");
     expect(top("imnieħer")).toBe("mnieħer");
     expect(top("ikla")).toBe("ikla"); // a real i, not one in front of two consonants
+  });
+});
+
+describe("dizzjunarju book: words as they appear in a text", () => {
+  const withForms = buildEntries(words);
+  attachForms(withForms, formRows as string[]);
+  const top = (q: string) => withForms[searchExact(withForms, q).hits[0]]?.w;
+
+  it("finds a verb written with i or with j in front", () => {
+    expect(top("jrid")).toBe("ried");
+    expect(top("irid")).toBe("ried");
+    expect(top("isir")).toBe("sar");
+    expect(top("ifisser")).toBe("fisser");
+    expect(searchExact(withForms, "irid").isMaltese).toBe(true);
+  });
+
+  it("finds a word copied with its article", () => {
+    expect(top("il-kelb")).toBe("kelb");
+    expect(top("tal-belt")).toBe("belt");
+    expect(top("ix-xemx")).toBe("xemx");
+    expect(top("tad-dar")).toBe("dar");
+    expect(top("l-istess")).toBe("stess");
+    expect(top("mill-iskola")).toBe("skola");
+    expect(top("il kelb")).toBe("kelb"); // typed with a space instead of the dash
+    expect(top("tad dar")).toBe("dar");
+    expect(top("mill iskola")).toBe("skola");
+    expect(top("b' mod")).toBe("mod");
+    expect(top("the dog")).toBe("kelb"); // an English phrase is left alone
+    expect(withoutArticle("x-ray")).toBe("x-ray"); // not an article: ix- takes on the word's first letter
+    expect(withoutArticle("t-shirt")).toBe("t-shirt");
+  });
+
+  it("finds a word joined to a short one with an apostrophe", () => {
+    expect(top("b'mod")).toBe("mod");
+    expect(top("f’dan")).toBe("dan");
+    expect(top("ta'")).toBe("ta'"); // a word that ends in an apostrophe is left alone
+  });
+});
+
+describe("dizzjunarju book: words with a pronoun ending", () => {
+  const withForms = buildEntries(words);
+  attachForms(withForms, formRows as string[]);
+  const top = (q: string) => withForms[searchExact(withForms, q).hits[0]]?.w;
+
+  it("finds the headword before a form of another word spelt the same", () => {
+    expect(top("wiċċu")).toBe("wiċċ"); // not wiċċeċ "to grimace"
+    expect(top("qalli")).toBe("qal"); // not qalla "to fry"
+    expect(top("taħtu")).toBe("taħt");
+    expect(top("ħiltu")).toBe("ħila"); // a final a becomes t before an ending
+    expect(top("kelbi")).toBe("kelb");
+    expect(top("miegħu")).toBe("ma'");
+    expect(searchExact(withForms, "wiċċu").via[searchExact(withForms, "wiċċu").hits[0]]).toBe("wiċċu");
+  });
+
+  it("still puts a headword typed in full first", () => {
+    expect(top("baħri")).toBe("baħri");
+    expect(top("kiteb")).toBe("kiteb");
+    expect(top("ħafna")).toBe("ħafna"); // its own entry now, not a form of ħfin
+  });
+});
+
+describe("dizzjunarju book: words read first as a form of another word", () => {
+  const withForms = buildEntries(words);
+  attachForms(withForms, formRows as string[]);
+  const hits = (q: string) => searchExact(withForms, q).hits.map((i) => withForms[i].w);
+
+  it("puts the everyday headword first and the one spelt the same second", () => {
+    expect(hits("ħadra").slice(0, 2)).toEqual(["aħdar", "ħadra"]); // green, then a wedding party
+    expect(hits("hadra")[0]).toBe("aħdar"); // typed without the Maltese letters
+    expect(hits("kont")[0]).toBe("kien");
+    expect(hits("taraġ")[0]).toBe("tarġa");
+    expect(hits("tagħna")[0]).toBe("ta'");
+    const r = searchExact(withForms, "ħadra");
+    expect(r.via[r.hits[0]]).toBe("ħadra");
+  });
+
+  it("every word in form-first.json is a form of its headword", () => {
+    for (const [w, h] of Object.entries(formFirst as Record<string, string>)) {
+      expect(withForms.some((e) => e.w === h && e.fw.includes(w)), `${w} -> ${h}`).toBe(true);
+    }
   });
 });

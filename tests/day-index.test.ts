@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EPOCH, dayIndex, formatMaltaDate, maltaDateParts, msUntilNextDay, nextMaltaMidnight } from "../lib/day-index";
-import normali from "../data/kelma/normali.json";
-import tqila from "../data/kelma/tqila.json";
-import { MODES, getEntry } from "../lib/modes";
+import { ANSWER_DAYS, getEntry } from "../lib/answers";
 
 const at = (iso: string) => new Date(iso);
 const idx = (iso: string) => dayIndex(at(iso));
@@ -58,18 +56,15 @@ describe("dayIndex (Europe/Malta)", () => {
   it("is negative before the epoch, and no puzzle is served", () => {
     const d = idx("2026-01-01T12:00:00Z");
     expect(d).toBeLessThan(0);
-    for (const m of MODES) expect(getEntry(m, d)).toBeNull();
-    expect(getEntry("normali", -1)).toBeNull();
+    expect(getEntry(d)).toBeNull();
+    expect(getEntry(-1)).toBeNull();
   });
 
   it("serves nothing after the data runs out, and never wraps", () => {
-    const length = { normali: normali.length, tqila: tqila.length };
-    for (const m of MODES) {
-      expect(getEntry(m, 0)).not.toBeNull();
-      expect(getEntry(m, length[m] - 1)).not.toBeNull();
-      expect(getEntry(m, length[m])).toBeNull();
-      expect(getEntry(m, 100_000)).toBeNull();
-    }
+    expect(getEntry(0)).not.toBeNull();
+    expect(getEntry(ANSWER_DAYS - 1)).not.toBeNull();
+    expect(getEntry(ANSWER_DAYS)).toBeNull();
+    expect(getEntry(100_000)).toBeNull();
   });
 });
 

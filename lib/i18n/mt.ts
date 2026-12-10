@@ -22,8 +22,6 @@ export const mt = {
 
   // --- home ---
   tagline: "6 tentattivi biex taqta' kelma b'ħames ittri", // REVIEW
-  modeNormali: "Normali", // REVIEW
-  modeTqila: "Diffiċli", // REVIEW
   doneToday: "lesta llum", // REVIEW
   wordOfDayTitle: "Kelma tal-llum", // REVIEW (spelling as requested; standard would be "tal-lum")
 
@@ -58,7 +56,6 @@ export const mt = {
   nextWordIn: "Kelma ġdida fi", // REVIEW
   newWordReady: "Il-kelma l-ġdida lesta", // REVIEW
   playNew: "Ilgħab", // REVIEW
-  tryOther: { normali: "Ipprova d-Diffiċli", tqila: "Ipprova n-Normali" }, // REVIEW
   share: "Aqsam", // REVIEW
   copied: "Ikkupjat. Waħħlu fejn trid.", // REVIEW
   copiedShort: "Ikkupjat", // REVIEW
@@ -102,16 +99,12 @@ export const mt = {
   howDoublesTitle: "Ittri doppji", // REVIEW
   howDoublesBody: "Ittra tixgħel daqs kemm hemm kopji tagħha fil-kelma. Jekk tikteb żewġ A u l-kelma għandha A waħda biss, waħda biss tieħu l-kulur; l-oħra tibqa' griża.", // REVIEW
   howDoublesExample: "Jekk il-kelma hi SODDA, DAWRA tieħu A waħda biss: dik fil-post it-tajjeb. Id-D tixgħel isfar għax SODDA fiha D.", // REVIEW
-  howModesTitle: "Żewġ livelli", // REVIEW
-  howNormaliBody: "Kliem familjari ta' kuljum b'ittri faċli: ftit ittri doppji u ftit mill-ittri diffiċli bħal X, Ż u Q. Għal min qed jitgħallem il-Malti jew għadu qed jibnih.", // REVIEW
-  howTqilaBody: "Kliem aktar qarrieqi, għal min jitkellem il-Malti sew: ittri doppji, X, Ż u Q, u kliem li jixbah ħafna kliem ieħor, allura anke tentattiv tajjeb jista' jħallik weħel.", // REVIEW
-  howModesShared: "Kull livell għandu l-kelma tiegħu, l-istatistika tiegħu u s-sekwenza tiegħu.", // REVIEW
   howLettersTitle: "L-ittri Maltin", // REVIEW
   howLettersDigraphs: "GĦ u IE jieħdu żewġ kaxxi: waħda għal kull ittra.", // REVIEW
   howLettersKeys: "Ġ, Ħ, Ż u Ċ tinsabhom fuq it-tastiera tal-iskrin, ħdejn l-ittri mingħajr tikka.", // REVIEW
   howLettersPhysical: "Fuq tastiera fiżika, jekk tikteb C toħroġ Ċ, għax il-Malti m'għandux C. Għal Ġ, Ħ u Ż uża t-tastiera tal-iskrin jew tastiera bil-layout Malti.", // REVIEW
   howDailyTitle: "Kelma ġdida kuljum", // REVIEW
-  howDailyBody: "Il-kelma tinbidel f'nofsillejl, ħin Malta, fiż-żewġ livelli.", // REVIEW
+  howDailyBody: "Il-kelma tinbidel f'nofsillejl, ħin Malta, u hi l-istess għal kulħadd.", // REVIEW
   howSourceTitle: "Id-dizzjunarju", // REVIEW
   howSourceBody: "Il-kliem u t-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta, taħt il-liċenzja CC BY 4.0.", // REVIEW
   howSourceLink: "Ġabra fuq GitHub", // REVIEW
@@ -170,7 +163,7 @@ export const mt = {
   pointsOf: (e: number, t: number) => `${e} / ${t} punti`, // REVIEW
   bonusPointsOf: (b: number) => `+${b} bonus`, // REVIEW
   bonusCount: (found: number, total: number) => (found ? `Bonus ${found}/${total}` : `+${total} bonus`), // REVIEW
-  bonusCountAria: (found: number, total: number) => `Kliem bonus, mhux meħtieġ għall-istilel: sibt ${found} minn ${total}`, // REVIEW
+  bonusCountAria: (found: number, total: number) => `Kliem bonus, jgħodd għall-istilel imma mhux meħtieġ: sibt ${found} minn ${total}`, // REVIEW
   bonusFound: "Kelma bonus!", // REVIEW
   bonusTitle: "Kliem bonus", // REVIEW
   nextStar: (n: number) => (n === 1 ? "Stilla oħra b'punt wieħed" : `Stilla oħra fi ${n} punti`), // REVIEW
@@ -187,7 +180,6 @@ export const mt = {
   gherqFormPlural: "Dik plural: ipprova s-singular", // REVIEW
   gherqFormFeminine: "Dik femminili: ipprova l-maskil", // REVIEW
   gherqFormVerb: "Dik forma tal-verb: ipprova l-passat ta' 'huwa', bħal KITEB", // REVIEW
-  bonusMore: (n: number) => (n === 1 ? "Kelma bonus oħra li ma sibtiex" : `${n} kliem bonus ieħor li ma sibtx`), // REVIEW
   gherqEmptyStatsBody: "Hawn tara l-istilel u s-sekwenza tiegħek.", // REVIEW
   gherqBeforeTitle: "Għerq għadu ma bediex", // REVIEW
   gherqBeforeBody: "L-ewwel għerq joħroġ f'nofsillejl, ħin Malta.", // REVIEW
@@ -212,7 +204,7 @@ export const mt = {
   nextRootIn: "Għerq ġdid fi", // REVIEW
   gherqHelpIntro: "Kuljum ikollok għerq, bħal K-T-B. Sib il-kliem li jikber minnu: KITEB, KTIEB, KITBA… It-tifsira ta' kull kelma tidher mill-bidu, b'kaxxa għal kull ittra.", // REVIEW
   gherqHelpCounts: "Kliem tad-dizzjunarju biss: nomi, aġġettivi u verbi kif jidhru fid-dizzjunarju (KITEB, mhux JIKTEB).", // REVIEW
-  gherqHelpPoints: "Kliem rari jiswa aktar punti. L-istilel jimtlew hekk kif tiġbor il-punti. Kliem rari ħafna huwa bonus: jgħodd jekk tafu, imma m'għandekx bżonnu għall-ħames stilel.", // REVIEW
+  gherqHelpPoints: "Kliem rari jiswa aktar punti. L-istilel jimtlew hekk kif tiġbor il-punti. Kliem rari ħafna huwa bonus: il-punti tiegħu jgħoddu għall-istilel jekk tafu, imma qatt m'għandek bżonnu għall-ħames stilel.", // REVIEW
   gherqHelpFree: "Tweġibiet ħżiena ma jiswewx xejn, u tista' terġa' tiġi aktar tard illum.", // REVIEW
   gherqHowTitle: "Kif taħdem Għerq", // REVIEW
   gherqHowRootTitle: "X'inhu għerq?", // REVIEW
@@ -223,8 +215,8 @@ export const mt = {
   gherqHowPointsTitle: "Punti u stilel", // REVIEW
   gherqHowPoints1: "Kliem komuni: punt wieħed", // REVIEW
   gherqHowPoints2: "Kliem inqas komuni: 2 punti", // REVIEW
-  gherqHowPoints3: "Kliem rari: 3 punti bonus. M'għandekx bżonnu għall-istilel.", // REVIEW
-  gherqHowStars: "L-ewwel kelma tagħtik stilla. Imbagħad tieħu stilla oħra meta tilħaq 25%, 50% u 75% tal-punti, u l-ħames stilla meta ssib il-kliem kollu li mhuwiex bonus.", // REVIEW
+  gherqHowPoints3: "Kliem rari: 3 punti bonus. Jgħoddu għall-istilel, imma qatt m'għandek bżonnhom.", // REVIEW
+  gherqHowStars: "L-ewwel kelma tagħtik stilla. Imbagħad tieħu stilla oħra meta tilħaq 25%, 50% u 75% tal-punti, u l-ħames stilla meta tilħaqhom kollha: sib il-kliem kollu li mhuwiex bonus, jew lestih bil-punti tal-kliem bonus.", // REVIEW
   gherqHowHintsTitle: "Ħjiliet", // REVIEW
   gherqHowHints: "It-tifsira ta' kull kelma tidher mill-bidu, b'kaxxa għal kull ittra. Il-buttuna Ħjiel timla ittra waħda ta' kelma: l-ewwel waħda li mhix ittra tal-għerq, għax dawk diġà tarahom. Il-ħjiliet jibdew mill-kelma l-aktar faċli u qasira. Tista' tużahom kemm trid; jingħaddu fir-riżultat.", // REVIEW
   gherqHowGiveUpTitle: "Ċedi", // REVIEW
@@ -294,6 +286,30 @@ export const mt = {
   dictLegendSource: "It-tifsiriet huma bl-Ingliż, minn Ġabra.", // REVIEW
   dictCatAlt: "Il-qattus ta' Kelma", // REVIEW
   dictEnd: "It-Tmiem", // REVIEW
+  // Themes, and the bookshelf of special books (prototype)
+  dictThemes: "Temi", // REVIEW
+  dictEveryday: "Ta' kuljum", // REVIEW
+  dictOwnTheme: "+ Tema oħra", // REVIEW
+  dictThemeAll: "Kollha", // REVIEW
+  dictWordClass: "Tip ta' kelma", // REVIEW
+  dictNouns: "Nomi", // REVIEW
+  dictVerbs: "Verbi", // REVIEW
+  dictAdjectives: "Aġġettivi", // REVIEW
+  dictOwnPlaceholder: "eż. beach, sand, swimming", // REVIEW
+  dictOwnHint: "Ikteb ftit kliem bl-Ingliż, mifrud b'virgoli: it-tifsiriet huma bl-Ingliż. L-ewwel darba jitniżżel mudell żgħir (madwar 25 MB).", // REVIEW
+  dictOwnGo: "Agħżel", // REVIEW
+  dictOwnLoading: "Qed jitniżżel…", // REVIEW
+  dictOwnOff: "Ma setax jitniżżel il-mudell. Iċċekkja l-konnessjoni.", // REVIEW
+  dictShelf: "Kotba oħra", // REVIEW
+  dictShelfBlurb: "Il-kliem tad-dizzjunarju, miġbur b'mod ieħor.", // REVIEW
+  dictMainCount: (n: number) => `${n.toLocaleString("en-GB")} kelma`, // REVIEW
+  dictRootsTitle: "Il-Għeruq", // REVIEW
+  dictRootsBlurb: "Il-kliem miġbur skont l-għerq: kull familja ta' kliem flimkien, minn kiteb għal ktieb u kittieb.", // REVIEW
+  dictRootsCount: (n: number) => `${n.toLocaleString("en-GB")} kelma f'familji ta' kliem`, // REVIEW
+  dictOldTitle: "Kliem antik", // REVIEW
+  dictOldBlurb: "Kliem li m'għadux jintuża ta' kuljum. Għadu ktieb irqiq: se jikber.", // REVIEW
+  dictOldCount: (n: number) => `${n} kelma`, // REVIEW
+  dictBackToMain: "Lura għad-Dizzjunarju", // REVIEW
   dictEndAlt: "Il-qattus rieqed fuq munzell kotba, b'marki ta' saqajh bil-linka mal-paġna.", // REVIEW
   dictCredit: "Kliem minn Ġabra, Università ta' Malta (CC BY 4.0).", // REVIEW
   // The Dizzjunarju's section on the home page

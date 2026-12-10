@@ -2,5 +2,22 @@
   { "word": "LIKUR", "note": "rejected 2026-11-08: not common enough for Normali" },
   { "word": "BIKRI", "note": "rejected 2026-11-08: not common enough for Normali" },
   { "word": "LAMTU", "note": "rejected 2026-11-08: hardly anyone uses it" },
-  { "word": "GĦOTI", "note": "rejected 2026-11-08: not common enough for Normali" }
+  { "word": "GĦOTI", "note": "rejected 2026-11-08: not common enough for Normali" },
+  { "word": "QORMI", "note": "rejected 2026-12-08: a place name (\"hailing from Qormi\"), no place names in word lists" },
+  { "word": "MIBNI", "note": "rejected 2026-12-08: a past participle (a form of bena)" },
+  { "word": "MIKSI", "note": "rejected 2026-12-08: a past participle (a form of kesa)" },
+  { "word": "MIFNI", "note": "rejected 2026-12-08: a past participle (a form of fena)" },
+  { "word": "ISĦAĦ", "note": "rejected 2026-12-08: a comparative (of saħħ)" },
+  { "word": "AFIDI", "note": "rejected 2026-12-08: a plural" },
+  { "word": "KALIF", "note": "rejected 2026-12-08: a historical title" },
+  { "word": "KROAT", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "ĊINIŻ", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "DANIŻ", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "RUMAN", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "LATIN", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "MALTI", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "LHUDI", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "ARMEN", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "ĊILEN", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
+  { "word": "MIXLI", "note": "rejected 2026-12-08: a past participle (a form of xela)" }
 ]

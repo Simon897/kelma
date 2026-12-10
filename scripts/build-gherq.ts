@@ -2,25 +2,27 @@
 //
 //   node scripts/build-gherq.ts [days]
 //
-// Input: data/source/lexemes.json  [{ word, alts, root, pos, gloss, tier, flags }]
-// - Lexicon: every flag-free dictionary word of 2–15 letters (and its alternative spellings)
-//   -> its root, several roots for multi-root spellings, or null.
-// - Puzzles: dictionary words grouped by root, dropping flagged entries, multi-word entries,
-//   proper nouns, non noun/verb/adjective entries and anything outside 2–15 letters. Homographs
-//   from the same root merge (glosses combined); alternative spellings fold in. Points come from
-//   the tier; tiers 4–5 are bonus words (3 points, never needed for the stars). Plain
-//   three-letter roots (no weak J/W in the middle or at the end) with 6–20 core words, at least 3
-//   of them worth 1 point, qualify.
+// Input: the Dizzjunarju, data/dizzjunarju/words.json (since 2026-12-08: every word in every game
+// must be a dictionary word, the user's rule). Each row: [word, label, meaning, root, tier, ...].
+// - Lexicon: every dictionary word of 2–15 letters -> its root, several roots for words spelt the
+//   same, or null. A word outside it is "not a word".
+// - Puzzles: dictionary words grouped by root: nouns, verbs and adjectives, not archaic, 2–15
+//   letters, spelt as the dictionary spells them (ISSAĦĦAN, not SSAĦĦAN). Words spelt the same
+//   from the same root merge (meanings combined). No alternative spellings: the dictionary has none.
+//   Points come from the tier; tiers 4–5 are bonus words (3 points, never needed for the stars).
+//   Three-letter roots (J/W allowed, not ') with MIN_WORDS–MAX_WORDS core words, at least
+//   MIN_ONE_POINT of them worth 1 point, qualify.
 // - Schedule: days already in puzzles.json keep their root (their words are rebuilt), so played
 //   days stay the same puzzle; new days put easier roots (more 1-point words) early in the week
-//   and richer roots later; no two consecutive roots share a radical; no root repeats within 365 days.
+//   and richer roots later; no two consecutive roots share a radical; a root comes back only after
+//   ROOT_COOLDOWN (120) days, the longest-unplayed first.
 // - Forms: data/gherq/forms.json maps each plural, feminine or verb form of a puzzle word to
 //   { root: kind }, from data/source/wordforms.json, so a form gets "try the singular" rather
 //   than "not a word". Forms that are themselves dictionary words are left out.
 import { readFileSync, writeFileSync } from "node:fs";
 import { GHERQ_EPOCH } from "../lib/day-index.ts";
 import { MAX_LETTERS, MIN_LETTERS, pointsForTier, type FormKind, type Forms, type GherqPuzzle, type GherqWord, type Lexicon } from "../lib/gherq/game.ts";
-import { MAX_WORDS, MIN_ONE_POINT, MIN_WORDS, isSimpleRoot, validateGherq } from "../lib/gherq/validate.ts";
+import { MAX_WORDS, MIN_ONE_POINT, MIN_WORDS, ROOT_COOLDOWN, isSimpleRoot, validateGherq } from "../lib/gherq/validate.ts";
 import { EXAMPLE_ROOT_KEY } from "../lib/gherq/example.ts";
 
 const DAYS = Number(process.argv[2] ?? 365);
@@ -35,9 +37,18 @@ interface Lexeme {
   tier: number | null;
   flags?: string[];
 }
+type WordRow = [string, string, string, string, number, number, unknown?, number?];
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
-const lexemes: Lexeme[] = read("data/source/lexemes.json");
+const LABEL_POS: Record<string, string> = { "v.": "VERB", "n.": "NOUN", "n.m.": "NOUN", "n.f.": "NOUN", "n.pl.": "NOUN", "aġġ.": "ADJ" };
+const lexemes: Lexeme[] = (read("data/dizzjunarju/words.json") as WordRow[]).map((r) => ({
+  word: r[0].toLocaleUpperCase("mt"),
+  root: r[3] || null,
+  pos: LABEL_POS[r[1]] ?? null,
+  gloss: r[2],
+  tier: r[4],
+  flags: r[7] === 1 ? ["archaic"] : [],
+}));
 const wordforms: Record<string, Record<string, FormKind>> = read("data/source/wordforms.json");
 const previous: GherqPuzzle[] = read("data/gherq/puzzles.json");
 
@@ -61,17 +72,20 @@ const addLex = (spelling: string, root: string | null) => {
   if (!list.includes(root)) list.push(root);
   lexicon[spelling] = list.length === 1 ? list[0] : list;
 };
-for (const l of lexemes) {
-  if (!clean(l)) continue;
-  for (const s of [l.word, ...(l.alts ?? [])]) addLex(s, normRoot(l.root));
-}
+for (const l of lexemes) addLex(l.word, normRoot(l.root)); // archaic words are still words
 
 /* ---------- 2. word families ---------- */
+// Checked by hand 2026-12-08 when J/W roots were allowed. Not roots: Italian loans that only share
+// a spelling (PASSAPORT, PASSATEMP; UŻU, UŻUFRUTTWARJU). Misfiled words whose letters don't fit
+// the root (TGĦARWIN "enrichment" under GĦ-N-J, SSEWWAQ under S-Q-J).
+const NOT_ROOTS = new Set(["p-s-j", "w-ż-j"]);
+const WRONG_ROOT = new Set(["għ-n-j TGĦARWIN", "s-q-j SSEWWAQ"]);
 const families = new Map<string, Map<string, GherqWord & { tier: number | null }>>();
 for (const l of lexemes) {
   const root = normRoot(l.root);
   const pos = mainPos(l.pos);
   if (!root || !pos || !clean(l) || !okSpelling(l.word) || !l.gloss) continue;
+  if (NOT_ROOTS.has(root) || WRONG_ROOT.has(`${root} ${l.word}`)) continue;
   const fam = families.get(root) ?? new Map();
   families.set(root, fam);
   const prev = fam.get(l.word);
@@ -90,7 +104,22 @@ for (const l of lexemes) {
 
 // An "alternative" that is itself a headword in the family (Ġabra lists QRIB under QOROB) stays
 // its own word: drop it from the alternatives instead of folding the two together.
+// Two headwords that list each other (QURDIENA and QORDIENA, both "tick") are one word: the
+// first keeps the other as an alternative and takes its better tier.
 for (const fam of families.values()) {
+  for (const w of [...fam.values()]) {
+    if (!fam.has(w.word)) continue;
+    for (const a of w.alts) {
+      const other = fam.get(a);
+      if (!other || other === w || !other.alts.includes(w.word)) continue;
+      for (const s of other.alts) if (s !== w.word && !w.alts.includes(s)) w.alts.push(s);
+      if (other.tier !== null && (w.tier === null || other.tier < w.tier)) {
+        w.tier = other.tier;
+        w.points = pointsForTier(other.tier);
+      }
+      fam.delete(a);
+    }
+  }
   for (const w of fam.values()) w.alts = w.alts.filter((a) => !fam.has(a));
 }
 
@@ -107,7 +136,7 @@ for (const [root, fam] of families) {
   if (!isSimpleRoot(radicals(root))) continue; // plain three-letter roots only
   qualifying.push({ root, words, ease: ones / core });
 }
-console.log(`${lexemes.length} lexemes -> ${Object.keys(lexicon).length} lexicon spellings, ${families.size} roots, ${qualifying.length} qualifying (${MIN_WORDS}–${MAX_WORDS} core words, ≥${MIN_ONE_POINT} worth 1 point)`);
+console.log(`${lexemes.length} dictionary words -> ${Object.keys(lexicon).length} lexicon spellings, ${families.size} roots, ${qualifying.length} qualifying (${MIN_WORDS}–${MAX_WORDS} core words, ≥${MIN_ONE_POINT} worth 1 point)`);
 
 /* ---------- 3. schedule ---------- */
 function mulberry32(a: number) {
@@ -132,8 +161,9 @@ const epochWeekday = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
 const weekday = (day: number) => (epochWeekday + day) % 7;
 const shares = (a: string, b: string) => radicals(a).some((r) => radicals(b).includes(r));
 
-// No root repeats within 365 days, so a year needs as many roots as days.
-const days = Math.min(DAYS, pool.length);
+// A root may come back after ROOT_COOLDOWN days, so the roots can fill any number of days.
+const days = DAYS;
+if (pool.length <= ROOT_COOLDOWN) throw new Error(`only ${pool.length} qualifying roots: a ${ROOT_COOLDOWN}-day cooldown needs more`);
 
 /**
  * One greedy pass. Radicals like Ħ sit in a big share of roots, so at each step the roots
@@ -149,24 +179,32 @@ const pinned: Family[] = previous.map((p) => {
 });
 
 function schedule(order: Family[]): { picked: Family[]; clashes: number } {
-  const remaining = order.filter((f) => !pinned.includes(f));
   const picked: Family[] = [...pinned];
+  const lastDay = new Map<Family, number>();
+  pinned.forEach((f, day) => lastDay.set(f, day));
   let clashes = 0;
   for (let day = pinned.length; day < days; day++) {
     const want = 0.8 - (weekday(day) / 6) * 0.6; // Monday easiest … Sunday richest
     const prev = picked[day - 1];
+    // Roots past their cooldown, the longest unplayed first (never played before all others).
+    const free = order
+      .filter((f) => !lastDay.has(f) || day - lastDay.get(f)! >= ROOT_COOLDOWN)
+      .sort((a, b) => (lastDay.get(a) ?? -Infinity) - (lastDay.get(b) ?? -Infinity));
+    const oldest = lastDay.get(free[0]) ?? -Infinity;
+    const round = free.filter((f) => (lastDay.get(f) ?? -Infinity) === oldest || (oldest !== -Infinity && lastDay.get(f)! < oldest + 40));
     const load = new Map<string, number>();
-    for (const f of remaining) for (const r of radicals(f.root)) load.set(r, (load.get(r) ?? 0) + 1);
+    for (const f of round) for (const r of radicals(f.root)) load.set(r, (load.get(r) ?? 0) + 1);
     const weight = (f: Family) => Math.max(...radicals(f.root).map((r) => load.get(r) ?? 0));
-    let candidates = remaining.filter((f) => !prev || !shares(f.root, prev.root));
+    let candidates = round.filter((f) => !prev || !shares(f.root, prev.root));
+    if (!candidates.length) candidates = free.filter((f) => !prev || !shares(f.root, prev.root));
     if (!candidates.length) {
-      candidates = remaining;
+      candidates = free;
       clashes++;
     }
     const best = candidates
       .slice(0, 40)
       .sort((x, y) => weight(y) - weight(x) || Math.abs(x.ease - want) - Math.abs(y.ease - want))[0];
-    remaining.splice(remaining.indexOf(best), 1);
+    lastDay.set(best, day);
     picked.push(best);
   }
   return { picked, clashes };

@@ -279,3 +279,196 @@ metafora, falkun).
     headwords, 38 forms, 7 English or foreign, 4 junk, 2 spelling variants (judged without a file).
   - The next 600 candidates (300 of each list) are in `data/discovery/candidates-2026-11-29.csv` for
     the user to review. Nothing from it is added without his answers.
+
+## Falzon 1845 pilot: old dictionaries as a source of archaic words (2026-12-05)
+
+The user chose old dictionaries as the way to find archaic words, after Ġabra (only 12 real archaic words
+left to add) and Wiktionary (uneven labels) fell short. Both Vassalli's *Lexicon Melitense-Latino-Italum*
+(1796) and G.B. Falzon's *Dizionario Maltese-Italiano-Inglese* (1845) are public domain. Note: Ġabra's
+source "Falzon2013" is a different, modern dictionary (Grazio Falzon's *Basic English-Maltese
+Dictionary*), so the old Falzon isn't in Ġabra.
+
+- Scan: archive.org `bub_gb_Ec4NAAAAQAAJ` (Google's scan, Public Domain Mark), 339 pages. Printed page
+  N is image n(N+22): `https://archive.org/download/bub_gb_Ec4NAAAAQAAJ/page/n60_w1400.jpg` is page 38.
+- archive.org's OCR is unusable for headwords (small caps, special letters). Reading the page images
+  and transcribing them works well.
+- Falzon's spelling, to modern: u → w (Deuua = dewwa), h̄ → ħ, his special letter → għ (Disɑa =
+  disgħa), iè → ie, accents mark stress. Watch for: hollow verbs written iè (Dièb jdub = dab, Dièq jduq
+  = daq), o for u (Dobbièn = dubbien), dh for dħ (Dhùl = dħul).
+- Pilot: pages 36–39 (letter D, Denna–Dobbien), 139 entries, 113 headwords. 54 are dictionary
+  headwords, 8 are dictionary forms, 51 are missing. Of the 51 (my reading, for the user's review):
+  18 likely archaic (diġment, dirik, dierek, dib, dieda, dinier, dirdiena, dirġla, diksa, difa, dika,
+  dieħes, dhin, dhejjen, dirwix, dimisi, diddu, dibsi), 1 dialect (dikxiena, Gozitan), 6 modern words
+  the dictionary lacks (dentiċi, dieħel, dment, divan, deru, dispensier), 8 old spellings, 16 regular
+  formations (diminutives, agent nouns), 2 unsure readings. Transcription in
+  `data/discovery/falzon-D-pilot-transcription.tsv`, review list in
+  `data/discovery/falzon-D-pilot-2026-12-05.csv`.
+- Lesson: modern usage was checked by counting the headword's own spelling on Wikipedia. That
+  undercounts verbs, whose dictionary form (3rd person past) is rare in any text; a full run should count
+  every form of the word.
+- Scale: about 320 pages of entries, ~37 headwords a page, so ~12,000 entries and, at this rate,
+  ~1,500 words not in the dictionary, ~500 of them likely archaic.
+
+## Falzon 1845, the whole dictionary (2026-12-05)
+
+The user asked for the full list, with one rule: **"Do not include any archaic words you are not confident
+of not making a mistake."** So the confident list is short on purpose, and everything else is held with a
+reason for his review.
+
+- **Transcription:** all 309 pages, 6,218 candidate entries, in `data/discovery/falzon-1845-transcription.tsv`
+  (page, Falzon's spelling, modern spelling, part of speech, Falzon's English, note). Left out while reading:
+  regular t-/n- reflexive verbs (from p.93), m- participles (from p.131; pages 140, 172, 180 and 181 hold
+  nothing else), plurals and cross-references. Candidates were written liberally; the filtering comes after.
+- **g and ġ:** Falzon's plain g is modern ġ, and his dotted ġ is modern hard g (found at p.55; pages 1–54
+  were then fixed from his letters). The scan numbers pages 273–274 as 266–267; the list uses the image
+  numbering, so page P is always image n(P+22).
+- **Matching is loose on purpose:** g/ġ, h/ħ, c/ċ, z/ż, w/u, accents, apostrophes and the i in front are
+  ignored, and a "near" match also ignores doubled letters. A loose match can only move a word off the
+  confident list. Each word is checked against the dictionary (headwords and forms), Ġabra (lexemes and
+  word forms, with their pending, hypothetical and archaic flags), Maltese Wikipedia (article counts) and
+  the three Leipzig Maltese corpora; for verbs, the imperfect Falzon gives is counted too.
+- **Confident means all of these:** a clear reading; not in the dictionary or Ġabra, not even nearly;
+  0 Wikipedia articles and 0 Leipzig uses; not a regular formation, old spelling, phrase, loanword, plant
+  or animal name, historical term or dialect; and an everyday meaning whose modern word is different, or
+  Falzon's own word that it was going out.
+- **Result** (`data/discovery/falzon-archaic-2026-12-05.csv`, 3,054 rows, every word not in the
+  dictionary): **3 confident** (ġaras "a bell", lewliemes "the day before yesterday", qarinża "a serenade",
+  which Falzon says was "once much used"); **38 probably archaic but held** (old Semitic words for everyday
+  things, such as beldi, għanem, mosbieħ, silf, qirra; any reading or spelling slip would put a wrong word in
+  the dictionary); ~430 rare words I can't call archaic; and the rest held as formations (629), loanwords
+  (198), plant and animal names (120), old spellings and phrases (108), historical terms (26), still used
+  (544), or in Ġabra (783: verified but not archaic, or unverified).
+- **Check on the method:** Falzon has several of Ġabra's verified archaic words, which the dictionary
+  already carries (dagħdagħ, ġagħal, ħtekk, ħewa, sarraġ, xedd), and moqbejl.
+- Falzon's own labels are rare: ejn "where" ("already disused" in 1845; held only for one Leipzig hit),
+  qarinża, qoċċija ("rarely used", but today's quċċija custom keeps it) and għaża (in the dictionary).
+- Scripts (in the session scratchpad, not the project): `falzon-prep.mjs` (merge and g/ġ fix),
+  `falzon-match-all.mjs`, `falzon-pool.mjs`, `falzon-stems.mjs` (derivations of known stems) and
+  `falzon-judge-all.mjs` with the hand judgements. Nothing was added to the dictionary.
+- **Outcome:** the user hadn't heard of most of these words and couldn't judge them, so he chose a list of
+  verified archaic words only (see dizzjunarju.md). The Falzon list stays as research; none of it is added.
+
+## Missing words from English, pilot (2026-12-05)
+
+The other direction: start from common English words and look for the ones the Dizzjunarju has no
+Maltese word for. The user asked for it ("run through the Oxford English Dictionary (or another)") and
+approved a pilot on the 5,000 commonest English words. The OED itself is paid and its terms forbid
+pulling out entries in bulk, so open lists were used.
+
+```bash
+# English frequencies: film and TV subtitles (github.com/hermitdave/FrequencyWords, en_50k.txt, CC BY-SA 4.0)
+# WordNet: Open English WordNet 2025 (english-wordnet-2025-index.sense-fixed.zip, CC BY 4.0) and
+#          Princeton WordNet 3.0's dict/index.sense (sense counts). All three outside the project.
+node scripts/discovery/missing-english.mjs en_50k.txt <oewn2025 folder> <WordNet-3.0/dict/index.sense> <out> 5000
+node scripts/discovery/missing-sources.mjs <out> <gabra folder> <wiki-counts.tsv> <leipzig folder>
+```
+
+- **Step 1, the English list:** subtitle frequencies, folded onto WordNet's nouns, verbs and adjectives
+  (cats -> cat, went -> go); names, swearing and helping verbs dropped. Subtitles skew to speech: "cop",
+  "dude", sound words ("gasp", "beep") come high; a few first names WordNet lists in lower case slip through.
+- **Step 2, coverage** against `words.json` (American spellings matched to British ones): of 5,000,
+  **3,533 covered** (an entry's meaning is the word), **280 only inside** a longer meaning ("a young boy or
+  girl"), **1,187 missing**. Real gaps among common words: nice, both, seem, weekend, bathroom, bedroom,
+  customer, centre, battle, signal, permission, engineer, nightmare, birthday, camera, hungry, girl.
+- **Step 3, Maltese candidates** for those 1,467 words, from three sources (`missing-sources.mjs`, API
+  answers cached in `<out>/cache`): Ġabra (verified or pending, never hypothetical), English Wiktionary's
+  translation tables (read through its API, about 30 batches of 50; it answers 429 to fast requests, so
+  3 s between batches), and Wikidata (the Maltese title of the English Wikipedia article, nouns only).
+  The 99 MB Wiktionary file from kaikki.org wasn't needed.
+- **Results:** 366 of 1,467 English words got a candidate. Sources are thin: Wiktionary has Maltese for
+  few common words ("battle", "customer", "nice" have none), Maltese Wikipedia is small, and Wikidata had
+  almost no Maltese labels, so only **12 new words have two sources**. Kinds in the review file:
+  - new word, two sources: 12; new word, one source but used in Maltese text: 166
+  - meaning to add: 95 rows (81 English words) whose Maltese word is already a headword or form under
+    another English meaning (girl -> tfajla, photograph -> ritratt, trade -> kummerċ, princess ->
+    prinċipessa): synonym gaps, not missing words
+  - one source, unused: 116; phrases (more than one word, not headwords): 96
+- **Step 4, checked by hand:** the 12 two-source words and the commonest 48 one-source ones (Ġabra's note,
+  Wiktionary's sense, and a Maltese Wikipedia sentence using the word): 32 right, 8 wrong (sergeant ->
+  Supretendent, majesty -> majestuż, unknown -> seħta "curse", birthday -> Milied, which Ġabra itself says
+  isn't used so, motive -> motif from a French sentence), 7 unsure, and 13 phrases, forms or names.
+  Pending Ġabra rows are noisy (English words, slang, junk), so one source is never enough.
+- **Output:** `data/discovery/missing-words-2026-12-05.csv` (kind, English word and rank, Maltese candidate,
+  my check and note, whether it's already in the dictionary, each source's evidence, Wikipedia articles and
+  Leipzig uses). Nothing was added to the dictionary; the words wait for the user's review.
+- **His answer** (2026-12-05): "a lot of them look good", but **exclude loanwords such as ditektiv**.
+  Read as English loans (Maltese spellings of English words: ditektiv, vidjow, ħelikopter, softwer,
+  lejżer, ċermen); Italian loans stay. They are marked `loan` in the check column.
+- **Round 2:** 105 more one-source words checked by hand (165 in all): 99 right, 16 wrong, 15 unsure,
+  9 English loans, 16 phrases, 7 forms (plurals, feminines, verb tenses: the headword is noted) and
+  3 names. Wrong ones include sunset -> estinzjoni ("extinction"), nickel -> xelin ("shilling"), and
+  English words Ġabra's suggestion form took in (accountant, achievement, liquor, swamp).
+- **Round 3, the full list** (he asked for "a full list first, before I check anything"): every new-word
+  candidate is now checked, 294 rows: **121 right** (117 English words), **32 rare** (a new value: verified
+  in Ġabra, but no use found in Maltese Wikipedia or Leipzig, for example ġewħan "hungry", buqa "pot",
+  għallqa "execution"), 41 unsure, 36 wrong, 27 English loans, 19 phrases, 15 forms and 3 names. The 95
+  "meaning to add" rows and the 96 multi-word phrases weren't checked one by one.
+- **Words 5,001–10,000** (he asked for "next 5,000"): `missing-english.mjs ... 10000`, then
+  `missing-sources.mjs <out> ... english-10000.tsv 5001` (a new out folder, so its own cache). Of the
+  5,000: 1,559 covered, 284 inside, **3,157 missing**. Rarer words, so more gaps, and more noise in the
+  list (wank, skype, aloha, a few names). 460 English words got a candidate; 15 two-source, 184 one-source
+  used, 210 unused, 76 meaning-to-add rows, 70 phrases. All 409 new-word rows checked by hand:
+  **171 right** (168 English words: spiżerija "pharmacy", qroll "coral", ċikonja "stork", tarzna
+  "shipyard", bugħaddas "diver", the chemical elements, many -zzjoni/-ija words), **104 rare** (Ġabra's
+  verified everyday-Maltese words nobody uses in the corpora: ġiferija "cowardice", tisbir "consolation"),
+  42 unsure, 29 wrong, 27 English loans, 24 forms, 8 phrases and 4 names. Output:
+  `data/discovery/missing-words-2026-12-05-part2.csv`, same columns.
+- Next, if the user wants more: IATE (EU terminology, official Maltese; mostly formal terms), the kaikki.org
+  Maltese file (Maltese headwords with English glosses, 99 MB, needs his OK), and words 10,001–20,000
+  (expect more noise and fewer sources).
+
+## Text coverage (2026-12-05)
+
+The first release check the user picked: how much of real Maltese text the Dizzjunarju can look up.
+
+```bash
+node scripts/discovery/text-coverage.mjs data/discovery/text-coverage-2026-12-05.csv en_50k.txt <gabra folder> \
+  wiki-counts.tsv mlt_news_2020_30K-words.txt mlt_newscrawl_2012_100K-words.txt mlt_web_2012_300K-words.txt
+```
+
+- Counts every running word (token) in Maltese Wikipedia and three Leipzig collections (news 2020, news
+  2012, web 2012; 13 million words). A word is found if it, or the word after the article (il-, tal-,
+  mill- …), is a headword or a form, with the book's search rules. Names (mostly capitalised) are left out
+  of the share, since a dictionary doesn't list them (5–15% of the text).
+- **Found: 84% of the words in Wikipedia and in news, 78% on the web** (web text is often typed without
+  the Maltese letters: ghal, hafna). Another 1–3% the dictionary has, but **the book's search misses**:
+  b'mod / f'dan (an apostrophe-joined word), l-istess, l-iskola, irġiel (the i in front of two consonants;
+  Ġabra mostly spells stess, skola), and irid, isir, ifisser (Ġabra lists jrid, jsir, jfisser). Fixing
+  those search rules would take news coverage to 87%. A further 1–3% are known words with a pronoun
+  suffix (minnhom, fiha, pajjiżna).
+- **Missing: about 9–11% of the words.** The 300 commonest missing ones, sorted by hand
+  (`data/discovery/text-coverage-top300-2026-12-05.csv`), are two thirds forms and one third headwords
+  (by frequency):
+  - **Forms missing from forms.json** (Ġabra's form tables are incomplete): feminine and plural
+    adjectives (magħrufa, ewlenija), verb forms (jibda, staqsiet, jingħata, kinitx, nibdew), duals
+    (sentejn, jumejn, sagħtejn), plurals (każi, xogħlijiet, ijiem), the mhux family (mhix, mhu, mhuwiex,
+    mhumiex) and prepositions with suffixes (miegħu, magħhom, lilu, għalija, warajh). Only 44 of the top
+    1,750 are forms Ġabra itself has.
+  - **99 headwords missing**, nearly all not in the word sheet at all: everyday words (staqsa "to ask",
+    illi, ladarba, ħaddieħor, kulmin, qajla, infatti, mentri, rispett, raġun, fomm, bin, ġust, kopja,
+    sett, passat, preżent) and many Latinate words of news (partikulari, kontinwu, federali, baġit,
+    proċedura, kunflitt, reat, appell), plus past participles (miktub, magħluq, mitlub, miġbur).
+- **Search fixed** (2026-12-06, the user: "do both"): the book now finds words copied with their
+  article, apostrophe joins and verbs with i (see dizzjunarju.md). What's left of "search misses" in the
+  coverage script is mostly suffixed forms (m'għandux).
+
+## Words hidden as forms of other headwords (2026-12-06)
+
+`node scripts/discovery/hidden-forms.mjs <project> <out.csv> <the same sources>` lists common words the
+dictionary has only as a form of another headword, when every such headword is rare (tier 4–5) or 20 times
+less common in the text. Coverage counts these as found, so it flatters the dictionary a little.
+
+- 3,017 common words are found only as forms; 115 look suspicious (`data/discovery/hidden-words-2026-12-06.csv`,
+  19 checked by hand in the check column). Most are fine (jaf of af, jinsab of nsab, żminijiet of żmien).
+- **Words of their own hiding:** ħafna "a lot" (only as a form of ħfin "holding in one's fist"), tweġiba
+  "an answer" (of tweġib "answering"), tmien "eight" (linked to tomna and tmun, not tmienja), ħoloq "he
+  created" (not a form of ħalaq).
+- **Suffixed words landing on an unrelated verb:** the book doesn't list nouns and prepositions with
+  pronoun endings, but Ġabra has verb forms spelt the same, so wiċċu "his face" opens wiċċeċ "to grimace",
+  qalli "he told me" opens qalla "to fry", taħtu, bejnu, mewtu, ruħu, ħiltu, żaqqu the same way.
+- A Ġabra slip, fixed: "a" was a form of speċjalista.
+- **Fixed** (2026-12-06, the user: "Yes, fix both"): ħafna and tweġiba added, tmien and ħoloq added as
+  search forms, and the search tries a word without its pronoun ending (see dizzjunarju.md).
+- **The 99 headwords added** (2026-12-06): 85 entries and 39 search forms (see dizzjunarju.md); 3 wait
+  in the review. Coverage after: 85% of the words in news 2020 found directly (was 84%), 88% with the
+  search rules, 90% counting pronoun endings; missing 8.5% (was 9.4%).

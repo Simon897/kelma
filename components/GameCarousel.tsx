@@ -10,7 +10,7 @@ import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { NEW_DAY_EVENT, gamesToday, type Progress } from "@/lib/today";
-import { DoneBadge, HomeButtons, playButton } from "./HomeClient";
+import { DoneBadge, playButton } from "./HomeClient";
 import { TickIcon } from "./Icons";
 
 const NAMES: Record<GameKey, string> = { gherq: "Għerq", kelma: "Kelma", sellum: "Sellum", fil: "Fil" };
@@ -276,8 +276,11 @@ export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: bool
           <MiniBoard />
         </Mark>
         <p className="mt-1 text-balance text-center text-base font-medium leading-snug">{d.tagline}</p>
-        <div className="mt-auto flex w-full justify-center pt-3">
-          <HomeButtons lang={lang} />
+        <div className="mt-auto pt-3">
+          <Link href={href("kelma", lang)} className={`${playButton.kelma} w-full`}>
+            <span className="button-caps text-[clamp(0.95rem,4.8vw,1.125rem)] leading-none">{d.sellumPlay}</span>
+            {doneTick("kelma")}
+          </Link>
         </div>
       </>
     ),

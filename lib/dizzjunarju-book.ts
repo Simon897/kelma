@@ -1,3 +1,5 @@
+import formFirst from "../data/dizzjunarju/form-first.json";
+
 /**
  * The Dizzjunarju book: entries in Maltese alphabetical order, laid out on pages, and the
  * instant part of the search. No DOM in here; the component passes in a text-measuring function.
@@ -47,6 +49,8 @@ export interface Entry {
   fn: string[];
   /** the same forms as written, in step with `fn` */
   fw: string[];
+  /** a special book's group heading, such as the root k-t-b in the roots book; consecutive entries share it */
+  group?: string;
 }
 
 /** The Maltese alphabet, in order. */
@@ -116,6 +120,7 @@ export function buildEntries(rows: WordRow[]): Entry[] {
 
 export type PageRow =
   | { kind: "opener"; letter: string }
+  | { kind: "group"; label: string }
   | { kind: "entry"; i: number; lines: string[]; /** the whole meaning, when the lines had to cut it */ full: string; h: number };
 
 export interface Page {
@@ -144,6 +149,8 @@ export interface PageSize {
   rowsHeight: number;
   /** 2 for an open book (the last page is padded to a full spread), 1 for one page at a time */
   perView: 1 | 2;
+  /** false: no big letter opening each section (a short book, such as a theme, packs its pages instead) */
+  openers?: boolean;
 }
 
 export const HEAD_H = 24; // the headword line
@@ -151,6 +158,7 @@ export const FORMS_H = 19; // the line of other forms, where an entry has one
 export const LINE_H = 21; // one line of meaning
 export const ROW_GAP = 10;
 export const OPENER_H = 100; // the big letter that opens a section
+export const GROUP_H = 30; // a group heading in a special book (a root in the roots book)
 export const MAX_LINES = 3;
 /** A section never opens in the last part of a page: it needs room for itself and a few entries. */
 const OPENER_ROOM = 275;
@@ -186,6 +194,7 @@ export function paginate(ents: Entry[], size: PageSize, measure: (s: string) => 
   let cur: Page | null = null;
   let used = size.rowsHeight;
   let last: string | null = null;
+  let lastGroup: string | undefined;
   const newPage = () => {
     cur = { kind: "dict", rows: [], guide: "", num: "" };
     pages.push(cur);
@@ -193,18 +202,36 @@ export function paginate(ents: Entry[], size: PageSize, measure: (s: string) => 
   };
   ents.forEach((e, i) => {
     if (e.letter !== last) {
-      if (size.rowsHeight - used < OPENER_ROOM) newPage();
-      cur!.rows.push({ kind: "opener", letter: e.letter });
-      used += OPENER_H + ROW_GAP;
+      if (size.openers !== false) {
+        if (size.rowsHeight - used < OPENER_ROOM) newPage();
+        cur!.rows.push({ kind: "opener", letter: e.letter });
+        used += OPENER_H + ROW_GAP;
+        letterPage[e.letter] = pages.length - 1;
+      } else letterPage[e.letter] = -1; // set below, once the entry has its page
       last = e.letter;
-      letterPage[e.letter] = pages.length - 1;
+      lastGroup = undefined;
+    }
+    if (e.group && e.group !== lastGroup) {
+      // a group heading keeps at least its first entry with it on the page
+      if (used + GROUP_H + ROW_GAP + HEAD_H + LINE_H + ROW_GAP > size.rowsHeight) newPage();
+      cur!.rows.push({ kind: "group", label: e.group });
+      used += GROUP_H + ROW_GAP;
+      lastGroup = e.group;
     }
     const wr = wrapMeaning(e.gloss, size.lineWidth, measure);
     const h = HEAD_H + (e.forms.length ? FORMS_H : 0) + LINE_H * wr.lines.length;
-    if (used + h + ROW_GAP > size.rowsHeight) newPage();
+    if (used + h + ROW_GAP > size.rowsHeight) {
+      newPage();
+      // a group that runs on to a new page gets its heading again there
+      if (e.group) {
+        cur!.rows.push({ kind: "group", label: e.group });
+        used += GROUP_H + ROW_GAP;
+      }
+    }
     cur!.rows.push({ kind: "entry", i, lines: wr.lines, full: wr.full, h });
     used += h + ROW_GAP;
     wordPage[i] = pages.length - 1;
+    if (letterPage[e.letter] === -1) letterPage[e.letter] = pages.length - 1;
   });
   // The book always closes on its end page. In an open book that is the last right-hand page, with a
   // blank one before it if the entries stop on a right-hand page.
@@ -217,7 +244,8 @@ export function paginate(ents: Entry[], size: PageSize, measure: (s: string) => 
       p.num = String(idx);
       // An open book puts the first word top-left and the last word top-right.
       const lastWord = size.perView === 2 && idx % 2 === 1;
-      p.guide = es.length ? ents[(lastWord ? es[es.length - 1] : es[0]).i].w : "";
+      const g = es.length ? ents[(lastWord ? es[es.length - 1] : es[0]).i] : null;
+      p.guide = g ? (g.group ?? g.w) : "";
     }
     // Pages after the last entry stay under the last letter, so its tab stays lit to the end.
     if (es.length) letter = ents[es[0].i].letter;
@@ -253,6 +281,60 @@ export function otherISpelling(n: string): string {
 }
 
 /**
+ * A verb's i or j in front: Maltese writes irid, isir, ifisser after a consonant or at the start of a
+ * sentence, and jrid, jsir, jfisser after a vowel; Ġabra lists only the j. Normalised spellings in and out,
+ * or "" when there's none.
+ */
+export function otherJSpelling(n: string): string {
+  if (n.length > 2 && n[0] === "i" && !/[aeiouj]/.test(n[1])) return "j" + n.slice(1);
+  if (n.length > 2 && n[0] === "j" && !/[aeiou]/.test(n[1])) return "i" + n.slice(1);
+  return "";
+}
+
+// the article, alone or joined to a preposition (il-, l-, iċ-, tal-, mill-, fit-, għall-, bl- ...), and a
+// short word joined with an apostrophe (b'mod, f'dan, m'għandux, x'inhu, s'issa)
+const CONSONANTS = ["l", "ċ", "d", "n", "r", "s", "t", "x", "ż", "z"];
+const ARTICLES = new Set(["bl", "fl", "mill", "lill", "għall", ...CONSONANTS, ...CONSONANTS.map((c) => "i" + c)]);
+for (const p of ["ta", "mi", "fi", "bi", "ma", "sa", "li", "għa", "ġo", "ka"]) for (const c of CONSONANTS) ARTICLES.add(p + c);
+const JOINED = /^(?:b|f|m|s|x|t|l|ġ|k)['’‘](?=\p{L})/u;
+
+// pronoun endings (wiċċu "his face", qalli "he told me", magħhom "with them"), normalised, longest first
+const ENDINGS = ["hielhom", "hielha", "hielu", "ilhom", "ilha", "ilna", "ilkom", "lhom", "lha", "lna", "lkom", "hom", "kom", "lu", "li", "ha", "na", "ni", "ek", "u", "i", "k", "h"];
+
+/**
+ * The word without a pronoun ending, as normalised headwords it may be: wicciu -> wicc, qalli -> qal,
+ * hiltu -> hila (a final a becomes t before an ending: ħila, ħiltu; ħajja, ħajjitha). Stems of three
+ * letters or more only.
+ */
+export function withoutEnding(n: string): string[] {
+  const out: string[] = [];
+  for (const e of ENDINGS) {
+    if (!n.endsWith(e) || n.length - e.length < 3) continue;
+    const base = n.slice(0, -e.length);
+    out.push(base);
+    if (base === "magh" || base === "miegh") out.push("ma"); // ma' "with": miegħu, magħha, magħhom
+    if (base.endsWith("it")) out.push(base.slice(0, -2) + "a");
+    else if (base.endsWith("t")) out.push(base.slice(0, -1) + "a");
+  }
+  return out;
+}
+
+/**
+ * The word as a reader may copy or type it, without its article or a short word joined to it: "il-kelb",
+ * also typed with a space ("il kelb", "tad dar"), and "b'mod" or "b' mod".
+ */
+export function withoutArticle(raw: string): string {
+  let w = raw.replace(/^(\S+?)(['’‘]?) (\S+)$/, (m, a: string, q: string, b: string) =>
+    q && JOINED.test(a + q + b) ? a + q + b : !q && ARTICLES.has(a) ? a + "-" + b : m);
+  w = w.replace(JOINED, "");
+  const k = w.indexOf("-");
+  const art = w.slice(0, k);
+  // the article takes on the word's first letter (ix-xemx, tad-dar), so x-ray and t-shirt stay as they are
+  if (k > 0 && ARTICLES.has(art) && (art.endsWith("l") || w[k + 1] === art[art.length - 1])) w = w.slice(k + 1);
+  return w.replace(JOINED, "");
+}
+
+/**
  * Maltese headwords and English meanings at once. A reader typing "dog" wants kelb before
  * dogmatiku, so a meaning that is exactly the query outranks a headword that merely starts with it.
  * Between equals, the more common word (lower tier) comes first.
@@ -261,13 +343,24 @@ export function otherISpelling(n: string): string {
  * "jikteb" finds kiteb. A form typed in full ranks just under the headword itself.
  *
  * The i in front of two consonants is optional both ways: "ssikka" finds issikka and "ilsien" finds
- * lsien, just under an exact match.
+ * lsien, just under an exact match; so is a verb's i or j ("irid" finds ried through its form jrid).
+ * A word copied from a text with its article or a joined short word ("il-kelb", "tal-belt", "b'mod")
+ * is looked up without it.
  */
+/** data/dizzjunarju/form-first.json by the word as search compares it (ħadra -> hadra). The games use the list too. */
+const FORM_FIRST = new Map(Object.entries(formFirst as Record<string, string>).map(([w, h]) => [normalise(w), h]));
+
 export function searchExact(ents: Entry[], query: string, limit = 5): ExactResult {
   const raw = String(query || "").toLowerCase().replace(/\s+/g, " ").trim();
-  const nq = normalise(raw);
+  const word = withoutArticle(raw);
+  const single = !word.includes(" ");
+  const nq = normalise(single ? word : raw);
   if (!nq) return { raw, hits: [], isMaltese: false, malteseTop: false, via: {} };
-  const alt = otherISpelling(nq);
+  const alt = otherISpelling(nq) || otherJSpelling(nq);
+  const stems = new Set(single ? withoutEnding(nq) : []);
+  // a word whose everyday reading is a form of another headword (ħadra is "green", aħdar, far more often
+  // than "a wedding party"): that headword goes first, the one spelt the same second
+  const firstOf = single ? FORM_FIRST.get(nq) : undefined;
   const eq = raw.replace(/^(to|a|an|the) /, "");
   const words = (s: string) => s.split(" ").length;
   const wholeWord = (s: string) => {
@@ -280,7 +373,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
   ents.forEach((e, i) => {
     let sc = 0;
     if (e.n === nq) {
-      sc = 200;
+      sc = e.w.toLowerCase() === raw ? 205 : 200; // ta' typed with its apostrophe is ta', not ta "to give"
       isMaltese = true;
     } else if (alt && e.n === alt) {
       sc = 195;
@@ -304,6 +397,18 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
         via[i] = found;
         if (best >= 145) isMaltese = true;
       }
+      // the word with a pronoun ending: its headword goes before a form spelt the same (wiċċu is "his
+      // face" far more often than "grimace!", a form of wiċċeċ)
+      if (sc < 152 && stems.has(e.n)) {
+        sc = e.w === "ma'" ? 153 : 152; // miegħu is ma' "with", not ma "not"
+        via[i] = raw;
+        isMaltese = true;
+      }
+    }
+    if (firstOf === e.w && e.fn.includes(nq)) {
+      sc = 210; // above a headword typed exactly (205)
+      via[i] = e.fw[e.fn.indexOf(nq)];
+      isMaltese = true;
     }
     let maltese = sc > 0;
     if (eq.length > 1) {

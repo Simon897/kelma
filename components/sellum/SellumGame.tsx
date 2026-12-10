@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sellumDayIndex } from "@/lib/day-index";
 import { normaliseKey } from "@/lib/game";
 import validGuesses from "@/data/kelma/valid-guesses.json";
+import { reportRejected } from "@/lib/rejected-words";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { applySettings, loadSettings } from "@/lib/settings";
@@ -144,6 +145,7 @@ export function SellumGame({ lang }: { lang: Lang }) {
     if (result === "not-word" || result === "dead-end") {
       setState(next);
       saveSellumState(next);
+      if (result === "not-word") reportRejected(word, "sellum", lang);
       const msg = result === "not-word" ? d.notInList : d.deadEnd;
       showToast(msg, `${msg}. ${d.lifeLost(next.lives)}`);
       if (result === "not-word") setShakeKey((k) => k + 1);
@@ -169,7 +171,7 @@ export function SellumGame({ lang }: { lang: Lang }) {
       locked.current = false;
     }, STEP_MS);
     if (next.status === "won") finish(next);
-  }, [ctx, d, draft, finish, finished, later, showToast, state]);
+  }, [ctx, d, draft, finish, finished, lang, later, showToast, state]);
 
   const onKey = useCallback(
     (key: string) => {

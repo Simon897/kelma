@@ -15,6 +15,7 @@ import {
   coreFound,
   coreWords,
   earnedPoints,
+  starPoints,
   firstSense,
   hintLetter,
   isBonus,
@@ -163,9 +164,10 @@ export function GherqGame({ lang }: { lang: Lang }) {
   const coreCount = puzzle ? coreWords(puzzle).length : 0;
   const bonusCount = puzzle ? bonusWords(puzzle).length : 0;
   const bonusFound = puzzle ? bonusWords(puzzle).filter((w) => found.has(w.word)).length : 0;
-  const stars = starsFor(earned, total, found.size);
+  const forStars = puzzle ? starPoints(puzzle, found) : 0;
+  const stars = starsFor(forStars, total, found.size);
   const finished = state.revealed || stars === 5;
-  const toNext = nextStarIn(earned, total, found.size);
+  const toNext = nextStarIn(forStars, total, found.size);
 
   // Leave with progress -> that day's game_end is sent (once).
   useEffect(() => {
@@ -234,7 +236,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
       setAnnounce(d.wordFound(w.word, w.gloss, w.points));
       if (isBonus(w)) showToast(d.bonusFound, d.wordFound(w.word, w.gloss, w.points));
       const nextFound = new Set(next.found);
-      const newStars = starsFor(earnedPoints(puzzle, nextFound), total, nextFound.size);
+      const newStars = starsFor(starPoints(puzzle, nextFound), total, nextFound.size);
       // The cat: a one-off stir at the first star, otherwise a reaction (bigger for a golden pod).
       cat.current?.react(stars === 0 && newStars === 1 ? "stir" : w.points === 3 ? "rare" : "found");
       if (newStars > stars) {
