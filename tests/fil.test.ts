@@ -49,7 +49,9 @@ describe("fil puzzles", () => {
     expect(PUZZLES[18].id).toBe("milied");
     expect(puzzleFor(-1)).toBeNull();
     expect(puzzleFor(1)?.number).toBe(2);
-    expect(puzzleFor(100000)).toBe(PUZZLES[PUZZLES.length - 1]); // the last one stays once the list runs out
+    // once the list runs out it starts again from puzzle 1, under the new number (its own saved game)
+    expect(puzzleFor(PUZZLES.length)).toEqual({ ...PUZZLES[0], number: PUZZLES.length + 1 });
+    expect(puzzleFor(PUZZLES.length + 18)?.id).toBe("milied");
   });
 });
 

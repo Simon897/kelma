@@ -1,3 +1,5 @@
+import { getGherqPuzzle } from "../lib/gherq/puzzles";
+import { getSellumPuzzle } from "../lib/sellum/puzzles";
 import { describe, expect, it } from "vitest";
 import { EPOCH, dayIndex, formatMaltaDate, maltaDateParts, msUntilNextDay, nextMaltaMidnight } from "../lib/day-index";
 import { ANSWER_DAYS, getEntry } from "../lib/answers";
@@ -60,11 +62,20 @@ describe("dayIndex (Europe/Malta)", () => {
     expect(getEntry(-1)).toBeNull();
   });
 
-  it("serves nothing after the data runs out, and never wraps", () => {
+  it("starts again from the first word once the data runs out, under the new day", () => {
     expect(getEntry(0)).not.toBeNull();
     expect(getEntry(ANSWER_DAYS - 1)).not.toBeNull();
-    expect(getEntry(ANSWER_DAYS)).toBeNull();
-    expect(getEntry(100_000)).toBeNull();
+    expect(getEntry(ANSWER_DAYS)).toEqual({ ...getEntry(0), day: ANSWER_DAYS });
+    expect(getEntry(ANSWER_DAYS + 5)?.word).toBe(getEntry(5)?.word);
+    expect(getEntry(100_000)?.word).toBe(getEntry(100_000 % ANSWER_DAYS)?.word);
+  });
+
+  it("Sellum and Għerq repeat the same way", () => {
+    const n = 365;
+    expect(getSellumPuzzle(n + 2)).toEqual({ ...getSellumPuzzle(2), day: n + 2 });
+    expect(getGherqPuzzle(n)?.root).toEqual(getGherqPuzzle(0)?.root);
+    expect(getGherqPuzzle(n)?.day).toBe(n);
+    expect(getSellumPuzzle(-1)).toBeNull();
   });
 });
 

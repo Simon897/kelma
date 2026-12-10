@@ -1,3 +1,4 @@
+import { repeatedIndex } from "../repeat";
 import data from "../../data/fil/puzzles.json";
 
 /** One word on the board: its tiles in order (0–47, row by row) and its English meaning. */
@@ -24,7 +25,10 @@ export const COLS = 6;
 export const ROWS = 8;
 export const PUZZLES = data as FilPuzzle[];
 
-/** The puzzle for an index from filPuzzleIndex: none before launch, and the last one once the list runs out. */
+/** The puzzle for an index from filPuzzleIndex: none before launch. Once the list runs out the puzzles repeat
+ * from puzzle 1 under their new number, so a repeat has its own saved game (lib/repeat.ts). */
 export function puzzleFor(index: number): FilPuzzle | null {
-  return index < 0 ? null : PUZZLES[Math.min(index, PUZZLES.length - 1)];
+  if (index < 0) return null;
+  if (index < PUZZLES.length) return PUZZLES[index];
+  return { ...PUZZLES[repeatedIndex(index, PUZZLES.length)], number: index + 1 };
 }

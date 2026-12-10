@@ -17,6 +17,14 @@ build otherwise. Accepted guesses in Kelma and Sellum (`valid-guesses.json`) are
 KTIEB), archaic words included. That cut the list from 8,770 to 5,439. The 3,354 dropped were older Ġabra
 words, many of them machine-made (ILMIU, IQBUU). A refused guess is still logged for word discovery.
 
+**When a game runs out, it repeats** (2026-12-10, the user: "I'd prefer to repeat games instead of showing
+an empty screen"). Past the last day, each game starts again from its first puzzle (`lib/repeat.ts`, used by
+`getEntry`, `getSellumPuzzle`, `getGherqPuzzle` and Kobba's `puzzleFor`). The day number keeps counting, so
+a repeat is a fresh game with its own number, saved game and streak; adding puzzles ends the repeat.
+`node scripts/days-left.mjs [warn days]` prints each game's last new puzzle and exits 1 when one has fewer
+than that many days left. As of 2026-12-10: Kobba runs out first (last new puzzle 2027-03-30); Kelma,
+Sellum and Għerq last until 2027-09-28/29.
+
 ## Kelma (daily word)
 
 - Five letters, six guesses, one word a day for everyone at `/kelma` (`/en/kelma`).
