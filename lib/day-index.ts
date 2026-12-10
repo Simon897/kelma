@@ -77,10 +77,15 @@ export const SELLUM_EPOCH = "2026-09-30";
 export const GHERQ_EPOCH = "2026-09-29";
 
 /**
- * Fil's week 0 (Ġimgħa 1), a Sunday: a new puzzle every Sunday at midnight, Malta time.
- * Same freezing rule as EPOCH: changing it renumbers every week and moves every saved game.
+ * Kobba (code name Fil): puzzle 1 came out on this Sunday. Puzzles 1–4 were weekly (every Sunday at
+ * midnight, Malta time); from FIL_DAILY_START there is a new one every midnight. Same freezing rule as
+ * EPOCH: changing either renumbers the puzzles and moves every saved game.
  */
 export const FIL_EPOCH = "2026-11-15";
+/** The first daily Kobba (puzzle 5). Decided 2026-12-10, when Kobba went from weekly to daily. */
+export const FIL_DAILY_START = "2026-12-11";
+/** How many puzzles came out weekly before FIL_DAILY_START. */
+const FIL_WEEKLY_PUZZLES = 4;
 
 const EPOCH_DAY = dayNumber(parseIsoDate(EPOCH));
 
@@ -104,8 +109,10 @@ export function gherqDayIndex(instant: Date = new Date()): number {
   return daysSince(GHERQ_EPOCH, instant);
 }
 
-/** Fil's week index (Ġimgħa N = index + 1): whole weeks since FIL_EPOCH. Negative before it. */
-export function filWeekIndex(instant: Date = new Date()): number {
+/** Kobba's puzzle index (puzzle N = index + 1): weekly until FIL_DAILY_START, then daily. Negative before launch. */
+export function filPuzzleIndex(instant: Date = new Date()): number {
+  const daily = daysSince(FIL_DAILY_START, instant);
+  if (daily >= 0) return FIL_WEEKLY_PUZZLES + daily;
   return Math.floor(daysSince(FIL_EPOCH, instant) / 7);
 }
 

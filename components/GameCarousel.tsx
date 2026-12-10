@@ -13,7 +13,7 @@ import { NEW_DAY_EVENT, gamesToday, type Progress } from "@/lib/today";
 import { DoneBadge, playButton } from "./HomeClient";
 import { TickIcon } from "./Icons";
 
-const NAMES: Record<GameKey, string> = { gherq: "Għerq", kelma: "Kelma", sellum: "Sellum", fil: "Fil" };
+const NAMES: Record<GameKey, string> = { gherq: "Għerq", kelma: "Kelma", sellum: "Sellum", fil: "Kobba" };
 /**
  * Each game's painted rail, like the top rail of a gallarija, in a colour the game already uses:
  * Għerq's soil (its root tiles), Kelma's green (a right letter), Sellum's Grotto blue, Fil's luzzu red.
@@ -249,10 +249,7 @@ export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: bool
     go(next);
   };
 
-  // Fil is weekly, so its tick means done this week.
-  const doneLabel = (g: GameKey) => (g === "fil" ? d.filDoneThisWeek : d.doneToday);
-  const startedLabel = (g: GameKey) => (g === "fil" ? d.filStartedThisWeek : d.startedToday);
-  const doneTick = (g: GameKey) => progress[g] === "done" && <DoneBadge label={doneLabel(g)} />;
+  const doneTick = (g: GameKey) => progress[g] === "done" && <DoneBadge label={d.doneToday} />;
 
   const content: Record<GameKey, ReactNode> = {
     gherq: (
@@ -381,7 +378,7 @@ export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: bool
             key={g}
             type="button"
             onClick={() => go(i)}
-            aria-label={`${NAMES[g]}${progress[g] === "done" ? `, ${doneLabel(g)}` : progress[g] === "partial" ? `, ${startedLabel(g)}` : ""}`}
+            aria-label={`${NAMES[g]}${progress[g] === "done" ? `, ${d.doneToday}` : progress[g] === "partial" ? `, ${d.startedToday}` : ""}`}
             aria-current={i === active ? "true" : undefined}
             className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-tile px-2 text-sm font-semibold text-ink-soft hover:text-ink"
           >

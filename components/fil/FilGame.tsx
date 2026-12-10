@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { filWeekIndex } from "@/lib/day-index";
+import { filPuzzleIndex } from "@/lib/day-index";
 import {
   WORDS_PER_HINT,
   apply,
@@ -16,14 +16,14 @@ import {
   touchTile,
   type FilState,
 } from "@/lib/fil/game";
-import { releasedPuzzles, type FilPuzzle } from "@/lib/fil/puzzles";
-import { isFilSolved, loadFilState, saveFilState } from "@/lib/fil/store";
+import { PUZZLES, puzzleFor, type FilPuzzle } from "@/lib/fil/puzzles";
+import { loadFilState, saveFilState } from "@/lib/fil/store";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { applySettings, loadSettings } from "@/lib/settings";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { CatLogo } from "../CatLogo";
-import { HelpIcon, TickIcon } from "../Icons";
+import { HelpIcon } from "../Icons";
 import { LangToggle } from "../LangToggle";
 import { Modal } from "../Modal";
 import { FilBoard } from "./FilBoard";
@@ -32,13 +32,12 @@ import { FilBoard } from "./FilBoard";
 const iconBtn = "inline-flex size-11 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
 const ctrl = "btn-block relative inline-flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-tile border-2 border-ink px-2 font-bold";
 
-/** Fil: the weekly theme word search. This week's puzzle opens; earlier weeks stay playable from the tabs. */
+/** Kobba (code name Fil): the daily theme word search. Only today's puzzle is shown. */
 export function FilGame({ lang }: { lang: Lang }) {
   const d = t(lang);
-  const [puzzles, setPuzzles] = useState<FilPuzzle[] | null>(null);
+  const [ready, setReady] = useState(false);
   const [puzzle, setPuzzle] = useState<FilPuzzle | null>(null);
   const [state, setState] = useState<FilState>(newFilState);
-  const [solvedWeeks, setSolvedWeeks] = useState<Set<number>>(new Set());
   const [sel, setSel] = useState<number[]>([]);
   const [shake, setShake] = useState<{ tiles: number[]; key: number } | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
@@ -62,8 +61,6 @@ export function FilGame({ lang }: { lang: Lang }) {
     [later],
   );
 
-  const refreshTicks = useCallback((list: FilPuzzle[]) => setSolvedWeeks(new Set(list.filter(isFilSolved).map((p) => p.week))), []);
-
   const open = useCallback((p: FilPuzzle) => {
     setPuzzle(p);
     setState(loadFilState(p));
@@ -74,15 +71,16 @@ export function FilGame({ lang }: { lang: Lang }) {
   // Date and storage only after mount.
   useEffect(() => {
     applySettings(loadSettings());
-    const list = releasedPuzzles(filWeekIndex());
-    setPuzzles(list);
-    refreshTicks(list);
-    if (list.length) open(list[list.length - 1]);
+    // On the dev server only, ?n=42 opens puzzle 42, to try puzzles before their day.
+    const tryN = process.env.NODE_ENV === "development" ? Number(new URLSearchParams(window.location.search).get("n")) : 0;
+    const p = tryN ? (PUZZLES[tryN - 1] ?? null) : puzzleFor(filPuzzleIndex());
+    setReady(true);
+    if (p) open(p);
     if (!readJSON<boolean>(KEYS.filSeenHelp)) {
       writeJSON(KEYS.filSeenHelp, true);
       setHelp(true);
     }
-  }, [open, refreshTicks]);
+  }, [open]);
 
   const locked = useMemo(() => (puzzle ? lockedTiles(puzzle, state) : new Set<number>()), [puzzle, state]);
   const solved = puzzle ? isSolved(puzzle, state) : false;
@@ -92,9 +90,8 @@ export function FilGame({ lang }: { lang: Lang }) {
     (p: FilPuzzle, next: FilState) => {
       setState(next);
       saveFilState(p, next);
-      if (puzzles) refreshTicks(puzzles);
     },
-    [puzzles, refreshTicks],
+    [],
   );
 
   const submit = useCallback(
@@ -113,7 +110,8 @@ export function FilGame({ lang }: { lang: Lang }) {
       if (v.kind === "bonus") return say(d.filBonus(v.word), 2000);
       say(d.filFoundWord(v.word));
       if (isSolved(puzzle, next)) {
-        track("game_end", { game: "fil", week: puzzle.week, hints: next.hintsUsed, bonus: next.bonus.length });
+        // Analytics' "week" field holds the puzzle number (Kobba began weekly).
+        track("game_end", { game: "fil", week: puzzle.number, hints: next.hintsUsed, bonus: next.bonus.length });
         later(() => setAnnounce(d.filDone), 300);
       }
     },
@@ -187,7 +185,7 @@ export function FilGame({ lang }: { lang: Lang }) {
   const fill = Math.min(1, state.credit / WORDS_PER_HINT);
 
   let body: React.ReactNode;
-  if (puzzles === null) body = <div className="flex-1" />;
+  if (!ready) body = <div className="flex-1" />;
   else if (!puzzle) {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
@@ -198,25 +196,6 @@ export function FilGame({ lang }: { lang: Lang }) {
   } else {
     body = (
       <>
-        {/* Weeks: this week's puzzle opens; ticks for finished ones. */}
-        {puzzles.length > 1 && (
-          <nav aria-label={d.filWeeksLabel} className="flex gap-1.5 overflow-x-auto px-3 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {puzzles.map((p) => (
-              <button
-                key={p.week}
-                type="button"
-                aria-pressed={p.week === puzzle.week}
-                onClick={() => open(p)}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1 rounded-tile border-2 border-ink px-3 text-sm font-bold ${p.week === puzzle.week ? "bg-ink text-limestone-50" : "bg-limestone-50 text-ink hover:bg-limestone-200"}`}
-              >
-                {d.filWeek(p.week)}
-                {solvedWeeks.has(p.week) && <TickIcon className="size-4" />}
-                {solvedWeeks.has(p.week) && <span className="sr-only">{` (${d.filSolved})`}</span>}
-              </button>
-            ))}
-          </nav>
-        )}
-
         {/* The banner: the theme, and how many words are found. */}
         <section className="mx-3 mt-3 flex items-center justify-between gap-3 rounded-tile border-2 border-ink bg-luzzu px-4 py-2.5 text-limestone-50 shadow-block-sm">
           <div className="min-w-0">
@@ -306,7 +285,7 @@ export function FilGame({ lang }: { lang: Lang }) {
           <CatLogo className="size-9" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
-          <span className="display-caps text-[0.85rem] tracking-normal">{puzzle ? d.filTitle(puzzle.week) : "Fil"}</span>
+          <span className="display-caps text-[0.85rem] tracking-normal">Kobba</span>
         </h1>
         <button type="button" className={iconBtn} aria-label={d.helpAria} onClick={() => setHelp(true)}>
           <HelpIcon className="size-6" />

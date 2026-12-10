@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FIL_EPOCH, filWeekIndex } from "../lib/day-index";
+import { FIL_DAILY_START, FIL_EPOCH, filPuzzleIndex } from "../lib/day-index";
 import { WORDS_PER_HINT, apply, canHint, isSolved, judge, lockedTiles, newFilState, sanitise, takeHint, touchTile, type FilState } from "../lib/fil/game";
-import { COLS, PUZZLES, ROWS, releasedPuzzles } from "../lib/fil/puzzles";
+import { COLS, PUZZLES, ROWS, puzzleFor } from "../lib/fil/puzzles";
 import { checkPuzzle } from "../scripts/lib/fil-grid.mjs";
 import { validateFil } from "../scripts/validate-fil.mjs";
 
@@ -35,15 +35,21 @@ describe("fil puzzles", () => {
     expect(checkPuzzle(self).some((e) => e.includes("crosses AAAA"))).toBe(true);
   });
 
-  it("releases one puzzle a week, every Sunday at midnight Malta time", () => {
+  it("released weekly for puzzles 1–4, then one a day at midnight Malta time", () => {
     expect(new Date(`${FIL_EPOCH}T12:00:00Z`).getUTCDay()).toBe(0); // the epoch is a Sunday
-    expect(filWeekIndex(new Date(`${FIL_EPOCH}T00:30:00+01:00`))).toBe(0);
-    expect(filWeekIndex(new Date("2026-11-21T23:30:00+01:00"))).toBe(0); // the Saturday night after
-    expect(filWeekIndex(new Date("2026-11-22T00:10:00+01:00"))).toBe(1); // next Sunday, just after midnight in Malta
-    expect(filWeekIndex(new Date("2026-11-21T23:10:00Z"))).toBe(1); // the same moment in UTC
-    expect(filWeekIndex(new Date("2026-11-14T22:00:00Z"))).toBe(-1); // before launch
-    expect(releasedPuzzles(-1)).toEqual([]);
-    expect(releasedPuzzles(1).map((x) => x.week)).toEqual([1, 2]);
+    expect(filPuzzleIndex(new Date(`${FIL_EPOCH}T00:30:00+01:00`))).toBe(0);
+    expect(filPuzzleIndex(new Date("2026-11-21T23:30:00+01:00"))).toBe(0); // the Saturday night after
+    expect(filPuzzleIndex(new Date("2026-11-22T00:10:00+01:00"))).toBe(1); // next Sunday, just after midnight in Malta
+    expect(filPuzzleIndex(new Date("2026-11-21T23:10:00Z"))).toBe(1); // the same moment in UTC
+    expect(filPuzzleIndex(new Date("2026-11-14T22:00:00Z"))).toBe(-1); // before launch
+    expect(filPuzzleIndex(new Date("2026-12-10T23:30:00+01:00"))).toBe(3); // puzzle 4 until the daily start
+    expect(filPuzzleIndex(new Date(`${FIL_DAILY_START}T00:10:00+01:00`))).toBe(4); // puzzle 5, the first daily one
+    expect(filPuzzleIndex(new Date("2026-12-12T00:10:00+01:00"))).toBe(5);
+    expect(filPuzzleIndex(new Date("2026-12-25T12:00:00+01:00"))).toBe(18); // Christmas Day: puzzle 19
+    expect(PUZZLES[18].id).toBe("milied");
+    expect(puzzleFor(-1)).toBeNull();
+    expect(puzzleFor(1)?.number).toBe(2);
+    expect(puzzleFor(100000)).toBe(PUZZLES[PUZZLES.length - 1]); // the last one stays once the list runs out
   });
 });
 
@@ -92,9 +98,10 @@ describe("fil words", () => {
 });
 
 describe("fil hints", () => {
-  it("needs three bonus words and outlines one unfound word", () => {
+  it("needs two bonus words and outlines one unfound word", () => {
     expect(canHint(p, withCredit(WORDS_PER_HINT - 1))).toBe(false);
-    const s = takeHint(p, withCredit(3), () => 0.5);
+    expect(WORDS_PER_HINT).toBe(2);
+    const s = takeHint(p, withCredit(2), () => 0.5);
     expect(p.words.map((w) => w.word)).toContain(s.hint);
     expect(s.credit).toBe(0);
     expect(s.hintsUsed).toBe(1);

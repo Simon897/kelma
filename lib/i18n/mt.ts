@@ -26,7 +26,7 @@ export const mt = {
   wordOfDayTitle: "Kelma tal-llum", // REVIEW (spelling as requested; standard would be "tal-lum")
 
   // --- game ---
-  notEnough: "Ittri mhux biżżejjed", // REVIEW
+  notEnough: "Mhux biżżejjed ittri", // REVIEW (wording from the user, 2026-12-10)
   notInList: "Mhux fil-lista", // REVIEW
   winToasts: ["Prosit!", "Prosit!", "Prosit!", "Prosit!", "Prosit!", "Prosit!"], // REVIEW
   lostToast: "Għal darb'oħra", // REVIEW
@@ -51,8 +51,6 @@ export const mt = {
   todaysWord: "Il-kelma tal-lum", // REVIEW
   rootLabel: "Għerq", // REVIEW
   didYouKnow: "Kont taf?", // REVIEW
-  credit: "Ġabra, L-Università ta' Malta", // REVIEW
-  meaningFrom: "Tifsira minn", // REVIEW
   nextWordIn: "Kelma ġdida fi", // REVIEW
   newWordReady: "Il-kelma l-ġdida lesta", // REVIEW
   playNew: "Ilgħab", // REVIEW
@@ -133,9 +131,9 @@ export const mt = {
   playKelma: "Ilgħab Kelma", // REVIEW
   livesDist: "Riżultati", // REVIEW
   livesLost: "Tlift", // REVIEW
-  sellumHelpIntro: "Mill-kelma ta' fuq sal-kelma t'isfel f'4 tarġiet. F'kull tarġa biddel ittra waħda għall-ittra tal-kelma t'isfel f'dak il-post, u kull kelma trid tkun Maltija.", // REVIEW
+  sellumHelpIntro: "Mill-kelma ta' fuq sal-kelma t'isfel f'4 tarġiet. F'kull tarġa biddel ittra waħda għall-ittra tal-kelma t'isfel f'dak il-post.", // REVIEW
   sellumHelpEdit: "Ikteb il-kelma sħiħa, li tibdel ittra waħda biss mill-kelma ta' fuqha, u agħfas IKTEB.", // REVIEW
-  sellumHelpLives: "Għandek 3 ħajjiet. Kelma li mhix fil-lista, jew kelma tajba li ma twasslekx, tieħdok ħajja.", // REVIEW
+  sellumHelpLives: "Għandek 3 ħajjiet. Kelma li mhix fil-lista, jew kelma tajba li ma twasslekx, tiħdlok ħajja.", // REVIEW
   sellumHelpGreen: "Ittra ħadra tfisser li diġà qiegħda f'postha fil-kelma t'isfel.", // REVIEW
   sellumHowTitle: "Kif taħdem Sellum", // REVIEW
   sellumHowIntro: "Kuljum ikollok kelma fuq nett u kelma isfel nett. Mur minn waħda għall-oħra f'4 tarġiet eżatt, u f'kull tarġa biddel ittra waħda biss. Iż-żewġ kelmiet huma differenti f'4 postijiet, allura kull tarġa tqiegħed waħda mill-ittri tal-kelma t'isfel f'postha: qatt m'għandek bżonn ittra li m'għandhiex. Kull kelma li tuża trid tkun kelma Maltija.", // REVIEW
@@ -161,11 +159,15 @@ export const mt = {
   notFromRoot: "Mhux minn dan l-għerq", // REVIEW
   checkingWord: "Qed niċċekkja…", // REVIEW
   pointsOf: (e: number, t: number) => `${e} / ${t} punti`, // REVIEW
-  bonusPointsOf: (b: number) => `+${b} bonus`, // REVIEW
-  bonusCount: (found: number, total: number) => (found ? `Bonus ${found}/${total}` : `+${total} bonus`), // REVIEW
-  bonusCountAria: (found: number, total: number) => `Kliem bonus, jgħodd għall-istilel imma mhux meħtieġ: sibt ${found} minn ${total}`, // REVIEW
-  bonusFound: "Kelma bonus!", // REVIEW
+  bonusFound: "Kelma bonus! Ħarruba oħra fuq is-siġra", // REVIEW
   bonusTitle: "Kliem bonus", // REVIEW
+  showBonus: "Uri l-kliem bonus", // REVIEW
+  keepPlaying: "Kompli ilgħab", // REVIEW
+  bonusLeft: (n: number) => (n === 1 ? "Fadlet kelma bonus oħra: sibha fil-logħba." : `Fadal ${n} kliem bonus: sibhom fil-logħba.`), // REVIEW
+  gherqBonusRoundBody: (root: string) => `Kliem rari minn ${root}. Mhux meħtieġ: kull kelma li ssib iżżid ħarruba mas-siġra.`, // REVIEW
+  gherqBonusRoundTitle: "Ħames stilel! Issa l-kliem bonus.", // REVIEW
+  bonusCluesTitle: (found: number, total: number) => `Kliem bonus: ${found} / ${total} misjuba`, // REVIEW
+  podsAria: (found: number, total: number) => `Ħarrub: sibt ${found} minn ${total}`, // REVIEW
   nextStar: (n: number) => (n === 1 ? "Stilla oħra b'punt wieħed" : `Stilla oħra fi ${n} punti`), // REVIEW
   firstStar: "Sib kelma għall-ewwel stilla", // REVIEW
   allStars: "Sibt il-kliem kollu!", // REVIEW
@@ -204,7 +206,7 @@ export const mt = {
   nextRootIn: "Għerq ġdid fi", // REVIEW
   gherqHelpIntro: "Kuljum ikollok għerq, bħal K-T-B. Sib il-kliem li jikber minnu: KITEB, KTIEB, KITBA… It-tifsira ta' kull kelma tidher mill-bidu, b'kaxxa għal kull ittra.", // REVIEW
   gherqHelpCounts: "Kliem tad-dizzjunarju biss: nomi, aġġettivi u verbi kif jidhru fid-dizzjunarju (KITEB, mhux JIKTEB).", // REVIEW
-  gherqHelpPoints: "Kliem rari jiswa aktar punti. L-istilel jimtlew hekk kif tiġbor il-punti. Kliem rari ħafna huwa bonus: il-punti tiegħu jgħoddu għall-istilel jekk tafu, imma qatt m'għandek bżonnu għall-ħames stilel.", // REVIEW
+  gherqHelpPoints: "Kliem rari jiswa aktar punti. L-istilel jimtlew hekk kif tiġbor il-punti. Kliem rari ħafna huwa bonus: ma jgħoddx għall-istilel, imma kull kelma bonus iżżid ħarruba mas-siġra. Wara l-ħames stilla jidhrulek it-tifsiriet tagħhom.", // REVIEW
   gherqHelpFree: "Tweġibiet ħżiena ma jiswewx xejn, u tista' terġa' tiġi aktar tard illum.", // REVIEW
   gherqHowTitle: "Kif taħdem Għerq", // REVIEW
   gherqHowRootTitle: "X'inhu għerq?", // REVIEW
@@ -215,8 +217,8 @@ export const mt = {
   gherqHowPointsTitle: "Punti u stilel", // REVIEW
   gherqHowPoints1: "Kliem komuni: punt wieħed", // REVIEW
   gherqHowPoints2: "Kliem inqas komuni: 2 punti", // REVIEW
-  gherqHowPoints3: "Kliem rari: 3 punti bonus. Jgħoddu għall-istilel, imma qatt m'għandek bżonnhom.", // REVIEW
-  gherqHowStars: "L-ewwel kelma tagħtik stilla. Imbagħad tieħu stilla oħra meta tilħaq 25%, 50% u 75% tal-punti, u l-ħames stilla meta tilħaqhom kollha: sib il-kliem kollu li mhuwiex bonus, jew lestih bil-punti tal-kliem bonus.", // REVIEW
+  gherqHowPoints3: "Kliem rari ħafna: bonus. Ma jgħoddx għall-istilel, imma kull wieħed iżid ħarruba mas-siġra. It-tifsiriet tiegħu jidhru wara l-ħames stilla.", // REVIEW
+  gherqHowStars: "L-ewwel kelma tagħtik stilla. Imbagħad tieħu stilla oħra meta tilħaq 25%, 50% u 75% tal-punti, u l-ħames stilla meta ssib il-kliem kollu li mhuwiex bonus.", // REVIEW
   gherqHowHintsTitle: "Ħjiliet", // REVIEW
   gherqHowHints: "It-tifsira ta' kull kelma tidher mill-bidu, b'kaxxa għal kull ittra. Il-buttuna Ħjiel timla ittra waħda ta' kelma: l-ewwel waħda li mhix ittra tal-għerq, għax dawk diġà tarahom. Il-ħjiliet jibdew mill-kelma l-aktar faċli u qasira. Tista' tużahom kemm trid; jingħaddu fir-riżultat.", // REVIEW
   gherqHowGiveUpTitle: "Ċedi", // REVIEW
@@ -315,7 +317,7 @@ export const mt = {
   // The Dizzjunarju's section on the home page
   homeDictBlurb: "Aktar minn 10,000 kelma Maltija, bit-tifsira bl-Ingliż.", // REVIEW
   homeDictGo: "Fittex", // REVIEW
-  homeDictOpen: "Iftaħ id-Dizzjunarju", // REVIEW
+  homeDictOpen: "Iftaħ", // the user, 2026-12-10
   dictEmptySuggest: "Taħseb li għandha tkun fil-ktieb? Issuġġeriha", // REVIEW
   suggestTitle: "Sibt kelma nieqsa?",
   suggestBlurb: "Id-dizzjunarju mhux komplut. Għidilna xi kliem sibt neqsin u nirriveduhom. Is-suġġerimenti huma anonimi.",
@@ -329,14 +331,8 @@ export const mt = {
   suggestAnother: "Issuġġerixxi kelma oħra", // REVIEW
   suggestError: "Ma ntbagħtitx. Iċċekkja l-konnessjoni u erġa' pprova.", // REVIEW
   suggestBusy: "Hemm ħafna suġġerimenti bħalissa. Erġa' pprova fi ftit minuti.", // REVIEW
-  // --- Fil (weekly theme word search) ---
+  // --- Kobba, code name Fil (daily theme word search) ---
   filTagline: "Sib il-kliem moħbi tat-tema", // REVIEW
-  filTitle: (week: number) => `Fil · Ġimgħa ${week}`, // REVIEW
-  filWeek: (week: number) => `Ġimgħa ${week}`, // REVIEW
-  filWeeksLabel: "Il-ġimgħat", // REVIEW
-  filDoneThisWeek: "lesta din il-ġimgħa", // REVIEW
-  filSolved: "lesta", // REVIEW
-  filStartedThisWeek: "bdejt din il-ġimgħa", // REVIEW
   filThemeLabel: "It-tema", // REVIEW
   filFound: (n: number, total: number) => `${n}/${total}`, // REVIEW
   filFoundAria: (n: number, total: number) => `Sibt ${n} minn ${total} kelmiet`, // REVIEW
@@ -356,9 +352,9 @@ export const mt = {
   filDone: "Prosit! Sibt il-kliem kollu.", // REVIEW
   filWordsTitle: "Il-kliem", // REVIEW
   filNoPuzzleTitle: "Għad m'hemmx puzzle", // REVIEW
-  filNoPuzzleBody: "L-ewwel Fil joħroġ dalwaqt.", // REVIEW
-  filHelpIntro: "Puzzle ġdid kull nhar ta' Ħadd: 48 ittra, u kull waħda tagħmel parti minn kelma tat-tema. Sib il-kliem kollu.", // REVIEW
+  filNoPuzzleBody: "L-ewwel Kobba toħroġ dalwaqt.", // REVIEW
+  filHelpIntro: "Puzzle ġdid kull jum: 48 ittra, u kull waħda tagħmel parti minn kelma tat-tema. Sib il-kliem kollu.", // REVIEW
   filHelpTrace: "Kebbeb minn ittra għal oħra ħdejha (anki dijagonali), jew agħfas l-ittri waħda waħda u mbagħad Ikkonferma. Biex tmur lura, kebbeb fuq l-ittra ta' qabel.", // REVIEW
-  filHelpHints: "Kull 3 kelmiet oħra ta' 4 ittri jew aktar li ma jagħmlux parti mit-tema jimlew il-buttuna Ħjiel. Il-ħjiel jimmarka l-ittri ta' kelma.", // REVIEW
+  filHelpHints: "Kull 2 kelmiet oħra ta' 4 ittri jew aktar li ma jagħmlux parti mit-tema jimlew il-buttuna Ħjiel. Il-ħjiel jimmarka l-ittri ta' kelma.", // REVIEW
   filHelpLetters: "GĦ u IE jieħdu żewġ kaxxi, bħal f'Kelma.", // REVIEW
 };

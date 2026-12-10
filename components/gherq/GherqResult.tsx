@@ -16,12 +16,11 @@ import {
 } from "@/lib/gherq/game";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
-import { GABRA_URL } from "@/lib/site";
 import { Countdown } from "../Countdown";
 import { ArrowIcon } from "../Icons";
 import { CarobScene } from "./Art";
 import type { CatPose } from "./Cat";
-import { PointsBadge, RootTiles, Stars } from "./Parts";
+import { PodIcon, Pods, PointsBadge, RootTiles, Stars } from "./Parts";
 
 const POS_ORDER = ["VERB", "NOUN", "ADJ"];
 
@@ -34,13 +33,14 @@ export function GherqResult({
   stars,
   earned,
   total,
-  bonus = 0,
   stats,
   day,
   finished,
+  hideUnfoundBonus = false,
   newDay,
   onElapsed,
   onGiveUp,
+  onContinue,
   shareButton,
 }: {
   /** The panel is showing: the tree's finale plays each time it opens. */
@@ -52,26 +52,35 @@ export function GherqResult({
   stars: number;
   earned: number;
   total: number;
-  /** Points from bonus words found, shown on top of the total. */
-  bonus?: number;
   stats: GherqStats;
   day: number;
   finished: boolean;
+  /** The bonus round is on: bonus words not found yet stay hidden. */
+  hideUnfoundBonus?: boolean;
   newDay: boolean;
   onElapsed: () => void;
   onGiveUp: () => void;
+  /** Closes the panel to carry on with the bonus round. */
+  onContinue?: () => void;
   shareButton: ReactNode;
 }) {
   const d = t(lang);
   const [confirm, setConfirm] = useState(false);
+  const bonusAll = bonusWords(puzzle);
+  const bonusLeft = bonusAll.filter((w) => !found.has(w.word)).length;
   const posLabel: Record<string, string> = { VERB: d.posVerb, NOUN: d.posNoun, ADJ: d.posAdj };
   const sorted = (ws: GherqWord[]) => [...ws].sort((a, b) => byLengthThenAlpha(a.word, b.word));
   const groups = [
     ...POS_ORDER.map((pos) => ({ key: pos, title: posLabel[pos], bonus: false, words: sorted(puzzle.words.filter((w) => w.pos === pos && !isBonus(w))) })),
-    // Bonus words last, all of them once the game ends (since 2026-12-08, the user's choice): the found
-    // ones first, the rest muted. Never "missed", since no star needs them.
-    { key: "bonus", title: d.bonusTitle, bonus: true, words: [...sorted(puzzle.words.filter((w) => isBonus(w) && found.has(w.word))), ...sorted(puzzle.words.filter((w) => isBonus(w) && !found.has(w.word)))] },
-  ].filter((g) => g.words.length);
+    // Bonus words last: the found ones first, the rest muted (never "missed", since no star needs them).
+    // During the bonus round the rest stay hidden behind a count (since 2026-12-10).
+    {
+      key: "bonus",
+      title: d.bonusTitle,
+      bonus: true,
+      words: [...sorted(puzzle.words.filter((w) => isBonus(w) && found.has(w.word))), ...(hideUnfoundBonus ? [] : sorted(puzzle.words.filter((w) => isBonus(w) && !found.has(w.word))))],
+    },
+  ].filter((g) => g.words.length || (g.bonus && hideUnfoundBonus && bonusLeft > 0));
   const maxBucket = Math.max(1, ...stats.stars);
 
   return (
@@ -87,12 +96,26 @@ export function GherqResult({
         />
       )}
       <div className="flex items-center justify-between gap-3">
-        <Stars stars={stars} d={d} />
-        <p className="text-sm font-semibold">
-          {d.pointsOf(earned, total)}
-          {bonus > 0 && <span className="ml-1 text-star">{d.bonusPointsOf(bonus)}</span>}
-        </p>
+        <div className="flex items-center gap-1.5">
+          <Stars stars={stars} d={d} />
+          <Pods found={bonusAll.length - bonusLeft} total={bonusAll.length} d={d} />
+        </div>
+        <p className="text-sm font-semibold">{d.pointsOf(earned, total)}</p>
       </div>
+
+      {hideUnfoundBonus && bonusLeft > 0 && onContinue && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-ink-soft">{d.bonusCluesTitle(bonusAll.length - bonusLeft, bonusAll.length)}</p>
+          <button
+            type="button"
+            onClick={onContinue}
+            className="btn-block inline-flex h-12 shrink-0 items-center gap-2 rounded-tile bg-sea px-5 font-bold text-limestone-50 hover:bg-sea-deep"
+          >
+            {d.keepPlaying}
+            <ArrowIcon className="size-5" />
+          </button>
+        </div>
+      )}
 
       {finished && (
         <section className="stone rounded-tile border-2 border-ink bg-limestone-100 px-4 py-3 shadow-block-sm">
@@ -116,20 +139,25 @@ export function GherqResult({
                         {missed && <span className="ml-1.5 rounded-tile border border-ink-soft px-1 text-xs font-semibold">{d.missed}</span>}
                         <span className="block text-sm leading-snug">{w.gloss}</span>
                       </span>
-                      <PointsBadge points={w.points} d={d} muted={!got} />
+                      {g.bonus ? <PodIcon filled={got} /> : <PointsBadge points={w.points} d={d} muted={!got} />}
                     </li>
                   );
                 })}
               </ul>
+              {g.bonus && hideUnfoundBonus && bonusLeft > 0 && (
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <p className="text-sm leading-snug text-ink-soft">{d.bonusLeft(bonusLeft)}</p>
+                  <button
+                    type="button"
+                    onClick={onGiveUp}
+                    className="inline-flex min-h-11 items-center text-sm font-bold text-sea-deep underline underline-offset-2"
+                  >
+                    {d.showBonus}
+                  </button>
+                </div>
+              )}
             </div>
           ))}
-          <p className="mt-3 border-t border-limestone-300 pt-2 text-xs text-ink-soft">
-            {`${d.meaningFrom} `}
-            <a href={GABRA_URL} target="_blank" rel="noopener" className="font-semibold text-ink underline underline-offset-2">
-              {d.credit}
-            </a>
-            {" · CC BY 4.0"}
-          </p>
         </section>
       )}
 
@@ -161,8 +189,8 @@ export function GherqResult({
             <ol className="space-y-1">
               {stats.stars.map((n, i) => (
                 <li key={i} className="flex items-center gap-2 text-sm">
-                  <span className="w-12 font-bold" aria-label={d.starsOf(i + 1)}>
-                    <span aria-hidden>{"★".repeat(i + 1)}</span>
+                  <span className="w-7 shrink-0 whitespace-nowrap font-bold" aria-label={d.starsOf(i + 1)}>
+                    <span aria-hidden>{`${i + 1}★`}</span>
                   </span>
                   <span className="flex-1">
                     <span

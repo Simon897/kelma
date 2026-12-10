@@ -19,8 +19,8 @@ export const KEYS = {
   gherqTracked: "kelma:gherq:tracked",
   /** Set on the first visit to Għerq: the home slide then previews today's root. */
   gherqVisited: "kelma:gherq:visited",
-  /** One Fil puzzle's progress, by week number (1 = Ġimgħa 1). */
-  filState: (week: number) => `kelma:fil:week:${week}`,
+  /** One Kobba puzzle's progress, by puzzle number. The key says "week" because Kobba began weekly (permanent). */
+  filState: (n: number) => `kelma:fil:week:${n}`,
   filSeenHelp: "kelma:fil:seen-help",
   /** Refused guesses this device has already reported (lib/rejected-words.ts). */
   rejectedSent: "kelma:rejected-sent",

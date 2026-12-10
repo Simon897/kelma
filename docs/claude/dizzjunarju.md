@@ -96,6 +96,11 @@ them up (layouts don't change).
   stay out; archaic rows go in labelled `ark.` with tier 5.
 - **No proper nouns, place names or English-only words.** Ones the sheet doesn't flag are listed with a
   reason in `EXCLUDE` at the top of `scripts/build-dizzjunarju.mjs` (for example `drink`, `panel`).
+- **Roots Ġabra leaves out** (the user, 2026-12-10, for Għerq): `data/source/dizzjunarju-roots.json` gives a
+  root to Semitic words that have none (participles like mfaqqar, nouns of one act like għajta, words
+  Ġabra files under another part of speech). A root goes in only when Ġabra has it or the word follows a
+  Maltese pattern of a root other entries already have; never for loanwords that only look Semitic
+  (kalma, malja, kitarra, maktur). The build fails on a word with no rootless entry.
 - **Months are words, not proper nouns** (the user, 2026-12-09): all twelve are in, as n.m., in small
   letters (april, though Ġabra writes April), with the English month name as the meaning, capitalised.
   marzu, ġunju and ottubru are in `dizzjunarju-added.json`, april came back out of `EXCLUDE`.

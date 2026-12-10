@@ -7,7 +7,6 @@ import { href } from "@/lib/routes";
 import type { SellumState } from "@/lib/sellum/game";
 import { displaySellumStreak, type SellumStats } from "@/lib/sellum/stats";
 import type { SellumPuzzle } from "@/lib/sellum/validate";
-import { GABRA_URL } from "@/lib/site";
 import { Countdown } from "../Countdown";
 import { ArrowIcon } from "../Icons";
 
@@ -95,13 +94,6 @@ export function SellumResult({
               <WordList words={altRoute} glosses={glosses} d={d} />
             </div>
           )}
-          <p className="mt-3 border-t border-limestone-300 pt-2 text-xs text-ink-soft">
-            {`${d.meaningFrom} `}
-            <a href={GABRA_URL} target="_blank" rel="noopener" className="font-semibold text-ink underline underline-offset-2">
-              {d.credit}
-            </a>
-            {" · CC BY 4.0"}
-          </p>
         </section>
       )}
 

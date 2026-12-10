@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { asset } from "@/lib/site";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { Cat, type CatHandle, type CatPose } from "./Cat";
-import { CLUMP_H, CLUMP_SLOTS, CLUMP_W, DEFS, GROUND, POD_SLOTS, SCENE_BG, TREE, VIEWBOX } from "./carobSvg";
+import { CLUMP_H, CLUMP_SLOTS, CLUMP_W, DEFS, GROUND, POD_SLOTS, SCENE_BG, TREE, VIEWBOX, podHangY } from "./carobSvg";
 import { RootTiles } from "./Parts";
 
 /**
@@ -67,7 +67,7 @@ function podSlot(i: number) {
   const b = POD_SLOTS[i % 4],
     k = Math.floor(i / 4);
   const dx = k === 0 ? 0 : (k % 2 ? 6.5 : -6.5) * Math.ceil(k / 2);
-  return { x: b[0] + dx, y: b[1] + (k ? 1.5 : 0), r: b[2] + (k === 0 ? 0 : k % 2 ? 11 : -11), s: b[3] * (k ? 0.88 : 1) };
+  return { x: b[0] + dx, y: podHangY(b[0] + dx), r: b[2] + (k === 0 ? 0 : k % 2 ? 11 : -11), s: b[3] * (k ? 0.88 : 1) };
 }
 /** The pod the cat can bat: the lowest one hanging, nearest her on a tie. */
 function batIndex(n: number) {

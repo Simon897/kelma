@@ -80,6 +80,10 @@ const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.
  *            `replace` replaces it
  *   skip, held   nothing (held rows wait for an answer to `question`)
  */
+// Roots for Semitic words Ġabra gives none (participles, nouns of one act, words Ġabra files under another
+// part of speech), so Għerq can use them: { word, root, why }. Only roots Ġabra or a pattern of a verb
+// already in the dictionary confirms (2026-12-10).
+const ROOTS = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-roots.json", import.meta.url), "utf8"));
 const REVIEW = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-review.json", import.meta.url), "utf8"));
 const LABEL = { VERB: "v.", ADJ: "aġġ.", ADV: "avv.", NUM: "num.", PRON: "pron.", ADP: "prep.", CONJ: "konġ.", INTJ: "interj." };
 
@@ -309,6 +313,18 @@ for (const rec of REVIEW) {
   reviewMeanings++;
 }
 
+/* ---------- roots given by hand ---------- */
+let rootsGiven = 0;
+for (const { word, root } of ROOTS) {
+  const hits = rows.filter((r) => r.lemma.toLocaleLowerCase("mt") === word && !r.root);
+  if (!hits.length) {
+    console.error(`dizzjunarju-roots.json: no entry ${word} without a root`);
+    process.exit(1);
+  }
+  for (const r of hits) r.root = root;
+  rootsGiven += hits.length;
+}
+
 /* ---------- English capitals ---------- */
 // Month names start with a capital in English, and a small letter in Maltese; the sheet has some
 // English ones in small letters, and Ġabra spells April with a capital (2026-12-09).
@@ -407,4 +423,5 @@ console.log(`From the review sheet: ${fromReview} new entries, ${reviewForms.len
 console.log(`Archaic words, labelled "ark.": ${rows.filter((r) => r.archaic).length}.`);
 console.log(`Spelt with the i in front: ${withI}; ${absorbed.size} of them merged into the entry already spelt that way.`);
 console.log(`Left out by hand: ${excluded.length}. Merged as duplicates: ${merged.size}.`);
+console.log(`Roots given by hand (dizzjunarju-roots.json): ${rootsGiven} entries.`);
 console.log(`Nouns: ${count("n.m.")} n.m., ${count("n.f.")} n.f., ${count("n.pl.")} n.pl., ${count("n.")} with no gender in Ġabra.`);

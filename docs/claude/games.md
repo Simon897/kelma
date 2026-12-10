@@ -110,6 +110,11 @@ words, many of them machine-made (ILMIU, IQBUU). A refused guess is still logged
   '), 5–25 core words, at least 2 worth one point. That gives 138 roots. A root may come back after
   `ROOT_COOLDOWN` = 120 days (it was "never within 365"); the schedule picks the longest-unplayed root
   first. The build fills 365 days and pins every day already in `puzzles.json`.
+- Missing roots (2026-12-10): the user found MFAQQAR rejected on F-Q-R because its dictionary row had no
+  root. The dictionary chat filled 107 roots (`data/source/dizzjunarju-roots.json`, only where Ġabra or a
+  shared pattern confirms them) and Għerq was rebuilt with the user's OK: no root moved, 44 days gained
+  words (played days too, so their totals and star thresholds rose a little). Only nouns, verbs and
+  adjectives count, so adverbs and prepositions (QABEL, AKTAR, TAJJEB, MADWAR) stay out.
 - Hand-checked when J/W roots came in (`NOT_ROOTS` / `WRONG_ROOT` in `scripts/build-gherq.ts`): P-S-J
   and W-Ż-J are dropped (Italian loans that only share a spelling: PASSAPORT, UŻUFRUTTWARJU), and so are
   TGĦARWIN and SSEWWAQ (misfiled). Italian verbs that Maltese folds into a root pattern stay, as Ġabra
@@ -126,12 +131,36 @@ words, many of them machine-made (ILMIU, IQBUU). A refused guess is still logged
 - The cat Daisy lives in this scene (`components/gherq/Cat.tsx`); `?catdebug` on `/gherq` in dev.
 - Epoch `GHERQ_EPOCH` (provisional). Storage `kelma:gherq:*`.
 
-## Fil (weekly theme word search)
+## Kobba, code name Fil (daily theme word search)
 
-- A 6×8 grid; every tile belongs to a word on the week's theme, shown in the banner. Live since
-  2026-11-18: a new puzzle every Sunday at midnight, Malta time. `components/fil/`, `lib/fil/`,
+- **Name: Kobba** (2026-12-10, the user's pick, "a ball of wool, string or thread", a Dizzjunarju headword;
+  it replaced "Fil"). Only the shown name changed: the home card, page titles, the header and the no-puzzle
+  text. The code, the `/fil` routes, `FIL_EPOCH` and the `kelma:fil:*` storage keys keep the name fil.
+- **Daily since 2026-12-11** (decided 2026-12-10: the user approved both theme batches, "implement them", and
+  asked to drop "Ġimgħa N" from the UI). Puzzles 1–4 were weekly (Sundays from `FIL_EPOCH` 2026-11-15); from
+  `FIL_DAILY_START` 2026-12-11 (puzzle 5) a new one every midnight, Malta time: `filPuzzleIndex` in
+  `lib/day-index.ts`. Both dates are frozen. Puzzle numbering didn't change, so saved games kept their keys:
+  `kelma:fil:week:N` now means puzzle N (the key's "week" is permanent; so is analytics' `week` field).
+  Only today's puzzle is shown: no week tabs, no archive; the header just says "Kobba"; the home card says
+  "done today" like the other games. Past the last theme the game keeps showing the last puzzle.
+  114 puzzles (5 old + 52 + 57 from the two draft batches, interleaved) last until 2027-03-30; Christmas
+  (`milied`) is puzzle 19 on 25 Dec, Carnival (`karnival`) puzzle 63 on Sunday 7 Feb 2027.
+  On the dev server only, `/fil?n=42` opens puzzle 42.
+- **Easier puzzles** (2026-12-10: the user found the test puzzles too hard and chose "make hints 2 and
+  prefer common words"): a hint now costs 2 bonus words (`WORDS_PER_HINT`, was 3). The build picks each new
+  puzzle's words easiest first (`wordSetsByEase` in `scripts/lib/fil-grid.mjs`: lowest average dictionary
+  tier, 1 = everyday to 5 = rare, that lays out), and puzzles 5–114 were rebuilt that way: the middle
+  puzzle's average went from 2.67 to 2.25, and 33 of 110 are now under 2 (was 15). The 18 themes still
+  averaging 3+ (sewing, insects, cooking, tastes, tools, the baby, the bathroom, crafts, reptiles, musical
+  instruments, young animals, sea creatures, footwear, farm tools, pulses, bees, flowers, animal sounds)
+  run last, puzzles 97–114 (19–30 Mar 2027), easiest first; they could get easier if the dictionary gains
+  everyday words for them. Christmas stays puzzle 19 (25 Dec), Carnival 63 (7 Feb). The user also weighed showing
+  word lengths, first-letter dots or meanings as hints; not chosen.
+
+- A 6×8 grid; every tile belongs to a word on the day's theme, shown in the banner. Live since
+  2026-11-18. `components/fil/`, `lib/fil/`,
   routes `/fil` and `/en/fil`; the home card is luzzu red (`--color-luzzu`).
-- Data: `data/source/fil-themes.json` (theme and candidate words per week, in order) and the built
+- Data: `data/source/fil-themes.json` (theme and candidate words per puzzle, in order) and the built
   `data/fil/puzzles.json`. Grid code: `scripts/lib/fil-grid.mjs`.
 - **A word's meaning:** Fil shows the dictionary's first meaning of each word. A theme can name the one it
   means in `senses` (`"senses": {"GĦAJN": "eye"}`), and the build picks the meaning that mentions it
@@ -139,20 +168,26 @@ words, many of them machine-made (ILMIU, IQBUU). A refused guess is still logged
   unchanged).
 - **Daily Fil is being considered** (2026-12-08: the user asked whether Fil could go daily, after seeing
   puzzles on Reddit). Decided: no copying other people's puzzles; themes are Fil's own, from the dictionary.
-  A draft bank of 52 themes is in `data/source/fil-themes-draft.json` with a review list in
-  `fil-themes-draft.md`. Every word is a headword and every theme fills a grid. Awaiting the user's review;
-  how often Fil runs is still open. The missing-words list went to the dictionary chat (2026-12-09, the
+  A draft bank of 52 themes (since merged into `fil-themes.json`). The missing-words list went to the dictionary chat (2026-12-09, the
   user said yes); 15 words it found under the dictionary's own spellings (LJUN, BALIENA, QANPIENA, ...) were
-  added to the draft themes. A theme's `senses` hint chooses between entries, not senses inside one entry.
-  All twelve months are headwords since 2026-12-09 (the user's call, via the dictionary chat): the draft
+  added to the themes. A theme's `senses` hint chooses between entries, not senses inside one entry.
+  All twelve months are headwords since 2026-12-09 (the user's call, via the dictionary chat): the
   Months theme has all twelve, and MARZU, APRIL and ĠUNJU joined Kelma's guess list and Sellum's meanings.
-- **Weekly job:** the five puzzles last until Sunday 13 December 2026. To add weeks, append themes to
+- **Theme pipeline** (2026-12-10, the user said "start it"): `node scripts/fil-theme-candidates.mjs <specs.json> [out.md]`
+  lists headwords whose meaning matches each spec's regexes (`[{id, mt, en, match:[...], not:[...]}]`), sorted by
+  tier; matching on English glosses gives many false hits, so words are picked by hand. Then
+  `node scripts/fil-theme-check.mjs <draft.json> [review.md]` checks every word is a headword, ids and titles
+  don't repeat the live or other draft themes, and a grid can be built; it writes the review list with the
+  meaning the game would show (° = tier 4–5). Batch 2 (57 themes) passed and was merged into `fil-themes.json` on
+  2026-12-10; the draft files are gone. Write the next batch to a new draft file. Not headwords, so left out: the day
+  names ĦAMIS and SIBT (so no days-of-the-week theme), ĦARRUBA, ĊIPRESS, LUZZU, KOSTUM, STIVALI, SABA/SWABA.
+- **Adding puzzles:** the 114 puzzles last until 30 March 2027. To add more, append themes to
   `fil-themes.json` (every word must be a Dizzjunarju headword, with enough letters to fill 48 tiles with
   6–9 words), then `node scripts/build-fil.mjs` and `node scripts/validate-fil.mjs`. The build keeps every
-  published layout that passes the check and lays out only new or failing weeks.
+  published layout that passes the check and lays out only new or failing puzzles.
 - The check: every tile used once, no two steps crossing diagonally (a word crossing itself too), each word
   spelt along neighbouring tiles, and each word traceable on only one set of tiles.
-- `FIL_EPOCH` = Sunday 2026-11-15 (week 1), frozen. Storage `kelma:fil:week:N`, `kelma:fil:seen-help`.
+- `FIL_EPOCH` = Sunday 2026-11-15 (puzzle 1) and `FIL_DAILY_START` = 2026-12-11 (puzzle 5), frozen. Storage `kelma:fil:week:N` (N = puzzle number), `kelma:fil:seen-help`.
 
 ### Fil decisions (2026-11-18 to 11-23)
 
@@ -171,3 +206,25 @@ words, many of them machine-made (ILMIU, IQBUU). A refused guess is still logged
 - Paper is the world, stone is the game: tiles and mini pictures stay flat; scenes are paper-cut.
 - Play buttons stay above the fold at 375×667 on the home page; nothing auto-rotates or covers the board.
 - Results never cover the moment: they wait for the animation and can be reopened.
+- Screen boards (2026-12-10): the user fine-tunes a game's look on a claude.ai Design canvas built from the
+  real code (Kelma: https://claude.ai/artifact/7GpiSTzENutjPfDNTDn2mg, Għerq:
+  https://claude.ai/artifact/GHDQw1nJ2fk2RZyonDbQNR, Sellum: https://claude.ai/artifact/Vj9ohvkE5jwzqQdkmCpdJZ), then a chat copies the edits into
+  the code. Shared parts (header, board, keyboard, result bar, word card, stats) are components there.
+- No Ġabra credit line in game results (2026-12-10, the user's call, to save space): removed from Kelma's
+  word card and the Sellum and Għerq results. The credit (CC BY 4.0 needs one) stays on each game's how-it-works
+  page and on the Dizzjunarju page; never remove those.
+- Kelma's too-few-letters message is "Mhux biżżejjed ittri" (the user's wording, 2026-12-10).
+- Għerq bonus words, new direction (2026-12-10, the user's choice; mocked on the Għerq board):
+  stars count the clue words only; each bonus word found hangs a carob pod on the tree, counted next to the
+  stars (0/3) and in the share text; bonus words can be typed any time, but their clues appear only after five
+  stars, as a bonus round; the result panel hides unfound bonus words until the round ends or the player gives
+  up. The Maltese wording (ħarruba) needs a native check. Built locally for the user to try (2026-12-10),
+  not committed: lib/gherq/game.ts, GherqGame, GherqResult, Parts, GherqHowPage, i18n, tests/gherq.test.ts.
+  During the bonus round the result panel has a "Kompli ilgħab" (keep playing) button beside the bonus count
+  (the user asked for it, 2026-12-10).
+- Għerq art (2026-12-10, the user's notes): the cat is Daisy, the site's cat, in Daisy's colours and face (three
+  forehead stripes, pink nose and blush, no whiskers or bell, lilac collar); and every pod's stalk meets a limb
+  (`podHangY` in `components/gherq/carobSvg.ts`, measured from tree.webp), since the bare tree shows them.
+- Sellum screens board (2026-12-10): https://claude.ai/artifact/Vj9ohvkE5jwzqQdkmCpdJZ. The user's first edit, now
+  in the code: the help drops "u kull kelma trid tkun Maltija" (and the English "every word must be Maltese"),
+  and "tieħdok ħajja" became "tiħdlok ħajja".

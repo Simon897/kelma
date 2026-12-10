@@ -1,7 +1,7 @@
 import { COLS, type FilPuzzle } from "./puzzles";
 
 /** Bonus words that fill the hint button once. */
-export const WORDS_PER_HINT = 3;
+export const WORDS_PER_HINT = 2; // 3 until 2026-12-10, when the user asked for easier puzzles
 /** Shortest word that counts towards a hint. */
 export const MIN_BONUS = 4;
 

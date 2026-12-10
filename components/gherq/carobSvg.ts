@@ -66,8 +66,29 @@ export const CLUMP_H = 40.8;
  * lowest pod is the one the cat bats, so the first pod and the lowest ones hang on the right, nearest her.
  */
 export const POD_SLOTS: [number, number, number, number][] = [
-  [226, 96, -8, 1],
-  [126, 94, 8, 1],
-  [236, 98, 10, 0.85],
-  [116, 95, -10, 0.85],
+  [226, 92.1, -8, 1],
+  [126, 95.5, 8, 1],
+  [236, 88.5, 10, 0.85],
+  [116, 91.2, -10, 0.85],
 ];
+
+/**
+ * The underside of the two main limbs, [x, y] in the scene's viewBox, measured from tree.webp and set a
+ * little into the bark, so a pod's stalk always meets a branch (the canopy may not cover it yet).
+ */
+export const POD_BRANCH_LEFT: [number, number][] = [[96,91.2], [100,88.9], [104,88.2], [108,88.3], [112,89.2], [116,91.2], [120,93.4], [124,95], [128,96.1], [132,96.8], [136,98.2], [140,99.9], [144,101.1], [146,101.7]];
+export const POD_BRANCH_RIGHT: [number, number][] = [[208,106], [212,104.5], [216,101.7], [220,96.8], [224,93.2], [228,91.2], [232,89.8], [236,88.5], [240,87.3], [244,86.5], [248,86.2], [252,86.7], [256,88.2]];
+
+/** Where a pod hung at x meets its limb. */
+export function podHangY(x: number): number {
+  const pts = x < 180 ? POD_BRANCH_LEFT : POD_BRANCH_RIGHT;
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    if (x <= x1) {
+      const [x0, y0] = pts[i - 1];
+      return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+    }
+  }
+  return pts[pts.length - 1][1];
+}

@@ -99,10 +99,10 @@ export function bonusPoints(p: GherqPuzzle, found: ReadonlySet<string>): number 
   return bonusWords(p).reduce((s, w) => s + (found.has(w.word) ? w.points : 0), 0);
 }
 /**
- * Points towards the stars: core and bonus words together, against the core total (since
- * 2026-12-08, the user's choice). A bonus word brings five stars closer; none is ever needed.
+ * Points towards the stars: clue (core) words only (since 2026-12-10, the user's choice). Bonus words
+ * hang pods on the tree instead, and their clues show as a bonus round after five stars.
  */
-export const starPoints = (p: GherqPuzzle, found: ReadonlySet<string>) => earnedPoints(p, found) + bonusPoints(p, found);
+export const starPoints = (p: GherqPuzzle, found: ReadonlySet<string>) => earnedPoints(p, found);
 /** Core words found (what the share line and progress count). */
 export const coreFound = (p: GherqPuzzle, found: ReadonlySet<string>) => coreWords(p).filter((w) => found.has(w.word)).length;
 
@@ -134,6 +134,8 @@ const byEase = (a: GherqWord, b: GherqWord) => a.points - b.points || tiles(a.wo
 
 /** The clue list: every core word, easiest first (bonus words aren't listed). */
 export const clueOrder = (p: GherqPuzzle) => coreWords(p).sort(byEase);
+/** The bonus round's clues, easiest first. */
+export const bonusClueOrder = (p: GherqPuzzle) => bonusWords(p).sort(byEase);
 
 /**
  * What a hint reveals for a word: the first letter that isn't one of the root's letters (those
@@ -146,9 +148,9 @@ export function hintLetter(word: string, root: string[]): { index: number; lette
   return { index, letter: t[index] };
 }
 
-/** The next word a hint helps with: the easiest one not found or hinted yet. */
-export function nextHint(p: GherqPuzzle, found: ReadonlySet<string>, hinted: readonly string[]): GherqWord | null {
-  return clueOrder(p).find((w) => !found.has(w.word) && !hinted.includes(w.word)) ?? null;
+/** The next word a hint helps with: the easiest one not found or hinted yet (bonus words in the bonus round). */
+export function nextHint(p: GherqPuzzle, found: ReadonlySet<string>, hinted: readonly string[], bonusRound = false): GherqWord | null {
+  return (bonusRound ? bonusClueOrder(p) : clueOrder(p)).find((w) => !found.has(w.word) && !hinted.includes(w.word)) ?? null;
 }
 
 /** Found list order: by length, then alphabetically. */

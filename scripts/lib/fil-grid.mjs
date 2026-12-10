@@ -221,6 +221,29 @@ export function pickWords(candidates, { shuffle }, tries = 5000) {
   return null;
 }
 
+/**
+ * Every set of 6–9 candidates adding up to 48 tiles, easiest first: lowest average of tierOf(word)
+ * (the dictionary's 1 = everyday to 5 = rare), then fewest rare words; ties shuffled. Since 2026-12-10,
+ * when the user found the puzzles too hard.
+ */
+export function wordSetsByEase(candidates, tierOf, { shuffle }) {
+  const ws = shuffle([...new Set(candidates)]).map((w) => ({ w, L: chars(w).length, t: tierOf(w) }));
+  const sets = [];
+  const go = (k, pick, len) => {
+    if (len === N && pick.length >= 6) sets.push(pick);
+    if (k >= ws.length || pick.length >= 9 || len >= N) return;
+    go(k + 1, [...pick, ws[k]], len + ws[k].L);
+    go(k + 1, pick, len);
+  };
+  go(0, [], 0);
+  const avg = (s) => s.reduce((a, x) => a + x.t, 0) / s.length;
+  const rare = (s) => s.filter((x) => x.t >= 4).length;
+  return sets
+    .map((s) => ({ s, a: avg(s), r: rare(s) }))
+    .sort((x, y) => x.a - y.a || x.r - y.r)
+    .map(({ s }) => s.map((x) => x.w));
+}
+
 /** Every word in `dict` (a Set of uppercase words) that can be traced in the grid, 4+ letters. */
 export function traceableWords(grid, dict, maxLen = 10) {
   const prefixes = new Set();

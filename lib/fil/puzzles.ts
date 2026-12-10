@@ -7,9 +7,10 @@ export interface FilWord {
   path: number[];
 }
 
-/** One week's puzzle, as written by scripts/build-fil.mjs and checked by scripts/validate-fil.mjs. */
+/** One Kobba puzzle, as written by scripts/build-fil.mjs and checked by scripts/validate-fil.mjs. */
 export interface FilPuzzle {
-  week: number;
+  /** Puzzle number, from 1. Saved games are keyed by it. */
+  number: number;
   id: string;
   theme: { mt: string; en: string };
   /** 48 tiles, row by row, 6 to a row. GĦ and IE take two tiles, as in Kelma. */
@@ -23,7 +24,7 @@ export const COLS = 6;
 export const ROWS = 8;
 export const PUZZLES = data as FilPuzzle[];
 
-/** The puzzles out by a week index (0 = Ġimgħa 1): all weeks up to it, or none before launch. */
-export function releasedPuzzles(weekIndex: number): FilPuzzle[] {
-  return weekIndex < 0 ? [] : PUZZLES.slice(0, weekIndex + 1);
+/** The puzzle for an index from filPuzzleIndex: none before launch, and the last one once the list runs out. */
+export function puzzleFor(index: number): FilPuzzle | null {
+  return index < 0 ? null : PUZZLES[Math.min(index, PUZZLES.length - 1)];
 }

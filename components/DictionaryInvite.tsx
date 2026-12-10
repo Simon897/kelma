@@ -108,7 +108,7 @@ export function DictionaryInvite({ lang }: { lang: Lang }) {
       {/* the bookmark ribbon, tucked under the bottom of the book */}
       <Link
         href={page}
-        className="dict-ribbon felt-ribbon absolute bottom-0 left-1/2 z-0 flex h-[4.5rem] w-[15rem] -translate-x-1/2 items-end justify-center pb-6 text-ink sm:left-auto sm:right-14 sm:translate-x-0"
+        className="dict-ribbon felt-ribbon absolute bottom-0 left-1/2 z-0 flex h-[4.5rem] w-[8rem] -translate-x-1/2 items-end justify-center pb-6 text-ink sm:left-auto sm:right-28 sm:translate-x-0"
       >
         <span className="button-caps text-base leading-none">{d.homeDictOpen}</span>
       </Link>

@@ -7,6 +7,7 @@ import { CatLogo } from "../CatLogo";
 import { ArrowIcon } from "../Icons";
 import { LangToggle } from "../LangToggle";
 import { ExampleFamily } from "./ExampleFamily";
+import { PodIcon } from "./Parts";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -48,9 +49,15 @@ export function GherqHowPage({ lang }: { lang: Lang }) {
           <ul className="space-y-1.5">
             {[d.gherqHowPoints1, d.gherqHowPoints2, d.gherqHowPoints3].map((line, i) => (
               <li key={line} className="flex items-center gap-3">
-                <span aria-hidden className={`inline-flex h-6 min-w-7 items-center justify-center rounded-tile text-xs font-bold text-limestone-50 ${i === 2 ? "bg-star" : "bg-ink"}`}>
-                  {`+${i + 1}`}
-                </span>
+                {i === 2 ? (
+                  <span className="inline-flex min-w-7 justify-center">
+                    <PodIcon filled className="size-6" />
+                  </span>
+                ) : (
+                  <span aria-hidden className="inline-flex h-6 min-w-7 items-center justify-center rounded-tile bg-ink text-xs font-bold text-limestone-50">
+                    {`+${i + 1}`}
+                  </span>
+                )}
                 <span>{line}</span>
               </li>
             ))}

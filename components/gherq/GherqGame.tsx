@@ -7,7 +7,7 @@ import { gherqDayIndex } from "@/lib/day-index";
 import { normaliseKey } from "@/lib/game";
 import {
   MAX_LETTERS,
-  bonusPoints,
+  bonusClueOrder,
   bonusWords,
   byLengthThenAlpha,
   classifyEntry,
@@ -52,7 +52,7 @@ import { CarobScene } from "./Art";
 import type { CatHandle, CatPose } from "./Cat";
 import { CatDebugPanel } from "./CatDebug";
 import { GherqResult } from "./GherqResult";
-import { ClueCard, EntryRow, FoundCard, RootTiles, Stars } from "./Parts";
+import { ClueCard, EntryRow, FoundCard, Pods, RootTiles, Stars } from "./Parts";
 
 type Panel = "none" | "help" | "stats";
 const iconBtn = "inline-flex size-11 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
@@ -160,13 +160,17 @@ export function GherqGame({ lang }: { lang: Lang }) {
   const found = useMemo(() => new Set(state.found), [state.found]);
   const total = puzzle ? totalPoints(puzzle) : 0;
   const earned = puzzle ? earnedPoints(puzzle, found) : 0;
-  const bonus = puzzle ? bonusPoints(puzzle, found) : 0;
   const coreCount = puzzle ? coreWords(puzzle).length : 0;
   const bonusCount = puzzle ? bonusWords(puzzle).length : 0;
   const bonusFound = puzzle ? bonusWords(puzzle).filter((w) => found.has(w.word)).length : 0;
   const forStars = puzzle ? starPoints(puzzle, found) : 0;
   const stars = starsFor(forStars, total, found.size);
-  const finished = state.revealed || stars === 5;
+  /** Five stars: every clue word found. The bonus round runs until every bonus word is found or shown. */
+  const coreDone = stars === 5;
+  const finished = state.revealed || (coreDone && bonusFound === bonusCount);
+  const bonusRound = coreDone && !finished;
+  /** The result panel shows the whole family (bonus words stay hidden during the bonus round). */
+  const ended = coreDone || state.revealed;
   const toNext = nextStarIn(forStars, total, found.size);
 
   // Leave with progress -> that day's game_end is sent (once).
@@ -243,7 +247,8 @@ export function GherqGame({ lang }: { lang: Lang }) {
         setStats(saveGherqStars(day, newStars));
         setStarsAnnounce(d.starsOf(newStars));
       }
-      if (newStars === 5) {
+      if (stars === 5 && isBonus(w) && bonusFound + 1 === bonusCount) later(() => setPanel("stats"), RESULT_DELAY_MS);
+      if (newStars === 5 && stars < 5) {
         trackGherqOnce({ day, stars: 5, found: coreFound(puzzle, nextFound), total: coreCount, hints: next.hints, revealed: false });
         later(() => {
           void import("canvas-confetti").then(({ default: confetti }) =>
@@ -259,7 +264,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
         later(() => setPanel("stats"), RESULT_DELAY_MS);
       }
     },
-    [commit, coreCount, d, day, endIntro, forms, found, finished, intro, later, lexicon, puzzle, showCard, showToast, stars, state, total],
+    [bonusCount, bonusFound, commit, coreCount, d, day, endIntro, forms, found, finished, intro, later, lexicon, puzzle, showCard, showToast, stars, state, total],
   );
 
   const onKey = useCallback(
@@ -304,7 +309,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
 
   const takeHint = useCallback(() => {
     if (!puzzle || finished) return;
-    const w = nextHint(puzzle, found, state.hinted);
+    const w = nextHint(puzzle, found, state.hinted, bonusRound);
     if (!w) return showToast(d.hintNone);
     commit({ ...state, hints: state.hints + 1, hinted: [...state.hinted, w.word] });
     cat.current?.react("hint");
@@ -312,7 +317,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
     const msg = d.hintAnnounce(firstSense(w.gloss), h.index + 1, h.letter);
     showToast(msg, msg, 3200);
     showCard(w.word);
-  }, [commit, d, finished, found, puzzle, showCard, showToast, state]);
+  }, [bonusRound, commit, d, finished, found, puzzle, showCard, showToast, state]);
 
   const giveUp = useCallback(() => {
     if (!puzzle) return;
@@ -343,7 +348,8 @@ export function GherqGame({ lang }: { lang: Lang }) {
   }, [coreCount, d, day, found, lang, later, puzzle, showToast, stars, state.hints]);
 
   const clues = useMemo(() => (puzzle ? clueOrder(puzzle) : []), [puzzle]);
-  const hintLeft = !!puzzle && !!nextHint(puzzle, found, state.hinted);
+  const bonusClues = useMemo(() => (puzzle ? bonusClueOrder(puzzle) : []), [puzzle]);
+  const hintLeft = !!puzzle && !!nextHint(puzzle, found, state.hinted, bonusRound);
 
   // Phones: the clue list fades at the bottom while more clues are below it.
   const phoneList = useRef<HTMLDivElement>(null);
@@ -375,7 +381,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
 
   const list = puzzle && (
     <div className="space-y-2">
-      {intro && !finished && (
+      {intro && !finished && !bonusRound && (
         <div className="stone flex items-start gap-1 rounded-tile border-2 border-ink bg-limestone-50 py-2 pl-3 pr-1 text-sm shadow-block-sm">
           <p className="min-w-0 flex-1 leading-snug">
             <strong className="block">{d.gherqIntroTitle(rootLabel(puzzle.root))}</strong>
@@ -401,13 +407,16 @@ export function GherqGame({ lang }: { lang: Lang }) {
           </button>
         </div>
       )}
+      {bonusRound && (
+        <div className="stone rounded-tile border-2 border-ink bg-limestone-50 px-3 py-2 text-sm shadow-block-sm">
+          <p className="leading-snug">
+            <strong className="block">{d.gherqBonusRoundTitle}</strong>
+            {d.gherqBonusRoundBody(rootLabel(puzzle.root))}
+          </p>
+        </div>
+      )}
       <div className="flex items-center gap-2 px-1 text-xs">
-        <span className="font-bold">{d.cluesTitle(coreFound(puzzle, found), coreCount)}</span>
-        {bonusCount > 0 && (
-          <span aria-label={d.bonusCountAria(bonusFound, bonusCount)} className="rounded-tile border border-star px-1.5 py-0.5 font-semibold text-ink">
-            {d.bonusCount(bonusFound, bonusCount)}
-          </span>
-        )}
+        <span className="font-bold">{bonusRound ? d.bonusCluesTitle(bonusFound, bonusCount) : d.cluesTitle(coreFound(puzzle, found), coreCount)}</span>
         {/* Hint sits on the clues it fills in, within thumb reach; the hit area is 44px tall. */}
         {!finished && (
           <button
@@ -421,6 +430,18 @@ export function GherqGame({ lang }: { lang: Lang }) {
           </button>
         )}
       </div>
+      {bonusRound && (
+        <ul className="space-y-1.5 md:space-y-2">
+          {bonusClues.map((w) =>
+            found.has(w.word) ? (
+              <FoundCard key={w.word} word={w} d={d} fresh={w.word === fresh} />
+            ) : (
+              <ClueCard key={w.word} word={w} d={d} reveal={state.hinted.includes(w.word) ? hintLetter(w.word, puzzle.root) : null} />
+            ),
+          )}
+        </ul>
+      )}
+      {bonusRound && <p className="px-1 pt-1 text-xs font-bold text-ink-soft">{d.cluesTitle(coreCount, coreCount)}</p>}
       <ul className="space-y-1.5 md:space-y-2">
         {/* every clue stays in its place, easiest first; a found word fills its card in */}
         {clues.map((w) =>
@@ -430,9 +451,8 @@ export function GherqGame({ lang }: { lang: Lang }) {
             <ClueCard key={w.word} word={w} d={d} reveal={state.hinted.includes(w.word) ? hintLetter(w.word, puzzle.root) : null} />
           ),
         )}
-        {foundBonus.map((w) => (
-          <FoundCard key={w.word} word={w} d={d} fresh={w.word === fresh} />
-        ))}
+        {!bonusRound &&
+          foundBonus.map((w) => <FoundCard key={w.word} word={w} d={d} fresh={w.word === fresh} />)}
       </ul>
     </div>
   );
@@ -459,7 +479,10 @@ export function GherqGame({ lang }: { lang: Lang }) {
                 <RootTiles root={puzzle.root} size="sm" onSoil />
               </div>
               <div className="ml-auto flex min-w-0 flex-col items-end gap-0.5">
-                <Stars stars={stars} d={d} />
+                <div className="flex items-center gap-1.5">
+                  <Stars stars={stars} d={d} />
+                  <Pods found={bonusFound} total={bonusCount} d={d} />
+                </div>
                 <p className="truncate text-xs font-semibold leading-tight text-ink-soft">
                   {found.size === 0 ? d.firstStar : toNext === null ? d.allStars : d.nextStar(toNext)}
                 </p>
@@ -483,7 +506,10 @@ export function GherqGame({ lang }: { lang: Lang }) {
               )}
             </div>
             <div className={`flex items-center justify-between gap-2 px-3 pt-2 hidden md:flex phone-landscape:flex`}>
-              <Stars stars={stars} d={d} />
+              <div className="flex items-center gap-1.5">
+                <Stars stars={stars} d={d} />
+                <Pods found={bonusFound} total={bonusCount} d={d} />
+              </div>
               {/* One line of progress: how far the next star is (the stars carry the rest). */}
               <p className="text-right text-sm font-semibold leading-tight text-ink">
                 {found.size === 0 ? d.firstStar : toNext === null ? d.allStars : d.nextStar(toNext)}
@@ -616,7 +642,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
       <Modal
         open={panel === "stats"}
         onClose={() => setPanel("none")}
-        title={finished ? (stars === 5 ? d.gherqDone : d.gherqRevealed) : d.statsFor("Għerq")}
+        title={ended ? (stars === 5 ? d.gherqDone : d.gherqRevealed) : d.statsFor("Għerq")}
         closeLabel={d.close}
       >
         {puzzle && (
@@ -629,13 +655,14 @@ export function GherqGame({ lang }: { lang: Lang }) {
             stars={stars}
             earned={earned}
             total={total}
-            bonus={bonus}
             stats={stats}
             day={day}
-            finished={finished}
+            finished={ended}
+            hideUnfoundBonus={bonusRound}
             newDay={newDay}
             onElapsed={() => setNewDay(true)}
             onGiveUp={giveUp}
+            onContinue={() => setPanel("none")}
             shareButton={
               <button
                 type="button"

@@ -1,4 +1,3 @@
-import { GABRA_URL, LICENCE_URL } from "@/lib/site";
 import type { Dict } from "@/lib/i18n";
 import type { AnswerEntry } from "@/lib/validate-data";
 
@@ -38,16 +37,6 @@ export function WordEntry({
           {entry.note}
         </p>
       )}
-      <p className="mt-3 border-t border-limestone-300 pt-2 text-xs text-ink-soft">
-        {`${d.meaningFrom} `}
-        <a href={GABRA_URL} target="_blank" rel="noopener" className="font-semibold text-ink underline underline-offset-2">
-          {d.credit}
-        </a>
-        {" · "}
-        <a href={LICENCE_URL} target="_blank" rel="noopener license" className="underline underline-offset-2">
-          CC BY 4.0
-        </a>
-      </p>
     </section>
   );
 }

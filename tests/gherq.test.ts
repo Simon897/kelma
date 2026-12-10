@@ -7,6 +7,7 @@ import {
   clueOrder,
   firstSense,
   hintLetter,
+  isBonus,
   coreWords,
   displayGherqStreak,
   earnedPoints,
@@ -106,12 +107,12 @@ describe("points and stars", () => {
     const core = new Set(coreWords(KTB).map((w) => w.word));
     expect(starsFor(earnedPoints(KTB, core), 9, core.size)).toBe(5);
   });
-  it("bonus points count towards the stars, against the core total", () => {
+  it("bonus words don't count towards the stars", () => {
     const some = new Set(["KITEB", "KTEJJEB", "KITTIEBI"]);
     expect(earnedPoints(KTB, some)).toBe(1);
     expect(bonusPoints(KTB, some)).toBe(6);
-    expect(starPoints(KTB, some)).toBe(7);
-    expect(starsFor(starPoints(KTB, some), 9, some.size)).toBe(4); // 7 of 9: three thresholds passed
+    expect(starPoints(KTB, some)).toBe(1); // clue words only (since 2026-12-10)
+    expect(starsFor(starPoints(KTB, some), 9, some.size)).toBe(1);
     const core = new Set(coreWords(KTB).map((w) => w.word));
     expect(starPoints(KTB, core)).toBe(9); // five stars needs no bonus word
   });
@@ -143,9 +144,13 @@ describe("clues and hints", () => {
     expect(firstSense("agreement; coming to terms")).toBe("agreement");
     expect(firstSense("book")).toBe("book");
   });
-  it("never hints a bonus word", () => {
+  it("hints bonus words only in the bonus round", () => {
     const core = coreWords(KTB).map((w) => w.word);
     expect(nextHint(KTB, new Set(core), [])).toBeNull();
+    const first = nextHint(KTB, new Set(core), [], true);
+    expect(first && isBonus(first)).toBe(true);
+    const all = KTB.words.map((w) => w.word);
+    expect(nextHint(KTB, new Set(all), [], true)).toBeNull();
   });
 });
 

@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { GherqWord } from "@/lib/gherq/game";
-import { tiles } from "@/lib/gherq/game";
+import { isBonus, tiles } from "@/lib/gherq/game";
 import type { Dict } from "@/lib/i18n";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -134,6 +134,36 @@ export function PointsBadge({ points, d, muted = false }: { points: number; d: D
   );
 }
 
+const POD_PATH = "M7.2 3.6c2.7.3 4.4 2.9 5.4 6.2 1 3.4 2.9 6.4 6.3 8.2 1 .5.8 1.9-.3 2-4.6.3-9-2.5-11.2-7.1C6 10.2 5.4 7.4 5.6 5c.1-.9.7-1.5 1.6-1.4Z";
+const POD_SEEDS = "M8.4 7.6h.01M10.1 11.6h.01M12.6 15.3h.01M15.6 18.1h.01";
+
+/** A carob pod: filled once its bonus word is found, an outline before. Decorative. */
+export function PodIcon({ filled, className = "size-5" }: { filled: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden focusable="false">
+      <path d={POD_PATH} fill={filled ? "var(--color-soil)" : "transparent"} stroke={filled ? "var(--color-soil)" : "var(--color-ink-soft)"} strokeWidth="1.4" />
+      <path d={POD_SEEDS} stroke={filled ? "var(--color-limestone-200)" : "var(--color-ink-soft)"} strokeWidth="2" strokeLinecap="round" />
+      <path d="M6.6 3.8 5.4 1.6" stroke={filled ? "var(--color-ink)" : "var(--color-ink-soft)"} strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Bonus words found, as pods beside the stars: "1/3". */
+export function Pods({ found, total, d }: { found: number; total: number; d: Dict }) {
+  if (total === 0) return null;
+  return (
+    <span role="img" aria-label={d.podsAria(found, total)} className="inline-flex items-center gap-0.5 text-xs font-bold tabular-nums text-ink">
+      <PodIcon filled={found > 0} className="size-[18px]" />
+      <span aria-hidden>{`${found}/${total}`}</span>
+    </span>
+  );
+}
+
+/** A word's badge: a pod for a bonus word, points for the rest. */
+function WordBadge({ word, d, got }: { word: GherqWord; d: Dict; got: boolean }) {
+  return isBonus(word) ? <PodIcon filled={got} /> : <PointsBadge points={word.points} d={d} muted={!got} />;
+}
+
 /**
  * A word's meaning. On phones it shows two lines and the card expands on tap (`open`); from
  * tablets up it is always in full. line-clamp is visual only, so screen readers get all of it.
@@ -161,7 +191,7 @@ export function FoundCard({ word, d, fresh = false }: { word: GherqWord; d: Dict
         </span>
         <Gloss text={word.gloss} open={open} className="text-ink-soft" />
       </span>
-      <PointsBadge points={word.points} d={d} />
+      <WordBadge word={word} d={d} got />
     </motion.li>
   );
 }
@@ -195,7 +225,7 @@ export function ClueCard({ word, d, reveal }: { word: GherqWord; d: Dict; reveal
         </span>
         <Gloss text={word.gloss} open={open} className="mt-0.5 text-ink" />
       </span>
-      <PointsBadge points={word.points} d={d} muted />
+      <WordBadge word={word} d={d} got={false} />
     </li>
   );
 }
