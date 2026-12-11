@@ -282,7 +282,7 @@
 ["nofs","n.m.","half; middle","n-f-s",1,0,[["pl","nofsijiet"]]],
 ["jum","n.m.","day","",1,0,[["pl","jiem"]]],
 ["għan","n.m.","aim; design; end","",1,0,[["pl","għanijiet"]]],
-["kelma","n.f.","a word; an exchange between two or more people","k-l-m",1,0,[["pl","kliem"]]],
+["kelma","n.f.","a word; an exchange between two or more people","k-l-m",1,0,[["pl","kliem"],["dual","kelmtejn"]]],
 ["data","n.f.","date","",1,0,[["pl","dati"]]],
 ["liema","","which","",1,0],
 ["favur","n.m.","favour","",1,0,[["pl","favuri"]]],

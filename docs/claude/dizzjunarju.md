@@ -41,6 +41,10 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   word joined with an apostrophe (b'mod, f'dan), and tries a verb's i or j (irid finds ried through jrid:
   Ġabra lists only the j). "ta'" typed with its apostrophe ranks ta' above ta "to give". Tests in
   `tests/dizzjunarju-book.test.ts` ("words as they appear in a text").
+- **Real duals by hand** (2026-12-11, the user: the site's new name "isn't a word in the dictionary"): Ġabra's
+  duals stay out (most are built by rule), but real ones go in `dizzjunarju-forms.json` with kind `dual`, shown
+  on the entry and searchable. The first is kelmtejn under kelma (the site is Kelmtejn). The test "has none of
+  the duals built by rule" lists the entries allowed a dual: add to it with each new one.
 - **One-letter forms are dropped** in the build: Ġabra lists "a" as a form of speċjalista.
 - **Pronoun endings in search** (2026-12-06, the user: "Yes, fix both"): a word with a pronoun ending finds
   its headword first (wiċċu → wiċċ, qalli → qal, ħiltu → ħila, miegħu → ma'), ahead of a form of another

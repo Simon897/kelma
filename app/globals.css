@@ -163,17 +163,6 @@ html[data-contrast] {
 }
 
 
-/* Għerq: the napping cat's "z"s drift up and fade (durations and delays are set per letter). */
-@keyframes gq-z {
-  0% { transform: translate(0, 0); opacity: 0; }
-  20% { opacity: 1; }
-  100% { transform: translate(14px, -44px); opacity: 0; }
-}
-.gq-z {
-  opacity: 0;
-  animation: gq-z 3.6s ease-out infinite;
-}
-
 /*
  * Home: each game's tile picture plays its game once when its card comes into view (data-play):
  * marked tiles flip and take their colour at the midpoint, like a guess in the game. The finished

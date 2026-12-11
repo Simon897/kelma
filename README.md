@@ -99,8 +99,6 @@ Answers in `data/source/root-review.json` (word -> root, or null for no root) ar
 
 Għerq has its own epoch, `GHERQ_EPOCH` in `lib/day-index.ts` (provisional), and storage keys `kelma:gherq:{state,stats,tracked,visited,seen-help}`.
 
-The cat in the scene has idles and reactions (`components/gherq/Cat.tsx`, scheduled by `lib/gherq/cat-scheduler.ts`). In `npm run dev`, add `?catdebug` to `/gherq` for a panel that forces each pose and plays each idle and reaction.
-
 ## The street on the home page
 
 `components/StreetScene.tsx` animates a felt-and-paper Maltese street: parallax on desktop (sky, far roofs, street and pavement move at different depths with the mouse), one plate on phones, and over it the sun, clouds, bunting, washing, the bell and pigeons, butterflies, the lantern, Daisy (blinks, ears, tail) and the neighbour who waters her geraniums. The art is in `data/source/street-scene/` (made in ChatGPT); `node scripts/build-street-scene.mjs` cuts it into `public/media/scene/` and measures every point the animation uses into `components/street-scene-geometry.json`. Replace a source image and run it again; the street must keep its layout (2000×750, door in the same place), since the window, lantern and bell are measured at fixed spots in the script.
@@ -182,3 +180,11 @@ Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kep
 ## Checking contrast
 
 `scripts/contrast-audit.js` can be pasted into the browser console on any page. It resolves colours through a canvas, blends alpha over the parents, and lists WCAG failures.
+
+## About page
+
+`/about` (Maltese) and `/en/about` (English), both `components/AboutPage.tsx`, have three parts, in this order (the user's plan, 2026-12-10): the dictionary (where it comes from, what was left out and why, how gaps were found), a short note on the idea behind each game, and "About me", written by the user (2026-12-11; the Maltese is Claude's translation, for his proofread). The napping cat that used to sit beside the text was removed. When a game or the dictionary's sources change, check this page still says the right thing.
+
+## Search (SEO)
+
+Every page's metadata comes from `pageMetadata` in `lib/metadata.ts`: a title of its own (the home page and the Kelma game have descriptive ones, `homeTitle` and `kelmaTitle`), a description of its own (`seoDescriptions` in `lib/i18n`), a self canonical with hreflang links to the other language, and Open Graph tags. `noindex` is only for the old Normali/Diffiċli addresses that forward to Kelma and the unlinked dictionary prototypes (`/dizzjunarju/antik`, `/dizzjunarju/gheruq`). `app/sitemap.ts` lists the pages in `INDEXED` (`lib/routes.ts`) in both languages; `app/robots.ts` allows everything. On simon897.github.io/kelma crawlers don't read `/kelma/robots.txt` (only a domain's root), so submit `https://simon897.github.io/kelma/sitemap.xml` in Google Search Console. Each page has one h1, then h2 and h3 in order. A new page: add it to `INDEXED` and give it a description.

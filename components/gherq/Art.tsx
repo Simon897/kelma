@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type Ref } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { asset } from "@/lib/site";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { Cat, type CatHandle, type CatPose } from "./Cat";
 import { CLUMP_H, CLUMP_SLOTS, CLUMP_W, DEFS, GROUND, POD_SLOTS, SCENE_BG, TREE, VIEWBOX, podHangY } from "./carobSvg";
 import { RootTiles } from "./Parts";
 
@@ -11,7 +10,7 @@ import { RootTiles } from "./Parts";
  * Għerq's scene: a carob tree in a rubble-walled field, its roots running into the soil. The canopy fills in as a
  * share of the core words found (all of them = a full tree, whatever the puzzle's size) and every
  * bonus word hangs a green carob pod. In the result panel a short finale plays once: a breeze,
- * the pods ripen to dark brown, two leaflets fall and the cat bats a pod; then the scene holds still.
+ * the pods ripen to dark brown and two leaflets fall; then the scene holds still.
  * Growth and the finale are written straight to the SVG in requestAnimationFrame. Decorative
  * (aria-hidden); the found-words list is the accessible record.
  */
@@ -69,16 +68,6 @@ function podSlot(i: number) {
   const dx = k === 0 ? 0 : (k % 2 ? 6.5 : -6.5) * Math.ceil(k / 2);
   return { x: b[0] + dx, y: podHangY(b[0] + dx), r: b[2] + (k === 0 ? 0 : k % 2 ? 11 : -11), s: b[3] * (k ? 0.88 : 1) };
 }
-/** The pod the cat can bat: the lowest one hanging, nearest her on a tie. */
-function batIndex(n: number) {
-  let b = -1;
-  for (let i = 0; i < n; i++) {
-    const p = podSlot(i),
-      q = b < 0 ? null : podSlot(b);
-    if (!q || p.y > q.y || (p.y === q.y && p.x > q.x)) b = i;
-  }
-  return b;
-}
 
 type Tween = { from: number; to: number; start: number };
 /** A tween's value now: a 300ms pop (to 1.1× the change, then settle) once its start arrives. */
@@ -98,8 +87,6 @@ export function CarobScene({
   coreFound,
   coreTotal,
   bonus,
-  catState,
-  catRef,
   root,
   variant = "game",
   className = "",
@@ -108,10 +95,6 @@ export function CarobScene({
   coreTotal: number;
   /** Bonus words found: one pod each. */
   bonus: number;
-  /** 0–1 stars nap, 2–4 awake, 5 happy. */
-  catState: CatPose;
-  /** In game, the cat's reaction API: catRef.current.react("found" | "rare" | "wrong" | "hint" | "stir"). */
-  catRef?: Ref<CatHandle>;
   /** Today's root, shown as the site's stone tiles in the soil. */
   root?: string[];
   /** "result": the result panel's crop, playing the finale once on mount. */
@@ -122,7 +105,6 @@ export function CarobScene({
   const finale = variant === "result";
   const share = clamp01(coreFound / Math.max(1, coreTotal));
   const pods = Math.max(0, Math.min(MAX_PODS, bonus));
-  const bat = batIndex(pods);
 
   const leafEls = useRef<(SVGGElement | null)[]>([]);
   const podSwing = useRef<(SVGGElement | null)[]>([]);
@@ -130,7 +112,6 @@ export function CarobScene({
   const leafletEls = useRef<(SVGGElement | null)[]>([]);
   const tw = useRef<{ leaf: Tween[]; pod: Tween[] }>({ leaf: [], pod: [] });
   const finStart = useRef<number | null>(null);
-  const batAt = useRef(-1e9);
   const busyUntil = useRef(0);
   const dirty = useRef(true);
   const shareRef = useRef(share);
@@ -162,24 +143,15 @@ export function CarobScene({
   }, [share, pods, reduce]);
 
   // The finale: once, when the result panel opens (with reduced motion, straight to its end).
-  const [woke, setWoke] = useState(false);
-  const cat = useRef<CatHandle>(null);
   useEffect(() => {
     if (!finale) return;
     if (reduce) {
       finStart.current = performance.now() - 99_000;
-      setWoke(true);
       bump(100);
       return;
     }
     finStart.current = performance.now() + FINALE_DELAY_MS;
     bump(FINALE_DELAY_MS + 6200);
-    const ids = [
-      window.setTimeout(() => setWoke(true), FINALE_DELAY_MS + 500),
-      window.setTimeout(() => cat.current?.playMove("finaleGlance"), FINALE_DELAY_MS + 1200),
-      window.setTimeout(() => podsRef.current > 0 && cat.current?.playMove("finaleBat"), FINALE_DELAY_MS + 2600),
-    ];
-    return () => ids.forEach((id) => window.clearTimeout(id));
   }, [finale, reduce]);
 
   const apply = useCallback((now: number) => {
@@ -201,8 +173,7 @@ export function CarobScene({
       leafEls.current[i]?.setAttribute("transform", `rotate(${rot.toFixed(2)}) scale(${(vis * sx).toFixed(3)},${vis.toFixed(3)})`);
     });
 
-    const n = podsRef.current,
-      b = batIndex(n);
+    const n = podsRef.current;
     const stag = n > 1 ? Math.min(0.14, 1 / (n - 1)) : 0;
     for (let j = 0; j < n; j++) {
       const p = podSlot(j);
@@ -210,8 +181,7 @@ export function CarobScene({
       const rp = fin < 0 ? 0 : ez(clamp01((fin - 1.2 - j * stag) / 0.5));
       const swell = 1 + 0.08 * Math.sin(Math.PI * rp);
       const [e, d] = gust(p.x);
-      let rot = e * 10 * Math.sin(TAU * d * 2.5) + 1.5 * rust(p.x);
-      if (j === b) rot += fin >= 0 ? kf((fin - 2.95) / 1.2, [0, 14, -9, 5, -2, 0]) : kf((now - batAt.current) / 1400, [0, 14, -9, 5, -2, 0]);
+      const rot = e * 10 * Math.sin(TAU * d * 2.5) + 1.5 * rust(p.x);
       podSwing.current[j]?.setAttribute("transform", `rotate(${rot.toFixed(2)}) scale(${(g * swell).toFixed(3)})`);
       podGreen.current[j]?.setAttribute("opacity", (1 - rp).toFixed(3));
     }
@@ -242,13 +212,6 @@ export function CarobScene({
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [apply]);
-
-  // In the result panel she gets up for the finale (if she was napping) and then stays sitting.
-  const pose: CatPose = finale ? (catState === "nap" || catState === "drowsy" ? (woke ? "awake" : "nap") : catState) : catState;
-  const onPodBat = useCallback(() => {
-    batAt.current = performance.now();
-    bump(1500);
-  }, []);
 
   const drawing = (
     <svg
@@ -290,7 +253,6 @@ export function CarobScene({
           );
         })}
       </g>
-      <Cat ref={finale ? cat : catRef} pose={pose} reduce={reduce} still={finale} hasPod={bat >= 0} onPodBat={onPodBat} />
     </svg>
   );
 

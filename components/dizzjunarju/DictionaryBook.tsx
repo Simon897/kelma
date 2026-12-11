@@ -4,8 +4,8 @@ import { Component, createRef, type CSSProperties, type KeyboardEvent, type Poin
 import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
 import { loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict } from "@/lib/i18n";
-import { asset } from "@/lib/site";
-import { CatLogo } from "../CatLogo";
+import { asset, SITE_NAME } from "@/lib/site";
+import { Logo } from "../Logo";
 import { openSuggestBox } from "./SuggestBox";
 
 /**
@@ -1002,7 +1002,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
           {H >= 480 && (
             <>
               <div aria-hidden style={{ width: small ? 36 : 56, height: 2, background: PAPER }} />
-              <div style={{ ...display, letterSpacing: "0.02em", fontSize: small ? 14 : 18, lineHeight: 1 }}>Kelma</div>
+              <div style={{ ...display, letterSpacing: "0.02em", fontSize: small ? 14 : 18, lineHeight: 1 }}>{SITE_NAME}</div>
             </>
           )}
         </div>
@@ -1230,7 +1230,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
           )}
           {showEmpty && (
             <div style={{ ...panel, padding: 20, display: "flex", alignItems: "center", gap: 20 }}>
-              <CatLogo className="size-20 shrink-0" />
+              <Logo className="size-20 shrink-0" />
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <div style={{ ...display, fontSize: 20, lineHeight: "28px" }}>{d.dictEmptyTitle}</div>
                 <div style={{ fontSize: 16, lineHeight: "24px", color: SOFT }}>{d.dictEmptyBody}</div>

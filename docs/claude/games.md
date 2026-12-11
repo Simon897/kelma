@@ -136,7 +136,8 @@ Sellum and Għerq last until 2027-09-28/29.
 - When the day ends (five stars or giving up) the result lists every word: missed clue words struck
   through ("ma sibtiex"), and all bonus words, found ones first and the rest muted, never marked missed
   (2026-12-08, the user asked; before, only found bonus words showed, with a count of the rest).
-- The cat Daisy lives in this scene (`components/gherq/Cat.tsx`); `?catdebug` on `/gherq` in dev.
+- No cat in the scene since 2026-12-11: the user removed it (it was the old Daisy drawing and didn't add much). The
+  tree, pods and finale (breeze, pods ripen, two leaflets fall) stay; nothing in the game reacts to words any more.
 - Epoch `GHERQ_EPOCH` (provisional). Storage `kelma:gherq:*`.
 
 ## Kobba, code name Fil (daily theme word search)
@@ -230,8 +231,8 @@ Sellum and Għerq last until 2027-09-28/29.
   not committed: lib/gherq/game.ts, GherqGame, GherqResult, Parts, GherqHowPage, i18n, tests/gherq.test.ts.
   During the bonus round the result panel has a "Kompli ilgħab" (keep playing) button beside the bonus count
   (the user asked for it, 2026-12-10).
-- Għerq art (2026-12-10, the user's notes): the cat is Daisy, the site's cat, in Daisy's colours and face (three
-  forehead stripes, pink nose and blush, no whiskers or bell, lilac collar); and every pod's stalk meets a limb
+- Għerq art (2026-12-10, the user's notes): the cat was Daisy, in Daisy's colours and face (removed 2026-12-11,
+  see Għerq above); and every pod's stalk meets a limb
   (`podHangY` in `components/gherq/carobSvg.ts`, measured from tree.webp), since the bare tree shows them.
 - Sellum screens board (2026-12-10): https://claude.ai/artifact/Vj9ohvkE5jwzqQdkmCpdJZ. The user's first edit, now
   in the code: the help drops "u kull kelma trid tkun Maltija" (and the English "every word must be Maltese"),

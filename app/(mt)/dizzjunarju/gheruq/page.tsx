@@ -2,7 +2,7 @@ import { DizzjunarjuPage } from "@/components/dizzjunarju/DizzjunarjuPage";
 import { pageMetadata } from "@/lib/metadata";
 
 // Prototype: a special book from the Dizzjunarju's bookshelf.
-export const metadata = pageMetadata("dizzjunarju", "mt", "Il-Għeruq · Dizzjunarju");
+export const metadata = pageMetadata("dizzjunarju", "mt", "Il-Għeruq · Dizzjunarju", { noindex: true });
 
 export default function Page() {
   return <DizzjunarjuPage lang="mt" book="gheruq" />;

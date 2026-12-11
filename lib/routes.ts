@@ -12,8 +12,7 @@ const PATHS: Record<PageKey, Record<Lang, string>> = {
   gherqHow: { mt: "/gherq/kif-tahdem", en: "/en/gherq/how-it-works" },
   fil: { mt: "/fil", en: "/en/fil" },
   dizzjunarju: { mt: "/dizzjunarju", en: "/en/dizzjunarju" },
-  // one version, in English, for both languages
-  about: { mt: "/about", en: "/about" },
+  about: { mt: "/about", en: "/en/about" },
 };
 
 export function href(page: PageKey, lang: Lang): string {
@@ -27,3 +26,6 @@ export function alternates(page: PageKey, lang: Lang) {
     languages: { mt: PATHS[page].mt, en: PATHS[page].en, "x-default": PATHS[page].mt },
   };
 }
+
+/** The pages search engines should find, in sitemap order (both languages of each). */
+export const INDEXED: PageKey[] = ["home", "kelma", "sellum", "gherq", "fil", "dizzjunarju", "how", "sellumHow", "gherqHow", "about"];

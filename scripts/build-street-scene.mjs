@@ -64,6 +64,113 @@ const P = (x, y) => {
   const i = (y * SW + x) * 4;
   return [st.data[i], st.data[i + 1], st.data[i + 2]];
 };
+
+/*
+ * The four window pots hang over the front of their sills in the source art (the user, 2026-12-11: "they
+ * don't seem to be sitting on the ledge"). Each pot, with its plant, is cut out and set back down so its
+ * base rests on the top of the sill; where it was, the sill and wall are filled in from the same row on
+ * either side (both are horizontal bands, as are the louvres behind the plant). Done on the street before
+ * anything is cut from it, so every layer, the phone plate and the neighbour's pot agree.
+ */
+const WINDOW_POTS = [
+  { x0: 60, x1: 190, y0: 500, y1: 630, sillTop: 596 },
+  { x0: 590, x1: 720, y0: 500, y1: 630, sillTop: 596 },
+  { x0: 1290, x1: 1420, y0: 490, y1: 630, sillTop: 596 },
+  { x0: 1810, x1: 1940, y0: 500, y1: 630, sillTop: 596 },
+];
+/** how far below the sill's top edge the base of a pot sits, so it reads as standing on it */
+const POT_SINK = 3;
+const isTerracotta = ([r, g, b]) => r > 150 && g > 70 && g < 135 && b < 85 && r - g > 50;
+const isGeranium = ([r, g, b]) => r > 195 && g < 95 && b < 95;
+const isLeaf = ([r, g, b]) => g > 120 && g > r + 40 && g > b + 60;
+const potLift = {};
+for (const box of WINDOW_POTS) {
+  const w = box.x1 - box.x0;
+  const h = box.y1 - box.y0;
+  const at = (x, y) => (y - box.y0) * w + (x - box.x0);
+  // the pot's colours, then only the parts joined to the terracotta (not a red or green shutter)
+  const colour = new Uint8Array(w * h);
+  let base = -1;
+  for (let y = box.y0; y < box.y1; y++)
+    for (let x = box.x0; x < box.x1; x++) {
+      const p = P(x, y);
+      if (isTerracotta(p)) base = Math.max(base, y);
+      colour[at(x, y)] = isTerracotta(p) || isGeranium(p) || isLeaf(p) ? 1 : 0;
+    }
+  const keep = new Uint8Array(w * h);
+  const stack = [];
+  for (let i = 0; i < w * h; i++) if (colour[i] && isTerracotta(P(box.x0 + (i % w), box.y0 + Math.floor(i / w)))) stack.push(i);
+  for (const i of stack) keep[i] = 1;
+  while (stack.length) {
+    const i = stack.pop();
+    const x = i % w;
+    const y = Math.floor(i / w);
+    // reach across the plant's thin darker felt edges, up to 3 px
+    for (let dy = -3; dy <= 3; dy++)
+      for (let dx = -3; dx <= 3; dx++) {
+        const X = x + dx;
+        const Y = y + dy;
+        if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const j = Y * w + X;
+        if (colour[j] && !keep[j]) {
+          keep[j] = 1;
+          stack.push(j);
+        }
+      }
+  }
+  // grow 2 px so the soft edges go with it
+  const mask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (!keep[y * w + x]) continue;
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dx = -2; dx <= 2; dx++) {
+          const X = x + dx;
+          const Y = y + dy;
+          if (X >= 0 && Y >= 0 && X < w && Y < h) mask[Y * w + X] = 1;
+        }
+    }
+  const lift = base - (box.sillTop + POT_SINK);
+  potLift[box.x0] = lift;
+  const pot = Buffer.alloc(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) pot.set([...P(box.x0 + x, box.y0 + y), 255], (y * w + x) * 4);
+  // what moves: the grown mask, less the cream sill and wall it took in around the pot
+  const isCream = ([r, g, b]) => r > 200 && g > 165 && b > 110;
+  // and where the pot hung over the sill, only its own colours: its edge there is half sill
+  const moving = mask.map((v, i) => {
+    const x = box.x0 + (i % w);
+    const y = box.y0 + Math.floor(i / w);
+    if (!v || isCream(P(x, y))) return 0;
+    return y >= box.sillTop - 1 ? (isTerracotta(P(x, y)) ? 1 : 0) : 1;
+  });
+  const alpha = await feather(moving, w, h, 0.7);
+  // fill the pot's old place from each row's nearest pixels outside it
+  for (let y = 0; y < h; y++) {
+    const row = (box.y0 + y) * SW;
+    for (let x = 0; x < w; x++) {
+      if (!mask[y * w + x]) continue;
+      let l = x;
+      while (l >= 0 && mask[y * w + l]) l--;
+      let r = x;
+      while (r < w && mask[y * w + r]) r++;
+      const L = (row + box.x0 + Math.max(l, 0)) * 4;
+      const R = (row + box.x0 + Math.min(r, w - 1)) * 4;
+      const t = l < 0 ? 1 : r >= w ? 0 : (x - l) / (r - l);
+      const i = (row + box.x0 + x) * 4;
+      for (let c = 0; c < 3; c++) st.data[i + c] = Math.round(st.data[L + c] * (1 - t) + st.data[R + c] * t);
+    }
+  }
+  // set the pot down again, `lift` px higher
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const a = alpha[y * w + x] / 255;
+      const Y = box.y0 + y - lift;
+      if (!a || Y < 0) continue;
+      const i = (Y * SW + box.x0 + x) * 4;
+      for (let c = 0; c < 3; c++) st.data[i + c] = Math.round(st.data[i + c] * (1 - a) + pot[(y * w + x) * 4 + c] * a);
+    }
+}
 const isSky = ([r, g, b]) => r >= 232 && g >= 148 && g <= 182 && b >= 100 && b <= 140;
 const isWall = ([r, g, b]) => g >= 196 && b >= 140;
 const firstRun = (x, test, n = 5) => {
@@ -206,7 +313,8 @@ await save(near, SW, SH, "street-4-near.webp");
 /* ---------------- the neighbour's window: shutters and pot ---------------- */
 
 const WIN = { x0: 1310, x1: 1392, mid: 1351, y0: 465, y1: 593 };
-const POT = { x0: 1318, x1: 1384, y0: 528, y1: 620 };
+// the pot was lifted onto its sill above (WINDOW_POTS), so its box moves up with it
+const POT = { x0: 1318, x1: 1384, y0: 528 - potLift[1290], y1: 620 - potLift[1290] };
 const isPot = ([r, g, b]) => (r > 170 && g < 135 && r - g > 80 && b < 90) || (g > r + 5 && g > 80);
 const potMask = (x, y) => x >= POT.x0 && x < POT.x1 && y >= POT.y0 && y < POT.y1 && isPot(P(x, y));
 // close the small gaps inside the plant (its darker felt edges) without growing it outwards,

@@ -263,8 +263,10 @@ describe("dizzjunarju book: other forms of a word", () => {
     expect(top("tifla")[0]).toBe("tifel");
   });
 
-  it("has none of the duals built by rule, shown or searchable", () => {
-    for (const e of ents) expect(e.forms.some(([kind]) => kind === "dual"), e.w).toBe(false);
+  it("has none of the duals built by rule, shown or searchable; only real ones added by hand", () => {
+    // real duals are added by hand (dizzjunarju-forms.json, kind "dual"): kelmtejn, the site's name
+    expect(ents.filter((e) => e.forms.some(([kind]) => kind === "dual")).map((e) => e.w)).toEqual(["kelma"]);
+    expect(top("kelmtejn")[0]).toBe("kelma");
     const all = new Set((formRows as string[]).flatMap((f) => f.split(" ")));
     for (const f of ["badtejn", "wardtajn", "żebbuġtejn", "qmejltejn", "ħsaratejn", "saħħtejn"]) expect(all.has(f), f).toBe(false);
   });

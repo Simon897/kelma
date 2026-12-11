@@ -22,7 +22,7 @@ import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { applySettings, loadSettings } from "@/lib/settings";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
-import { CatLogo } from "../CatLogo";
+import { Logo } from "../Logo";
 import { HelpIcon } from "../Icons";
 import { LangToggle } from "../LangToggle";
 import { Modal } from "../Modal";
@@ -282,7 +282,7 @@ export function FilGame({ lang }: { lang: Lang }) {
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex h-14 w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
         <Link href={href("home", lang)} aria-label={d.homeAria} className={`${iconBtn} -ml-1`}>
-          <CatLogo className="size-9" />
+          <Logo className="size-8" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
           <span className="display-caps text-[0.85rem] tracking-normal">Kobba</span>

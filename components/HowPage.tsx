@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { tiles } from "@/lib/game";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
-import { GABRA_URL, LICENCE_URL } from "@/lib/site";
-import { CatLogo } from "./CatLogo";
+import { GABRA_URL, LICENCE_URL, SITE_NAME } from "@/lib/site";
+import { Logo } from "./Logo";
 import { ArrowIcon } from "./Icons";
 import { LangToggle } from "./LangToggle";
 import { Tile, type TileState } from "./Tile";
@@ -37,8 +37,8 @@ export function HowPage({ lang }: { lang: Lang }) {
     <div className="min-h-svh">
       <header className="mx-auto flex h-16 max-w-[40rem] items-center justify-between px-4">
         <Link href={href("home", lang)} aria-label={d.homeAria} className="inline-flex min-h-11 items-center gap-2">
-          <CatLogo className="size-10" />
-          <span className="display-caps logo-caps text-xl">Kelma</span>
+          <Logo className="size-9" />
+          <span className="display-caps logo-caps text-xl">{SITE_NAME}</span>
         </Link>
         <LangToggle lang={lang} page="how" />
       </header>

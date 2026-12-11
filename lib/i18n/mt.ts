@@ -6,10 +6,25 @@ export const mt = {
   // --- meta ---
   siteTagline: "Logħob tal-kliem bil-Malti, kuljum", // REVIEW
   doneForToday: "Lest għal-lum!", // REVIEW
-  aboutLink: "Dwar Kelma", // REVIEW
+  aboutLink: "Dwar Kelmtejn", // REVIEW
   newGamesIn: "Logħob ġdid fi", // REVIEW
-  siteDescription: "Logħba tal-kliem bil-Malti. Kelma ġdida kuljum, f'żewġ livelli.", // REVIEW
-  howTitle: "Kif taħdem", // REVIEW
+  siteDescription: "Logħob tal-kliem bil-Malti b'xejn, kuljum: Kelma, Sellum, Għerq u Kobba, u dizzjunarju Malti–Ingliż.", // REVIEW
+  // one search-result description per page (meta description), 110–160 characters
+  seoDescriptions: {
+    home: "Logħob tal-kliem bil-Malti b'xejn, kuljum: Kelma, Sellum, Għerq u Kobba, flimkien ma' dizzjunarju Malti–Ingliż ta' aktar minn 11,000 kelma.", // REVIEW
+    kelma: "Aqta' l-kelma Maltija tal-lum b'ħames ittri f'sitt tentattivi. Kelma ġdida kuljum, bit-tifsira tagħha bl-Ingliż meta tispiċċa.", // REVIEW
+    how: "Kif tilgħab Kelma: x'ifissru l-kuluri tal-kaxxi, l-ittri doppji, u l-ittri Maltin GĦ u IE, li jieħdu żewġ kaxxi.", // REVIEW
+    sellum: "Itla' minn kelma Maltija għal oħra f'erba' tarġiet, billi tibdel ittra waħda kull darba. Sellum ġdid kuljum, b'tliet ħajjiet.", // REVIEW
+    sellumHow: "Kif taħdem Sellum: kif tikteb kelma, kif jaħdmu l-ħajjiet, u għaliex ħafna drabi hemm aktar minn triq waħda biex tasal.", // REVIEW
+    gherq: "Sib il-kliem Malti li jikber minn għerq ta' tliet konsonanti, bħal K-T-B: kiteb, ktieb, kittieb. Għerq ġdid kuljum, b'punti u stilel.", // REVIEW
+    gherqHow: "Kif taħdem Għerq: x'inhu għerq, liema kliem jgħodd, kif tiġbor il-punti u l-istilel, u kif jaħdmu l-ħjiliet.", // REVIEW
+    fil: "Sib il-kliem Malti moħbi fil-grilja fuq it-tema tal-lum, fejn kull ittra tagħmel parti minn kelma. Kobba ġdida kuljum.", // REVIEW
+    dizzjunarju: "Dizzjunarju Malti–Ingliż b'aktar minn 11,000 kelma minn Ġabra. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.", // REVIEW
+    about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
+  },
+  // the home page's title
+  homeTitle: "Kelmtejn · Logħob tal-kliem bil-Malti, kuljum", // REVIEW
+  howTitle: "Kif taħdem Kelma", // REVIEW
 
   // --- shared chrome ---
   switchLang: "Switch to English", // REVIEW (deliberately in English: it's for English readers)
@@ -111,7 +126,6 @@ export const mt = {
   // --- Sellum (word ladder) ---
   sellumTagline: "Inżel is-sellum: ittra waħda kull darba", // REVIEW
   sellumPlay: "Ilgħab", // REVIEW
-  sellumNumber: (n: number) => `Sellum #${n}`, // REVIEW
   changeOne: "Biddel ittra waħda biss", // REVIEW
   alreadyUsed: "Din diġà użajtha", // REVIEW
   deadEnd: "Kelma tajba, imma ma twasslekx", // REVIEW
@@ -153,7 +167,6 @@ export const mt = {
   gherqTagline: "Sib il-kliem kollu li jikber mill-għerq", // REVIEW
   gherqTypePrompt: "Ikteb kelma…", // REVIEW
   startedToday: "bdejt illum", // REVIEW
-  gherqNumber: (n: number) => `Għerq #${n}`, // REVIEW
   gherqTodayRoot: (root: string) => `Illum: ${root}`, // REVIEW
   alreadyFound: "Diġà sibtha", // REVIEW
   notFromRoot: "Mhux minn dan l-għerq", // REVIEW
@@ -260,7 +273,7 @@ export const mt = {
   dictRelated: "Kliem relatat", // REVIEW
   dictRelatedLoading: "Qed infittex kliem relatat…", // REVIEW
   dictLoading: "Qed niftaħ id-dizzjunarju…", // REVIEW
-  dictFrontBlurb: "Il-kliem tal-logħob ta' Kelma, mill-A saż-Z.", // REVIEW
+  dictFrontBlurb: "Il-kliem tal-logħob ta' Kelmtejn, mill-A saż-Z.", // REVIEW
   dictHowTitle: "Kif taqra kelma", // REVIEW
   dictSampleWord: "ktieb",
   dictSampleMeaning: "book; ledger",

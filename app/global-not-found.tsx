@@ -1,14 +1,14 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CatLogo } from "@/components/CatLogo";
+import { Logo } from "@/components/Logo";
 import { bricolage } from "@/lib/fonts";
 import { t } from "@/lib/i18n";
 import { asset } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "404 · Kelma",
-  icons: { icon: [{ url: asset("/favicon-32.png"), sizes: "32x32", type: "image/png" }, { url: asset("/icon-192.png"), sizes: "192x192", type: "image/png" }], apple: asset("/apple-touch-icon.png") },
+  title: "404 · Kelmtejn",
+  icons: { icon: [{ url: asset("/icon.svg"), type: "image/svg+xml" }, { url: asset("/favicon-32.png"), sizes: "32x32", type: "image/png" }, { url: asset("/icon-192.png"), sizes: "192x192", type: "image/png" }], apple: asset("/apple-touch-icon.png") },
   other: { google: "notranslate" },
 };
 
@@ -20,7 +20,7 @@ export default function GlobalNotFound() {
     <html lang="mt" translate="no" className={`notranslate ${bricolage.variable}`}>
       <body className="antialiased">
         <main className="flex min-h-svh flex-col items-center justify-center px-4 text-center">
-          <CatLogo className="size-24" />
+          <Logo className="size-24" />
           <p className="display-caps mt-2 text-6xl leading-none">404</p>
           <h1 className="mt-4 text-xl font-bold">{mt.notFoundTitle}</h1>
           <p lang="en" className="mt-1 text-ink-soft">

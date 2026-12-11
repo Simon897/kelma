@@ -19,14 +19,12 @@ import { href } from "@/lib/routes";
 import { Countdown } from "../Countdown";
 import { ArrowIcon } from "../Icons";
 import { CarobScene } from "./Art";
-import type { CatPose } from "./Cat";
 import { PodIcon, Pods, PointsBadge, RootTiles, Stars } from "./Parts";
 
 const POS_ORDER = ["VERB", "NOUN", "ADJ"];
 
 export function GherqResult({
   open,
-  catState,
   lang,
   puzzle,
   found,
@@ -45,7 +43,6 @@ export function GherqResult({
 }: {
   /** The panel is showing: the tree's finale plays each time it opens. */
   open: boolean;
-  catState: CatPose;
   lang: Lang;
   puzzle: GherqPuzzle;
   found: ReadonlySet<string>;
@@ -91,7 +88,6 @@ export function GherqResult({
           coreFound={coreFound(puzzle, found)}
           coreTotal={coreWords(puzzle).length}
           bonus={bonusWords(puzzle).filter((w) => found.has(w.word)).length}
-          catState={catState}
           root={puzzle.root}
         />
       )}

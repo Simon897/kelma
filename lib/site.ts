@@ -5,7 +5,13 @@
  * Locally they default to the root.
  */
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://kelma.example";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://kelmtejn.mt";
+
+/**
+ * The site is Kelmtejn ("a couple of words", as in "ngħidu kelmtejn"; the user, 2026-12-11) at kelmtejn.mt.
+ * Kelma is the name of its daily word game only. Storage keys and the repository keep "kelma".
+ */
+export const SITE_NAME = "Kelmtejn";
 
 /** Prefix a public/ file path with the base path. next/link and next/font do this themselves. */
 export function asset(path: string): string {

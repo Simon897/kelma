@@ -63,7 +63,7 @@ export const CLUMP_H = 40.8;
 
 /**
  * Where carob pods hang (one per bonus word); from the 5th on they cluster beside these four. The
- * lowest pod is the one the cat bats, so the first pod and the lowest ones hang on the right, nearest her.
+ * first pod and the lowest ones hang on the right.
  */
 export const POD_SLOTS: [number, number, number, number][] = [
   [226, 92.1, -8, 1],

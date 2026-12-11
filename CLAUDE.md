@@ -1,7 +1,8 @@
 # Kelma: guide for Claude
 
-Kelma is a small static site of Maltese word games plus a Maltese–English dictionary (Next.js static export,
-no backend). The README is the full reference; this file is the map and the rules every chat follows.
+Kelmtejn is a small static site of Maltese word games plus a Maltese–English dictionary (Next.js static export,
+no backend). The site was called Kelma until 2026-12-11; now Kelma is only its daily word game, and the
+folder, repo, storage keys and code names keep "kelma". The site's name is `SITE_NAME` in `lib/site.ts`. The README is the full reference; this file is the map and the rules every chat follows.
 
 ## Areas
 
@@ -26,7 +27,7 @@ npm run build   # scripts/validate-data.mjs (all games' data and Fil's grids), t
 ## Rules
 
 - **Nothing goes live without the user's OK.** A push to `main` deploys to GitHub Pages
-  (simon897.github.io/kelma) through `.github/workflows/deploy.yml`, which runs the tests and the build.
+  (simon897.github.io/kelma, moving to kelmtejn.mt once the domain is set up) through `.github/workflows/deploy.yml`, which runs the tests and the build.
   Commit only the files of the task at hand: the user keeps unrelated work uncommitted (for example
   `.gitignore`, `prototypes/`, `nano-banana/`, `kelma-design-system.zip`). Check a commit builds with the
   live base path: `MSYS_NO_PATHCONV=1 NEXT_PUBLIC_BASE_PATH=/kelma npm run build` in Git Bash.

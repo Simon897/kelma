@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Dict, Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
-import { CatLogo } from "./CatLogo";
+import { Logo } from "./Logo";
 import { HelpIcon, SettingsIcon, StatsIcon } from "./Icons";
 import { LangToggle } from "./LangToggle";
 
@@ -24,7 +24,7 @@ export function GameHeader({
   return (
     <header className="mx-auto flex h-14 w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
       <Link href={href("home", lang)} aria-label={d.homeAria} className={`${iconBtn} -ml-1`}>
-        <CatLogo className="size-9" />
+        <Logo className="size-8" />
       </Link>
       <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
         <span className="display-caps logo-caps text-base">Kelma</span>

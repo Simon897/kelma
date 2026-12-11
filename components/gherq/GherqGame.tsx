@@ -42,15 +42,13 @@ import { href } from "@/lib/routes";
 import { applySettings, loadSettings } from "@/lib/settings";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
-import { CatLogo } from "../CatLogo";
+import { Logo } from "../Logo";
 import { Countdown } from "../Countdown";
 import { ArrowIcon, CloseIcon, HelpIcon, ShareIcon, StatsIcon, TickIcon } from "../Icons";
 import { Keyboard } from "../Keyboard";
 import { LangToggle } from "../LangToggle";
 import { Modal } from "../Modal";
 import { CarobScene } from "./Art";
-import type { CatHandle, CatPose } from "./Cat";
-import { CatDebugPanel } from "./CatDebug";
 import { GherqResult } from "./GherqResult";
 import { ClueCard, EntryRow, FoundCard, Pods, RootTiles, Stars } from "./Parts";
 
@@ -119,8 +117,6 @@ export function GherqGame({ lang }: { lang: Lang }) {
     writeJSON(SEEN_HELP, true);
   }, []);
   const timers = useRef<number[]>([]);
-  const cat = useRef<CatHandle>(null);
-  const [debugPose, setDebugPose] = useState<CatPose | null>(null);
 
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
@@ -204,13 +200,11 @@ export function GherqGame({ lang }: { lang: Lang }) {
           setShakeKey((k) => k + 1);
           return;
         case "not-word":
-          cat.current?.react("wrong");
           setShakeKey((k) => k + 1);
           showToast(d.gherqNotAWord);
           setEntry([]);
           return;
         case "wrong-root":
-          cat.current?.react("wrong");
           showToast(d.notFromRoot);
           setEntry([]);
           return;
@@ -241,8 +235,6 @@ export function GherqGame({ lang }: { lang: Lang }) {
       if (isBonus(w)) showToast(d.bonusFound, d.wordFound(w.word, w.gloss, w.points));
       const nextFound = new Set(next.found);
       const newStars = starsFor(starPoints(puzzle, nextFound), total, nextFound.size);
-      // The cat: a one-off stir at the first star, otherwise a reaction (bigger for a golden pod).
-      cat.current?.react(stars === 0 && newStars === 1 ? "stir" : w.points === 3 ? "rare" : "found");
       if (newStars > stars) {
         setStats(saveGherqStars(day, newStars));
         setStarsAnnounce(d.starsOf(newStars));
@@ -312,7 +304,6 @@ export function GherqGame({ lang }: { lang: Lang }) {
     const w = nextHint(puzzle, found, state.hinted, bonusRound);
     if (!w) return showToast(d.hintNone);
     commit({ ...state, hints: state.hints + 1, hinted: [...state.hinted, w.word] });
-    cat.current?.react("hint");
     const h = hintLetter(w.word, puzzle.root);
     const msg = d.hintAnnounce(firstSense(w.gloss), h.index + 1, h.letter);
     showToast(msg, msg, 3200);
@@ -377,7 +368,6 @@ export function GherqGame({ lang }: { lang: Lang }) {
         : [],
     [found, puzzle],
   );
-  const catState: CatPose = debugPose ?? (stars >= 5 ? "happy" : stars >= 2 ? "awake" : "nap");
 
   const list = puzzle && (
     <div className="space-y-2">
@@ -498,8 +488,6 @@ export function GherqGame({ lang }: { lang: Lang }) {
                   coreFound={coreFound(puzzle, found)}
                   coreTotal={coreCount}
                   bonus={bonusFound}
-                  catState={catState}
-                  catRef={cat}
                   root={puzzle.root}
                   className="absolute inset-0"
                 />
@@ -594,10 +582,10 @@ export function GherqGame({ lang }: { lang: Lang }) {
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="mx-auto flex h-14 w-full max-w-[900px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
         <Link href={href("home", lang)} aria-label={d.homeAria} className={`${iconBtn} -ml-1`}>
-          <CatLogo className="size-9" />
+          <Logo className="size-8" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
-          <span className="display-caps text-[0.85rem] tracking-normal">{puzzle ? d.gherqNumber(day + 1) : "Għerq"}</span>
+          <span className="display-caps text-[0.85rem] tracking-normal">Għerq</span>
         </h1>
         <button type="button" className={iconBtn} aria-label={d.helpAria} onClick={() => setPanel("help")}>
           <HelpIcon className="size-6" />
@@ -617,7 +605,6 @@ export function GherqGame({ lang }: { lang: Lang }) {
             </p>
           </div>
         )}
-        {process.env.NODE_ENV === "development" && <CatDebugPanel cat={cat} pose={debugPose} setPose={setDebugPose} />}
       </main>
       <p className="sr-only" aria-live="polite" role="status">
         {announce}
@@ -648,7 +635,6 @@ export function GherqGame({ lang }: { lang: Lang }) {
         {puzzle && (
           <GherqResult
             open={panel === "stats"}
-            catState={catState}
             lang={lang}
             puzzle={puzzle}
             found={found}

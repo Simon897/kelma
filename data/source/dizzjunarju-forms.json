@@ -270,5 +270,6 @@
   { "word": "IDDETERMINAT", "pos": "ADJ", "kind": "search", "form": "iddeterminati", "note": "added 2026-12-08: plural, missing from Ġabra's forms; found 5 times in Maltese text (Wikipedia, Leipzig)" },
   { "word": "IBBILANĊJAT", "pos": "ADJ", "kind": "search", "form": "ibbilanċjata", "note": "added 2026-12-08: feminine, missing from Ġabra's forms; found 5 times in Maltese text (Wikipedia, Leipzig)" },
   { "word": "RADJUATTIV", "pos": "ADJ", "kind": "search", "form": "radjuattiva", "note": "added 2026-12-08: feminine, missing from Ġabra's forms; found 5 times in Maltese text (Wikipedia, Leipzig)" },
-  { "word": "SUSTANZJUŻ", "pos": "ADJ", "kind": "search", "form": "sustanzjużi", "note": "added 2026-12-08: plural, missing from Ġabra's forms; found 5 times in Maltese text (Wikipedia, Leipzig)" }
+  { "word": "SUSTANZJUŻ", "pos": "ADJ", "kind": "search", "form": "sustanzjużi", "note": "added 2026-12-08: plural, missing from Ġabra's forms; found 5 times in Maltese text (Wikipedia, Leipzig)" },
+  { "word": "KELMA", "pos": "NOUN", "kind": "dual", "form": "kelmtejn", "note": "added 2026-12-11: the dual, 'two words; a few words' (ngħidu kelmtejn), and the site's name; Ġabra's duals are left out by rule, real ones go in by hand" }
 ]

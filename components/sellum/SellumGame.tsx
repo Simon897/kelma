@@ -27,7 +27,7 @@ import { emptySellumStats, type SellumStats } from "@/lib/sellum/stats";
 import { completeSellum, loadSellumState, loadSellumStats, saveSellumState } from "@/lib/sellum/store";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import type { SellumPuzzle } from "@/lib/sellum/validate";
-import { CatLogo } from "../CatLogo";
+import { Logo } from "../Logo";
 import { Countdown } from "../Countdown";
 import { ArrowIcon, HelpIcon, ShareIcon, StatsIcon, TickIcon } from "../Icons";
 import { Keyboard } from "../Keyboard";
@@ -319,10 +319,10 @@ export function SellumGame({ lang }: { lang: Lang }) {
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="mx-auto flex h-14 w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
         <Link href={href("home", lang)} aria-label={d.homeAria} className={`${iconBtn} -ml-1`}>
-          <CatLogo className="size-9" />
+          <Logo className="size-8" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
-          <span className="display-caps text-[0.85rem] tracking-normal">{puzzle ? d.sellumNumber(day + 1) : "Sellum"}</span>
+          <span className="display-caps text-[0.85rem] tracking-normal">Sellum</span>
         </h1>
         {puzzle && livesIcons}
         <button type="button" className={iconBtn} aria-label={d.helpAria} onClick={() => setPanel("help")}>

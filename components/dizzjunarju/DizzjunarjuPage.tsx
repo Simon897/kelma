@@ -5,8 +5,8 @@ import { preload } from "react-dom";
 import { plexSerif } from "@/lib/fonts-serif";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
-import { GABRA_URL } from "@/lib/site";
-import { CatLogo } from "../CatLogo";
+import { GABRA_URL, SITE_NAME } from "@/lib/site";
+import { Logo } from "../Logo";
 import { ArrowIcon } from "../Icons";
 import { LangToggle } from "../LangToggle";
 import { useEffect, useState } from "react";
@@ -47,8 +47,8 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
           shorter and the title is for screen readers only, so the book fits the screen without scrolling. */}
       <header className="mx-auto flex h-14 max-w-[1240px] items-center justify-between px-4 min-[900px]:h-16">
         <Link href={href("home", lang)} aria-label={d.homeAria} className="inline-flex min-h-11 items-center gap-2">
-          <CatLogo className="size-10" />
-          <span className="display-caps logo-caps text-xl">Kelma</span>
+          <Logo className="size-9" />
+          <span className="display-caps logo-caps text-xl">{SITE_NAME}</span>
         </Link>
         <LangToggle lang={lang} page="dizzjunarju" />
       </header>
