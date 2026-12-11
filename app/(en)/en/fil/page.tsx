@@ -1,8 +1,10 @@
-import { FilGame } from "@/components/fil/FilGame";
+import type { Metadata } from "next";
+import { Forward } from "@/components/Forward";
 import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata("fil", "en", "Kobba");
+// Kobba's old address: the game was called Fil, and moved to /kobba (2026-12-11).
+export const metadata: Metadata = pageMetadata("fil", "en", "Kobba", { noindex: true });
 
 export default function Page() {
-  return <FilGame lang="en" />;
+  return <Forward to="fil" lang="en" label="Kobba" />;
 }

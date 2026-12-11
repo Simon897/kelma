@@ -19,6 +19,7 @@ import { href } from "@/lib/routes";
 import { Countdown } from "../Countdown";
 import { ArrowIcon } from "../Icons";
 import { CarobScene } from "./Art";
+import { PlayNext } from "../PlayNext";
 import { PodIcon, Pods, PointsBadge, RootTiles, Stars } from "./Parts";
 
 const POS_ORDER = ["VERB", "NOUN", "ADJ"];
@@ -218,22 +219,7 @@ export function GherqResult({
             </div>
             {shareButton}
           </div>
-          <div className="grid gap-2">
-            <Link
-              href={href("kelma", lang)}
-              className="flex min-h-11 items-center justify-between rounded-tile border-2 border-ink px-4 py-2 font-bold hover:bg-limestone-200"
-            >
-              {d.playKelma}
-              <ArrowIcon className="size-5" />
-            </Link>
-            <Link
-              href={href("sellum", lang)}
-              className="flex min-h-11 items-center justify-between rounded-tile border-2 border-ink px-4 py-2 font-bold hover:bg-limestone-200"
-            >
-              {d.playSellum}
-              <ArrowIcon className="size-5" />
-            </Link>
-          </div>
+          <PlayNext lang={lang} current="gherq" />
         </>
       ) : (
         <div className="border-t-2 border-limestone-300 pt-4">

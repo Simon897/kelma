@@ -95,7 +95,7 @@ function English() {
           <a href={LICENCE_URL} className={linkClass}>
             CC BY 4.0
           </a>{" "}
-          licence. Ġabra gives the words, their meanings in English, their roots and their forms.
+          licence. Ġabra gives most of the words, their meanings in English, their roots and their forms.
         </p>
         <p>
           Ġabra is large and not all of it is meant for readers: it also holds suggestions sent in by the public
@@ -109,7 +109,8 @@ function English() {
           were missing. To find them, I counted the words used in Maltese Wikipedia and in the Maltese texts of
           the Leipzig Corpora Collection, and looked for a Maltese word for each of the 10,000 commonest English
           ones. Words that weren&rsquo;t already verified were reviewed by hand before going in, and their
-          meanings were written for Kelmtejn, never copied from another dictionary.
+          meanings were written for Kelmtejn, never copied from another dictionary. A few of Ġabra&rsquo;s own
+          meanings were also corrected by hand, where they were wrong, unclear or mistyped.
         </p>
         <p>
           Search tries to meet you where you are: it finds a word as you&rsquo;d meet it in a text, so{" "}
@@ -246,7 +247,7 @@ function Maltese() {
           <a href={LICENCE_URL} className={linkClass}>
             CC BY 4.0
           </a>
-          . Minn Ġabra ġejjin il-kliem, it-tifsiriet tiegħu bl-Ingliż, l-għeruq u l-forom.
+          . Minn Ġabra ġejjin il-biċċa l-kbira tal-kliem, it-tifsiriet tiegħu bl-Ingliż, l-għeruq u l-forom.
         </p>
         <p>
           Ġabra hija kbira, u mhux kollha saret għall-qarrej: fiha wkoll suġġerimenti mibgħuta mill-pubbliku li
@@ -260,7 +261,9 @@ function Maltese() {
           {w("biex")} u {w("diġà")} ma kienx hemm. Biex insibhom, għoddejt il-kliem użat fil-Wikipedija bil-Malti u
           fit-testi Maltin tal-Leipzig Corpora Collection, u fittixt kelma Maltija għal kull waħda mill-10,000 kelma
           Ingliża l-aktar komuni. Il-kliem li ma kienx diġà vverifikat ġie rivedut b&rsquo;idejja qabel daħal, u
-          t-tifsiriet tiegħu nkitbu apposta għal Kelmtejn, qatt ma ġew ikkupjati minn dizzjunarju ieħor.
+          t-tifsiriet tiegħu nkitbu apposta għal Kelmtejn, qatt ma ġew ikkupjati minn dizzjunarju ieħor. Xi
+          tifsiriet ta&rsquo; Ġabra stess ġew ikkoreġuti b&rsquo;idejja wkoll, fejn kienu żbaljati, mhux ċari jew
+          miktuba ħażin.
         </p>
         <p>
           It-tfittxija tagħraf il-kliem kif jidher f&rsquo;test: {w("il-kelb")} isib {w("kelb")}, u {w("wiċċu")}{" "}

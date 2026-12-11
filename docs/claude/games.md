@@ -144,7 +144,7 @@ Sellum and Għerq last until 2027-09-28/29.
 
 - **Name: Kobba** (2026-12-10, the user's pick, "a ball of wool, string or thread", a Dizzjunarju headword;
   it replaced "Fil"). Only the shown name changed: the home card, page titles, the header and the no-puzzle
-  text. The code, the `/fil` routes, `FIL_EPOCH` and the `kelma:fil:*` storage keys keep the name fil.
+  text. The code, `FIL_EPOCH` and the `kelma:fil:*` storage keys keep the name fil; its address is `/kobba` since 2026-12-11 (the user: "kobba's address is still /fil"), and `/fil` forwards there.
 - **Daily since 2026-12-11** (decided 2026-12-10: the user approved both theme batches, "implement them", and
   asked to drop "Ġimgħa N" from the UI). Puzzles 1–4 were weekly (Sundays from `FIL_EPOCH` 2026-11-15); from
   `FIL_DAILY_START` 2026-12-11 (puzzle 5) a new one every midnight, Malta time: `filPuzzleIndex` in
@@ -154,7 +154,7 @@ Sellum and Għerq last until 2027-09-28/29.
   "done today" like the other games. Past the last theme the game keeps showing the last puzzle.
   114 puzzles (5 old + 52 + 57 from the two draft batches, interleaved) last until 2027-03-30; Christmas
   (`milied`) is puzzle 19 on 25 Dec, Carnival (`karnival`) puzzle 63 on Sunday 7 Feb 2027.
-  On the dev server only, `/fil?n=42` opens puzzle 42.
+  On the dev server only, `/kobba?n=42` opens puzzle 42.
 - **Easier puzzles** (2026-12-10: the user found the test puzzles too hard and chose "make hints 2 and
   prefer common words"): a hint now costs 2 bonus words (`WORDS_PER_HINT`, was 3). The build picks each new
   puzzle's words easiest first (`wordSetsByEase` in `scripts/lib/fil-grid.mjs`: lowest average dictionary
@@ -168,7 +168,7 @@ Sellum and Għerq last until 2027-09-28/29.
 
 - A 6×8 grid; every tile belongs to a word on the day's theme, shown in the banner. Live since
   2026-11-18. `components/fil/`, `lib/fil/`,
-  routes `/fil` and `/en/fil`; the home card is luzzu red (`--color-luzzu`).
+  routes `/kobba` and `/en/kobba` (`/fil` and `/en/fil` forward); the home card is luzzu red (`--color-luzzu`).
 - Data: `data/source/fil-themes.json` (theme and candidate words per puzzle, in order) and the built
   `data/fil/puzzles.json`. Grid code: `scripts/lib/fil-grid.mjs`.
 - **A word's meaning:** Fil shows the dictionary's first meaning of each word. A theme can name the one it
@@ -215,6 +215,9 @@ Sellum and Għerq last until 2027-09-28/29.
 - Paper is the world, stone is the game: tiles and mini pictures stay flat; scenes are paper-cut.
 - Play buttons stay above the fold at 375×667 on the home page; nothing auto-rotates or covers the board.
 - Results never cover the moment: they wait for the animation and can be reopened.
+- **Play next** (2026-12-11, the user: results "don't always prompt to play a game you haven't played yet"): every
+  game's result (Kelma's result panel, Sellum's and Għerq's, Kobba's finished screen) ends with `PlayNext`: a link to
+  each other game not finished today, in the carousel's order, or the "done for today" countdown once all are.
 - Screen boards (2026-12-10): the user fine-tunes a game's look on a claude.ai Design canvas built from the
   real code (Kelma: https://claude.ai/artifact/7GpiSTzENutjPfDNTDn2mg, Għerq:
   https://claude.ai/artifact/GHDQw1nJ2fk2RZyonDbQNR, Sellum: https://claude.ai/artifact/Vj9ohvkE5jwzqQdkmCpdJZ), then a chat copies the edits into

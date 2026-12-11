@@ -142,7 +142,7 @@ The suggestion box under the book (`components/dizzjunarju/SuggestBox.tsx`) lets
 
 ## Kobba, code name Fil (daily theme word search)
 
-A new puzzle every midnight (Malta time) since 11 December 2026; puzzles 1–4 came out weekly, on Sundays. A 6×8 grid where every tile belongs to a word on the theme, which the banner shows ("Il-familja"). Only today's puzzle is shown. On the dev server, `/fil?n=42` opens puzzle 42. Tiles are single characters, as in Kelma: GĦ and IE take two.
+A new puzzle every midnight (Malta time) since 11 December 2026; puzzles 1–4 came out weekly, on Sundays. A 6×8 grid where every tile belongs to a word on the theme, which the banner shows ("Il-familja"). Only today's puzzle is shown. On the dev server, `/kobba?n=42` opens puzzle 42 (the old address /fil forwards to /kobba). Tiles are single characters, as in Kelma: GĦ and IE take two.
 
 Players drag across tiles or tap them one by one (tap the last one again, or press Ikkonferma, to confirm); dragging back onto the tile before steps back. A wrong trace shakes; a word already found says "Diġà sibtha". Every 2 other words of 4+ letters fill the Ħjiel button, and a hint outlines the tiles of one unfound word, picked at random; the next hint waits until that word is found. The other words found are listed under the buttons. Found words turn green, and when the puzzle is solved every word is listed with its English meaning.
 

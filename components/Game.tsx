@@ -33,6 +33,7 @@ import { Keyboard } from "./Keyboard";
 import { Modal } from "./Modal";
 import { StatsBlock } from "./StatsBlock";
 import { Tile, stateLabel } from "./Tile";
+import { PlayNext } from "./PlayNext";
 import { WordEntry } from "./WordEntry";
 
 type Panel = "none" | "help" | "stats" | "settings";
@@ -349,6 +350,7 @@ export function Game({ lang }: { lang: Lang }) {
                   {copied ? d.copiedShort : d.share}
                 </button>
               </div>
+              <PlayNext lang={lang} current="kelma" />
             </>
           )}
         </div>

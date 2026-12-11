@@ -19,7 +19,7 @@ export const mt = {
     gherq: "Sib il-kliem Malti li jikber minn għerq ta' tliet konsonanti, bħal K-T-B: kiteb, ktieb, kittieb. Għerq ġdid kuljum, b'punti u stilel.", // REVIEW
     gherqHow: "Kif taħdem Għerq: x'inhu għerq, liema kliem jgħodd, kif tiġbor il-punti u l-istilel, u kif jaħdmu l-ħjiliet.", // REVIEW
     fil: "Sib il-kliem Malti moħbi fil-grilja fuq it-tema tal-lum, fejn kull ittra tagħmel parti minn kelma. Kobba ġdida kuljum.", // REVIEW
-    dizzjunarju: "Dizzjunarju Malti–Ingliż b'aktar minn 11,000 kelma minn Ġabra. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.", // REVIEW
+    dizzjunarju: "Dizzjunarju Malti–Ingliż b'aktar minn 11,000 kelma, il-biċċa l-kbira minn Ġabra. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.", // REVIEW
     about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
   },
   // the home page's title
@@ -119,7 +119,7 @@ export const mt = {
   howDailyTitle: "Kelma ġdida kuljum", // REVIEW
   howDailyBody: "Il-kelma tinbidel f'nofsillejl, ħin Malta, u hi l-istess għal kulħadd.", // REVIEW
   howSourceTitle: "Id-dizzjunarju", // REVIEW
-  howSourceBody: "Il-kliem u t-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta, taħt il-liċenzja CC BY 4.0.", // REVIEW
+  howSourceBody: "Il-biċċa l-kbira tal-kliem u t-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta, taħt il-liċenzja CC BY 4.0. Il-bqija nstab f'testi Maltin oħra, u t-tifsiriet tiegħu nkitbu bl-idejn.", // REVIEW
   howSourceLink: "Ġabra fuq GitHub", // REVIEW
   howLicenceLink: "Il-liċenzja CC BY 4.0", // REVIEW
 
@@ -215,7 +215,7 @@ export const mt = {
   gherqRevealed: "Il-familja tal-għerq", // REVIEW
   starsDist: "Riżultati", // REVIEW
   avgStars: "Medja ta' stilel", // REVIEW
-  playSellum: "Ilgħab Sellum", // REVIEW
+  playGame: (name: string) => `Ilgħab ${name}`, // REVIEW
   nextRootIn: "Għerq ġdid fi", // REVIEW
   gherqHelpIntro: "Kuljum ikollok għerq, bħal K-T-B. Sib il-kliem li jikber minnu: KITEB, KTIEB, KITBA… It-tifsira ta' kull kelma tidher mill-bidu, b'kaxxa għal kull ittra.", // REVIEW
   gherqHelpCounts: "Kliem tad-dizzjunarju biss: nomi, aġġettivi u verbi kif jidhru fid-dizzjunarju (KITEB, mhux JIKTEB).", // REVIEW
@@ -256,7 +256,7 @@ export const mt = {
   ],
   dictCategory: { "herbs-spices": "Ħwawar", "fruit-vegetables": "Frott u ħaxix", "around-the-house": "Id-dar", "animals-birds": "Annimali u għasafar", "fish-seafood": "Ħut u frott tal-baħar" }, // REVIEW
   dictCarousel: (name: string) => `${name}: il-kliem kollu`, // REVIEW
-  dictSourceBody: "Il-biċċa l-kbira tal-kliem ġej minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta (CC BY 4.0). Il-bqija ġie ċċekkjat minn sorsi oħra.", // REVIEW
+  dictSourceBody: "Il-biċċa l-kbira tal-kliem u t-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta (CC BY 4.0). Il-bqija nstab f'testi Maltin oħra u ġie ċċekkjat bl-idejn, bit-tifsiriet miktuba bl-idejn.", // REVIEW
 
   // --- dizzjunarju: the book ---
   dictSubtitle: "Aqleb il-paġni jew fittex kelma.", // REVIEW
@@ -298,7 +298,7 @@ export const mt = {
     ["għerq", "l-ittri li minnhom tikber il-kelma."],
     ["Tikek", "minn 1 (kelma ta' kuljum) sa 5 (kelma rari)."],
   ], // REVIEW
-  dictLegendSource: "It-tifsiriet huma bl-Ingliż, minn Ġabra.", // REVIEW
+  dictLegendSource: "It-tifsiriet huma bl-Ingliż, l-aktar minn Ġabra; xi wħud miktuba bl-idejn.", // REVIEW
   dictCatAlt: "Il-qattus ta' Kelma", // REVIEW
   dictEnd: "It-Tmiem", // REVIEW
   // Themes, and the bookshelf of special books (prototype)
@@ -326,7 +326,7 @@ export const mt = {
   dictOldCount: (n: number) => `${n} kelma`, // REVIEW
   dictBackToMain: "Lura għad-Dizzjunarju", // REVIEW
   dictEndAlt: "Il-qattus rieqed fuq munzell kotba, b'marki ta' saqajh bil-linka mal-paġna.", // REVIEW
-  dictCredit: "Kliem minn Ġabra, Università ta' Malta (CC BY 4.0).", // REVIEW
+  dictCredit: "Il-biċċa l-kbira tal-kliem u t-tifsiriet minn Ġabra, Università ta' Malta (CC BY 4.0); il-bqija minn testi Maltin oħra, bit-tifsiriet miktuba bl-idejn.", // REVIEW
   // The Dizzjunarju's section on the home page
   homeDictBlurb: "Aktar minn 10,000 kelma Maltija, bit-tifsira bl-Ingliż.", // REVIEW
   homeDictGo: "Fittex", // REVIEW

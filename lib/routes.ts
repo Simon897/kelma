@@ -10,7 +10,7 @@ const PATHS: Record<PageKey, Record<Lang, string>> = {
   sellumHow: { mt: "/sellum/kif-tahdem", en: "/en/sellum/how-it-works" },
   gherq: { mt: "/gherq", en: "/en/gherq" },
   gherqHow: { mt: "/gherq/kif-tahdem", en: "/en/gherq/how-it-works" },
-  fil: { mt: "/fil", en: "/en/fil" },
+  fil: { mt: "/kobba", en: "/en/kobba" }, // Kobba (called Fil in the code); /fil forwards here
   dizzjunarju: { mt: "/dizzjunarju", en: "/en/dizzjunarju" },
   about: { mt: "/about", en: "/en/about" },
 };

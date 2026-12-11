@@ -8,6 +8,7 @@ import type { SellumState } from "@/lib/sellum/game";
 import { displaySellumStreak, type SellumStats } from "@/lib/sellum/stats";
 import type { SellumPuzzle } from "@/lib/sellum/validate";
 import { Countdown } from "../Countdown";
+import { PlayNext } from "../PlayNext";
 import { ArrowIcon } from "../Icons";
 
 type Gloss = string | { lemma: string; gloss: string };
@@ -158,10 +159,7 @@ export function SellumResult({
             </div>
             {shareButton}
           </div>
-          <Link href={href("home", lang)} className="flex min-h-11 items-center justify-between rounded-tile border-2 border-ink px-4 py-2 font-bold hover:bg-limestone-200">
-            {d.playKelma}
-            <ArrowIcon className="size-5" />
-          </Link>
+          <PlayNext lang={lang} current="sellum" />
         </>
       )}
     </div>

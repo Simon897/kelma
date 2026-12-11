@@ -26,6 +26,7 @@ import { Logo } from "../Logo";
 import { HelpIcon } from "../Icons";
 import { LangToggle } from "../LangToggle";
 import { Modal } from "../Modal";
+import { PlayNext } from "../PlayNext";
 import { FilBoard } from "./FilBoard";
 
 
@@ -263,6 +264,9 @@ export function FilGame({ lang }: { lang: Lang }) {
         {solved && (
           <section className="mx-auto mt-4 w-full max-w-[26rem] px-3 pb-[max(20px,env(safe-area-inset-bottom))]">
             <p className="text-center font-bold">{d.filDone}</p>
+            <div className="mt-3">
+              <PlayNext lang={lang} current="fil" />
+            </div>
             <h2 className="mb-2 mt-4 text-lg font-extrabold">{d.filWordsTitle}</h2>
             <ul className="grid gap-1">
               {puzzle.words.map((w) => (
