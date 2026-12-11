@@ -15,7 +15,7 @@ import { Logo } from "./Logo";
  * waiting for the user's proofread (2026-12-11). The email is put together in the browser, so the address
  * isn't sitting in the page's HTML for scrapers; people see and use it as normal.
  */
-const USER = "simonmifsud9";
+const USER = "kelmtejnmt";
 const DOMAIN = "gmail.com";
 
 const linkClass = "font-bold text-sea-deep underline underline-offset-2 hover:text-ink";

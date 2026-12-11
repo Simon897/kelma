@@ -271,5 +271,13 @@
   { "word": "IBBILANĊJAT", "pos": "ADJ", "kind": "search", "form": "ibbilanċjata", "note": "added 2026-12-08: feminine, missing from Ġabra's forms; found 5 times in Maltese text (Wikipedia, Leipzig)" },
   { "word": "RADJUATTIV", "pos": "ADJ", "kind": "search", "form": "radjuattiva", "note": "added 2026-12-08: feminine, missing from Ġabra's forms; found 5 times in Maltese text (Wikipedia, Leipzig)" },
   { "word": "SUSTANZJUŻ", "pos": "ADJ", "kind": "search", "form": "sustanzjużi", "note": "added 2026-12-08: plural, missing from Ġabra's forms; found 5 times in Maltese text (Wikipedia, Leipzig)" },
-  { "word": "KELMA", "pos": "NOUN", "kind": "dual", "form": "kelmtejn", "note": "added 2026-12-11: the dual, 'two words; a few words' (ngħidu kelmtejn), and the site's name; Ġabra's duals are left out by rule, real ones go in by hand" }
+  { "word": "KELMA", "pos": "NOUN", "kind": "dual", "form": "kelmtejn", "note": "added 2026-12-11: the dual, 'two words; a few words' (ngħidu kelmtejn), and the site's name; Ġabra's duals are left out by rule, real ones go in by hand" },
+  { "word": "SENA", "pos": "NOUN", "kind": "dual", "form": "sentejn", "note": "added 2026-12-11 from the dual research (data/discovery/duals-2026-12-11.csv), approved by the user: two years; not in Ġabra's forms" },
+  { "word": "JUM", "pos": "NOUN", "kind": "dual", "form": "jumejn", "note": "added 2026-12-11 from the dual research (data/discovery/duals-2026-12-11.csv), approved by the user: two days" },
+  { "word": "SIEGĦA", "pos": "NOUN", "kind": "dual", "form": "sagħtejn", "note": "added 2026-12-11 from the dual research (data/discovery/duals-2026-12-11.csv), approved by the user: two hours" },
+  { "word": "GĦAJN", "pos": "NOUN", "meaning": "eye", "kind": "dual", "form": "għajnejn", "note": "added 2026-12-11 from the dual research (data/discovery/duals-2026-12-11.csv), approved by the user: eyes, the everyday plural; on the 'eye' entry, not 'spring'" },
+  { "word": "MIJA", "kind": "dual", "form": "mitejn", "note": "added 2026-12-11 from the dual research (data/discovery/duals-2026-12-11.csv), approved by the user: two hundred; a pending entry of its own in Ġabra" },
+  { "word": "ELF", "kind": "dual", "form": "elfejn", "note": "added 2026-12-11 from the dual research (data/discovery/duals-2026-12-11.csv), approved by the user: two thousand, also the year 2000; not in Ġabra" },
+  { "word": "XOFFA", "pos": "NOUN", "kind": "dual", "form": "xofftejn", "note": "added 2026-12-11 from the dual research (data/discovery/duals-2026-12-11.csv), approved by the user: lips, the usual word" },
+  { "word": "SPALLA", "pos": "NOUN", "kind": "dual", "form": "spallejn", "note": "added 2026-12-11 from the dual research (data/discovery/duals-2026-12-11.csv), approved by the user: shoulders; a pending entry of its own in Ġabra" }
 ]

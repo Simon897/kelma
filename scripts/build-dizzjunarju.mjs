@@ -61,7 +61,8 @@ const CORRECTED = {
 };
 /** Rows whose part of speech in the source doesn't fit the meaning: shown with no label. */
 const NO_LABEL = new Set(["DAWWARA|INTJ", "QAQ|INTJ", "ŻELLIEQ|INTJ"]);
-/** Forms Ġabra doesn't have, added by hand: [{ word, pos?, kind, form, note }]. */
+/** Forms Ġabra doesn't have, added by hand: [{ word, pos?, meaning?, kind, form, note }]; `meaning`, part of
+ * the entry's meaning, picks one of two entries spelt the same (għajn "eye", not "spring"). */
 const HAND_FORMS = new URL("../data/source/dizzjunarju-forms.json", import.meta.url);
 /**
  * Words missing from the sheet, added by hand: [{ word, pos, tier, from, meaning?, gender?, root?, archaic?, note }].
@@ -361,7 +362,7 @@ const SHOWN = ["sing", "coll", "f", "m", "pl", "dual", "comp"];
 // kind "search" (forms from the review sheet): found by search, never printed.
 const byHand = [...(existsSync(HAND_FORMS) ? JSON.parse(readFileSync(HAND_FORMS, "utf8")) : []), ...reviewForms];
 for (const h of byHand) {
-  if (!(SHOWN.includes(h.kind) || h.kind === "search") || !rows.some((r) => r.word === h.word)) {
+  if (!(SHOWN.includes(h.kind) || h.kind === "search") || !rows.some((r) => r.word === h.word && (!h.meaning || r.gloss.includes(h.meaning)))) {
     console.error(`${h.note?.startsWith("review") ? "dizzjunarju-review.json" : HAND_FORMS.pathname.split("/").pop()}: no entry ${h.word}, or unknown kind ${h.kind}`);
     process.exit(1);
   }
@@ -397,7 +398,7 @@ for (const r of rows) {
   // a merged twin's forms, and the spelling without the i in front: searchable, not printed
   for (const x of r.absorbed ?? []) for (const f of x.lex.forms) if (f.form !== own) put(null, f.form);
   for (const b of [r.bare, ...(r.absorbed ?? []).map((x) => x.bare)]) if (b && b !== own) put(null, b);
-  for (const h of byHand) if (h.word === r.word && (!h.pos || h.pos === r.pos) && h.form.toLocaleLowerCase("mt") !== own) put(h.kind === "search" ? null : h.kind, h.form.toLocaleLowerCase("mt"), true);
+  for (const h of byHand) if (h.word === r.word && (!h.pos || h.pos === r.pos) && (!h.meaning || r.gloss.includes(h.meaning)) && h.form.toLocaleLowerCase("mt") !== own) put(h.kind === "search" ? null : h.kind, h.form.toLocaleLowerCase("mt"), true);
   r.shown = SHOWN.filter((k) => shown.get(k).length).map((k) => [k, shown.get(k).join(", ")]);
   r.forms = [...all].join(" ");
   if (r.shown.length) withShown++;

@@ -220,10 +220,12 @@ describe("dizzjunarju book: other forms of a word", () => {
     });
   });
 
-  it("shows forms only under nouns and adjectives, with known labels, and every shown form is searchable", () => {
+  it("shows forms only under nouns, adjectives and numerals, with known labels, and every shown form is searchable", () => {
     for (const e of ents) {
       if (!e.forms.length) continue;
-      expect(e.pos.startsWith("n.") || e.pos === "aġġ.", `${e.w} ${e.pos}`).toBe(true);
+      // numerals since 2026-12-11: the duals mitejn and elfejn (elf has no label in Ġabra)
+      const numeral = e.pos === "num." || /cardinal numeral/.test(e.gloss);
+      expect(e.pos.startsWith("n.") || e.pos === "aġġ." || numeral, `${e.w} ${e.pos}`).toBe(true);
       for (const [kind, forms] of e.forms) {
         expect(FORM_LABEL[kind], `${e.w}: ${kind}`).toBeTruthy();
         for (const f of forms.split(", ")) expect(e.fw, `${e.w}: ${f}`).toContain(f);
@@ -264,9 +266,14 @@ describe("dizzjunarju book: other forms of a word", () => {
   });
 
   it("has none of the duals built by rule, shown or searchable; only real ones added by hand", () => {
-    // real duals are added by hand (dizzjunarju-forms.json, kind "dual"): kelmtejn, the site's name
-    expect(ents.filter((e) => e.forms.some(([kind]) => kind === "dual")).map((e) => e.w)).toEqual(["kelma"]);
+    // real duals are added by hand (dizzjunarju-forms.json, kind "dual"): kelmtejn, the site's name, and
+    // the 8 from the dual research (data/discovery/duals-2026-12-11.csv)
+    const withDual = ents.filter((e) => e.forms.some(([kind]) => kind === "dual")).map((e) => e.w);
+    expect([...withDual].sort()).toEqual(["elf", "għajn", "jum", "kelma", "mija", "sena", "siegħa", "spalla", "xoffa"].sort());
     expect(top("kelmtejn")[0]).toBe("kelma");
+    expect(top("sagħtejn")[0]).toBe("siegħa");
+    // għajnejn goes on "eye", not on "spring" (spelt the same)
+    expect(ents.find((e) => e.w === "għajn" && e.forms.some(([kind]) => kind === "dual"))?.gloss).toMatch(/eye/);
     const all = new Set((formRows as string[]).flatMap((f) => f.split(" ")));
     for (const f of ["badtejn", "wardtajn", "żebbuġtejn", "qmejltejn", "ħsaratejn", "saħħtejn"]) expect(all.has(f), f).toBe(false);
   });

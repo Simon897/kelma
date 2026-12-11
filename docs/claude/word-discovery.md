@@ -472,3 +472,34 @@ less common in the text. Coverage counts these as found, so it flatters the dict
 - **The 99 headwords added** (2026-12-06): 85 entries and 39 search forms (see dizzjunarju.md); 3 wait
   in the review. Coverage after: 85% of the words in news 2020 found directly (was 84%), 88% with the
   search rules, 90% counting pronoun endings; missing 8.5% (was 9.4%).
+
+## Real duals (2026-12-11)
+
+The scheduled research run asked for real Maltese duals (jumejn, sentejn …) for the user to approve: the
+book drops Ġabra's duals because most are built by rule (see "Real duals by hand" in dizzjunarju.md).
+
+- **Candidates:** Ġabra's 53 forms marked dual (`number: "dl"`), its -ejn/-ajn noun plurals (idejn,
+  saqajn, widnejn, dirgħajn) and entries whose lemma ends -ejn/-ajn, and every -ejn/-ajn word used at
+  least twice in Maltese Wikipedia or the three Leipzig corpora that, minus -ejn/-tejn/-ajn (with the
+  vowel or -a put back), is a noun headword. Counts reuse the `wiki-counts.tsv` and Leipzig word lists
+  of the text-coverage run (the article is taken off Leipzig's words). The scripts, `duals.mjs` and
+  `write-csv.mjs` with the hand verdicts, stayed in the session scratchpad.
+- **What Ġabra has:** only 53 duals, and its status is the headword's: nearly all are "verified" yet
+  unused (badtejn, wardtajn), three aren't duals at all (dottorali, dwali, menqgħa), and two of the
+  commonest real ones (sentejn, elfejn) aren't in it. So Ġabra's status says little; the text counts decide.
+- **Result** (`data/discovery/duals-2026-12-11.csv`: dual, headword, meaning, verdict, Wikipedia uses
+  (articles), Leipzig uses, Ġabra status, note), 81 rows:
+  - **8 real, recommended:** sentejn (sena), jumejn (jum), sagħtejn (siegħa), għajnejn (għajn "eye",
+    whose entry has no forms at all), mitejn (mija), elfejn (elf), xofftejn (xoffa), spallejn (spalla).
+  - **11 already in:** kelmtejn (a dual); xahrejn and ġimagħtejn (search forms from the review sheet, not
+    shown: could become kind dual); darbtejn, imnifsejn, ħaltejn (headwords of their own); idejn, saqajn,
+    widnejn, dirgħajn (shown as plurals); riġlejn (a search form only; could be shown as pl).
+  - **12 unsure:** spelling variants (ġimgħatejn, xufftejn), real but rarely written (irkopptejn,
+    ġenbejn, ħuġbejn, biċċtejn, passejn, subgħajn, ħaddejn, daqqtejn, minkbejn), and griżmejn "throat",
+    a word of its own with no headword.
+  - **50 not real:** Ġabra's rule-built duals with no use, its misspellings and its three mistags.
+- Left out of the CSV: words that only look like duals (fejn, bejn, lejn, xejn, tnejn, ħdejn, mnejn,
+  safejn, dejn, tajn, oħrajn …), names (Baħrejn), English (krejn, onlajn) and splitting slips (bdejn and
+  fidejn from b'idejn and f'idejn).
+- Nothing was added to the dictionary; the user chooses which go in (kind `dual` in
+  `dizzjunarju-forms.json`, then the rebuild, and the test's list of entries allowed a dual).

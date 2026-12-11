@@ -48,7 +48,10 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   once in all the meanings and one letter off a common one ("tp", "resuljt", "momey", "be be"): add new finds to the list.
 - **Real duals by hand** (2026-12-11, the user: the site's new name "isn't a word in the dictionary"): Ġabra's
   duals stay out (most are built by rule), but real ones go in `dizzjunarju-forms.json` with kind `dual`, shown
-  on the entry and searchable. The first is kelmtejn under kelma (the site is Kelmtejn). The test "has none of
+  on the entry and searchable. The first is kelmtejn under kelma (the site is Kelmtejn); on 2026-12-11 the user approved the 8 "real,
+  recommend" rows of `data/discovery/duals-2026-12-11.csv` (sentejn, jumejn, sagħtejn, għajnejn, mitejn, elfejn,
+  xofftejn, spallejn); its "unsure" rows wait for a decision. A hand form can carry `meaning` (part of the
+  entry's meaning) to pick one of two entries spelt the same: għajnejn goes on għajn "eye", not "spring". The test "has none of
   the duals built by rule" lists the entries allowed a dual: add to it with each new one.
 - **One-letter forms are dropped** in the build: Ġabra lists "a" as a form of speċjalista.
 - **Pronoun endings in search** (2026-12-06, the user: "Yes, fix both"): a word with a pronoun ending finds
