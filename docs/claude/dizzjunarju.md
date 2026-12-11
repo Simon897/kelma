@@ -41,6 +41,11 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   word joined with an apostrophe (b'mod, f'dan), and tries a verb's i or j (irid finds ried through jrid:
   Ġabra lists only the j). "ta'" typed with its apostrophe ranks ta' above ta "to give". Tests in
   `tests/dizzjunarju-book.test.ts` ("words as they appear in a text").
+- **Typos in Ġabra's meanings** (2026-12-11, the user found "tp gad about"): fixed through one list,
+  `data/source/gloss-typos.json`. `build-dizzjunarju.mjs` and `import-gabra.mjs` apply it as they read Ġabra;
+  `node scripts/fix-gloss-typos.mjs` applies it to the files already built (dictionary, word of the day, Sellum's
+  meanings, the source lists); the data check fails the build if one comes back. Found by a scan for words used
+  once in all the meanings and one letter off a common one ("tp", "resuljt", "momey", "be be"): add new finds to the list.
 - **Real duals by hand** (2026-12-11, the user: the site's new name "isn't a word in the dictionary"): Ġabra's
   duals stay out (most are built by rule), but real ones go in `dizzjunarju-forms.json` with kind `dual`, shown
   on the entry and searchable. The first is kelmtejn under kelma (the site is Kelmtejn). The test "has none of

@@ -4,6 +4,7 @@ import { validateData, validateInDictionary, validateWordOfDay } from "../lib/va
 import { validateSellum } from "../lib/sellum/validate.ts";
 import { validateGherq } from "../lib/gherq/validate.ts";
 import { validateFil } from "./validate-fil.mjs";
+import { FILES as GLOSS_FILES, TYPOS as GLOSS_TYPOS } from "./fix-gloss-typos.mjs";
 
 const read = (f, dir = "kelma") => JSON.parse(readFileSync(new URL(`../data/${dir}/${f}`, import.meta.url), "utf8"));
 
@@ -29,6 +30,12 @@ const errors = [
     [...read("words.json", "dizzjunarju").map((r) => r[0]), ...read("forms.json", "dizzjunarju").flatMap((f) => (f ? f.split(" ") : []))],
   ),
 ];
+
+// Typos fixed in Ġabra's meanings must not come back with a rebuild: run node scripts/fix-gloss-typos.mjs.
+for (const f of GLOSS_FILES) {
+  const text = readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8");
+  for (const { wrong } of GLOSS_TYPOS) if (text.includes(wrong)) errors.push(`${f}: the typo ${wrong} is back (run node scripts/fix-gloss-typos.mjs)`);
+}
 
 if (errors.length) {
   console.error(`Kelma data check failed (${errors.length}):\n  ` + errors.join("\n  "));

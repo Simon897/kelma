@@ -26,6 +26,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { bsonDocs } from "./lib/bson.mjs";
+import { fixGlosses } from "./fix-gloss-typos.mjs";
 
 const dir = process.argv[2];
 if (!dir || !existsSync(join(dir, "lexemes.bson")) || !existsSync(join(dir, "wordforms.bson"))) {
@@ -119,7 +120,7 @@ for (const d of bsonDocs(join(dir, "lexemes.bson"))) {
     pending: !!d.pending,
     archaic: !!d.archaic,
     hypothetical: !!d.hypothetical,
-    glosses: (d.glosses ?? []).map((g) => (g.gloss ?? "").trim()).filter(Boolean),
+    glosses: fixGlosses((d.glosses ?? []).map((g) => (g.gloss ?? "").trim()).filter(Boolean)),
     root: d.root?.radicals ?? null,
     formGenders: new Set(),
     formNumbers: new Set(),

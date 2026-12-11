@@ -18,6 +18,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { bsonDocs } from "./lib/bson.mjs";
+import { fixGlosses } from "./fix-gloss-typos.mjs";
 
 const dir = process.argv[2];
 if (!dir || !existsSync(join(dir, "lexemes.bson"))) {
@@ -64,7 +65,7 @@ for (const d of bsonDocs(join(dir, "lexemes.bson"))) {
   if (match) usedSheet.add(match);
   let root = d.root?.radicals ? d.root.radicals.trim().toLocaleLowerCase("mt") : (match?.root ?? null);
   if (word in review) root = review[word];
-  const gloss = (d.glosses ?? []).map((g) => g.gloss?.trim()).filter(Boolean).slice(0, 3).join("; ") || match?.gloss || "";
+  const gloss = fixGlosses((d.glosses ?? []).map((g) => g.gloss?.trim()).filter(Boolean)).slice(0, 3).join("; ") || match?.gloss || "";
   out.push({
     word,
     alts: (d.alternatives ?? []).map(up).filter((a) => a && a !== word),
