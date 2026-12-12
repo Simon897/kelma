@@ -7,6 +7,7 @@ export const mt = {
   siteTagline: "Logħob tal-kliem bil-Malti, kuljum", // REVIEW
   doneForToday: "Lest għal-lum!", // REVIEW
   aboutLink: "Dwar Kelmtejn", // REVIEW
+  contactLabel: "Kuntatt:", // REVIEW
   newGamesIn: "Logħob ġdid fi", // REVIEW
   siteDescription: "Logħob tal-kliem bil-Malti b'xejn, kuljum: Kelma, Sellum, Għerq u Kobba, u dizzjunarju Malti–Ingliż.", // REVIEW
   // one search-result description per page (meta description), 110–160 characters

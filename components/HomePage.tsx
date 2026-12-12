@@ -9,6 +9,7 @@ import { DoneForToday } from "./DoneForToday";
 import { HomeLangRedirect } from "./HomeClient";
 import { HomeStreet } from "./HomeStreet";
 import { LangToggle } from "./LangToggle";
+import { ContactEmail } from "./ContactEmail";
 import { WordOfDay } from "./WordOfDay";
 
 /**
@@ -16,6 +17,9 @@ import { WordOfDay } from "./WordOfDay";
  * on her doorstep, and the game cards standing on its pavement edge. The play buttons stay above
  * the fold at 375×667, and the word of the day comes right under the games.
  */
+const footerLink =
+  "inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-limestone-200 focus-visible:outline-limestone-50";
+
 export function HomePage({ lang }: { lang: Lang }) {
   const d = t(lang);
   return (
@@ -51,13 +55,15 @@ export function HomePage({ lang }: { lang: Lang }) {
           <DictionaryInvite lang={lang} />
         </div>
       </main>
-      <footer className="bg-ink px-4 py-5 text-center text-sm text-limestone-50">
-        <Link
-          href={href("about", lang)}
-          className="inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-limestone-200 focus-visible:outline-limestone-50"
-        >
+      <footer className="flex flex-wrap items-center justify-center gap-x-5 bg-ink px-4 py-5 text-center text-sm text-limestone-50">
+        <Link href={href("about", lang)} className={footerLink}>
           {d.aboutLink}
         </Link>
+        {/* the contact, in full: easier to find than on the about page alone (the user, 2026-12-12) */}
+        <span className="inline-flex min-h-11 items-center gap-1.5">
+          {d.contactLabel}
+          <ContactEmail className={footerLink} />
+        </span>
       </footer>
     </div>
   );

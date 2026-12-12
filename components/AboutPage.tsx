@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { href, type PageKey } from "@/lib/routes";
 import { GABRA_URL, LICENCE_URL, SITE_NAME } from "@/lib/site";
+import { ContactEmail } from "./ContactEmail";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
 
@@ -12,23 +13,13 @@ import { Logo } from "./Logo";
  * The about page, in Maltese (/about) and English (/en/about). The dictionary first (how it was made and
  * why), then a short note on the idea behind each game, then "About me", written by the user. The text is
  * prose with links in it, so it lives here rather than in lib/i18n; the Maltese is Claude's translation,
- * waiting for the user's proofread (2026-12-11). The email is put together in the browser, so the address
- * isn't sitting in the page's HTML for scrapers; people see and use it as normal.
+ * waiting for the user's proofread (2026-12-11). The email is the shared ContactEmail.
  */
-const USER = "kelmtejnmt";
-const DOMAIN = "gmail.com";
 
 const linkClass = "font-bold text-sea-deep underline underline-offset-2 hover:text-ink";
 
 function Email() {
-  const [address, setAddress] = useState<string | null>(null);
-  useEffect(() => setAddress(`${USER}@${DOMAIN}`), []);
-  if (!address) return <span className="font-bold">{`${USER} [at] ${DOMAIN}`}</span>;
-  return (
-    <a href={`mailto:${address}`} className={linkClass}>
-      {address}
-    </a>
-  );
+  return <ContactEmail className={linkClass} />;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {

@@ -5,6 +5,7 @@ export const en: Dict = {
   siteTagline: "Daily word games in Maltese",
   doneForToday: "All done today!",
   aboutLink: "About Kelmtejn",
+  contactLabel: "Contact:",
   newGamesIn: "New games in",
   siteDescription: "Free daily word games in Maltese: Kelma, Sellum, Għerq and Kobba, with a Maltese–English dictionary.",
   seoDescriptions: {
