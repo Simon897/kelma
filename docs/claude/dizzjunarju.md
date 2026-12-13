@@ -227,7 +227,7 @@ Unverified ("pending") sheet words are reviewed by the user in a **native Google
 - **First additions from word discovery** (2026-11-29, the user's go-ahead "if you're very confident"):
   160 verified Ġabra entries and 60 words with meanings written by the editor, all in
   `dizzjunarju-added.json` with a note saying where they came from, plus 21 irregular forms (oħra, dik,
-  hu, sitt, erba' …) as search forms. Tiers for these come from how many Wikipedia articles use the word.
+  hu, sitt, erba' …) as search forms. Tiers for these come from how many Wikipedia articles use the word (since 2026-12-13: 150+ → 1, 20+ → 2, 4+ → 3, else 4, fitted to Ġabra's tiers; everyday spoken words have levels set by the user; see word-discovery.md).
   The next candidates wait for his review (`data/discovery/`). Details in word-discovery.md.
 - **Missing words from English added** (2026-12-05, the user: "I'm happy to add them"): the 282 Maltese
   words checked "right" in `data/discovery/missing-words-2026-12-05*.csv` (the 10,000 commonest English

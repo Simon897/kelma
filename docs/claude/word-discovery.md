@@ -103,6 +103,25 @@ how sure it is.
   - Gave ħaxwa its everyday slang sense, which Ġabra lacks: he values colloquial meanings. When a word
     has a common informal sense, ask about it in the notes.
   - Asked to review this batch in Claude, with a form, rather than in the sheet.
+- 2026-12-13, **extended run before launch** (the user: "ignoring the 15 word rule … keep it manageable
+  … the leads we find now will serve as a good foundation"): batch `2026-12-13-extended`, 183 words.
+  Sources: `find-candidates.mjs` rerun against today's dictionary (pending Ġabra entries in real use,
+  and the most-used words Ġabra lacks, mostly Italian-based), plus 12 verified Ġabra entries from 14
+  themed searches. It covers most of the real headwords in the 2026-11-29 candidate list, which he never
+  answered. It leaves out words still in the review sheet (istabbiliment, riċerkatur, patrimonju …),
+  English loans, inflected forms, and verified entries with no use (most of them are learned or archaic).
+  Shown in Claude as 4 themed forms where everything goes in unless he taps Skip. Answers go to
+  `answers.csv` with Week `2026-12-13-extended` (the apply step now accepts a named batch).
+  - **Answered the same day: 177 added, 7 skipped** (sebbiela, masjad, lapis, taħjit, siqi, and two he
+    re-spelt). His fixes: rinoċeront (not rinoċeronte; f. rinoċeronta, pl. rinoċeronti, added as forms);
+    ispnott also spelt spnott (a search form); kajman also "calm and composed"; peninsula is peniżola in
+    Maltese (already in the dictionary); żogħor is an old or dialect variant of żgħar (kept as its own
+    entry: in the dictionary żgħar is a verb and the plural of żgħir); no mention of the Dada art
+    movement under dada.
+  - What it shows (with the first batch): he keeps words in real use almost every time, Italian-based
+    loans included, and nature words (plants, birds) with no Wikipedia use. He skips rare verified
+    Ġabra entries with no use (3 of the 12 here), and corrects spellings that follow Italian too closely
+    (rinoċeronte, peninsula): check the Maltese spelling of a loan before offering it.
 
 ## How to rerun it
 
@@ -403,6 +422,24 @@ metafora, falkun).
   deployed code had been version 1 of 2026-11-17, without the rejected-guess handler: **refused guesses
   sent before 2026-12-13 were never recorded** (the old script ignored them). Both handlers checked live
   with invalid words (each answered `{"ok":false,"error":"word"}`, writing nothing).
+
+- 2026-12-13: **levels (the dots) recalibrated** (the user: "Yes, do both"). Wikipedia counts the words
+  of formal writing, so the old cut-offs (300/80/20) put hand-added words a level too rare. Fitted against
+  Ġabra's own tiers on the ~10,500 entries that have both: **150+ articles → 1, 20+ → 2, 4+ → 3, else 4**
+  matches Ġabra exactly for 55% of words (the old cut-offs: 46%). `tierOf` in `weekly-lib.mjs` uses them.
+  512 hand-added entries moved up one level (2→1: 108, 3→2: 183, 4→3: 222). Only entries whose level still
+  equalled the old formula changed: archaic words and the 11 set by hand (volpi, delfin …) kept theirs.
+  - **Everyday words set by the user**: 45 spoken words that Wikipedia undercounts went to him as a form.
+    21 to level 2 (maħmuġ, daqsekk, imqarrun, panina, kuxxin, gaġġa, miżbla, ganċ, presepju, ġuvni,
+    burdata, spiżerija, parrukkier, bankina, raġun, imdorri, mbiegħed, paviment, ċintorin, brokkoli,
+    kannol) and 10 to level 3 (qagħqa, pitrava, bakkaljaw, kaldarun, pitkalija, xbin, injorant, ħamster,
+    ċita, pengwin). He kept 13 where they were (kanapè, ġaladarba, parrinu, parrina, abt, ħaxwa, taħbiż,
+    milgħaqa, ċaċċarata, mirtilla, xehwa, lilà, valiġetta). Each entry's note says "Level … set by the
+    user" or "Level checked by the user": a later recalibration leaves those alone.
+  - karettun (added in the extended run) was a second spelling of karrettun, already in the dictionary
+    at level 3: he wrote it "karrettun", so karettun is now only a search spelling of it.
+  - Going forward: new words get their level from the cut-offs; an everyday word that comes out at 3 or
+    4 with few Wikipedia articles goes in the batch with a suggested level for him to confirm.
 
 ## Falzon 1845 pilot: old dictionaries as a source of archaic words (2026-12-05)
 

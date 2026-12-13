@@ -37,7 +37,7 @@ const date = today();
 for (const a of answers) {
   // Sheets turns 2026-12-13 into a date, which gviz may write as 12/13/2026
   const mdy = String(a.Week).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  const week = mdy ? `${mdy[3]}-${mdy[1].padStart(2, "0")}-${mdy[2].padStart(2, "0")}` : String(a.Week).trim().slice(0, 10);
+  const week = mdy ? `${mdy[3]}-${mdy[1].padStart(2, "0")}-${mdy[2].padStart(2, "0")}` : String(a.Week).trim().replace(/^(\d{4}-\d\d-\d\d)T.*$/, "$1");
   const word = lc(a.Word);
   const b = batches.get(week)?.find((x) => x.word === word);
   if (!b || decided.has(word)) continue;

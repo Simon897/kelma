@@ -84,8 +84,11 @@ export function csvObjects(text, expect, what) {
   return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
 }
 
-/** Tier from the number of Wikipedia articles using a word, as for the first discovery additions. */
-export const tierOf = (articles) => (articles >= 300 ? 1 : articles >= 80 ? 2 : articles >= 20 ? 3 : 4);
+/** Tier from the number of Wikipedia articles using a word. */
+// Cut-offs fitted to Ġabra's own tiers on the dictionary's 10,500 entries with both (2026-12-13): 150/20/4 matches
+// Ġabra exactly for 55% of words (300/80/20, used before, 46%). Wikipedia is formal writing, so everyday
+// spoken words get their level from the user (the note in dizzjunarju-added.json says "Level ... set by the user").
+export const tierOf = (articles) => (articles >= 150 ? 1 : articles >= 20 ? 2 : articles >= 4 ? 3 : 4);
 
 /** Wikipedia's word counts (count-wikipedia.mjs): word -> { freq, articles, example, title }. */
 export function loadWiki(path = WIKI_COUNTS) {
