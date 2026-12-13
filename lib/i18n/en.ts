@@ -383,13 +383,5 @@ export const en: Dict = {
   historySellumRoute: "One way:",
   historyShowAll: (n: number) => `Show all (${n})`,
   historyShowFewer: "Show fewer",
-  historyBackupTitle: "Back up your history",
-  historyBackupBody: "Your history is kept in this browser only. Download a copy so you don't lose it, or to move it to another phone or computer.",
-  historyBackupSave: "Download a copy",
-  historyBackupLoad: "Load a copy",
-  historyBackupSaved: "Copy downloaded.",
-  historyBackupBad: "This file isn't a Kelmtejn copy.",
-  historyBackupAdded: (n: number) => `Added ${n} ${n === 1 ? "day" : "days"} from the copy.`,
-  historyBackupNothing: "Every day in the copy was already here.",
   historyIosTip: "On iPhone, add Kelmtejn to your home screen (Share → Add to Home Screen): Safari clears the history of sites you don't open for a week.",
 };

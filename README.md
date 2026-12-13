@@ -195,4 +195,4 @@ Every page's metadata comes from `pageMetadata` in `lib/metadata.ts`: a title of
 
 ### Game history
 
-`/storja` (`/en/history`) shows a calendar of what this device played each day, with that day's words linked to the Dizzjunarju. Results are stored in localStorage under `kelma:history` (`lib/history.ts`), and the words are looked up by date (`lib/history-days.ts`). Players can download a backup file and load it on another device. There are no accounts.
+`/storja` (`/en/history`) shows a calendar of what this device played each day, with that day's words linked to the Dizzjunarju. Results are stored in localStorage under `kelma:history` (`lib/history.ts`), and the words are looked up by date (`lib/history-days.ts`). There are no accounts.

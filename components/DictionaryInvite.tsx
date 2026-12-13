@@ -71,7 +71,7 @@ export function DictionaryInvite({ lang }: { lang: Lang }) {
                   placeholder={d.dictSearch}
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  className="h-12 w-full rounded-tile border-2 border-ink bg-[#fffdf6] pl-11 pr-12 text-base font-medium text-ink shadow-[var(--shadow-block-sm)] placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
+                  className="h-12 w-full rounded-tile border-2 border-ink bg-field pl-11 pr-12 text-base font-medium text-ink shadow-[var(--shadow-block-sm)] placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
                 />
                 <button
                   type="submit"

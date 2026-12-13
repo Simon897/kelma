@@ -46,6 +46,10 @@
   --color-soil: #7b5a3b;
   /* Fil: luzzu red, the eye-painted boats' red, for its home card and play button (5.4:1 with limestone text). */
   --color-luzzu: #b3372b;
+  /* error text: luzzu darkened to stay above 4.5:1 on every page background (4.85:1 on the darkest) */
+  --color-luzzu-deep: #a1301f;
+  /* text fields: a touch lighter than limestone-50 so they read as somewhere to type */
+  --color-field: #fffdf6;
 
   /* Earned stars: a deep festa gold that holds 3:1 against the page as a graphic. */
   --color-star: #8c6210;

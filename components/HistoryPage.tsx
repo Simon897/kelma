@@ -13,7 +13,7 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { formatMaltaDate, monthName } from "@/lib/day-index";
-import { type History, type HistoryGame, addDays, isoDate, loadHistory, makeBackup, mergeHistory, parseBackup, saveHistory, todayDate } from "@/lib/history";
+import { type History, type HistoryGame, addDays, isoDate, loadHistory, saveHistory, todayDate } from "@/lib/history";
 import { type DayPuzzles, HISTORY_GAMES, gherqFound, outcome, puzzlesOn, streak, withSavedGames, wordsMet } from "@/lib/history-days";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
@@ -252,75 +252,22 @@ function GameDay({ lang, game, date, h, today }: { lang: Lang; game: HistoryGame
   );
 }
 
-/** Save the history to a file, or join in one from another device. */
-function Backup({ lang, h, onLoad }: { lang: Lang; h: History; onLoad: (h: History) => void }) {
-  const d = t(lang);
-  const input = useRef<HTMLInputElement>(null);
-  const [note, setNote] = useState<string | null>(null);
+/** Safari on iPhone/iPad clears a site's storage after 7 days unused, unless it's on the home screen. */
+function IosTip({ lang }: { lang: Lang }) {
   const [ios, setIos] = useState(false);
   useEffect(() => {
-    // Safari on iPhone/iPad (not added to the home screen) clears a site's storage after 7 days unused
     const nav = window.navigator as Navigator & { standalone?: boolean };
     const iOS = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
     setIos(iOS && !nav.standalone && !window.matchMedia("(display-mode: standalone)").matches);
   }, []);
-
-  const save = () => {
-    const blob = new Blob([JSON.stringify(makeBackup(h))], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `kelmtejn-${lang === "mt" ? "storja" : "history"}-${todayDate()}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    setNote(d.historyBackupSaved);
-  };
-
-  return (
-    <section aria-labelledby="backup" className="mt-8 border-t-2 border-ink/15 pt-5">
-      <h2 id="backup" className="display-caps text-lg">
-        {d.historyBackupTitle}
-      </h2>
-      <p className="mt-1 max-w-prose text-[15px] text-ink-soft">{d.historyBackupBody}</p>
-      {ios && <p className="mt-2 max-w-prose text-[15px] font-semibold">{d.historyIosTip}</p>}
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:flex">
-        <button type="button" onClick={save} className="btn-block button-caps min-h-12 border-2 border-ink bg-ink px-3 text-sm text-limestone-50 sm:px-4">
-          {d.historyBackupSave}
-        </button>
-        <button type="button" onClick={() => input.current?.click()} className="btn-block button-caps min-h-12 border-2 border-ink bg-limestone-50 px-3 text-sm sm:px-4">
-          {d.historyBackupLoad}
-        </button>
-        <input
-          ref={input}
-          type="file"
-          accept="application/json,.json"
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (!f) return;
-            const theirs = parseBackup(await f.text());
-            if (!theirs) return setNote(d.historyBackupBad);
-            const { history, added } = mergeHistory(h, theirs);
-            onLoad(history);
-            setNote(added ? d.historyBackupAdded(added) : d.historyBackupNothing);
-          }}
-        />
-      </div>
-      {note && (
-        <p role="status" className="mt-2 text-sm font-semibold">
-          {note}
-        </p>
-      )}
-    </section>
-  );
+  if (!ios) return null;
+  return <p className="mt-8 max-w-prose border-t-2 border-ink/15 pt-4 text-[15px] text-ink-soft">{t(lang).historyIosTip}</p>;
 }
 
 function HistoryView({ lang }: { lang: Lang }) {
   const d = t(lang);
   const today = useMemo(() => todayDate(), []);
-  const [h, setH] = useState<History>(() => withSavedGames(loadHistory()));
+  const [h] = useState<History>(() => withSavedGames(loadHistory()));
   const [selected, setSelected] = useState(today);
   const [ym, setYm] = useState({ y: +today.slice(0, 4), m: +today.slice(5, 7) });
   const reduced = usePrefersReducedMotion();
@@ -417,7 +364,7 @@ function HistoryView({ lang }: { lang: Lang }) {
         </section>
       </div>
 
-      <Backup lang={lang} h={h} onLoad={setH} />
+      <IosTip lang={lang} />
     </main>
   );
 }

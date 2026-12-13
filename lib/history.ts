@@ -1,8 +1,7 @@
 /**
  * The game history: what this device played each day, kept in localStorage (no accounts). Only the
  * results are stored; the day's words come from the puzzle data by date (lib/history-days.ts).
- * The games call `recordResult` from their stores whenever they save. A backup file carries the
- * history to another device.
+ * The games call `recordResult` from their stores whenever they save.
  *
  * Kept free of puzzle data on purpose: every game imports this, and must not load the others' data.
  */
@@ -51,7 +50,7 @@ export const gherqDate = (day: number) => addDays(GHERQ_EPOCH, day);
 /** The day a Kobba puzzle came out: puzzles 1–4 weekly on Sundays, then one a day. */
 export const filDate = (number: number) => (number <= 4 ? addDays(FIL_EPOCH, 7 * (number - 1)) : addDays(FIL_DAILY_START, number - 5));
 
-/* ---------- checking what's read back (storage or a backup file can hold anything) ---------- */
+/* ---------- checking what's read back (storage can hold anything) ---------- */
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 const num = (x: unknown, lo: number, hi: number) => typeof x === "number" && Number.isFinite(x) && x >= lo && x <= hi;
@@ -89,42 +88,6 @@ export function recordResult<G extends HistoryGame>(date: string, game: G, resul
   const h = loadHistory();
   h[date] = { ...h[date], [game]: result };
   writeJSON(KEYS.history, h);
-}
-
-/* ---------- backup ---------- */
-
-export interface Backup {
-  app: "kelmtejn";
-  version: 1;
-  saved: string;
-  history: History;
-}
-
-export const makeBackup = (h: History, saved: Date = new Date()): Backup => ({ app: "kelmtejn", version: 1, saved: saved.toISOString(), history: h });
-
-/** Reads a backup's text; null if it isn't one. */
-export function parseBackup(text: string): History | null {
-  try {
-    const data = JSON.parse(text) as Partial<Backup>;
-    if (data?.app !== "kelmtejn" || !isObj(data.history)) return null;
-    return cleanHistory(data.history);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Joins a backup into this device's history. Where both have a game on the same day, this device's
- * result stays. Returns the joined history and how many days were new.
- */
-export function mergeHistory(mine: History, theirs: History): { history: History; added: number } {
-  const out: History = { ...mine };
-  let added = 0;
-  for (const [date, day] of Object.entries(theirs)) {
-    if (!out[date]) added++;
-    out[date] = { ...day, ...out[date] };
-  }
-  return { history: out, added };
 }
 
 export const saveHistory = (h: History) => writeJSON(KEYS.history, h);

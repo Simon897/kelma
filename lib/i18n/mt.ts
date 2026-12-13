@@ -402,13 +402,5 @@ export const mt = {
   historySellumRoute: "Triq waħda:", // REVIEW
   historyShowAll: (n: number) => `Uri kollha (${n})`, // REVIEW
   historyShowFewer: "Uri inqas", // REVIEW
-  historyBackupTitle: "Kopja tal-istorja", // REVIEW
-  historyBackupBody: "L-istorja tinżamm f'dan il-brawżer biss. Niżżel kopja biex ma titlifhiex, jew biex tgħaddiha fuq mowbajl jew kompjuter ieħor.", // REVIEW
-  historyBackupSave: "Niżżel kopja", // REVIEW
-  historyBackupLoad: "Ġib kopja", // REVIEW
-  historyBackupSaved: "Il-kopja tniżżlet.", // REVIEW
-  historyBackupBad: "Dan il-fajl mhux kopja ta' Kelmtejn.", // REVIEW
-  historyBackupAdded: (n: number) => `Żdiedu ${n} ${n === 1 ? "jum" : "ijiem"} mill-kopja.`, // REVIEW
-  historyBackupNothing: "Il-jiem kollha tal-kopja diġà kienu hawn.", // REVIEW
   historyIosTip: "Fuq l-iPhone, żid Kelmtejn mal-iskrin ewlieni (Share → Add to Home Screen): Safari jħassar l-istorja ta' siti li ma tiftaħx għal ġimgħa.", // REVIEW
 };

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { addDays, cleanHistory, filDate, kelmaDate, loadHistory, makeBackup, mergeHistory, parseBackup, recordResult, todayDate } from "../lib/history";
+import { addDays, cleanHistory, filDate, kelmaDate, loadHistory, recordResult, todayDate } from "../lib/history";
 import { outcome, puzzlesOn, streak, withSavedGames, wordsMet } from "../lib/history-days";
 import { KEYS } from "../lib/storage";
 
@@ -75,19 +75,5 @@ describe("the page's view", () => {
     expect(h[kelmaDate(70)]).toEqual({ sellum: { won: true, lives: 3 }, kelma: { won: true, tries: 3 } });
     expect(h["2026-12-11"]).toBeUndefined(); // Kobba 5 opened but nothing found
     expect(todayDate(new Date("2026-12-13T23:30:00Z"))).toBe("2026-12-14"); // Malta is ahead of UTC
-  });
-});
-
-describe("backup", () => {
-  it("round-trips, and joining keeps this device's results", () => {
-    const mine = { "2026-12-12": { kelma: { won: true, tries: 2 } } };
-    const theirs = { "2026-12-12": { kelma: { won: false, tries: 6 }, sellum: { won: true, lives: 1 } }, "2026-12-01": { kelma: { won: true, tries: 5 } } };
-    const read = parseBackup(JSON.stringify(makeBackup(theirs)));
-    expect(read).toEqual(theirs);
-    const { history, added } = mergeHistory(mine, read!);
-    expect(added).toBe(1);
-    expect(history["2026-12-12"]).toEqual({ kelma: { won: true, tries: 2 }, sellum: { won: true, lives: 1 } });
-    expect(parseBackup("{}")).toBeNull();
-    expect(parseBackup("not json")).toBeNull();
   });
 });

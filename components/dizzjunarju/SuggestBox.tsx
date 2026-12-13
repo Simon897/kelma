@@ -64,7 +64,7 @@ export function SuggestBox({ d, lang }: { d: Dict; lang: Lang }) {
     }
   };
 
-  const field = "w-full rounded-tile border-2 border-ink bg-[#fffdf6] px-3 text-base font-medium text-ink shadow-[var(--shadow-block-sm)] placeholder:font-normal placeholder:text-ink-soft";
+  const field = "w-full rounded-tile border-2 border-ink bg-field px-3 text-base font-medium text-ink shadow-[var(--shadow-block-sm)] placeholder:font-normal placeholder:text-ink-soft";
 
   return (
     <section ref={box} id="suggest" aria-labelledby={`${id}-title`} className="mx-auto mt-10 w-full max-w-[40rem] scroll-mt-6 px-4">
@@ -134,7 +134,7 @@ export function SuggestBox({ d, lang }: { d: Dict; lang: Lang }) {
                 <span className="button-caps text-base leading-none">{status.s === "sending" ? d.suggestSending : d.suggestSend}</span>
               </button>
               {status.s === "error" && (
-                <p role="alert" className="text-sm font-semibold text-[#a1301f]">
+                <p role="alert" className="text-sm font-semibold text-luzzu-deep">
                   {status.busy ? d.suggestBusy : d.suggestError}
                 </p>
               )}

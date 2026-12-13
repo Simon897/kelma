@@ -256,8 +256,8 @@ It's at `/storja` and `/en/history`, linked from the foot of each game's stats p
 - **The day's words** are looked up by date from the puzzle data (`lib/history-days.ts`), so the history stays small.
   - Today's words stay hidden until that game is finished.
 - **Games saved before the history existed** are filled in when the page opens (`withSavedGames`): the last Kelma, Sellum and Għerq save, and every Kobba puzzle's save. These never replace a recorded result.
-- **Backup** is a JSON file (`{app: "kelmtejn", version: 1, history}`). Loading one joins it in, and this device's result wins on a clash.
-- **iOS:** Safari not added to the home screen shows a tip to add it, because Safari clears storage after 7 days without a visit.
+- **No backup:** the user had the backup file (download/load) removed on 2026-12-13; the history stays on the device.
+- **iOS:** Safari not added to the home screen shows a tip at the foot of the page to add it, because Safari clears storage after 7 days without a visit.
 - **Phones:**
   - Swipe the calendar to change month, and the day cards to change day.
   - Tapping a day scrolls its cards into view.
