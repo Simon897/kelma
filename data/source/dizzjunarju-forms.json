@@ -283,5 +283,9 @@
   { "word": "ISPNOTT", "pos": "NOUN", "kind": "search", "form": "spnott", "note": "added 2026-12-13, extended discovery run: the user says it can also be spelt spnott" },
   { "word": "RINOĊERONT", "pos": "NOUN", "kind": "f", "form": "rinoċeronta", "note": "added 2026-12-13, extended discovery run: given by the user" },
   { "word": "RINOĊERONT", "pos": "NOUN", "kind": "pl", "form": "rinoċeronti", "note": "added 2026-12-13, extended discovery run: given by the user" },
-  { "word": "KARRETTUN", "pos": "NOUN", "kind": "search", "form": "karettun", "note": "added 2026-12-13: spelling with one r, found on Wikipedia; the user confirmed karrettun" }
+  { "word": "KARRETTUN", "pos": "NOUN", "kind": "search", "form": "karettun", "note": "added 2026-12-13: spelling with one r, found on Wikipedia; the user confirmed karrettun" },
+  { "word": "LUMIJA", "pos": "NOUN", "kind": "coll", "form": "lumi", "note": "added 2026-12-13: lemons (collective); missing from the entry, found by the word-discovery check" },
+  { "word": "TUFFIEĦA", "pos": "NOUN", "kind": "coll", "form": "tuffieħ", "note": "added 2026-12-13: apples (collective); missing from the entry, found by the word-discovery check" },
+  { "word": "TINA", "pos": "NOUN", "kind": "coll", "form": "tin", "note": "added 2026-12-13: figs (collective); missing from the entry, found by the word-discovery check" },
+  { "word": "XEBĦ", "pos": "NOUN", "kind": "search", "form": "xebh", "note": "added 2026-12-13: the sheet spelt it xebh; the user agreed to respell it" }
 ]

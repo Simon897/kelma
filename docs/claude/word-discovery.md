@@ -122,6 +122,23 @@ how sure it is.
     loans included, and nature words (plants, birds) with no Wikipedia use. He skips rare verified
     Ġabra entries with no use (3 of the 12 here), and corrects spellings that follow Italian too closely
     (rinoċeronte, peninsula): check the Maltese spelling of a loan before offering it.
+- 2026-12-13, **second extended run** (the user: "prepare the next extended run"): batch
+  `2026-12-13-extended2`, 177 words in 5 themed parts. Two sources: (1) a pass through everyday topics,
+  about 900 words Claude listed topic by topic (home, food, shops, family, the body, weather, church and
+  festa, sport, school, feelings) and checked against the dictionary: most were already in, so the core
+  is well covered, and the gaps found were words like lavell, pultruna, luzzu, timpana, kwareżimal,
+  rabja, taparsi, bħallikieku, qabelxejn; (2) `find-candidates.mjs` rerun against the dictionary: the
+  most-used words of written Maltese still missing, mostly Italian-based (abbundanti, rikonoxximent,
+  ċittadinanza, rarament, probabilment). Left out: English loans (gowler, skorer, futboler, ċampjin,
+  vidjo, kejbil), spellings whose standard form is in (kameriera, ħabbaż, medalja), and words whose use
+  was uncertain (żiblika, biberon, pompier). 69 more specialised words (sovranità, ġurisdizzjoni,
+  defiċit …) wait in `leads-later.tsv` in the run folder for later runs.
+  - **Answered the same day: 175 added, 2 skipped**, no fixes: xilokk and ġografija, both because the
+    standard spelling was already in (xlokk, ġeografija). The everyday-topics check had looked up only
+    the spelling Claude wrote. **Before offering a word, look for its other spellings in the
+    dictionary** (a vowel more or less: xlokk/xilokk, ġeografija/ġografija).
+  - He accepted every learned Italian-based word offered (adverbs in -ment, -zzjoni nouns, -ali/-anti
+    adjectives): for him these are part of the language, so the formal leads are worth offering.
 
 ## How to rerun it
 

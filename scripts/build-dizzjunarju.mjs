@@ -48,6 +48,7 @@ const EXCLUDE = {
   DUMPING: "English word",
   FORFAITING: "English word",
   BEIGE: "English word",
+  "XEBH|NOUN": "misspelt: the word is xebħ, added by hand with this meaning; xebh stays searchable (2026-12-13)",
   DRINK: "English word",
   PANEL: "English word (from a trade glossary, 'GATT Panel'); the Maltese pannell is added by hand",
   ŻVIZZERA: "proper noun",
