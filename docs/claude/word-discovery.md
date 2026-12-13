@@ -85,6 +85,12 @@ from the page with `javascript_tool` (opening the URL directly downloads a file 
    only once the user has said yes to writing to that sheet (asked 2026-12-13).
 7. **Tell him** in one line, with the batch sheet's link, and tell the main chat what changed in the
    project (it commits). Never commit or push; never write `dizzjunarju-review.xlsx`.
+8. **Hand the new words to the Games chat** (the user, 2026-12-13: "whenever words are added I want word
+   discovery … to communicate with games"). After any run that adds, removes or respells a word, and only
+   once the dictionary is rebuilt and the tests pass, message the Games chat
+   (`local_70518aae-221f-472f-ba1b-1194d08b0415`) with the batch file's path and the words added, removed or
+   respelt. Then stop editing project files until the Games chat says it's done: the two chats take turns.
+   The rules for that step are in [games.md](games.md), "New dictionary words".
 
 ### What his answers show (keep this up to date)
 

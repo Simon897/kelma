@@ -1,6 +1,10 @@
 // Generates data/gherq/puzzles.json (one root a day) and data/gherq/lexicon.json.
 //
-//   node scripts/build-gherq.ts [days]
+//   node scripts/build-gherq.ts [days] [--from N]
+//
+// Days before N (default: tomorrow's day index in Malta) are copied from puzzles.json word for word:
+// a player can be partway through today's puzzle, and past days are in players' history. Their words
+// stay in the lexicon even if they have left the dictionary. Pass --from 0 to rebuild every day.
 //
 // Input: the Dizzjunarju, data/dizzjunarju/words.json (since 2026-12-08: every word in every game
 // must be a dictionary word, the user's rule). Each row: [word, label, meaning, root, tier, ...].
@@ -12,7 +16,7 @@
 //   Points come from the tier; tiers 4–5 are bonus words (3 points, never needed for the stars).
 //   Three-letter roots (J/W allowed, not ') with MIN_WORDS–MAX_WORDS core words, at least
 //   MIN_ONE_POINT of them worth 1 point, qualify.
-// - Schedule: days already in puzzles.json keep their root (their words are rebuilt), so played
+// - Schedule: days already in puzzles.json keep their root (from --from on, their words are rebuilt), so played
 //   days stay the same puzzle; new days put easier roots (more 1-point words) early in the week
 //   and richer roots later; no two consecutive roots share a radical; a root comes back only after
 //   ROOT_COOLDOWN (120) days, the longest-unplayed first.
@@ -20,12 +24,16 @@
 //   { root: kind }, from data/source/wordforms.json, so a form gets "try the singular" rather
 //   than "not a word". Forms that are themselves dictionary words are left out.
 import { readFileSync, writeFileSync } from "node:fs";
-import { GHERQ_EPOCH } from "../lib/day-index.ts";
+import { GHERQ_EPOCH, gherqDayIndex } from "../lib/day-index.ts";
 import { MAX_LETTERS, MIN_LETTERS, pointsForTier, type FormKind, type Forms, type GherqPuzzle, type GherqWord, type Lexicon } from "../lib/gherq/game.ts";
 import { MAX_WORDS, MIN_ONE_POINT, MIN_WORDS, ROOT_COOLDOWN, isSimpleRoot, validateGherq } from "../lib/gherq/validate.ts";
 import { EXAMPLE_ROOT_KEY } from "../lib/gherq/example.ts";
 
-const DAYS = Number(process.argv[2] ?? 365);
+const args = process.argv.slice(2);
+const fromAt = args.indexOf("--from");
+const FROM = fromAt >= 0 ? Number(args.splice(fromAt, 2)[1]) : gherqDayIndex() + 1;
+if (!Number.isInteger(FROM) || FROM < 0) throw new Error("--from needs a day index (0 or more)");
+const DAYS = Number(args[0] ?? 365);
 const SEED = 0x47686572; // "Gher"
 
 interface Lexeme {
@@ -51,6 +59,8 @@ const lexemes: Lexeme[] = (read("data/dizzjunarju/words.json") as WordRow[]).map
 }));
 const wordforms: Record<string, Record<string, FormKind>> = read("data/source/wordforms.json");
 const previous: GherqPuzzle[] = read("data/gherq/puzzles.json");
+/** Days kept exactly as they are: today and every day before it. */
+const frozen = previous.slice(0, Math.min(FROM, previous.length));
 
 const LETTERS = /^[A-BD-XZĠĦŻĊ]+$/u; // Maltese letters only: no C (it's Ċ), no Y, no spaces/apostrophes
 const len = (w: string) => Array.from(w).length;
@@ -73,6 +83,21 @@ const addLex = (spelling: string, root: string | null) => {
   lexicon[spelling] = list.length === 1 ? list[0] : list;
 };
 for (const l of lexemes) addLex(l.word, normRoot(l.root)); // archaic words are still words
+// A word in a frozen day stays a word with that day's root, even if the dictionary has dropped or moved it.
+const kept: string[] = [];
+for (const p of frozen) {
+  const key = p.root.join("-").toLocaleLowerCase("mt");
+  for (const w of p.words)
+    for (const sp of [w.word, ...w.alts]) {
+      const cur = lexicon[sp];
+      const roots = cur == null ? [] : Array.isArray(cur) ? cur : [cur];
+      if (roots.includes(key)) continue;
+      kept.push(`${sp} (${key}, day ${p.day})`);
+      if (cur === null) delete lexicon[sp];
+      addLex(sp, key);
+    }
+}
+if (kept.length) console.log(`kept in the lexicon for frozen days: ${kept.join(", ")}`);
 
 /* ---------- 2. word families ---------- */
 // Checked by hand 2026-12-08 when J/W roots were allowed. Not roots: Italian loans that only share
@@ -174,8 +199,9 @@ const familyOf = new Map(qualifying.map((f) => [f.root, f]));
 const pinned: Family[] = previous.map((p) => {
   const key = p.root.join("-").toLocaleLowerCase("mt");
   const f = familyOf.get(key);
-  if (!f) throw new Error(`day ${p.day} (${key}) no longer qualifies with the new word list`);
-  return f;
+  if (f) return f;
+  if (p.day < FROM) return { root: key, words: p.words, ease: 0 }; // frozen: copied as it is below
+  throw new Error(`day ${p.day} (${key}) no longer qualifies with the new word list`);
 });
 
 function schedule(order: Family[]): { picked: Family[]; clashes: number } {
@@ -223,6 +249,7 @@ for (let attempt = 0; attempt < 400 && best.clashes > 0; attempt++) {
 const chosen = best.picked;
 
 const puzzles: GherqPuzzle[] = chosen.map((f, day) => {
+  if (day < frozen.length) return frozen[day];
   const words = [...f.words].sort((a, b) => len(a.word) - len(b.word) || a.word.localeCompare(b.word, "mt"));
   return {
     day,
@@ -253,5 +280,5 @@ for (const p of puzzles) {
 writeFileSync(new URL("../data/gherq/forms.json", import.meta.url), JSON.stringify(forms) + "\n");
 console.log(`forms.json: ${Object.keys(forms).length} forms`);
 console.log(
-  `Wrote ${puzzles.length} days to data/gherq/puzzles.json${puzzles.length < DAYS ? ` (only ${pool.length} qualifying roots, and roots can't repeat within 365 days)` : ""}; consecutive days sharing a radical: ${consecutiveShared}.`,
+  `Wrote ${puzzles.length} days to data/gherq/puzzles.json (days 0–${frozen.length - 1} kept as they were)${puzzles.length < DAYS ? ` (only ${pool.length} qualifying roots, and roots can't repeat within 365 days)` : ""}; consecutive days sharing a radical: ${consecutiveShared}.`,
 );

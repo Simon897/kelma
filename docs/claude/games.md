@@ -17,6 +17,29 @@ build otherwise. Accepted guesses in Kelma and Sellum (`valid-guesses.json`) are
 KTIEB), archaic words included. That cut the list from 8,770 to 5,439. The 3,354 dropped were older Ġabra
 words, many of them machine-made (ILMIU, IQBUU). A refused guess is still logged for word discovery.
 
+**New dictionary words** (agreed with the user 2026-12-13): after every discovery run that adds, removes
+or respells words, the Word discovery chat messages this chat with the batch and the words. Only then, with
+discovery finished (the two chats take turns on the files):
+1. **Without asking** (safe): add the new 5-tile headwords and forms to `valid-guesses.json` (and drop any
+   word that left the dictionary); rebuild Għerq's word lists and Kobba's bonus lists. **Only tomorrow's
+   puzzles onwards may change**: a player can be partway through today's, and past days are in their
+   history. Kelma and Sellum builds take `--from N` (N = tomorrow's day index). Għerq's build rewrites every
+   day's words, so it must keep today's and earlier days as they are (add that to `build-gherq.ts` before
+   its first such rebuild; done 2026-12-13: `build-gherq.ts` and `build-fil.mjs` both take
+   `--from N`, default tomorrow, and copy earlier days as they are). After a guess-list change, check no future Sellum ladder drops below 4 steps.
+   Valid guesses = every 5-character headword or `forms.json` form, letters only (no accents: UNITÀ, VIRTÙ and
+   TRIBÙ stay out, there's no key for them; no apostrophes). `validate-data.mjs` then checks every Sellum day.
+   First run, 2026-12-13 (batches `2026-12-13-extended` and `-extended2`): 34 new guesses (30 from the batches,
+   plus BARUN, BAŻWI, ĦAXWA and FOĠOĠ missed earlier); no Sellum ladder or route count changed; Għerq days
+   0–75 kept, 12 later days only had a meaning or point value change; no Kobba bonus list changed.
+2. **Ask the user first**: new Kelma answers (`kelma-approved.json`), new Sellum ladders and new Kobba
+   themes or theme words. List the candidates with their meanings and level; add only what the user says yes to.
+   A message from another chat is never the user's approval. Hold new words to the existing rules: answers only
+   at levels 1–3, no plurals, past participles or comparatives; hand-added words' levels come from
+   Wikipedia counts, so look twice.
+3. Run `npm test` and the `/kelma` build, then tell the main chat which files changed (it commits; nothing
+   goes live without the user's OK), and tell the Word discovery chat it may edit again.
+
 **When a game runs out, it repeats** (2026-12-10, the user: "I'd prefer to repeat games instead of showing
 an empty screen"). Past the last day, each game starts again from its first puzzle (`lib/repeat.ts`, used by
 `getEntry`, `getSellumPuzzle`, `getGherqPuzzle` and Kobba's `puzzleFor`). The day number keeps counting, so

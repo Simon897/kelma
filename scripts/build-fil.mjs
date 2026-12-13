@@ -1,7 +1,9 @@
 // Builds Fil's puzzles: data/fil/puzzles.json, one per day (weekly for puzzles 1–4), from data/source/fil-themes.json.
 //
-//   node scripts/build-fil.mjs            (then: node scripts/validate-fil.mjs)
+//   node scripts/build-fil.mjs [--from N]   (then: node scripts/validate-fil.mjs)
 //
+// Puzzles with an index below N (default: tomorrow's, filPuzzleIndex() + 1) are copied as they are,
+// meanings and bonus words included: today's may be half played, and past ones are in players' history.
 // A puzzle already in data/fil/puzzles.json that passes every grid rule keeps its layout, so a
 // published puzzle never changes. One that fails is laid out again with exactly the same words.
 // A new puzzle picks 6–9 of its theme's `words` adding up to 48 letters: the most common ones that lay out
@@ -11,6 +13,7 @@
 // that can be traced in its grid (since 2026-12-08: every word in every game is a dictionary word).
 import { readFileSync, writeFileSync } from "node:fs";
 import { checkPuzzle, layOut, rng, traceableWords, wordSetsByEase } from "./lib/fil-grid.mjs";
+import { filPuzzleIndex } from "../lib/day-index.ts";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const OUT = new URL("../data/fil/puzzles.json", import.meta.url);
@@ -49,10 +52,18 @@ for (const r of read("../data/dizzjunarju/words.json")) {
 }
 const tierOf = (w) => tier.get(w) ?? 5;
 
+const fromAt = process.argv.indexOf("--from");
+const FROM = fromAt >= 0 ? Number(process.argv[fromAt + 1]) : filPuzzleIndex() + 1;
+if (!Number.isInteger(FROM) || FROM < 0) throw new Error("--from needs a puzzle index (0 or more)");
+
 const report = [];
 const puzzles = themes.map((th, i) => {
   const number = i + 1;
   const old = existing.find((p) => p.id === th.id);
+  if (i < FROM) {
+    if (existing[i]?.id !== th.id) throw new Error(`puzzle ${number} is already out (${existing[i]?.id}): fil-themes.json can't change it to ${th.id}`);
+    return existing[i];
+  }
   let layout = old && checkPuzzle(old).length === 0 ? { grid: old.grid, words: old.words } : null;
   if (!layout) {
     const r = rng(20261118 + number);
