@@ -12,6 +12,8 @@
 //     2 shortest routes exist in total (any valid words; that's the number on the end screen)
 // The schedule then never repeats a pair, keeps any start/target word out for WORD_COOLDOWN (35) days,
 // and never runs consecutive puzzles with the same start letter or the same target letter.
+// Words in data/source/sellum-approved.json (the user's picks, since 2026-12-13) count as common words,
+// and every qualifying ladder with one of them is always scheduled, spread over the new days.
 import { readFileSync, writeFileSync } from "node:fs";
 import { LADDER_STEPS, buildGraph, countShortestRoutes, diffCount, distancesFrom, shortestRoutes } from "../lib/sellum/graph.ts";
 import { validateSellum, type SellumPuzzle } from "../lib/sellum/validate.ts";
@@ -41,8 +43,10 @@ const graph = buildGraph(valid);
 // Start and target must be Dizzjunarju headwords (every game word is, since 2026-12-08), not just forms.
 const headwords = new Set((read("data/dizzjunarju/words.json") as [string][]).map((r) => r[0].toLocaleUpperCase("mt")));
 const clean = (c: Candidate) => graph.has(c.word) && headwords.has(c.word) && (!c.flags || c.flags.length === 0) && typeof c.tier === "number";
-const common = new Set(candidates.filter((c) => clean(c) && (c.tier as number) <= 3).map((c) => c.word));
-const dictionary = new Set(candidates.filter((c) => clean(c) && (c.tier as number) <= 5).map((c) => c.word));
+const approvedWords = new Set<string>((read("data/source/sellum-approved.json") as { word: string }[]).map((a) => a.word));
+for (const w of approvedWords) if (!graph.has(w) || !headwords.has(w)) throw new Error(`sellum-approved: ${w} is not a headword and valid guess`);
+const common = new Set([...candidates.filter((c) => clean(c) && (c.tier as number) <= 3).map((c) => c.word), ...approvedWords]);
+const dictionary = new Set([...candidates.filter((c) => clean(c) && (c.tier as number) <= 5).map((c) => c.word), ...approvedWords]);
 
 function mulberry32(a: number) {
   return () => {
@@ -139,12 +143,26 @@ function schedule(order: Pair[]): { puzzles: SellumPuzzle[]; relaxed: number } {
   return { puzzles, relaxed };
 }
 
-let best = schedule(shuffle([...pairs]));
-for (let i = 1; i < TRIES && best.puzzles.length < DAYS; i++) {
-  const next = schedule(shuffle([...pairs]));
-  if (next.puzzles.length > best.puzzles.length) best = next;
+// Ladders with an approved word must all be scheduled: each goes at a random place in the first 60%
+// of the order, so they spread over the days rather than bunching at the start.
+const isMust = (p: Pair) => approvedWords.has(p.a) || approvedWords.has(p.b);
+const mustPairs = pairs.filter(isMust).filter((p) => !keptPair.has([p.a, p.b].sort().join("|")));
+for (const w of approvedWords) if (!pairs.some((p) => p.a === w || p.b === w)) console.warn(`sellum-approved: ${w} makes no qualifying ladder`);
+const order = () => {
+  const rest = shuffle(pairs.filter((p) => !isMust(p)));
+  for (const m of shuffle([...mustPairs])) rest.splice(Math.floor(rand() * rest.length * 0.6), 0, m);
+  return rest;
+};
+const mustIn = (r: { puzzles: SellumPuzzle[] }) =>
+  mustPairs.filter((m) => r.puzzles.some((p) => p.day >= kept.length && [p.start, p.target].sort().join("|") === [m.a, m.b].sort().join("|"))).length;
+let best = schedule(order());
+for (let i = 1; i < TRIES && (best.puzzles.length < DAYS || mustIn(best) < mustPairs.length); i++) {
+  const next = schedule(order());
+  if (next.puzzles.length > best.puzzles.length || (next.puzzles.length === best.puzzles.length && mustIn(next) > mustIn(best))) best = next;
 }
 const { puzzles, relaxed } = best;
+console.log(`approved ladders: ${mustIn(best)} of ${mustPairs.length} scheduled (${mustPairs.map((p) => `${p.a}–${p.b}`).join(", ")})`);
+if (mustIn(best) < mustPairs.length) throw new Error("not every approved ladder fits the schedule");
 if (puzzles.length < DAYS) {
   console.warn(`Only ${puzzles.length} of ${DAYS} days fit the rules (${WORD_COOLDOWN}-day word cooldown, no repeated pairs).`);
 }

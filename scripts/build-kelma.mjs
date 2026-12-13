@@ -17,7 +17,8 @@
 // - it is a valid guess, not a word of the day, not rejected by hand (data/source/kelma-rejected.json)
 //   and not used on a kept day.
 // Words approved by hand (data/source/kelma-approved.json) skip the dictionary, tier and usage checks
-// and keep their own meaning, but still need the solver's 6 guesses.
+// and keep their own meaning, but still need the solver's 6 guesses. One marked "must": true (the user
+// asked for it as an answer, 2026-12-13) is always picked; other approved words only fill spare days.
 // The commonest words by use are picked; a seeded shuffle then spreads them over the days, mixing
 // easy and harder ones.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -68,7 +69,7 @@ export function dictionaryAnswers(rows) {
 }
 
 if (process.argv[1]?.endsWith("build-kelma.mjs")) {
-  const approved = read("source/kelma-approved.json").map((a) => ({ word: a.word, tier: a.tier, gloss: a.gloss, approved: true }));
+  const approved = read("source/kelma-approved.json").map((a) => ({ word: a.word, tier: a.tier, gloss: a.gloss, approved: true, must: a.must === true }));
   const approvedWords = new Set(approved.map((a) => a.word));
   const candidates = [...dictionaryAnswers(read("dizzjunarju/words.json")).filter((c) => !approvedWords.has(c.word)), ...approved];
   const difficulty = new Map(read("source/kelma-difficulty.json").map((d) => [d.word, d]));
@@ -100,7 +101,9 @@ if (process.argv[1]?.endsWith("build-kelma.mjs")) {
     .filter((c) => c.steps <= MAX_STEPS);
 
   const need = DAYS - entries.length;
-  const picked = usable.sort((a, b) => b.uses - a.uses || a.word.localeCompare(b.word)).slice(0, need);
+  const picked = usable.sort((a, b) => Number(!!b.must) - Number(!!a.must) || b.uses - a.uses || a.word.localeCompare(b.word)).slice(0, need);
+  const left = approved.filter((a) => a.must && !used.has(a.word) && !picked.some((p) => p.word === a.word)).map((a) => a.word);
+  if (left.length) console.log(`"must" words not picked (not a guess, too hard for the solver, or rejected): ${left.join(", ")}`);
   if (picked.length < need) throw new Error(`only ${picked.length} candidates for ${need} days`);
 
   // Two meanings are enough on a results card.

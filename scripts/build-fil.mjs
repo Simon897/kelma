@@ -8,6 +8,8 @@
 // published puzzle never changes. One that fails is laid out again with exactly the same words.
 // A new puzzle picks 6–9 of its theme's `words` adding up to 48 letters: the most common ones that lay out
 // (lowest average dictionary tier; since 2026-12-10, when the user found the puzzles too hard).
+// A theme's `include` words (the user's picks, since 2026-12-13) go in when they can: a puzzle not yet out
+// whose grid lacks one is laid out again, from the word sets with the most `include` words, easiest first.
 // Words must be Dizzjunarju headwords (data/dizzjunarju/words.json), which give their English meanings.
 // Each puzzle also gets its bonus words, for the hints: every Dizzjunarju headword of 4+ letters
 // that can be traced in its grid (since 2026-12-08: every word in every game is a dictionary word).
@@ -64,14 +66,22 @@ const puzzles = themes.map((th, i) => {
     if (existing[i]?.id !== th.id) throw new Error(`puzzle ${number} is already out (${existing[i]?.id}): fil-themes.json can't change it to ${th.id}`);
     return existing[i];
   }
-  let layout = old && checkPuzzle(old).length === 0 ? { grid: old.grid, words: old.words } : null;
+  const include = th.include ?? [];
+  const lacks = old && include.some((w) => !old.words.some((x) => x.word === w));
+  let layout = old && !lacks && checkPuzzle(old).length === 0 ? { grid: old.grid, words: old.words } : null;
   if (!layout) {
     const r = rng(20261118 + number);
     // A failing published puzzle keeps its words; a new one tries word sets from the easiest down.
-    const sets = old ? [old.words.map((w) => w.word)] : wordSetsByEase(th.words, tierOf, r).slice(0, 60);
+    const has = (set) => set.filter((w) => include.includes(w)).length;
+    const sets =
+      old && !lacks
+        ? [old.words.map((w) => w.word)]
+        : include.length
+          ? wordSetsByEase(th.words, tierOf, r).sort((a, b) => has(b) - has(a)).slice(0, 120) // stable: easiest first within a count
+          : wordSetsByEase(th.words, tierOf, r).slice(0, 60);
     if (!sets.length) throw new Error(`${th.id}: no 6–9 of its words add up to 48 letters`);
     for (const chosen of sets) {
-      for (let t = 0; t < (old ? 400 : 8) && !layout; t++) {
+      for (let t = 0; t < (old && !lacks ? 400 : 8) && !layout; t++) {
         const order = r.shuffle([...chosen]);
         const got = layOut(order, r, Date.now() + 2000);
         if (got) layout = { grid: got.grid, words: order.map((word, j) => ({ word, path: got.paths[j] })) };
@@ -79,7 +89,8 @@ const puzzles = themes.map((th, i) => {
       if (layout) break;
     }
     if (!layout) throw new Error(`${th.id}: couldn't lay out a grid`);
-    report.push({ number, id: th.id, why: old ? checkPuzzle(old) : ["new"] });
+    const missing = include.filter((w) => !layout.words.some((x) => x.word === w));
+    report.push({ number, id: th.id, why: lacks ? [`new words${missing.length ? `, left out: ${missing.join(" ")}` : ""}`] : old ? checkPuzzle(old) : ["new"] });
   }
   for (const w of layout.words) if (!meaning.has(w.word)) throw new Error(`${th.id}: ${w.word} isn't a Dizzjunarju headword`);
   const words = layout.words.map(({ word, path }) => ({ word, gloss: short(meaningFor(word, th)), path }));

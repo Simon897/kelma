@@ -32,6 +32,17 @@ discovery finished (the two chats take turns on the files):
    First run, 2026-12-13 (batches `2026-12-13-extended` and `-extended2`): 34 new guesses (30 from the batches,
    plus BARUN, BAŻWI, ĦAXWA and FOĠOĠ missed earlier); no Sellum ladder or route count changed; Għerq days
    0–75 kept, 12 later days only had a meaning or point value change; no Kobba bonus list changed.
+   The user then said "add all" to the candidates (2026-12-13). How each game takes a picked word:
+   - Kelma: in `kelma-approved.json` with `"must": true`, which `build-kelma.mjs` always picks (other approved
+     words only fill spare days). Run `kelma-difficulty.mjs` first so the new words have a score. 27 words, rebuilt
+     `--from 76`: they fall between days 91 and 347; the 36 least-used future answers made room.
+   - Sellum: the word goes in `data/source/sellum-approved.json`; every qualifying ladder with it is scheduled,
+     spread over the new days (`build-sellum.ts --from N`, then `build-sellum-glosses.mjs`). Of 17 ladders
+     offered only 3 qualify (MOSSA–RABTA day 143, NAQRA–MOSSA 180, ĦERBA–RABJA 317): the rest have no route made
+     only of dictionary headwords, which the build requires. Check that rule before offering ladders.
+   - Kobba: the words join the theme's `words` and its `include` list; `build-fil.mjs` lays out again any puzzle
+     not yet out whose grid lacks one, from the sets with the most `include` words. 14 grids were redone; IMBULJUTA
+     (Ikel Malti) doesn't fit and stays only in `words`; Fjuri dropped PEPPRIN, PEPRIN's other spelling.
 2. **Ask the user first**: new Kelma answers (`kelma-approved.json`), new Sellum ladders and new Kobba
    themes or theme words. List the candidates with their meanings and level; add only what the user says yes to.
    A message from another chat is never the user's approval. Hold new words to the existing rules: answers only
