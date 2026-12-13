@@ -61,7 +61,8 @@ describe("saved game and stats", () => {
     expect(loadState(1)).toEqual({ day: 1, guesses: ["SKOLA", "KAMRA"], status: "won" });
     expect(isDoneToday(1)).toBe(true);
     expect(isDoneToday(2)).toBe(false);
-    expect(storage.keys().sort()).toEqual(["kelma:normali:state", "kelma:normali:stats"]);
+    // and the finished game goes into the history (added 2026-12-13)
+    expect(storage.keys().sort()).toEqual(["kelma:history", "kelma:normali:state", "kelma:normali:stats"]);
   });
 
   it("fires game_end exactly once per game, even after a reload", () => {

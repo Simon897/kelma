@@ -188,3 +188,11 @@ Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kep
 ## Search (SEO)
 
 Every page's metadata comes from `pageMetadata` in `lib/metadata.ts`: a title of its own (the home page and the Kelma game have descriptive ones, `homeTitle` and `kelmaTitle`), a description of its own (`seoDescriptions` in `lib/i18n`), a self canonical with hreflang links to the other language, and Open Graph tags. `noindex` is only for the old Normali/Diffiċli addresses that forward to Kelma and the unlinked dictionary prototypes (`/dizzjunarju/antik`, `/dizzjunarju/gheruq`). `app/sitemap.ts` lists the pages in `INDEXED` (`lib/routes.ts`) in both languages; `app/robots.ts` allows everything. On simon897.github.io/kelma crawlers don't read `/kelma/robots.txt` (only a domain's root), so submit `https://simon897.github.io/kelma/sitemap.xml` in Google Search Console. Each page has one h1, then h2 and h3 in order. A new page: add it to `INDEXED` and give it a description.
+
+**Share images.** Links shared on WhatsApp, Facebook or X show a 1200×630 picture from `public/og/`: one for each game (with its how-it-works page), one for the Dizzjunarju, and the street for every other page (`SHARE_IMAGE` in `lib/metadata.ts`). They are drawn by `scripts/share-images/template.html` in the site's tokens and font, and rendered with `node scripts/share-images/render.mjs` (needs Chrome and the internet for the font). Run it again when a game's tagline or the design changes, and commit the PNGs.
+
+**Add to home screen.** `public/manifest.webmanifest` lets players install the site on a phone: it opens full screen with the tile icon (`icon-192.png`, `icon-512.png`, and `icon-maskable-512.png` for Android's shaped icons). Its paths are relative, so it works under `/kelma` and on the custom domain alike.
+
+### Game history
+
+`/storja` (`/en/history`) shows a calendar of what this device played each day, with that day's words linked to the Dizzjunarju. Results are stored in localStorage under `kelma:history` (`lib/history.ts`), and the words are looked up by date (`lib/history-days.ts`). Players can download a backup file and load it on another device. There are no accounts.

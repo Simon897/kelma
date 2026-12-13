@@ -1,0 +1,16 @@
+{
+  "name": "Kelmtejn",
+  "short_name": "Kelmtejn",
+  "description": "Logħob tal-kliem bil-Malti, kuljum. Daily word games in Maltese.",
+  "lang": "mt",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edd2a4",
+  "theme_color": "#edd2a4",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

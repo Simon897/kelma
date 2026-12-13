@@ -267,6 +267,8 @@ export interface ExactResult {
   malteseTop: boolean;
   /** for a hit found through another form of the word: entry index -> the form that matched ("kotba" for ktieb) */
   via: Record<number, string>;
+  /** an English meaning matched the query exactly or as a whole word ("dog" in "a dog") */
+  meaning?: boolean;
 }
 
 /**
@@ -370,6 +372,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
   const scored: [score: number, entry: number, maltese: boolean][] = [];
   const via: Record<number, string> = {};
   let isMaltese = false;
+  let meaning = false;
   ents.forEach((e, i) => {
     let sc = 0;
     if (e.n === nq) {
@@ -416,6 +419,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
         let v = 0;
         if (s === eq) v = 100 - 4 * k;
         else if (wholeWord(s)) v = 62 - 4 * k - 2 * Math.max(0, words(s) - words(eq));
+        if (v > 0) meaning = true;
         else if (eq.length > 2 && ` ${s}`.includes(` ${eq}`)) v = 30 - 4 * k;
         if (v > sc) {
           sc = v;
@@ -427,7 +431,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
     if (sc > 0) scored.push([sc - 1.5 * e.tier, i, maltese]);
   });
   scored.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  return { raw, hits: scored.slice(0, limit).map((x) => x[1]), isMaltese, malteseTop: scored.length > 0 && scored[0][2], via };
+  return { raw, hits: scored.slice(0, limit).map((x) => x[1]), isMaltese, malteseTop: scored.length > 0 && scored[0][2], via, meaning };
 }
 
 /**

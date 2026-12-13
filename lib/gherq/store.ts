@@ -1,4 +1,5 @@
 import { track } from "../analytics";
+import { gherqDate, loadHistory, recordResult } from "../history";
 import { KEYS, readJSON, writeJSON } from "../storage";
 import {
   normaliseGherqState,
@@ -14,6 +15,15 @@ export function loadGherqState(day: number): GherqState {
 
 export function saveGherqState(state: GherqState): void {
   writeJSON(KEYS.gherqState, state);
+  recordGherq(state);
+}
+
+/** The day's Għerq in the history, once a word is found (or the answers shown). Stars come from saveGherqStars. */
+function recordGherq(state: GherqState, stars?: number): void {
+  if (!state.found.length && !state.revealed) return;
+  const date = gherqDate(state.day);
+  const before = loadHistory()[date]?.gherq?.stars ?? 0;
+  recordResult(date, "gherq", { found: state.found, stars: stars ?? before, revealed: state.revealed });
 }
 
 export function loadGherqStats(): GherqStats {
@@ -25,6 +35,7 @@ export function saveGherqStars(day: number, stars: number): GherqStats {
   const before = loadGherqStats();
   const after = recordStars(before, day, stars);
   if (after !== before) writeJSON(KEYS.gherqStats, after);
+  recordGherq(loadGherqState(day), stars);
   return after;
 }
 

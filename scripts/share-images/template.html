@@ -1,0 +1,140 @@
+<!doctype html>
+<!--
+  The share images (Open Graph, 1200×630) for links on WhatsApp, Facebook and the like.
+  render.mjs opens this page once per image (?k=site, ?k=kelma …) and saves a screenshot to public/og/.
+  Colours are the tokens from app/globals.css; the font is the site's, Bricolage Grotesque.
+-->
+<html lang="mt">
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #edd2a4; --l50: #f8f2e2; --l200: #e4d6b4; --ink: #2e2618; --ink-soft: #5e5139;
+    --correct: #427a35; --present: #d9a527; --absent: #746954; --soil: #7b5a3b; --sea: #0e6b8c;
+    --luzzu: #b3372b; --book: #275430; --book-deep: #1d4226;
+    --block: 8px 8px 0 0 rgb(46 38 24 / 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Bricolage Grotesque", sans-serif; font-optical-sizing: auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .caps { text-transform: uppercase; letter-spacing: 0.01em; font-weight: 700; }
+  .stone {
+    background-color: var(--l50);
+    background-image: radial-gradient(rgb(46 38 24 / 0.07) 1.4px, transparent 1.9px);
+    background-size: 9px 9px;
+  }
+
+  /* Game and dictionary images: a big card on the left, the words on the right. */
+  .split { display: flex; align-items: center; gap: 72px; padding: 0 80px; width: 100%; }
+  .card {
+    flex: none; width: 470px; height: 430px; border: 3px solid var(--ink); border-top-width: 16px;
+    box-shadow: var(--block); display: flex; align-items: center; justify-content: center;
+  }
+  .words { flex: 1; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 30px; letter-spacing: 0.02em; }
+  .brand img { width: 40px; height: 40px; }
+  .name { font-size: 112px; line-height: 0.95; margin-top: 26px; }
+  .mt { font-size: 36px; font-weight: 600; line-height: 1.2; margin-top: 26px; text-wrap: balance; }
+  .en { text-wrap: balance; font-size: 28px; font-weight: 400; line-height: 1.25; margin-top: 12px; color: var(--ink-soft); }
+
+  .grid { display: grid; gap: 10px; }
+  .row { display: flex; gap: 10px; justify-content: center; }
+  .t {
+    width: 66px; height: 66px; border: 3px solid rgb(94 81 57 / 0.6); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 700; background: var(--l50); color: var(--ink);
+  }
+  .t.round { border-radius: 50%; width: 56px; height: 56px; font-size: 28px; }
+  .t.correct { background: var(--correct); border-color: var(--correct); color: var(--l50); }
+  .t.present { background: var(--present); border-color: var(--present); color: var(--ink); }
+  .t.absent { background: var(--absent); border-color: var(--absent); color: var(--l50); }
+  .t.soil { background: var(--soil); border-color: var(--soil); color: var(--l50); }
+  .t.changed { border-color: var(--ink); }
+
+  /* The site image: the street with the wordmark above it and the four games on its pavement. */
+  .site { position: relative; width: 1200px; height: 630px; }
+  .site .head { position: absolute; top: 34px; left: 0; right: 0; text-align: center; }
+  .site h1 { font-size: 104px; line-height: 1; letter-spacing: 0.02em; }
+  .site .tag { font-size: 32px; font-weight: 600; color: var(--ink-soft); margin-top: 8px; }
+  .site .street { position: absolute; left: 0; top: 186px; width: 1200px; height: 384px; }
+  /* two games each side of the door, so the cat on the doorstep shows between them */
+  .site .games { position: absolute; left: 40px; right: 40px; bottom: 34px; display: flex; justify-content: space-between; }
+  .site .pair { display: flex; gap: 20px; }
+  .site .g {
+    width: 200px; height: 96px; border: 3px solid var(--ink); border-top-width: 12px; box-shadow: var(--block);
+    display: flex; align-items: center; justify-content: center; font-size: 34px;
+  }
+
+  .cover { flex: none; width: 400px; height: 470px; background-size: cover; background-position: center; box-shadow: var(--block); border: 3px solid var(--book-deep); }
+</style>
+</head>
+<body>
+<script>
+  const k = new URLSearchParams(location.search).get("k") || "site";
+  const A = (p) => "../../public" + p;
+  const tiles = (rows, cls, round) => `<div class="grid">${rows.map((w, r) => `<div class="row">${[...w].map((l, i) => `<span class="t ${round ? "round " : ""}${cls(l, r, i)}">${l}</span>`).join("")}</div>`).join("")}</div>`;
+
+  const kelma = () => {
+    const ans = "KELMA";
+    return tiles(["BAĦAR", "KALMA", "KELMA"], (l, r, i) => (l === ans[i] ? "correct" : ans.includes(l) ? "present" : "absent"));
+  };
+  const sellum = () => {
+    const rows = ["KELMA", "KALMA", "PALMA"];
+    return tiles(rows, (l, r, i) => (r === 2 ? "correct" : r > 0 && l !== rows[r - 1][i] ? "changed" : ""));
+  };
+  const gherq = () => tiles(["KITEB", "KTIEB", "KITBA"], (l) => ("KTB".includes(l) ? "soil" : ""));
+  const kobba = () => {
+    const found = new Set([0, 1, 2, 3, 4, 5, 11, 10, 9, 6, 7, 8, 12, 13, 14, 15, 16]);
+    return tiles(["NANNUZ", "OMMAJI", "TIFELK"], (l, r, i) => (found.has(r * 6 + i) ? "correct" : ""), true);
+  };
+
+  const GAMES = {
+    kelma: { name: "Kelma", rail: "var(--correct)", art: kelma, mt: "6 tentattivi biex taqta' kelma b'ħames ittri", en: "6 tries to guess a five-letter word" },
+    sellum: { name: "Sellum", rail: "var(--sea)", art: sellum, mt: "Inżel is-sellum: ittra waħda kull darba", en: "Climb down the ladder, one letter at a time" },
+    gherq: { name: "Għerq", rail: "var(--soil)", art: gherq, mt: "Sib il-kliem kollu li jikber mill-għerq", en: "Find every word that grows from the root" },
+    kobba: { name: "Kobba", rail: "var(--luzzu)", art: kobba, mt: "Sib il-kliem moħbi tat-tema", en: "Find the theme's hidden words" },
+  };
+  const brand = `<div class="brand caps"><img src="${A("/icon.svg")}" alt="">Kelmtejn</div>`;
+
+  let html;
+  if (k === "site") {
+    const card = (n, c) => `<div class="g stone caps" style="border-top-color:${c}">${n}</div>`;
+    // The phone street (1080 square) with the cat, her tail and ears where the site puts them
+    // (components/street-scene-geometry.json, "mobile"), cropped to the door and the doorstep.
+    const piece = (f, [x, y, w, h]) => `<image href="${A(`/media/scene/${f}.webp`)}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+    const street = `<svg class="street" viewBox="0 640 1080 345.6" preserveAspectRatio="xMidYMid slice">
+      <image href="${A("/media/scene/street-mobile.webp")}" x="0" y="0" width="1080" height="1080"/>
+      ${piece("daisy", [430.57, 834.82, 224.39, 140.35])}
+      ${piece("daisy-ear-l", [552.24, 834.82, 34.52, 37.07])}${piece("daisy-ear-r", [611.38, 834.82, 35.65, 39.9])}
+      ${piece("daisy-tail", [497.06, 947.3, 39.61, 26.17])}
+    </svg>`;
+    html = `<div class="site">
+      ${street}
+      <div class="head"><h1 class="caps">Kelmtejn</h1><p class="tag">Logħob bil-Malti, kuljum</p></div>
+      <div class="games"><div class="pair">${card("Għerq", "var(--soil)")}${card("Kelma", "var(--correct)")}</div>
+        <div class="pair">${card("Sellum", "var(--sea)")}${card("Kobba", "var(--luzzu)")}</div></div>
+    </div>`;
+  } else if (k === "dizzjunarju") {
+    html = `<div class="split">
+      <div class="cover" style="background-image:url('${A("/media/dizzjunarju-cover.webp")}')"></div>
+      <div class="words">${brand}<p class="name caps" style="font-size:92px">Dizzjunarju</p>
+        <p class="mt">Aktar minn 10,000 kelma Maltija, bit-tifsira bl-Ingliż.</p>
+        <p class="en">Over 10,000 Maltese words, with their meanings in English.</p></div>
+    </div>`;
+  } else {
+    const g = GAMES[k];
+    html = `<div class="split">
+      <div class="card stone" style="border-top-color:${g.rail}">${g.art()}</div>
+      <div class="words">${brand}<p class="name caps">${g.name}</p><p class="mt">${g.mt}</p><p class="en">${g.en}</p></div>
+    </div>`;
+  }
+  document.body.innerHTML = html;
+</script>
+</body>
+</html>

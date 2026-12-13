@@ -3,7 +3,8 @@
 import { Component, createRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
 import { loadRelated } from "@/lib/dizzjunarju-related";
-import type { Dict } from "@/lib/i18n";
+import type { Dict, Lang } from "@/lib/i18n";
+import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
 import { asset, SITE_NAME } from "@/lib/site";
 import { Logo } from "../Logo";
 import { openSuggestBox } from "./SuggestBox";
@@ -156,6 +157,8 @@ interface BookProps {
   select?: (all: Entry[]) => Entry[];
   /** the theme row below the book: word class, themes, and a theme the reader types */
   themes?: Theme[];
+  /** the site language, sent with a search that found nothing (lib/missed-searches.ts) */
+  lang?: Lang;
 }
 
 export class DictionaryBook extends Component<BookProps, { tick: number }> {
@@ -204,6 +207,9 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   private relatedState: "idle" | "loading" | "ready" | "off" = "idle";
   private relatedWait: string | null = null;
   private relatedTimer: ReturnType<typeof setTimeout> | undefined;
+  private missedTimer: ReturnType<typeof setTimeout> | undefined;
+  /** forms.json has loaded: before that, a form ("kotba") would look like a search that found nothing */
+  private formsIn = false;
 
   /* ---------- setup ---------- */
 
@@ -227,6 +233,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       this.open();
       // Plurals, feminines and verb forms become searchable once their file arrives.
       const forms = loadForms(ents).then(() => {
+        this.formsIn = true;
         if (!this.mounted || !this.q) return;
         this.exact = searchExact(ents, this.q);
         this.redraw();
@@ -249,6 +256,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     this.observer?.disconnect();
     if (this.raf) cancelAnimationFrame(this.raf);
     clearTimeout(this.relatedTimer);
+    clearTimeout(this.missedTimer);
   }
 
   private get c() {
@@ -659,6 +667,21 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     this.sugIdx = 0;
     this.exact = this.ents ? searchExact(this.ents, q) : { raw: "", hits: [], isMaltese: false, malteseTop: false, via: {} };
     if (open && wantsRelated(this.exact) && this.related?.q !== this.exact.raw && this.relatedState !== "off") this.wantRelated(this.exact.raw);
+    if (open) this.watchMissed();
+  }
+  /**
+   * A search that found nothing is reported once typing pauses, so only finished searches count, and
+   * only in the whole dictionary (a special book or a theme holds fewer words), once its forms are in.
+   */
+  private watchMissed() {
+    clearTimeout(this.missedTimer);
+    if (this.props.select || this.theme || this.wordClass || !this.formsIn) return;
+    const q = this.q;
+    this.missedTimer = setTimeout(() => {
+      if (!this.mounted || this.q !== q) return;
+      const word = missedWord(this.exact);
+      if (word) reportMissed(word, this.props.lang ?? "mt");
+    }, MISSED_DELAY_MS);
   }
   private closeSuggestions() {
     if (!this.sugOpen) return;

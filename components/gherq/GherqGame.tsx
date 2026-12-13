@@ -47,6 +47,7 @@ import { Countdown } from "../Countdown";
 import { ArrowIcon, CloseIcon, HelpIcon, ShareIcon, StatsIcon, TickIcon } from "../Icons";
 import { Keyboard } from "../Keyboard";
 import { LangToggle } from "../LangToggle";
+import { HistoryLink } from "../HistoryLink";
 import { Modal } from "../Modal";
 import { CarobScene } from "./Art";
 import { GherqResult } from "./GherqResult";
@@ -661,6 +662,9 @@ export function GherqGame({ lang }: { lang: Lang }) {
             }
           />
         )}
+        <div className="mt-5">
+          <HistoryLink lang={lang} />
+        </div>
       </Modal>
     </div>
   );

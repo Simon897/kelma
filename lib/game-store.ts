@@ -1,5 +1,6 @@
 import { track } from "./analytics";
 import type { GameStatus } from "./game";
+import { kelmaDate, recordResult } from "./history";
 import { normaliseStats, recordGame, type Stats } from "./stats";
 import { KEYS, readJSON, writeJSON } from "./storage";
 
@@ -19,6 +20,9 @@ export function loadState(day: number): SavedState {
 
 export function saveState(state: SavedState): void {
   writeJSON(KEYS.state, state);
+  if (state.status === "won" || state.status === "lost") {
+    recordResult(kelmaDate(state.day), "kelma", { won: state.status === "won", tries: state.guesses.length });
+  }
 }
 
 export function loadStats(): Stats {

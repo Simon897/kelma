@@ -3,6 +3,9 @@
 Read `CLAUDE.md` first. The README's "Dizzjunarju" section has the full build details; this guide is
 where to look, what to run, and what the user has decided. Add new decisions here.
 
+Growing the word list (research, the weekly discovery batch, the suggestion box, the review sheet)
+belongs to the Word discovery chat since 2026-12-13: see [word-discovery.md](word-discovery.md).
+
 The user wants "no mistakes": a word goes in only when it's verified, and meanings are never guessed.
 
 ## Where things are
@@ -86,7 +89,9 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   bin (→ iben), jeħtieġ (→ ħtieġ) and staqsa's forms (jistaqsi …), in dizzjunarju-forms.json, kind
   "search". partikulari, propju and midja are pending in the word sheet, so they wait for the review.
 - The suggestion box under the book (`components/dizzjunarju/SuggestBox.tsx`) sends readers' missing words
-  to a Google Sheet through `scripts/suggestion-box.gs`.
+  to a Google Sheet through `scripts/suggestion-box.gs`. Searches that find nothing are sent there too,
+  anonymously, once typing stops (`lib/missed-searches.ts`, 2026-12-13; `searchExact` reports a
+  whole-word English match as `meaning`): the Word discovery chat uses them (word-discovery.md).
 - The old category carousels are kept but not shown (`data/words/`, `lib/dizzjunarju.ts`,
   `WordCarousel.tsx`): don't delete them.
 

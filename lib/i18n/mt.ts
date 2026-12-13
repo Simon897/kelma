@@ -4,7 +4,7 @@
  */
 export const mt = {
   // --- meta ---
-  siteTagline: "Logħob tal-kliem bil-Malti, kuljum", // REVIEW
+  siteTagline: "Logħob bil-Malti, kuljum", // REVIEW (the user, 2026-12-13)
   doneForToday: "Lest għal-lum!", // REVIEW
   aboutLink: "Dwar Kelmtejn", // REVIEW
   contactLabel: "Kuntatt:", // REVIEW
@@ -24,7 +24,7 @@ export const mt = {
     about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
   },
   // the home page's title
-  homeTitle: "Kelmtejn · Logħob tal-kliem bil-Malti, kuljum", // REVIEW
+  homeTitle: "Kelmtejn · Logħob bil-Malti, kuljum", // REVIEW
   howTitle: "Kif taħdem Kelma", // REVIEW
 
   // --- shared chrome ---
@@ -371,4 +371,44 @@ export const mt = {
   filHelpTrace: "Kebbeb minn ittra għal oħra ħdejha (anki dijagonali), jew agħfas l-ittri waħda waħda u mbagħad Ikkonferma. Biex tmur lura, kebbeb fuq l-ittra ta' qabel.", // REVIEW
   filHelpHints: "Kull 2 kelmiet oħra ta' 4 ittri jew aktar li ma jagħmlux parti mit-tema jimlew il-buttuna Ħjiel. Il-ħjiel jimmarka l-ittri ta' kelma.", // REVIEW
   filHelpLetters: "GĦ u IE jieħdu żewġ kaxxi, bħal f'Kelma.", // REVIEW
+  // --- Game history (/storja), added 2026-12-13 ---
+  historyNav: "L-istorja", // REVIEW
+  historyTitle: "L-istorja tiegħek", // REVIEW
+  historyStreaks: "Jiem wara xulxin", // REVIEW
+  historySummary: (days: number, words: number) => `${days === 1 ? "Jum wieħed" : days === 2 ? "Jumejn" : days <= 10 ? `${days} ijiem` : `${days} jum`} lgħabt · ${words === 1 ? "kelma waħda" : words === 2 ? "żewġ kelmiet" : words <= 10 ? `${words} kelmiet` : `${words} kelma`} rajt`, // REVIEW
+  historyEmpty: "L-istorja tibda mal-ewwel logħba tiegħek. Ir-riżultati jinżammu fuq dan il-mowbajl jew kompjuter biss.", // REVIEW
+  historyWeekdays: ["T", "T", "E", "Ħ", "Ġ", "S", "Ħ"], // REVIEW: It-Tnejn … Il-Ħadd
+  historyPrevMonth: "Ix-xahar ta' qabel", // REVIEW
+  historyNextMonth: "Ix-xahar ta' wara", // REVIEW
+  historyPrevDay: "Il-jum ta' qabel", // REVIEW
+  historyNextDay: "Il-jum ta' wara", // REVIEW
+  historyToday: "Illum", // REVIEW
+  historyKeyDone: "lesta", // REVIEW
+  historyKeyTried: "ippruvajt", // REVIEW
+  historyKeyNone: "ma lgħabtx", // REVIEW
+  historyDayAria: (date: string, games: string) => `${date}: ${games || "ma lgħabtx"}`, // REVIEW
+  historyNotPlayed: "Ma lgħabtx", // REVIEW
+  historyNoPuzzle: "Ma kienx hemm logħba dan il-jum.", // REVIEW
+  historyHidden: "Il-kliem jidher meta tlesti.", // REVIEW
+  historyPlay: "Ilgħab", // REVIEW
+  historyKelmaWon: (n: number) => `Qtajtha f'${n}`, // REVIEW
+  historyKelmaLost: "Ma qtajtiex", // REVIEW
+  historySellumWon: (lives: number) => `Wasalt · ${lives} ${lives === 1 ? "ħajja" : "ħajjiet"}`, // REVIEW
+  historySellumLost: "Ma wasaltx", // REVIEW
+  historyGherq: (found: number, total: number) => `${found} minn ${total}`, // REVIEW
+  historyGherqRevealed: "Rajt it-tweġibiet", // REVIEW
+  historyFilSolved: "Lesta", // REVIEW
+  historyFilPart: (found: number, total: number) => `${found} minn ${total}`, // REVIEW
+  historySellumRoute: "Triq waħda:", // REVIEW
+  historyShowAll: (n: number) => `Uri kollha (${n})`, // REVIEW
+  historyShowFewer: "Uri inqas", // REVIEW
+  historyBackupTitle: "Kopja tal-istorja", // REVIEW
+  historyBackupBody: "L-istorja tinżamm f'dan il-brawżer biss. Niżżel kopja biex ma titlifhiex, jew biex tgħaddiha fuq mowbajl jew kompjuter ieħor.", // REVIEW
+  historyBackupSave: "Niżżel kopja", // REVIEW
+  historyBackupLoad: "Ġib kopja", // REVIEW
+  historyBackupSaved: "Il-kopja tniżżlet.", // REVIEW
+  historyBackupBad: "Dan il-fajl mhux kopja ta' Kelmtejn.", // REVIEW
+  historyBackupAdded: (n: number) => `Żdiedu ${n} ${n === 1 ? "jum" : "ijiem"} mill-kopja.`, // REVIEW
+  historyBackupNothing: "Il-jiem kollha tal-kopja diġà kienu hawn.", // REVIEW
+  historyIosTip: "Fuq l-iPhone, żid Kelmtejn mal-iskrin ewlieni (Share → Add to Home Screen): Safari jħassar l-istorja ta' siti li ma tiftaħx għal ġimgħa.", // REVIEW
 };

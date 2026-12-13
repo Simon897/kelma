@@ -30,6 +30,7 @@ import { Countdown } from "./Countdown";
 import { GameHeader } from "./GameHeader";
 import { ArrowIcon, ShareIcon, TickIcon } from "./Icons";
 import { Keyboard } from "./Keyboard";
+import { HistoryLink } from "./HistoryLink";
 import { Modal } from "./Modal";
 import { StatsBlock } from "./StatsBlock";
 import { Tile, stateLabel } from "./Tile";
@@ -353,6 +354,7 @@ export function Game({ lang }: { lang: Lang }) {
               <PlayNext lang={lang} current="kelma" />
             </>
           )}
+          <HistoryLink lang={lang} />
         </div>
       </Modal>
 

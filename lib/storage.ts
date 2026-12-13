@@ -24,6 +24,10 @@ export const KEYS = {
   filSeenHelp: "kelma:fil:seen-help",
   /** Refused guesses this device has already reported (lib/rejected-words.ts). */
   rejectedSent: "kelma:rejected-sent",
+  /** The game history: each day's results on this device, by Malta date (lib/history.ts). Added 2026-12-13. */
+  history: "kelma:history",
+  /** Dictionary searches that found nothing, already reported by this device (lib/missed-searches.ts). */
+  missedSent: "kelma:missed-sent",
 } as const;
 
 export function readJSON<T>(key: string): T | null {

@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about";
+export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about" | "history";
 
 const PATHS: Record<PageKey, Record<Lang, string>> = {
   home: { mt: "/", en: "/en" },
@@ -13,6 +13,7 @@ const PATHS: Record<PageKey, Record<Lang, string>> = {
   fil: { mt: "/kobba", en: "/en/kobba" }, // Kobba (called Fil in the code); /fil forwards here
   dizzjunarju: { mt: "/dizzjunarju", en: "/en/dizzjunarju" },
   about: { mt: "/about", en: "/en/about" },
+  history: { mt: "/storja", en: "/en/history" }, // the game history (personal, so not in INDEXED)
 };
 
 export function href(page: PageKey, lang: Lang): string {

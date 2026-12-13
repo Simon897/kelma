@@ -84,6 +84,8 @@ Sellum and Għerq last until 2027-09-28/29.
 - **Rejected guesses are logged** (2026-12-08, the user wants them as a way to find missing words):
   Kelma and Sellum send a refused guess to the suggestion box's Apps Script (`lib/rejected-words.ts`,
   `kind=rejected` in `scripts/suggestion-box.gs`), which counts it on the sheet's "Rejected guesses" tab.
+  The deployed script only got this handler on 2026-12-13 (it was still the first version), so guesses
+  refused before then weren't recorded, and devices that sent them won't send those words again.
   Anonymous (the sheet keeps only the word and the game), once per word per device (`kelma:rejected-sent`), nothing
   sent in dev. The sheet's script must be redeployed as a new version for it to start counting.
 
@@ -240,3 +242,24 @@ Sellum and Għerq last until 2027-09-28/29.
 - Sellum screens board (2026-12-10): https://claude.ai/artifact/Vj9ohvkE5jwzqQdkmCpdJZ. The user's first edit, now
   in the code: the help drops "u kull kelma trid tkun Maltija" (and the English "every word must be Maltese"),
   and "tieħdok ħajja" became "tiħdlok ħajja".
+
+## Game history (added 2026-12-13)
+
+The user chose prototype A, the calendar, over B, the word diary, on 2026-12-13, and asked for it phone-first.
+It's at `/storja` and `/en/history`, linked from the foot of each game's stats panel (Kobba: under its finished message) only; the user turned down a home page button and a footer link (2026-12-13). It has no accounts.
+- **Storage:** results only, in `kelma:history` (permanent key), keyed by Malta date.
+  - Every game's store calls `recordResult` (`lib/history.ts`) when it saves:
+    - Kelma and Sellum record once the game is won or lost.
+    - Għerq records once a word is found, with the found words so the page can tell the core ones.
+    - Kobba records once a word is found.
+  - A weekly Kobba belongs to the Sunday it came out.
+- **The day's words** are looked up by date from the puzzle data (`lib/history-days.ts`), so the history stays small.
+  - Today's words stay hidden until that game is finished.
+- **Games saved before the history existed** are filled in when the page opens (`withSavedGames`): the last Kelma, Sellum and Għerq save, and every Kobba puzzle's save. These never replace a recorded result.
+- **Backup** is a JSON file (`{app: "kelmtejn", version: 1, history}`). Loading one joins it in, and this device's result wins on a clash.
+- **iOS:** Safari not added to the home screen shows a tip to add it, because Safari clears storage after 7 days without a visit.
+- **Phones:**
+  - Swipe the calendar to change month, and the day cards to change day.
+  - Tapping a day scrolls its cards into view.
+  - Every control is at least 44px.
+- The prototypes stay at `/prototip/storja-a` and `/prototip/storja-b` (noindex, uncommitted) until the user is happy.

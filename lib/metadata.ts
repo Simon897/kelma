@@ -31,6 +31,9 @@ export function pageMetadata(page: PageKey, lang: Lang, title?: string, opts: { 
     robots: opts.noindex ? { index: false, follow: true } : { index: true, follow: true },
     icons: { icon: [{ url: asset("/icon.svg"), type: "image/svg+xml" }, { url: asset("/favicon-32.png"), sizes: "32x32", type: "image/png" }, { url: asset("/icon-192.png"), sizes: "192x192", type: "image/png" }], apple: asset("/apple-touch-icon.png") },
     other: { google: "notranslate" },
+    // "Add to home screen": the manifest's paths are relative to it, so it works under any base path.
+    manifest: asset("/manifest.webmanifest"),
+    appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
@@ -39,6 +42,28 @@ export function pageMetadata(page: PageKey, lang: Lang, title?: string, opts: { 
       url: links.canonical,
       locale: lang === "mt" ? "mt_MT" : "en_GB",
       alternateLocale: lang === "mt" ? "en_GB" : "mt_MT",
+      images: [{ url: shareImage(page), width: 1200, height: 630, alt: full }],
     },
+    twitter: { card: "summary_large_image", title: full, description, images: [shareImage(page)] },
   };
+}
+
+/** Each page's picture for shared links (public/og/, made by scripts/share-images/render.mjs). */
+const SHARE_IMAGE: Partial<Record<PageKey, string>> = {
+  kelma: "kelma",
+  how: "kelma",
+  sellum: "sellum",
+  sellumHow: "sellum",
+  gherq: "gherq",
+  gherqHow: "gherq",
+  fil: "kobba",
+  dizzjunarju: "dizzjunarju",
+};
+
+/**
+ * In full, because link previews need an absolute address. Not resolved against metadataBase:
+ * that would drop the "/kelma" of SITE_URL on simon897.github.io/kelma.
+ */
+export function shareImage(page: PageKey): string {
+  return `${SITE_URL}/og/${SHARE_IMAGE[page] ?? "site"}.png`;
 }

@@ -6,7 +6,7 @@ import GEO from "./street-scene-geometry.json";
 
 /**
  * The street scene at the top of the home page, in felt and cut paper: the street (4 depth layers
- * on desktop, one image on phones) with the sun, clouds, bunting and washing over it, the bell and
+ * on desktop, one image on phones) with the sun, clouds and bunting over it, the bell and
  * pigeons, butterflies, the lantern, Daisy's blinks, ears and tail, and (every second loop) the
  * neighbour watering her geraniums. The art and the points it is measured at come from
  * scripts/build-street-scene.mjs (street-scene-geometry.json). A 30s loop where everything is a pure
@@ -44,7 +44,6 @@ type Cfg = {
   eyeRad: number;
   glass: string;
   lamp: [number, number, number];
-  laundry: [number, number, number];
   flags: { si: number; u: number; i: number }[];
 };
 
@@ -77,13 +76,6 @@ const place = (n: string, b: number[]): Sprite => ({ href: art(n), x: b[0], y: b
 /** Cloud width before each cloud's own scale; the sun is drawn 120 wide. */
 const CLOUD_W = 170;
 const SUN_W = 120;
-/** The washing on its line (135 long): each piece's middle, width, and where its top edge meets the line. */
-const WASH = [
-  { x: 22, w: 32, top: 0.106 },
-  { x: 56, w: 24, top: 0.183 },
-  { x: 89, w: 22, top: 0.215 },
-  { x: 116, w: 21, top: 0.199 },
-] as const;
 /**
  * The neighbour's forearm and watering can, in the window's own units (76 × 119): drawn at x, y,
  * w wide; it turns about the cuff (pivot) to pour, and the water falls from the rose (spout).
@@ -148,7 +140,6 @@ function cfg(fmt: Fmt): Cfg {
           ],
           bfS: 1.1,
           ...parts(g),
-          laundry: [52, 414, 1],
         }
       : {
           W: 1080,
@@ -175,7 +166,6 @@ function cfg(fmt: Fmt): Cfg {
           ],
           bfS: 1.45,
           ...parts(g),
-          laundry: [48, 700, 1.09],
         };
   const flags: Cfg["flags"] = [];
   c.swags.forEach((s, si) => {
@@ -266,8 +256,6 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
     S(g, "transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
     S(wg, "transform", `scale(${(0.25 + 0.75 * Math.abs(Math.sin(TAU * t * 2.6 + ph))).toFixed(3)},1)`);
   });
-  // laundry
-  ["l1", "l2", "l3", "l4"].forEach((k, i) => S(k, "transform", `rotate(${(3.2 * wave(30 / 8, i * 1.1) + 1.4 * wave(30 / 13, i * 2.3) + 1).toFixed(2)})`));
   // the cat: blinks, ears, tail
   // Once the day's games are done she keeps her eyes shut.
   let lid = asleep ? 1 : 0;
@@ -637,20 +625,6 @@ export function StreetScene({
           </svg>
           <svg ref={layerRef("street")} {...svgProps}>
             {fmt === "desktop" && <image href={layerHref("3-street")} x="0" y="0" width={c.W} height={c.H} />}
-            <g transform={`translate(${c.laundry[0]},${c.laundry[1]}) scale(${c.laundry[2]})`}>
-              <path d="M0 0 Q67.5 10 135 0" fill="none" stroke="#3b3024" strokeWidth={1.2} />
-              {WASH.map((p, i) => {
-                const u = p.x / 135;
-                const h = p.w * RATIO[`wash${i}` as "wash0"];
-                return (
-                  <g key={i} transform={`translate(${p.x},${(20 * u * (1 - u)).toFixed(2)})`}>
-                    <g ref={r(`l${i + 1}`)}>
-                      <image href={art(`wash-${i + 1}`)} x={-p.w / 2} y={-p.top * h} width={p.w} height={h} />
-                    </g>
-                  </g>
-                );
-              })}
-            </g>
 
             <g ref={r("winIn")} transform={`translate(${c.win[0]},${c.win[1]}) scale(${c.win[2]},${c.win[3]})`} style={{ display: "none" }}>
               <rect x="0" y="0" width="76" height="119" fill="#33251a" />

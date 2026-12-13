@@ -63,3 +63,12 @@ export const ArrowIcon = ({ className }: P) => (
     <path d="M5 12h13M13 6l6 6-6 6" />
   </svg>
 );
+
+/** The game history: a calendar page with two days filled in. */
+export const CalendarIcon = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="3" y="5" width="18" height="16" />
+    <path d="M3 10h18M8 3v4M16 3v4" />
+    <path d="M7 14h3v3H7zM14 14h3v3h-3z" fill="currentColor" strokeWidth={0} />
+  </svg>
+);

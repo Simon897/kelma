@@ -69,7 +69,7 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
 
         {/* key: a different book is a new book, opened from its cover */}
         {/* The filters (themes, word class) are shelved for now (2026-12-05): set SHOW_FILTERS to bring them back. */}
-        <DictionaryBook key={(book ?? "main") + (old ? "-old" : "")} d={d} look={look} select={special?.select} themes={look || !SHOW_FILTERS ? undefined : ((old ? oldThemes : themes) as Theme[])} />
+        <DictionaryBook key={(book ?? "main") + (old ? "-old" : "")} d={d} lang={lang} look={look} select={special?.select} themes={look || !SHOW_FILTERS ? undefined : ((old ? oldThemes : themes) as Theme[])} />
 
         {/* The bookshelf (BookShelf, special books in lib/dizzjunarju-books.ts) is off for now (2026-12-05). */}
 

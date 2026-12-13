@@ -165,3 +165,8 @@ export function formatMaltaDate(lang: "mt" | "en", instant: Date = new Date(), {
   }
   return `${EN_DAYS[weekday]}, ${parts.day} ${EN_MONTHS[parts.month - 1]}${y}`;
 }
+
+/** A month's name, 1 = January. */
+export function monthName(lang: "mt" | "en", month: number): string {
+  return (lang === "mt" ? MT_MONTHS : EN_MONTHS)[month - 1];
+}

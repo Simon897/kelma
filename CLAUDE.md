@@ -9,7 +9,8 @@ folder, repo, storage keys and code names keep "kelma". The site's name is `SITE
 | Area | Guide | Agent | What's in it |
 |---|---|---|---|
 | Games | [docs/claude/games.md](docs/claude/games.md) | `games` | Kelma (Normali, Diffiċli), Sellum, Għerq, Fil (weekly), word of the day |
-| Dictionary | [docs/claude/dizzjunarju.md](docs/claude/dizzjunarju.md) | `dizzjunarju` | The Dizzjunarju book, its word list, the review sheet, growing the dictionary |
+| Dictionary | [docs/claude/dizzjunarju.md](docs/claude/dizzjunarju.md) | `dizzjunarju` | The Dizzjunarju book: its page, search, entry format, build and content rules |
+| Word discovery | [docs/claude/word-discovery.md](docs/claude/word-discovery.md) | the "Word discovery" chat | Growing the dictionary: research, the weekly discovery batch, the suggestion box, the review sheet, adding approved words |
 | Site | this file and the README | the main chat | Home page and street scene, about page, shared layout, design tokens, deploying |
 
 Before working in an area, read its guide. When you make or learn a decision in an area (the user chose

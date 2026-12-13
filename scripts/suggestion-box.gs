@@ -18,7 +18,8 @@
  * Suggestions are anonymous: nothing about the sender is stored (Apps Script can't see it anyway).
  *
  * The same web app also counts guesses Kelma and Sellum refused, on the "Rejected guesses" tab
- * (requests with kind=rejected; see rejected() below), to find words missing from the list.
+ * (requests with kind=rejected; see rejected() below), to find words missing from the list, and
+ * dictionary searches that found nothing, on the "Missed searches" tab (kind=search; see missed()).
  */
 
 const SHEET_NAME = "Suggestions";
@@ -33,9 +34,15 @@ const REJECTED_HEADERS = ["Word", "Times rejected", "Games", "First rejected", "
 /** All players together: at most this many rejected guesses per 10 minutes. */
 const MAX_REJECTED_PER_10_MIN = 300;
 
+const MISSED_SHEET = "Missed searches";
+const MISSED_HEADERS = ["Word", "Times searched", "First", "Last", "Status"];
+/** All readers together: at most this many missed searches per 10 minutes. */
+const MAX_MISSED_PER_10_MIN = 200;
+
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.kind === "rejected") return rejected(p);
+  if (p.kind === "search") return missed(p);
   // A hidden field people never see; bots that fill in every field give themselves away.
   if (p.website) return reply({ ok: true });
 
@@ -121,6 +128,56 @@ function getRejectedSheet() {
     sheet.appendRow(REJECTED_HEADERS);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, REJECTED_HEADERS.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+/**
+ * A dictionary search that found nothing (lib/missed-searches.ts): sent once typing has paused, and
+ * once per device for each word, so "Times searched" is roughly how many readers looked for it.
+ * Only the word is stored.
+ */
+function missed(p) {
+  const word = String(p.word || "").toLowerCase().trim();
+  // One word of 3 to 30 letters, as the site sends it: Maltese letters, accents, a hyphen inside, a final apostrophe.
+  if (!/^[a-zàáèéìíòóùúċġħż]+(-[a-zàáèéìíòóùúċġħż]+)*'?$/.test(word) || word.length < 3 || word.length > 30) {
+    return reply({ ok: false, error: "word" });
+  }
+
+  const cache = CacheService.getScriptCache();
+  const count = Number(cache.get("missed") || 0);
+  if (count >= MAX_MISSED_PER_10_MIN) return reply({ ok: false, error: "busy" });
+  cache.put("missed", String(count + 1), 600);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getMissedSheet();
+    const now = new Date();
+    const last = sheet.getLastRow();
+    const words = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
+    const at = words.findIndex((r) => String(r[0]) === word);
+    if (at === -1) {
+      sheet.appendRow([word, 1, now, now, "New"]);
+    } else {
+      const cells = sheet.getRange(at + 2, 2, 1, 3);
+      const [times, first] = cells.getValues()[0];
+      cells.setValues([[Number(times || 1) + 1, first, now]]);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return reply({ ok: true });
+}
+
+function getMissedSheet() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = book.getSheetByName(MISSED_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(MISSED_SHEET);
+    sheet.appendRow(MISSED_HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, MISSED_HEADERS.length).setFontWeight("bold");
   }
   return sheet;
 }

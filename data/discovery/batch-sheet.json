@@ -1,0 +1,7 @@
+{
+  "name": "Kelmtejn – words to review",
+  "id": "1MDWOWnzpMDLE006nw2zdf_kLa0uLMERmYuDOz99FDbs",
+  "url": "https://docs.google.com/spreadsheets/d/1MDWOWnzpMDLE006nw2zdf_kLa0uLMERmYuDOz99FDbs/edit",
+  "csv": "/spreadsheets/d/1MDWOWnzpMDLE006nw2zdf_kLa0uLMERmYuDOz99FDbs/gviz/tq?tqx=out:csv",
+  "note": "The weekly batch sheet in the user's Drive (made 2026-12-13): one row per candidate, each week's rows below the last. Columns as BATCH_COLUMNS in scripts/discovery/weekly-lib.mjs. Not shared with anyone."
+}

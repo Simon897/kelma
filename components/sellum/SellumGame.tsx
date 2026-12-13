@@ -32,6 +32,7 @@ import { Countdown } from "../Countdown";
 import { ArrowIcon, HelpIcon, ShareIcon, StatsIcon, TickIcon } from "../Icons";
 import { Keyboard } from "../Keyboard";
 import { LangToggle } from "../LangToggle";
+import { HistoryLink } from "../HistoryLink";
 import { Modal } from "../Modal";
 import { LadderBoard, type RowView } from "./LadderBoard";
 import { SellumResult } from "./SellumResult";
@@ -388,6 +389,9 @@ export function SellumGame({ lang }: { lang: Lang }) {
             }
           />
         )}
+        <div className="mt-5">
+          <HistoryLink lang={lang} />
+        </div>
       </Modal>
     </div>
   );

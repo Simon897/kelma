@@ -1,4 +1,5 @@
 import { track } from "../analytics";
+import { recordResult, sellumDate } from "../history";
 import { KEYS, readJSON, writeJSON } from "../storage";
 import { normaliseState, type SellumState } from "./game";
 import { normaliseSellumStats, recordSellum, type SellumStats } from "./stats";
@@ -9,6 +10,9 @@ export function loadSellumState(day: number): SellumState {
 
 export function saveSellumState(state: SellumState): void {
   writeJSON(KEYS.sellumState, state);
+  if (state.status === "won" || state.status === "lost") {
+    recordResult(sellumDate(state.day), "sellum", { won: state.status === "won", lives: state.lives });
+  }
 }
 
 export function loadSellumStats(): SellumStats {

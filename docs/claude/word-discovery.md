@@ -1,8 +1,108 @@
 # Word discovery: finding words the Dizzjunarju is missing
 
-The standing word-discovery chat reads Maltese text, counts its words, takes away every word the
-dictionary or Ġabra already has, and judges what's left. Nothing found here goes into the dictionary
-directly: candidates are reviewed by the user first (see [dizzjunarju.md](dizzjunarju.md)).
+**The Word discovery chat's one job** (the user, 2026-12-13): it is in charge of research and of growing
+the dictionary, gradually and automatically, through the weekly discovery system below. It adds approved
+words to the source files and rebuilds; the main chat commits and pushes. The Dizzjunarju chat keeps the
+book itself (page, search, entry format, build script).
+
+The method: read Maltese text, count its words, take away every word the dictionary or Ġabra already
+has, and judge what's left. Nothing found here goes into the dictionary directly: candidates are reviewed
+by the user first, and the content rules in [dizzjunarju.md](dizzjunarju.md) apply to every word.
+
+## The weekly discovery system (agreed 2026-12-13)
+
+1. **Signals from players**, all in the suggestion box's Google Sheet ("Kelma Form" in the user's Drive,
+   written by `scripts/suggestion-box.gs`): the Suggestions tab (words readers ask for), the Rejected
+   guesses tab (words Kelma and Sellum refused, with counts), and a new tab of dictionary searches that
+   found nothing (anonymous: the search word only, like the suggestion box).
+2. **Research around the themes** those signals show (food, titles and slang in the first suggestions:
+   mazzita, krustini, barun, bażwi): Ġabra's verified entries not yet in the dictionary (found by meaning
+   with the dictionary's embeddings), Maltese Wikipedia for real use, and Ġabra's unchecked suggestions
+   as leads only, never as a meaning's source.
+3. **A weekly batch of about 15 words** for the user, in a Google Sheet he answers on his phone (Add /
+   Skip / Is a form of …), each with its signal, Ġabra status, usage, an example sentence and a draft
+   meaning in our own words.
+4. **Applying his answers** at the next run: add the approved words (`dizzjunarju-added.json`, forms in
+   `dizzjunarju-forms.json`), rebuild, run the tests, mark the suggestion rows Added or Skipped, and
+   record every decision in a ledger so a skipped word never comes back.
+5. **Runs weekly** (Sunday evening) as a scheduled task while the user's computer and Chrome are on (the
+   sheets need his Google sign-in). Never writes `dizzjunarju-review.xlsx`; never commits or pushes.
+
+First suggestions handled by the main chat (2026-12-13): barun, mazzita, krustini, bażwi added (editor
+meanings); għożża was already in; DAĦNU, PAĠIR, PANIN (no meanings, look like Kelma guesses) left out.
+
+### Where things are
+
+- **The work folder**, outside the project: `%LOCALAPPDATA%\kelma-discovery` (`KELMA_DISCOVERY` overrides it).
+  It holds the unpacked Ġabra dump (`gabra/tmp/gabra`), Wikipedia's word counts (`wiki/wiki-counts.tsv`,
+  from the 2026-11-01 dump), a cache of meaning vectors (`cache/`) and one folder per run (`runs/<date>`:
+  the sheets' CSVs, `signals.json`, `research.md`, `batch.json`, `batch.tsv`, `answers.csv`). If it's
+  gone: unpack `~/Downloads/gabra_data_2026-06-01.tar.gz` into `gabra/`, and rebuild the word counts as
+  in "How to rerun it" below (the Wikipedia download needs the user's OK).
+- **"Kelma Form"** (id `1CXdTqr5i8ZDh5tcznKTOtKOKQHtSfm5RA73ZXy18U4o`): the suggestion box's sheet. The
+  Rejected guesses and Missed searches tabs appear the first time the script writes to them.
+- **"Kelmtejn – words to review"** (`data/discovery/batch-sheet.json`): the batch sheet in his Drive, made
+  2026-12-13. One row per candidate, each week below the last: Week, Word, **Answer** (Add / Skip /
+  Form of *word*), Draft meaning, **Your meaning** (optional), Part of speech, Why it's here, Ġabra,
+  Wikipedia articles, Example, Notes.
+- **The ledger** `data/discovery/ledger.json`: every decision on a word (added, skipped, form, exists),
+  so nothing comes back. **Saved batches** `data/discovery/batches/<date>.json`.
+- **Missed searches** are sent by `lib/missed-searches.ts` from the dictionary search (2.5 s after
+  typing stops; only when the word isn't a headword, a form or a whole-word English meaning; one word
+  of 3–30 letters, not junk; once per device per word; at most 10 a visit; only in the whole dictionary,
+  not a special book or theme). The Apps Script stores them on the Missed searches tab
+  (`kind=search`, at most 200 per 10 minutes for everyone together).
+
+### The weekly run, step by step
+
+Read each sheet with Claude in Chrome (he is signed in): open the sheet, then `fetch` its gviz CSV URL
+from the page with `javascript_tool` (opening the URL directly downloads a file into the synced folder).
+**gviz returns the first tab when a tab name doesn't exist**: `weekly-signals.mjs` checks each header.
+`R` below is `%LOCALAPPDATA%\kelma-discovery\runs\<today>`.
+
+1. **Apply last week's answers.** Save the batch sheet's CSV (`csv` in batch-sheet.json) as `R/answers.csv`,
+   run `node scripts/discovery/weekly-apply.mjs R --dry`, then without `--dry`. A meaning he wrote is
+   held: rewrite it in our own words in `data/discovery/batches/<week>.json` (`meaning`, `"rewritten": true`)
+   and run again. If anything was added: `node scripts/build-dizzjunarju.mjs <work>/gabra/tmp/gabra`,
+   `node scripts/build-dizzjunarju-embeddings.mjs`, `node scripts/build-fil.mjs`, `npm test`.
+2. **Signals.** Save Kelma Form's tabs as `R/suggestions.csv`, `R/rejected.csv`, `R/missed.csv`
+   (`…/gviz/tq?tqx=out:csv&sheet=Suggestions`, `Rejected%20guesses`, `Missed%20searches`; skip a tab that
+   doesn't exist). Run `node scripts/discovery/weekly-signals.mjs R`.
+3. **Research.** `node scripts/discovery/weekly-research.mjs R --seed "<theme>" …`, with a few themes named
+   from the signals (and recent additions, which it adds by itself). Read `R/research.md`, starting with
+   **"His answers so far"**: what he kept and skipped, by Ġabra status, Wikipedia use, theme and kind,
+   and the meanings he wrote himself. Leads are ranked by closeness to the theme, moved up when like a
+   word he added (≈+) and down when like one he skipped (≈−).
+4. **Choose about 15** and write `R/batch.json` (format at the top of `weekly-batch.mjs`). Weigh his past
+   answers (below, "What his answers show") as well as these: prefer words people use (Wikipedia
+   articles, a player's signal); pending Ġabra entries are leads only, their meaning drafted in our own
+   words. Don't put two near-twins of one word in a batch (sniġ and tisniġ), nor a word close to one he
+   added unless it's a different word in its own right. Skip proper nouns, English, forms of dictionary
+   words, junk. Run `node scripts/discovery/weekly-batch.mjs R`.
+5. **Paste** `R/batch.tsv` below the last row of the batch sheet: click the first empty cell in column A
+   and dispatch a `paste` ClipboardEvent with the text on `.cell-input` (as done 2026-12-13).
+6. **Mark Kelma Form** rows the run dealt with (Status: Added, Skipped, Already in, Form, In batch) —
+   only once the user has said yes to writing to that sheet (asked 2026-12-13).
+7. **Tell him** in one line, with the batch sheet's link, and tell the main chat what changed in the
+   project (it commits). Never commit or push; never write `dizzjunarju-review.xlsx`.
+
+### What his answers show (keep this up to date)
+
+The user (2026-12-13): "keep track of answers I give and use that as further basis while researching".
+Every answer is in the ledger with what was put to him (`answer`, `theirs` for a meaning he wrote,
+`pos`, `gabra`, `articles`, `why`, `draft`, and `meaning` for an added word), and `weekly-research.mjs`
+reads them (above). After each batch, add here what the answers say; one batch is thin evidence, so say
+how sure it is.
+
+- Batch 2026-12-13 (12 of 15 kept; he said he was satisfied with its quality):
+  - Kept every word in real use (7 of 7 with Wikipedia articles) and every pending word with a drafted
+    meaning (6 of 6). Kept 5 of 8 words with no Wikipedia use.
+  - Skipped kgħajka (a diminutive of a word already in), textuxa (a one-dish recipe term with no use)
+    and stjuward (steward). Likely, not certain: diminutives of words already in, and narrow or rare
+    terms, are weak candidates.
+  - Gave ħaxwa its everyday slang sense, which Ġabra lacks: he values colloquial meanings. When a word
+    has a common informal sense, ask about it in the notes.
+  - Asked to review this batch in Claude, with a form, rather than in the sheet.
 
 ## How to rerun it
 
@@ -279,6 +379,30 @@ metafora, falkun).
     headwords, 38 forms, 7 English or foreign, 4 junk, 2 spelling variants (judged without a file).
   - The next 600 candidates (300 of each list) are in `data/discovery/candidates-2026-11-29.csv` for
     the user to review. Nothing from it is added without his answers.
+- 2026-12-13: the weekly system built (the user's decision, through the main chat: this chat's one job).
+  Missed-search logging (`lib/missed-searches.ts`, tested in `tests/missed-searches.test.ts`), the four steps (`weekly-signals`, `weekly-research`,
+  `weekly-batch`, `weekly-apply`, shared code in `weekly-lib.mjs`), the ledger (seeded with the first
+  suggestions) and the batch sheet. First batch, 2026-12-13: 15 words around food and baking, titles,
+  and colloquial speech (no player signals were new that week), 8 verified in Ġabra with Ġabra's
+  meaning, 7 pending ones with drafted meanings. What the research showed: the verified Ġabra entries
+  still missing are mostly rare (0 Wikipedia articles); the words people write are mostly pending ones.
+  - Scheduled with the user's OK: the desktop app's task `kelmtejn-weekly-words`, Sundays at about
+    19:00 local, in Auto mode (prompt in `~/.claude/scheduled-tasks/kelmtejn-weekly-words/SKILL.md`).
+    Runs only while the app is open and the computer awake; a missed run happens at the next launch.
+  - Still waiting for the user: his OK to write Status to "Kelma Form" (until then the run only reads it).
+- 2026-12-13: **the first batch answered, in Claude instead of the sheet** (he asked to review here; a
+  form in the chat, one Add / Skip / "Form of… / my meaning" choice per word). His answers were written
+  to the run's `answers.csv` in the sheet's format and applied with `weekly-apply.mjs`, so the record is
+  the same either way. 12 added (panina, ħaxwa, taħbiż, milgħaqa, qagħqa, dulċier, qamħirrum, stemma,
+  persunaġġ, mastru, ċaċċarata, ħaxlief), 3 skipped (kgħajka, textuxa, stjuward). ħaxwa got his slang
+  sense, rewritten by the editor: "stuffing, filling; (vulgar slang) a raw deal: being cheated, or
+  landing in serious trouble". A batch word counts as answered once it is in the ledger, whichever way
+  the answer came (its row in the sheet may stay empty).
+- 2026-12-13: at the user's request, Claude updated the Apps Script in "Kelma Form" itself (pasted
+  `scripts/suggestion-box.gs`, Deploy → Manage deployments → New version: version 2, same URL). The
+  deployed code had been version 1 of 2026-11-17, without the rejected-guess handler: **refused guesses
+  sent before 2026-12-13 were never recorded** (the old script ignored them). Both handlers checked live
+  with invalid words (each answered `{"ok":false,"error":"word"}`, writing nothing).
 
 ## Falzon 1845 pilot: old dictionaries as a source of archaic words (2026-12-05)
 
