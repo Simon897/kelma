@@ -57,6 +57,11 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   entry's meaning) to pick one of two entries spelt the same: għajnejn goes on għajn "eye", not "spring". The test "has none of
   the duals built by rule" lists the entries allowed a dual: add to it with each new one.
 - **One-letter forms are dropped** in the build: Ġabra lists "a" as a form of speċjalista.
+- **Misspellings in search** (2026-12-13, the user typed "karretun" for karrettun and got nothing): when no
+  Maltese word or form is typed in full, from 4 letters search adds headwords and forms one letter away (two from 7
+  letters): a letter added, dropped, changed or two swapped. They rank below every real match and don't count as
+  Maltese, so related words still come and the search is still reported as missed. `editDistance` and the end of
+  `searchExact` in `lib/dizzjunarju-book.ts`; tests "misspelt words".
 - **Pronoun endings in search** (2026-12-06, the user: "Yes, fix both"): a word with a pronoun ending finds
   its headword first (wiċċu → wiċċ, qalli → qal, ħiltu → ħila, miegħu → ma'), ahead of a form of another
   word spelt the same (wiċċeċ "to grimace", qalla "to fry"); the book shows the typed word as the form

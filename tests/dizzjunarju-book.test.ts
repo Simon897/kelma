@@ -7,7 +7,7 @@ import added from "../data/source/dizzjunarju-added.json";
 import handForms from "../data/source/dizzjunarju-forms.json";
 import reviewAnswers from "../data/source/dizzjunarju-review.json";
 import sheet from "../data/source/word-sheet.json";
-import { ALPHABET, attachForms, buildEntries, FORM_LABEL, letters, MAX_LINES, normalise, paginate, searchExact, wantsRelated, withoutArticle, wrapMeaning, type WordRow } from "../lib/dizzjunarju-book";
+import { ALPHABET, attachForms, buildEntries, editDistance, FORM_LABEL, letters, MAX_LINES, normalise, paginate, searchExact, wantsRelated, withoutArticle, wrapMeaning, type WordRow } from "../lib/dizzjunarju-book";
 
 const words = rows as WordRow[];
 const review = reviewAnswers as { ref: number; answer: string; do: string; entry?: { word: string; archaic?: boolean; forms?: string[][] } }[];
@@ -204,6 +204,33 @@ describe("dizzjunarju book: search", () => {
     expect(wantsRelated(searchExact(ents, "happy"))).toBe(true);
     expect(wantsRelated(searchExact(ents, "dog"))).toBe(true);
     expect(wantsRelated(searchExact(ents, "man"))).toBe(true);
+  });
+});
+
+describe("dizzjunarju book: misspelt words", () => {
+  const top = (q: string) => searchExact(ents, q).hits.map((i) => ents[i].w);
+
+  it("counts letters added, dropped, changed or swapped", () => {
+    expect(editDistance("karretun", "karrettun", 2)).toBe(1);
+    expect(editDistance("qatus", "qattus", 1)).toBe(1);
+    expect(editDistance("kelb", "kebl", 1)).toBe(1);
+    expect(editDistance("kelb", "kalb", 1)).toBe(1);
+    expect(editDistance("kelb", "qattus", 2)).toBe(3);
+  });
+
+  it("finds a word typed a letter or two wrong", () => {
+    expect(top("karretun")[0]).toBe("karrettun"); // the user's find, 2026-12-13
+    expect(top("qatus")[0]).toBe("qattus");
+    expect(top("ghasfur")).toContain("għasfur");
+    expect(top("ghasfru")).toContain("għasfur");
+  });
+
+  it("only when nothing Maltese was typed in full, and below any real match", () => {
+    expect(top("kelb")[0]).toBe("kelb");
+    expect(top("kelb")).not.toContain("kalb");
+    expect(top("dog")[0]).toBe("kelb");
+    expect(top("kel")).not.toContain("kalb"); // three letters are too few
+    expect(wantsRelated(searchExact(ents, "physician"))).toBe(true);
   });
 });
 

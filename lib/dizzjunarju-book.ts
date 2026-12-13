@@ -352,6 +352,46 @@ export function withoutArticle(raw: string): string {
 /** data/dizzjunarju/form-first.json by the word as search compares it (ħadra -> hadra). The games use the list too. */
 const FORM_FIRST = new Map(Object.entries(formFirst as Record<string, string>).map(([w, h]) => [normalise(w), h]));
 
+/** Misspellings are looked for from this many letters (shorter words are a letter away from too many others). */
+const FUZZY_MIN = 4;
+/** A word one letter away scores this, two letters 12 less: under a word's beginning, above a meaning containing the query. */
+const FUZZY_SCORE = 40;
+
+/**
+ * Letters to add, drop, change or swap with a neighbour to turn a into b, or max + 1 once it is more than max.
+ * Doubled letters are the usual slip in Maltese (karretun for karrettun), and each is one step.
+ */
+export function editDistance(a: string, b: string, max: number): number {
+  const n = b.length;
+  if (Math.abs(a.length - n) > max) return max + 1;
+  if (n + 1 > ROW) return max + 1;
+  // three rows reused across calls: search runs this on every word at each keystroke
+  let prev2 = rowC, prev = rowA, cur = rowB;
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    let low = i;
+    const ai = a.charCodeAt(i - 1);
+    for (let j = 1; j <= n; j++) {
+      const bj = b.charCodeAt(j - 1);
+      let v = prev[j - 1] + (ai === bj ? 0 : 1);
+      if (prev[j] + 1 < v) v = prev[j] + 1;
+      if (cur[j - 1] + 1 < v) v = cur[j - 1] + 1;
+      if (i > 1 && j > 1 && ai === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === bj && prev2[j - 2] + 1 < v) v = prev2[j - 2] + 1;
+      cur[j] = v;
+      if (v < low) low = v;
+    }
+    if (low > max) return max + 1;
+    const t = prev2;
+    prev2 = prev;
+    prev = cur;
+    cur = t;
+  }
+  return Math.min(prev[n], max + 1);
+}
+const ROW = 64;
+const rowA = new Int32Array(ROW), rowB = new Int32Array(ROW), rowC = new Int32Array(ROW);
+
 export function searchExact(ents: Entry[], query: string, limit = 5): ExactResult {
   const raw = String(query || "").toLowerCase().replace(/\s+/g, " ").trim();
   const word = withoutArticle(raw);
@@ -430,6 +470,27 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
     }
     if (sc > 0) scored.push([sc - 1.5 * e.tier, i, maltese]);
   });
+  // nothing Maltese typed in full: words a letter or two away, for a misspelling ("karretun" finds
+  // karrettun). They rank below any real match, and don't count as Maltese, so related words still come.
+  if (!isMaltese && single && nq.length >= FUZZY_MIN) {
+    const max = nq.length >= 7 ? 2 : 1;
+    const seen = new Set(scored.map((x) => x[1]));
+    ents.forEach((e, i) => {
+      if (seen.has(i)) return;
+      let d = editDistance(nq, e.n, max);
+      let found = "";
+      for (let k = 0; k < e.fn.length && d > 1; k++) {
+        const fd = editDistance(nq, e.fn[k], max);
+        if (fd < d) {
+          d = fd;
+          found = e.fw[k];
+        }
+      }
+      if (d > max) return;
+      if (found) via[i] = found;
+      scored.push([FUZZY_SCORE - 12 * (d - 1) - 1.5 * e.tier, i, false]);
+    });
+  }
   scored.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
   return { raw, hits: scored.slice(0, limit).map((x) => x[1]), isMaltese, malteseTop: scored.length > 0 && scored[0][2], via, meaning };
 }
