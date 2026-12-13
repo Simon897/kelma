@@ -2,7 +2,7 @@
 
 import { Component, createRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
-import { loadRelated } from "@/lib/dizzjunarju-related";
+import { loadNear, loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict, Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
 import { asset, SITE_NAME } from "@/lib/site";
@@ -205,6 +205,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   private exact: ExactResult = { raw: "", hits: [], isMaltese: false, malteseTop: false, via: {} };
   private related: { q: string; ids: number[] } | null = null;
   private relatedState: "idle" | "loading" | "ready" | "off" = "idle";
+  /** related words for a Maltese word typed in full: only the vectors file, no model */
+  private nearState: "idle" | "loading" | "ready" | "off" = "idle";
   private relatedWait: string | null = null;
   private relatedTimer: ReturnType<typeof setTimeout> | undefined;
   private missedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -667,6 +669,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     this.sugIdx = 0;
     this.exact = this.ents ? searchExact(this.ents, q) : { raw: "", hits: [], isMaltese: false, malteseTop: false, via: {} };
     if (open && wantsRelated(this.exact) && this.related?.q !== this.exact.raw && this.relatedState !== "off") this.wantRelated(this.exact.raw);
+    else if (open && this.exact.same?.length && this.related?.q !== this.exact.raw && this.nearState !== "off") this.wantNear(this.exact.raw, this.exact.same);
     if (open) this.watchMissed();
   }
   /**
@@ -712,6 +715,34 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       this.redraw();
     }, 350);
   }
+  /** A Maltese word's related words: the entries whose meanings are closest to its own (no model to download). */
+  private wantNear(raw: string, same: number[]) {
+    this.relatedWait = raw;
+    clearTimeout(this.relatedTimer);
+    this.relatedTimer = setTimeout(async () => {
+      try {
+        if (this.nearState === "idle") {
+          this.nearState = "loading";
+          this.redraw();
+        }
+        const engine = await loadNear(this.all!);
+        this.nearState = "ready";
+        // the word's entries in the whole dictionary, and back to the book's own
+        const inAll = new Map(this.all!.map((e, i) => [e.ri, i]));
+        const pos = new Map(this.ents!.map((e, i) => [e.ri, i]));
+        const ids = engine
+          .near(same.map((i) => inAll.get(this.ents![i].ri)!))
+          .map((id) => pos.get(this.all![id].ri))
+          .filter((i): i is number => i != null);
+        if (this.relatedWait === raw) this.related = { q: raw, ids };
+      } catch (e) {
+        this.nearState = "off";
+        console.warn("[dizzjunarju] related words for Maltese words are off:", e);
+      }
+      if (this.relatedWait === raw) this.relatedWait = null;
+      this.redraw();
+    }, 200);
+  }
   /** What the dropdown shows: direct matches, then related words that aren't already there. */
   private results() {
     const exact = this.exact.hits;
@@ -722,6 +753,11 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
         related = this.related.ids.filter((i) => !exact.includes(i)).slice(0, 4);
         if (related.length) head = this.props.d.dictRelated;
       } else if (this.relatedState === "loading") head = this.props.d.dictRelatedLoading;
+    } else if (this.exact.same?.length) {
+      if (this.related?.q === this.exact.raw) {
+        related = this.related.ids.filter((i) => !exact.includes(i)).slice(0, 4);
+        if (related.length) head = this.props.d.dictRelated;
+      } else if (this.nearState === "loading") head = this.props.d.dictRelatedLoading;
     }
     return { exact, related, head, all: [...exact, ...related] };
   }

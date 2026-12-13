@@ -10,6 +10,9 @@ import { asset } from "./site";
  * site's own vectors (public/dizzjunarju-search/embeddings.bin, built by
  * scripts/build-dizzjunarju-embeddings.mjs with the same model). If any of that fails, the search
  * simply has no related words.
+ *
+ * A Maltese word typed in full needs no model: its related words are the entries whose meanings are
+ * closest to its own meanings, read straight from the same vectors file (`loadNear`).
  */
 const LIBRARY = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js";
 const MODEL = "Xenova/all-MiniLM-L6-v2";
@@ -28,6 +31,113 @@ export interface Related {
   theme(words: string): Promise<number[]>;
 }
 
+/** The vectors file, read: one vector per meaning, and the row of words.json each meaning belongs to. */
+export interface Vectors {
+  entries: number;
+  senses: number;
+  owner: Uint16Array;
+  vectors: Int8Array;
+}
+
+/** Reads embeddings.bin (layout in scripts/build-dizzjunarju-embeddings.mjs); null if it doesn't match the word list. */
+export function parseVectors(buf: ArrayBuffer, entries: number): Vectors | null {
+  const view = new DataView(buf);
+  const senses = view.getUint32(4, true);
+  if (view.getUint32(0, true) !== entries || buf.byteLength !== 8 + senses * 2 + senses * DIM) return null;
+  return { entries, senses, owner: new Uint16Array(buf.slice(8, 8 + senses * 2)), vectors: new Int8Array(buf, 8 + senses * 2) };
+}
+
+/** Below this a meaning isn't close enough to a Maltese word's own (qattus "cat" reaches katastrofiku at 0.61). */
+export const NEAR_MIN = 0.62;
+/** A word's later meanings count for less than its first (dar is "house" before "to dwell"). */
+const NEAR_SENSE_STEP = 0.05;
+
+/** Rows whose meanings are closest to one row's meanings, closest first. */
+function nearOne(v: Vectors, source: number, exclude: Set<number>, tier: (row: number) => number): number[] {
+  const own: number[] = [];
+  for (let i = 0; i < v.senses; i++) if (v.owner[i] === source) own.push(i);
+  const best = new Map<number, number>();
+  for (let i = 0; i < v.senses; i++) {
+    const row = v.owner[i];
+    if (exclude.has(row)) continue;
+    const o = i * DIM;
+    own.forEach((s, k) => {
+      const a = s * DIM;
+      let x = 0;
+      for (let j = 0; j < DIM; j++) x += v.vectors[a + j] * v.vectors[o + j];
+      x = x / (127 * 127) - NEAR_SENSE_STEP * k;
+      if (x >= NEAR_MIN && (best.get(row) ?? 0) < x) best.set(row, x);
+    });
+  }
+  const rank = (row: number) => best.get(row)! - 0.015 * tier(row);
+  return [...best.keys()].sort((a, b) => rank(b) - rank(a));
+}
+
+/**
+ * Related words for a Maltese word: rows of words.json whose meanings are closest to the meanings of
+ * `sources` (rows too, in the order the dropdown shows them), leaving out `exclude`. A word spelt like
+ * two headwords (ħmar "donkey" and "to blush") takes each one's closest in turn, so neither crowds the
+ * other out. Up to `top`; between near-equal ones, the more common word (`tier` of a row).
+ */
+export function nearRows(v: Vectors, sources: number[], exclude: Set<number>, tier: (row: number) => number, top = 12): number[] {
+  const lists = sources.map((s) => nearOne(v, s, exclude, tier));
+  const out: number[] = [];
+  for (let k = 0; out.length < top && lists.some((l) => k < l.length); k++) for (const l of lists) if (k < l.length && !out.includes(l[k]) && out.length < top) out.push(l[k]);
+  return out;
+}
+
+let vectorsPromise: Promise<Vectors> | null = null;
+
+/** The vectors file, fetched once (7–8 MB). */
+function loadVectors(entries: number): Promise<Vectors> {
+  vectorsPromise ??= fetch(asset("/dizzjunarju-search/embeddings.bin"))
+    .then((r) => {
+      if (!r.ok) throw new Error("no vectors file");
+      return r.arrayBuffer();
+    })
+    .then((buf) => {
+      const v = parseVectors(buf, entries);
+      if (!v) throw new Error("the vectors don't match the word list");
+      return v;
+    })
+    .catch((e) => {
+      vectorsPromise = null;
+      throw e;
+    });
+  return vectorsPromise;
+}
+
+export interface Near {
+  /**
+   * Related words for a Maltese word: `sources` are the entries it is (indexes into the entries given
+   * to loadNear, the one shown first first). Leaves out those entries and any entry that is one of their
+   * forms. Entry indexes, closest first.
+   */
+  near(sources: number[]): number[];
+}
+
+/** Related words for Maltese words over the vectors `v` (see Near). Separate from loading, for the tests. */
+export function makeNear(v: Vectors, ents: Entry[]): Near {
+  const byRow = new Int32Array(ents.length);
+  ents.forEach((e, i) => (byRow[e.ri] = i));
+  return {
+    near(sources) {
+      const own = sources.map((i) => ents[i]);
+      const forms = new Set(own.flatMap((e) => [e.n, ...e.fn]));
+      const exclude = new Set<number>();
+      ents.forEach((e) => {
+        if (forms.has(e.n) || own.some((o) => e.fn.includes(o.n))) exclude.add(e.ri);
+      });
+      return nearRows(v, own.map((e) => e.ri), exclude, (row) => ents[byRow[row]].tier).map((row) => byRow[row]);
+    },
+  };
+}
+
+/** Related words for Maltese words: only the vectors file, no language model. */
+export async function loadNear(ents: Entry[]): Promise<Near> {
+  return makeNear(await loadVectors(ents.length), ents);
+}
+
 type Embedder = (text: string, options: { pooling: "mean"; normalize: boolean }) => Promise<{ data: Float32Array }>;
 
 let promise: Promise<Related> | null = null;
@@ -42,19 +152,10 @@ export function loadRelated(ents: Entry[]): Promise<Related> {
 
 async function load(ents: Entry[]): Promise<Related> {
   const library = LIBRARY;
-  const [mod, buf] = await Promise.all([
+  const [mod, { entries, senses, owner, vectors }] = await Promise.all([
     import(/* webpackIgnore: true */ /* turbopackIgnore: true */ library) as Promise<{ pipeline: (task: string, model: string, options: { dtype: string }) => Promise<Embedder> }>,
-    fetch(asset("/dizzjunarju-search/embeddings.bin")).then((r) => {
-      if (!r.ok) throw new Error("no vectors file");
-      return r.arrayBuffer();
-    }),
+    loadVectors(ents.length),
   ]);
-  const view = new DataView(buf);
-  const entries = view.getUint32(0, true);
-  const senses = view.getUint32(4, true);
-  if (entries !== ents.length || buf.byteLength !== 8 + senses * 2 + senses * DIM) throw new Error("the vectors don't match the word list");
-  const owner = new Uint16Array(buf.slice(8, 8 + senses * 2));
-  const vectors = new Int8Array(buf, 8 + senses * 2);
   // The vectors are indexed by row of words.json; the book works in sorted order.
   const sorted = new Int32Array(entries);
   ents.forEach((e, i) => (sorted[e.ri] = i));

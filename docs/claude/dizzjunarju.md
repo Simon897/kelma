@@ -34,6 +34,22 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
 - Data: `data/dizzjunarju/words.json` (one row per entry: word, label, meaning, root, tier, number, forms
   shown) and `forms.json` (every other form, for search). `public/dizzjunarju-search/embeddings.bin` holds
   the related-word vectors, indexed by row.
+- **Related words for Maltese words** (2026-12-14, the user: "Yes, add it", after a test of the options
+  against `data/source/related-search-test.json`): a Maltese word typed in full (`searchExact`'s `same`: its
+  headwords, or if it is no headword, the entries it is a form of) shows as related words the entries whose
+  meanings are closest to its own, read straight from `embeddings.bin`: no language model, so nothing big
+  to download (`loadNear`, `makeNear`, `nearRows` in `lib/dizzjunarju-related.ts`; tests in
+  `tests/dizzjunarju-related.test.ts`). A word's later meanings count for less (dar is "house" before "to
+  turn"), two headwords spelt the same take turns (ħmar: donkey words and "blush" words), the word and
+  its forms are left out, and nothing under 0.62 similarity shows (qattus had katastrofiku). Some slips
+  still get through, as with English (ħobż "bread; loaf" finds vagabond, a "loafer"). The test set's
+  Maltese words: 8 of 10 with a right word in the first five, against 0 of 10 before.
+- **English related words keep all-MiniLM-L6-v2** (the same test, 2026-12-14): newer small models
+  (bge-small, gte-small) were within noise of it on 50 English queries, multilingual ones (135 MB) were
+  no better in English and didn't understand typed Maltese, WordNet query expansion added at most one
+  query, and richer text per meaning (part of speech, root) scored worse. Shelved for later, for speed: a
+  table of results worked out in advance for the 20,000 commonest English words (about 510 KB), so
+  one-word searches need no model.
 - Inputs: `data/source/word-sheet.json` (the word sheet: tiers, flags, meanings),
   `data/source/dizzjunarju-added.json` (words added by hand), `data/source/dizzjunarju-forms.json` (forms
   added by hand), and the Ġabra dump.

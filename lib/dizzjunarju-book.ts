@@ -267,6 +267,11 @@ export interface ExactResult {
   malteseTop: boolean;
   /** for a hit found through another form of the word: entry index -> the form that matched ("kotba" for ktieb) */
   via: Record<number, string>;
+  /**
+   * the hits that are the Maltese word typed, in order: its headwords (or another spelling of them), or
+   * if it is no headword, the entries it is a form of
+   */
+  same?: number[];
   /** an English meaning matched the query exactly or as a whole word ("dog" in "a dog") */
   meaning?: boolean;
 }
@@ -409,7 +414,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
     const k = s.indexOf(eq);
     return k >= 0 && !/[a-z]/.test(s.charAt(k - 1)) && !/[a-z]/.test(s.charAt(k + eq.length));
   };
-  const scored: [score: number, entry: number, maltese: boolean][] = [];
+  const scored: [score: number, entry: number, maltese: boolean, same: number][] = [];
   const via: Record<number, string> = {};
   let isMaltese = false;
   let meaning = false;
@@ -468,7 +473,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
         }
       });
     }
-    if (sc > 0) scored.push([sc - 1.5 * e.tier, i, maltese]);
+    if (sc > 0) scored.push([sc - 1.5 * e.tier, i, maltese, !maltese ? 0 : sc >= 195 ? 2 : sc >= 145 ? 1 : 0]);
   });
   // nothing Maltese typed in full: words a letter or two away, for a misspelling ("karretun" finds
   // karrettun). They rank below any real match, and don't count as Maltese, so related words still come.
@@ -488,16 +493,20 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
       }
       if (d > max) return;
       if (found) via[i] = found;
-      scored.push([FUZZY_SCORE - 12 * (d - 1) - 1.5 * e.tier, i, false]);
+      scored.push([FUZZY_SCORE - 12 * (d - 1) - 1.5 * e.tier, i, false, 0]);
     });
   }
   scored.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  return { raw, hits: scored.slice(0, limit).map((x) => x[1]), isMaltese, malteseTop: scored.length > 0 && scored[0][2], via, meaning };
+  const hits = scored.slice(0, limit);
+  const level = Math.max(0, ...hits.map((x) => x[3]));
+  const same = level ? hits.filter((x) => x[3] === level).map((x) => x[1]) : [];
+  return { raw, hits: hits.map((x) => x[1]), isMaltese, malteseTop: scored.length > 0 && scored[0][2], via, meaning, same };
 }
 
 /**
- * Related-meaning search only makes sense for English: the model doesn't know Maltese. So not when
+ * The model-based related search only makes sense for English: the model doesn't know Maltese. So not when
  * the query is a Maltese word, or its best match is the start of one ("bebbuxi", on the way to bebbuxiet).
+ * A Maltese word typed in full gets its related words from its own meanings instead (`same`, loadNear).
  */
 export function wantsRelated(r: ExactResult): boolean {
   return r.raw.length >= 3 && !r.isMaltese && !r.malteseTop && !/[ċġħż]/.test(r.raw);
