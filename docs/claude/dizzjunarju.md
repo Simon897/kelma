@@ -14,6 +14,15 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   (`components/dizzjunarju/DictionaryBook.tsx`, `DizzjunarjuPage.tsx`). Search and the entry format are in
   `lib/dizzjunarju-book.ts`; "related words" search in `lib/dizzjunarju-related.ts`. `?q=word` opens the
   book on a word.
+- **A page for each word: planned, not started** (2026-12-14, the user: "probably the next major feature";
+  "not now", the architecture comes first, "especially if I intend to add a filter system (for SEO
+  purposes)"). Agreed so far: launch on kelmtejn.mt, not the github.io address, with Google Search
+  Console; words with little content get noindex; the book stays and links to the pages. Still open:
+  the address format (Maltese letters or not, words spelt the same), one bilingual page or one per
+  language, which filter or hub pages to build (static export means each must be prebuilt, so a few
+  meaningful hubs such as letter, root, word class or theme, not every combination), and build time.
+  Addresses are permanent once live, so decide them before launch. A prototype for tabib and għajn was
+  offered and put off.
 - **Filters shelved** (2026-12-05, the user: not happy with their quality, "shelf them for now (all of
   them)"): `SHOW_FILTERS = false` in `DizzjunarjuPage.tsx` hides the whole row; the code and data stay.
   He also had the rarity chip ("Ta' kuljum") removed and the chips wrap instead of scrolling sideways.

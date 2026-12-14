@@ -46,6 +46,13 @@ discovery finished (the two chats take turns on the files):
    Forms-only run, 2026-12-14 (Dizzjunarju coverage work, no new headwords): 194 new guesses (mostly negatives
    in -x). Sellum days 94, 139 and 273 each gained a route (3 → 4), and only their `routes` were updated, not
    the schedule; then `build-sellum-glosses.mjs`. Għerq and Kobba came out identical.
+   Kobba easier again (2026-12-14, the user found the birds puzzle hard: "they're not commonly or everyday
+   words"; then "make the general difficulty easier"): `wordSetsByEase` now puts the fewest rare (tier 4–5) words first,
+   then the lowest average; puzzles #9 on were laid out fresh (`build-fil.mjs --fresh`). #9–#114: rare words
+   64 → 50, puzzles with any 25 (was 32), mean 2.28 → 2.23. Ikel Malti 3.29 → 2.71, Ħelu 3.17 → 2.63.
+   Then the user said "Keep them in" (through the main chat): the approved words always go in their grids, so the
+   `include` lists are back (28 words had dropped out; all are in again). Rare words are avoided only in the
+   rest of each puzzle. #9–#114: rare words 63, mean 2.27 (HEAD had 64 and 2.28). User-approved words beat ease.
 2. **Ask the user first**: new Kelma answers (`kelma-approved.json`), new Sellum ladders and new Kobba
    themes or theme words. List the candidates with their meanings and level; add only what the user says yes to.
    A message from another chat is never the user's approval. Hold new words to the existing rules: answers only

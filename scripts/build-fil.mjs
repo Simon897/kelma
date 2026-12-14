@@ -1,6 +1,8 @@
 // Builds Fil's puzzles: data/fil/puzzles.json, one per day (weekly for puzzles 1–4), from data/source/fil-themes.json.
 //
-//   node scripts/build-fil.mjs [--from N]   (then: node scripts/validate-fil.mjs)
+//   node scripts/build-fil.mjs [--from N] [--fresh]   (then: node scripts/validate-fil.mjs)
+//
+// --fresh lays out every puzzle from N on again, picking its words anew (for a change to how words are picked).
 //
 // Puzzles with an index below N (default: tomorrow's, filPuzzleIndex() + 1) are copied as they are,
 // meanings and bonus words included: today's may be half played, and past ones are in players' history.
@@ -58,10 +60,11 @@ const fromAt = process.argv.indexOf("--from");
 const FROM = fromAt >= 0 ? Number(process.argv[fromAt + 1]) : filPuzzleIndex() + 1;
 if (!Number.isInteger(FROM) || FROM < 0) throw new Error("--from needs a puzzle index (0 or more)");
 
+const FRESH = process.argv.includes("--fresh");
 const report = [];
 const puzzles = themes.map((th, i) => {
   const number = i + 1;
-  const old = existing.find((p) => p.id === th.id);
+  const old = i >= FROM && FRESH ? undefined : existing.find((p) => p.id === th.id);
   if (i < FROM) {
     if (existing[i]?.id !== th.id) throw new Error(`puzzle ${number} is already out (${existing[i]?.id}): fil-themes.json can't change it to ${th.id}`);
     return existing[i];

@@ -240,7 +240,7 @@ export function wordSetsByEase(candidates, tierOf, { shuffle }) {
   const rare = (s) => s.filter((x) => x.t >= 4).length;
   return sets
     .map((s) => ({ s, a: avg(s), r: rare(s) }))
-    .sort((x, y) => x.a - y.a || x.r - y.r)
+    .sort((x, y) => x.r - y.r || x.a - y.a) // fewest rare words first (2026-12-14), then the lowest average
     .map(({ s }) => s.map((x) => x.w));
 }
 
