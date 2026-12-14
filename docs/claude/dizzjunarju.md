@@ -73,6 +73,10 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   entry's meaning) to pick one of two entries spelt the same: għajnejn goes on għajn "eye", not "spring". The test "has none of
   the duals built by rule" lists the entries allowed a dual: add to it with each new one.
 - **One-letter forms are dropped** in the build: Ġabra lists "a" as a form of speċjalista.
+- **Benchmark** (2026-12-14, the user: "set a benchmark as I continue working on improving the dictionary"):
+  [docs/dictionary-benchmark.md](../dictionary-benchmark.md) compares the Dizzjunarju with Dizzjunarju.mt, Glosbe
+  and Ġabra, with 22 fixed searches and coverage of written Maltese. Rerun `node scripts/dictionary-benchmark.mjs`
+  after big changes and add a row to its history table.
 - **Misspellings in search** (2026-12-13, the user typed "karretun" for karrettun and got nothing): when no
   Maltese word or form is typed in full, from 4 letters search adds headwords and forms one letter away (two from 7
   letters): a letter added, dropped, changed or two swapped. They rank below every real match and don't count as

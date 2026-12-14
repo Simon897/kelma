@@ -1,0 +1,27 @@
+{
+  "about": "Fixed searches for the dictionary benchmark (docs/dictionary-benchmark.md), set 2026-12-14. Each has the headword a good dictionary should show in its first three results. Keep the list fixed so later runs compare; add new cases at the end with a date.",
+  "queries": [
+    { "q": "tabib", "expect": "tabib", "kind": "Maltese headword" },
+    { "q": "mara", "expect": "mara", "kind": "Maltese headword" },
+    { "q": "hobz", "expect": "ħobż", "kind": "typed without Maltese letters" },
+    { "q": "ghajn", "expect": "għajn", "kind": "typed without Maltese letters" },
+    { "q": "kotba", "expect": "ktieb", "kind": "plural" },
+    { "q": "jikteb", "expect": "kiteb", "kind": "verb form" },
+    { "q": "qalbi", "expect": "qalb", "kind": "pronoun ending" },
+    { "q": "il-kelb", "expect": "kelb", "kind": "with the article" },
+    { "q": "ssikka", "expect": "issikka", "kind": "spelling with or without the i" },
+    { "q": "kelmtejn", "expect": "kelma", "kind": "dual" },
+    { "q": "karretun", "expect": "karrettun", "kind": "misspelt" },
+    { "q": "qatus", "expect": "qattus", "kind": "misspelt" },
+    { "q": "xebh", "expect": "xebħ", "kind": "typed without Maltese letters" },
+    { "q": "bosk", "expect": "bosk", "kind": "less common word" },
+    { "q": "kompjuter", "expect": "kompjuter", "kind": "loanword" },
+    { "q": "mowbajl", "expect": "mowbajl", "kind": "loanword" },
+    { "q": "dog", "expect": "kelb", "kind": "English to Maltese" },
+    { "q": "bread", "expect": "ħobż", "kind": "English to Maltese" },
+    { "q": "kitchen", "expect": "kċina", "kind": "English to Maltese" },
+    { "q": "cart", "expect": "karrettun", "kind": "English to Maltese" },
+    { "q": "physician", "expect": "tabib", "kind": "English synonym" },
+    { "q": "the room where you cook", "expect": "kċina", "kind": "English description" }
+  ]
+}
