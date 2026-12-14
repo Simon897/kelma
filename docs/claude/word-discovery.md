@@ -64,7 +64,9 @@ from the page with `javascript_tool` (opening the URL directly downloads a file 
    run `node scripts/discovery/weekly-apply.mjs R --dry`, then without `--dry`. A meaning he wrote is
    held: rewrite it in our own words in `data/discovery/batches/<week>.json` (`meaning`, `"rewritten": true`)
    and run again. If anything was added: `node scripts/build-dizzjunarju.mjs <work>/gabra/tmp/gabra`,
-   `node scripts/build-dizzjunarju-embeddings.mjs`, `node scripts/build-fil.mjs`, `npm test`.
+   `node scripts/build-dizzjunarju-embeddings.mjs`, `node scripts/build-dizzjunarju-english.mjs` (the
+   English related-words table: every run that changes words.json must rerun it, or the tests fail),
+   `node scripts/build-fil.mjs`, `npm test`.
 2. **Signals.** Save Kelma Form's tabs as `R/suggestions.csv`, `R/rejected.csv`, `R/missed.csv`
    (`…/gviz/tq?tqx=out:csv&sheet=Suggestions`, `Rejected%20guesses`, `Missed%20searches`; skip a tab that
    doesn't exist). Run `node scripts/discovery/weekly-signals.mjs R`.

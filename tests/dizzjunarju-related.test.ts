@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import formRows from "../data/dizzjunarju/forms.json";
 import rows from "../data/dizzjunarju/words.json";
 import testSet from "../data/source/related-search-test.json";
 import { attachForms, buildEntries, searchExact, wantsRelated, type WordRow } from "../lib/dizzjunarju-book";
-import { makeNear, NEAR_MIN, nearRows, parseVectors } from "../lib/dizzjunarju-related";
+import { fromTable, makeNear, mayBeInTable, NEAR_MIN, nearRows, parseEnglish, parseVectors, tableRows, wordsCheck } from "../lib/dizzjunarju-related";
 
 const ents = buildEntries(rows as WordRow[]);
 attachForms(ents, formRows as string[]);
@@ -89,5 +89,85 @@ describe("dizzjunarju related words for Maltese words", () => {
     const maltese = testSet.queries.filter((t) => t.kind === "maltese");
     const hit = maltese.filter((t) => related(t.q).slice(0, 5).some((w) => t.expect.includes(w.toLocaleLowerCase("mt"))));
     expect(hit.length / maltese.length).toBeGreaterThanOrEqual(0.7);
+  });
+});
+
+describe("dizzjunarju related words for English words, worked out in advance", () => {
+  const text = readFileSync(new URL("../public/dizzjunarju-search/english.txt", import.meta.url), "utf8");
+  const table = parseEnglish(text, ents.length)!;
+  const byRow = new Map(ents.map((e, i) => [e.ri, i]));
+  /** The table's entries for a query, closest first. */
+  const inTable = (q: string) => (tableRows(table, q) ?? []).map((row) => ents[byRow.get(row)!].w);
+  /** What the dropdown would show as related words for an English query from the table (it shows four). */
+  const fromTheTable = (q: string) => {
+    const r = searchExact(ents, q);
+    return (tableRows(table, q) ?? []).map((row) => byRow.get(row)!).filter((i) => !r.hits.includes(i)).map((i) => ents[i].w);
+  };
+
+  it("was built from this words.json (rerun scripts/build-dizzjunarju-english.mjs if not)", () => {
+    expect(table).not.toBeNull();
+    expect(text.split("\n")[0]).toBe(`en ${rows.length} ${wordsCheck(rows as unknown[][])}`);
+    expect(parseEnglish(text, ents.length + 1)).toBeNull();
+  });
+
+  it("has the 20,000 commonest words, each with 12 entries of the dictionary", () => {
+    expect(table.size).toBe(20000);
+    for (const [w, found] of table) {
+      expect(w).toMatch(/^[a-z]+$/);
+      expect(found).toHaveLength(12);
+      for (const row of found) expect(row >= 0 && row < rows.length, `${w}: ${row}`).toBe(true);
+    }
+    // common words; names and slang that WordNet doesn't list stay out (it lists john, "a toilet")
+    for (const w of ["house", "doctor", "physician", "sea", "beautiful", "run"]) expect(table.has(w), w).toBe(true);
+    for (const w of ["london", "michael", "sarah", "paris", "gonna"]) expect(table.has(w), w).toBe(false);
+  });
+
+  it("answers one English word, not a phrase", () => {
+    expect(tableRows(table, "physician")).not.toBeNull();
+    expect(tableRows(table, "  Physician ")).toEqual(tableRows(table, "physician"));
+    expect(tableRows(table, "the room where you cook")).toBeNull();
+    expect(tableRows(table, "xqzwv")).toBeNull();
+    expect(mayBeInTable("physician")).toBe(true);
+    expect(mayBeInTable("ice cream")).toBe(false);
+  });
+
+  it("takes a plural's singular when the plural isn't in the table", () => {
+    for (const [plural, one] of [["doctors", "doctor"], ["boxes", "box"], ["cities", "city"]]) {
+      if (!table.has(plural)) expect(tableRows(table, plural), plural).toEqual(table.get(one));
+    }
+    // a word ending in ss isn't a plural
+    if (!table.has("pinkness")) expect(tableRows(table, "pinkness")).toBeNull();
+  });
+
+  it("finds the obvious related words", () => {
+    expect(fromTheTable("physician").slice(0, 4)).toContain("tabib");
+    // doctor is in tabib's meaning, so tabib is a direct match and the related words are the rest
+    expect(fromTheTable("doctor").slice(0, 4)).toEqual(expect.arrayContaining(["psikjatra", "pazjent"]));
+    expect(inTable("puppy").slice(0, 5)).toEqual(expect.arrayContaining(["ġeru"]));
+  });
+
+  it("does as well as the model on the test set's one-word English searches", () => {
+    const english = testSet.queries.filter((t) => t.kind !== "maltese" && tableRows(table, t.q));
+    expect(english.length).toBeGreaterThanOrEqual(40);
+    // measured as the 2026-12-14 test did: the table's own list, before direct matches are taken out
+    const hit = english.filter((t) => inTable(t.q).slice(0, 5).some((w) => t.expect.includes(w.toLocaleLowerCase("mt"))));
+    // 39 of 41 when it was built (the model: 0.86 on all 50)
+    expect(hit.length / english.length).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it("fetches the table, not the model, and gives entry indexes", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      asked.push(url);
+      return new Response(text);
+    });
+    try {
+      const found = await fromTable("physician", ents);
+      expect(found?.map((i) => ents[i].w)).toContain("tabib");
+      expect(await fromTable("someone who looks after sheep", ents)).toBeNull();
+      expect(asked).toEqual(["/dizzjunarju-search/english.txt"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

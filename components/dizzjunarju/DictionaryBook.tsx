@@ -2,7 +2,7 @@
 
 import { Component, createRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
-import { loadNear, loadRelated } from "@/lib/dizzjunarju-related";
+import { fromTable, loadNear, loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict, Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
 import { asset, SITE_NAME } from "@/lib/site";
@@ -668,7 +668,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     this.sugOpen = open;
     this.sugIdx = 0;
     this.exact = this.ents ? searchExact(this.ents, q) : { raw: "", hits: [], isMaltese: false, malteseTop: false, via: {} };
-    if (open && wantsRelated(this.exact) && this.related?.q !== this.exact.raw && this.relatedState !== "off") this.wantRelated(this.exact.raw);
+    if (open && wantsRelated(this.exact) && this.related?.q !== this.exact.raw) this.wantRelated(this.exact.raw);
     else if (open && this.exact.same?.length && this.related?.q !== this.exact.raw && this.nearState !== "off") this.wantNear(this.exact.raw, this.exact.same);
     if (open) this.watchMissed();
   }
@@ -691,24 +691,33 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     this.sugOpen = false;
     this.redraw();
   }
-  /** Related words wait for a pause in typing; the first one also waits for the model to download. */
+  /**
+   * Related words wait for a pause in typing. One English word in the table worked out in advance needs
+   * nothing more (fromTable); anything else waits for the model too, the first time for its download.
+   */
   private wantRelated(raw: string) {
     this.relatedWait = raw;
     clearTimeout(this.relatedTimer);
     this.relatedTimer = setTimeout(async () => {
       try {
-        if (this.relatedState === "idle") {
-          this.relatedState = "loading";
-          this.redraw();
+        let found = await fromTable(raw, this.all!);
+        if (!found && this.relatedState !== "off") {
+          if (this.relatedState === "idle") {
+            this.relatedState = "loading";
+            this.redraw();
+          }
+          const engine = await loadRelated(this.all!);
+          this.relatedState = "ready";
+          found = await engine.search(raw);
         }
-        const engine = await loadRelated(this.all!);
-        this.relatedState = "ready";
         // related words come from the whole dictionary; the book shows those it has
         const pos = new Map(this.ents!.map((e, i) => [e.ri, i]));
-        const ids = (await engine.search(raw)).map((id) => pos.get(this.all![id].ri)).filter((i): i is number => i != null);
+        const ids = (found ?? []).map((id) => pos.get(this.all![id].ri)).filter((i): i is number => i != null);
         if (this.relatedWait === raw) this.related = { q: raw, ids };
       } catch (e) {
         this.relatedState = "off";
+        // no related words for this search, and no asking again for it
+        if (this.relatedWait === raw) this.related = { q: raw, ids: [] };
         console.warn("[dizzjunarju] related words are off:", e);
       }
       if (this.relatedWait === raw) this.relatedWait = null;

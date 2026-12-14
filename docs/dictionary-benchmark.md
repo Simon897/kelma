@@ -108,3 +108,4 @@ What the misses are, among the commonest 4,000 words (in order of frequency):
 | Date | Commit | Entries | Fixed searches | Top 1,000 (words / uses) | Top 5,000 | Top 20,000 | Notes |
 |---|---|---|---|---|---|---|---|
 | 2026-12-14 | 2007b8b | 11,665 | 20 / 22 | 89.9% / 95.8% | 71.3% / 91.4% | 44.9% / 87.7% | Baseline. Dizzjunarju.mt 2/22, Glosbe 12/22, Ġabra offline |
+| 2026-12-14 | (uncommitted) | 11,665 | 20 / 22 | 95.4% / 97.6% | 80.6% / 94.7% | 54.5% / 91.5% | Coverage forms: 3,823 search forms on existing headwords (44,765 forms in all); no new entries |

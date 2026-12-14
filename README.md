@@ -112,12 +112,14 @@ data/dizzjunarju/words.json          one row per entry: [word, label, meaning, r
 data/dizzjunarju/forms.json          for each row, every other form of the word (for the search; loaded after the entries)
 data/source/dizzjunarju-forms.json   forms added by hand: [{ word, pos?, kind, form, note }]
 public/dizzjunarju-search/embeddings.bin    vectors for the "related words" search (6.9 MB, loaded on demand)
+public/dizzjunarju-search/english.txt       related words worked out in advance for 20,000 English words (about 0.5 MB compressed)
 ```
 
 ```bash
 node scripts/build-dizzjunarju.mjs path/to/gabra     # the unpacked dump folder
 npm install --no-save @huggingface/transformers       # once, for the next step only
 node scripts/build-dizzjunarju-embeddings.mjs
+node scripts/build-dizzjunarju-english.mjs           # a few minutes; inputs in ~/.cache/kelma-english/
 ```
 
 Clean sheet rows go in (`data/source/word-sheet.json`: no flags, with a meaning), plus the words added by hand (below), and each sheet row must match a verified Ġabra entry exactly or the build stops. A row whose only flag is "archaic" goes in as well, labelled `ark.` after its part of speech and given tier 5 (the sheet's tier counts the spelling, and an old word often shares its spelling with a common one). Hypothetical rows stay out. No proper nouns and no English-only words: the few that the sheet doesn't flag are listed, with reasons, in `EXCLUDE` at the top of the build script. The word is spelt as Ġabra spells it (Malti, Ingliż). Nouns get their gender from Ġabra (the entry's own, or the word form spelt like the headword); where Ġabra gives none or both, the label is plain "n.". A word starting with a doubled consonant is spelt with the i it takes on its own or after a consonant (*issikka*, not *ssikka*; the i drops after a vowel, *hi ssikkat*); where Ġabra has the word both ways, the two become one entry with both sets of meanings, unless Ġabra gives them different roots (*issara* 1 and 2). The search treats that i as optional both ways, so *ssikka* finds *issikka* and *ilsien* finds *lsien*. Words spelt the same are numbered, most common first. Meanings are the sheet's, word for word.
@@ -130,9 +132,9 @@ Sheet rows whose meaning was corrected by hand (koljatura) are listed in `CORREC
 
 Forms you add by hand in `data/source/dizzjunarju-forms.json` are always printed, under their kind (`sing` one of a collective, `coll`, `f`, `m`, `pl`, `dual`, `comp`): that is how bebbux shows *sing.* bebbuxu, bebbuxa.
 
-Rebuild the vectors whenever `words.json` changes: they are indexed by row, and the page ignores a file whose counts don't match. A test checks the two agree.
+Rebuild the vectors and the English table whenever `words.json` changes: both are indexed by row, and the page ignores a file whose counts don't match. Tests check they agree.
 
-The search gives direct matches at once (Maltese words, typed with or without ġ ħ ż ċ, and English meanings), then "related words": entries whose meaning is close to the query even with no word in common. That part runs in the browser with the model `all-MiniLM-L6-v2`. The first related search downloads the model (about 25 MB) from Hugging Face and its library from jsDelivr (`lib/dizzjunarju-related.ts`); if either fails, the search just has no related words. It is skipped for queries that are Maltese words.
+The search gives direct matches at once (Maltese words, typed with or without ġ ħ ż ċ, and English meanings), then "related words": entries whose meaning is close to the query even with no word in common. That part runs in the browser with the model `all-MiniLM-L6-v2`. The first related search downloads the model (about 25 MB) from Hugging Face and its library from jsDelivr (`lib/dizzjunarju-related.ts`); if either fails, the search just has no related words. It is skipped for queries that are Maltese words. One English word among the 20,000 commonest (FrequencyWords, CC BY-SA 4.0, kept to words in Open English WordNet, CC BY 4.0; credited on the about page) needs no model at all: `english.txt` lists its 12 closest entries, worked out by `scripts/build-dizzjunarju-english.mjs` with the larger bge-base-en-v1.5. Phrases and rarer words still use the model.
 
 Unverified ("pending") sheet words are not in the dictionary. `node scripts/make-dictionary-review.mjs` writes `dizzjunarju-review.xlsx` to approve, correct or reject them; its "Archaic?" column marks an approved word for the `ark.` label. Running it again keeps the answers already in the sheet. What was done with each answered row is recorded by hand in `data/source/dizzjunarju-review.json` (a new entry, a form of another entry, a change to an entry's meaning, skipped or held), and `scripts/build-dizzjunarju.mjs` applies it.
 

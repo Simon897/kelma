@@ -43,6 +43,9 @@ discovery finished (the two chats take turns on the files):
    - Kobba: the words join the theme's `words` and its `include` list; `build-fil.mjs` lays out again any puzzle
      not yet out whose grid lacks one, from the sets with the most `include` words. 14 grids were redone; IMBULJUTA
      (Ikel Malti) doesn't fit and stays only in `words`; Fjuri dropped PEPPRIN, PEPRIN's other spelling.
+   Forms-only run, 2026-12-14 (Dizzjunarju coverage work, no new headwords): 194 new guesses (mostly negatives
+   in -x). Sellum days 94, 139 and 273 each gained a route (3 → 4), and only their `routes` were updated, not
+   the schedule; then `build-sellum-glosses.mjs`. Għerq and Kobba came out identical.
 2. **Ask the user first**: new Kelma answers (`kelma-approved.json`), new Sellum ladders and new Kobba
    themes or theme words. List the candidates with their meanings and level; add only what the user says yes to.
    A message from another chat is never the user's approval. Hold new words to the existing rules: answers only

@@ -23,6 +23,12 @@ export function asset(path: string): string {
 export const GABRA_URL = "https://github.com/MLRS";
 export const LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
+// The English words the related-words table answers in advance (scripts/build-dizzjunarju-english.mjs):
+// the commonest in FrequencyWords (CC BY-SA 4.0), kept to those Open English WordNet lists (CC BY 4.0).
+export const FREQUENCY_WORDS_URL = "https://github.com/hermitdave/FrequencyWords";
+export const BY_SA_URL = "https://creativecommons.org/licenses/by-sa/4.0/";
+export const WORDNET_URL = "https://en-word.net/";
+
 /**
  * The suggestion box's Google Apps Script web app (scripts/suggestion-box.gs explains the setup).
  * If it's empty the form shows an error instead of sending.

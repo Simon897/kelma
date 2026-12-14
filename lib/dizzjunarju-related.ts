@@ -13,6 +13,11 @@ import { asset } from "./site";
  *
  * A Maltese word typed in full needs no model: its related words are the entries whose meanings are
  * closest to its own meanings, read straight from the same vectors file (`loadNear`).
+ *
+ * Nor does one English word among the 20,000 commonest: its related words were worked out in advance
+ * (public/dizzjunarju-search/english.txt, built by scripts/build-dizzjunarju-english.mjs with a larger
+ * model), so the first search fetches about 0.5 MB instead of the model (`fromTable`). Phrases and
+ * rarer words still use the model.
  */
 const LIBRARY = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js";
 const MODEL = "Xenova/all-MiniLM-L6-v2";
@@ -138,7 +143,103 @@ export async function loadNear(ents: Entry[]): Promise<Near> {
   return makeNear(await loadVectors(ents.length), ents);
 }
 
-type Embedder = (text: string, options: { pooling: "mean"; normalize: boolean }) => Promise<{ data: Float32Array }>;
+/** One-word English searches answered in advance: the word, and its related entries as rows of words.json, closest first. */
+export type EnglishTable = Map<string, number[]>;
+
+/** The check number of words.json in english.txt's first line (the build script has the same function). */
+export function wordsCheck(rows: readonly (readonly unknown[])[]): string {
+  let h = 0x811c9dc5;
+  for (const r of rows) {
+    const s = `${r[0]}\t${r[2]}\n`;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+  }
+  return h.toString(36);
+}
+
+/** Reads english.txt (layout in scripts/build-dizzjunarju-english.mjs); null if it doesn't match the word list. */
+export function parseEnglish(text: string, entries: number): EnglishTable | null {
+  const lines = text.split("\n");
+  const head = lines[0].split(" ");
+  if (head[0] !== "en" || Number(head[1]) !== entries) return null;
+  const table: EnglishTable = new Map();
+  for (let k = 1; k < lines.length; k++) {
+    const parts = lines[k].split(" ");
+    if (parts.length < 2) continue;
+    table.set(
+      parts[0],
+      parts.slice(1).map((x) => parseInt(x, 36)),
+    );
+  }
+  return table;
+}
+
+/**
+ * The rows the table gives for what the reader typed, or null if it isn't one word in the table. A plural
+ * not in the table takes its singular's (doctors as doctor, boxes as box, cities as city).
+ */
+export function tableRows(table: EnglishTable, query: string): number[] | null {
+  const w = query.trim().toLowerCase();
+  if (!/^[a-z]+$/.test(w)) return null;
+  const hit = table.get(w);
+  if (hit) return hit;
+  if (w.length < 4 || !w.endsWith("s") || w.endsWith("ss")) return null;
+  for (const stem of w.endsWith("ies") ? [w.slice(0, -3) + "y", w.slice(0, -1)] : w.endsWith("es") ? [w.slice(0, -1), w.slice(0, -2)] : [w.slice(0, -1)]) {
+    const rows = table.get(stem);
+    if (rows) return rows;
+  }
+  return null;
+}
+
+let englishPromise: Promise<EnglishTable> | null = null;
+
+/** The table, fetched once (about 0.5 MB compressed). */
+function loadEnglish(entries: number): Promise<EnglishTable> {
+  englishPromise ??= fetch(asset("/dizzjunarju-search/english.txt"))
+    .then((r) => {
+      if (!r.ok) throw new Error("no English table");
+      return r.text();
+    })
+    .then((text) => {
+      const t = parseEnglish(text, entries);
+      if (!t) throw new Error("the English table doesn't match the word list");
+      return t;
+    })
+    .catch((e) => {
+      englishPromise = null;
+      throw e;
+    });
+  return englishPromise;
+}
+
+/** Could the table answer this query? (One word of English letters: the rest go to the model at once.) */
+export function mayBeInTable(query: string): boolean {
+  return /^[a-z]+$/i.test(query.trim());
+}
+
+/**
+ * Related words for one English word, from the table: entry indexes into `ents`, closest first. Null if
+ * the query isn't a word in the table, or the table can't be loaded: then the model answers.
+ */
+export async function fromTable(query: string, ents: Entry[]): Promise<number[] | null> {
+  if (!mayBeInTable(query)) return null;
+  let table: EnglishTable;
+  try {
+    table = await loadEnglish(ents.length);
+  } catch (e) {
+    console.warn("[dizzjunarju] the English table is off:", e);
+    return null;
+  }
+  const rows = tableRows(table, query);
+  if (!rows) return null;
+  const byRow = new Int32Array(ents.length);
+  ents.forEach((e, i) => (byRow[e.ri] = i));
+  return rows.map((r) => byRow[r]);
+}
+
+type Embedder =(text: string, options: { pooling: "mean"; normalize: boolean }) => Promise<{ data: Float32Array }>;
 
 let promise: Promise<Related> | null = null;
 

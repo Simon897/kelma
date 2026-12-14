@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { href, type PageKey } from "@/lib/routes";
-import { GABRA_URL, LICENCE_URL, SITE_NAME } from "@/lib/site";
+import { BY_SA_URL, FREQUENCY_WORDS_URL, GABRA_URL, LICENCE_URL, SITE_NAME, WORDNET_URL } from "@/lib/site";
 import { ContactEmail } from "./ContactEmail";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
@@ -110,7 +110,20 @@ function English() {
         <p>
           You can also search in English, and it understands what you mean, not just the exact words: besides the
           direct matches, it shows related words with a similar meaning. So if you can&rsquo;t remember the exact
-          word, describe the idea and look through what comes up.
+          word, describe the idea and look through what comes up. For the 20,000 commonest English words the
+          related words are worked out in advance, so they show at once. That list of words comes from{" "}
+          <a href={FREQUENCY_WORDS_URL} className={linkClass}>
+            FrequencyWords
+          </a>{" "}
+          by Hermit Dave (
+          <a href={BY_SA_URL} className={linkClass}>
+            CC BY-SA 4.0
+          </a>
+          ), kept to the words in{" "}
+          <a href={WORDNET_URL} className={linkClass}>
+            Open English WordNet
+          </a>{" "}
+          (CC BY 4.0); the table built from it is shared under CC BY-SA 4.0 too.
         </p>
         <p>
           The Dizzjunarju has over 11,000 entries today, and it is still not a complete dictionary of Maltese. If a
@@ -263,7 +276,22 @@ function Maltese() {
         <p>
           Tista&rsquo; tfittex ukoll bl-Ingliż, u t-tfittxija tifhem x&rsquo;għandek f&rsquo;moħħok, mhux biss
           il-kliem eżatt: barra mir-riżultati diretti, turik ukoll kliem relatat b&rsquo;tifsira simili. Allura jekk
-          ma tiftakarx il-kelma eżatta, iddeskrivi l-idea u ara x&rsquo;joħroġ.
+          ma tiftakarx il-kelma eżatta, iddeskrivi l-idea u ara x&rsquo;joħroġ.{" "}
+          {/* REVIEW: the sentences below, for a native speaker */}
+          Għall-20,000 kelma Ingliża l-aktar komuni, il-kliem relatat huwa maħdum minn qabel, u għalhekk jidher
+          minnufih. Dik il-lista ta&rsquo; kliem ġejja minn{" "}
+          <a href={FREQUENCY_WORDS_URL} className={linkClass}>
+            FrequencyWords
+          </a>{" "}
+          ta&rsquo; Hermit Dave (
+          <a href={BY_SA_URL} className={linkClass}>
+            CC BY-SA 4.0
+          </a>
+          ), b&rsquo;dawk il-kliem biss li hemm f&rsquo;
+          <a href={WORDNET_URL} className={linkClass}>
+            Open English WordNet
+          </a>{" "}
+          (CC BY 4.0); it-tabella mibnija minnha hija maqsuma wkoll taħt CC BY-SA 4.0.
         </p>
         <p>
           Illum id-Dizzjunarju fih aktar minn 11,000 kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna

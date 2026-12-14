@@ -47,9 +47,22 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
 - **English related words keep all-MiniLM-L6-v2** (the same test, 2026-12-14): newer small models
   (bge-small, gte-small) were within noise of it on 50 English queries, multilingual ones (135 MB) were
   no better in English and didn't understand typed Maltese, WordNet query expansion added at most one
-  query, and richer text per meaning (part of speech, root) scored worse. Shelved for later, for speed: a
-  table of results worked out in advance for the 20,000 commonest English words (about 510 KB), so
-  one-word searches need no model.
+  query, and richer text per meaning (part of speech, root) scored worse.
+- **One-word English searches answered in advance** (2026-12-14, the user approved it): the 20,000
+  commonest English words each have their 12 closest entries worked out at build time with the larger
+  bge-base-en-v1.5, in `public/dizzjunarju-search/english.txt` (`scripts/build-dizzjunarju-english.mjs`;
+  row numbers of words.json in base 36). A one-word query in it (or a plural whose singular is: doctors,
+  boxes, cities) is answered from the table, with no model and nothing from jsDelivr or Hugging Face;
+  phrases and rarer words still load all-MiniLM-L6-v2 (`fromTable` in `lib/dizzjunarju-related.ts`, tried
+  first in `wantRelated`). If the model fails, table words still work. The words: FrequencyWords' en_50k
+  (CC BY-SA 4.0), kept to words Open English WordNet lists (CC BY 4.0), so no names; both are credited on
+  the about page, and the table is shared under CC BY-SA 4.0. Its inputs and the build model live in
+  `~/.cache/kelma-english/` and `~/.cache/kelma-models/`, outside the project. Its first line holds the
+  number of rows and a check number of words.json: the page refuses a table of another size and the tests
+  fail on any other words.json. On the test set's 50 English queries (41 answered from the table): hit@5
+  0.86 as before, R@10 0.91 (the model alone 0.87); the table's own queries 39 of 41. It misses joyful
+  (gawdjuż, ferħ, hena: the nouns, not ferħan) and racket (the games sense, not storbju "noise"). 1.0 MB raw,
+  573 KB gzip (what GitHub Pages sends), 486 KB brotli, fetched on the first English search.
 - Inputs: `data/source/word-sheet.json` (the word sheet: tiers, flags, meanings),
   `data/source/dizzjunarju-added.json` (words added by hand), `data/source/dizzjunarju-forms.json` (forms
   added by hand), and the Ġabra dump.
@@ -125,6 +138,7 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
 ```bash
 node scripts/build-dizzjunarju.mjs <unpacked Ġabra dump folder>   # words.json and forms.json
 node scripts/build-dizzjunarju-embeddings.mjs                        # always after words.json changes
+node scripts/build-dizzjunarju-english.mjs                           # always after words.json changes (a few minutes)
 npm test                                                             # tests/dizzjunarju-book.test.ts checks the rules below
 ```
 
@@ -262,3 +276,29 @@ Unverified ("pending") sheet words are reviewed by the user in a **native Google
   instrument)"). Nouns without a Ġabra gender are plain "n.". Four that are pending in the word sheet
   (maestro, mango, fażull, newl) were left to the review. The "rare" ones (verified in Ġabra but unused)
   were not added; they wait for his say.
+
+## Coverage forms (2026-12-14)
+
+To find more of the commonest written words (the benchmark's coverage target, `docs/dictionary-benchmark.md`),
+3,823 search forms (3,774 spellings) went on existing headwords in `data/source/dizzjunarju-forms.json`, all
+kind "search" with a note "coverage gaps". No new entries, so words.json, the embeddings and the English table
+did not change. What went in, and the rules to keep for later rounds:
+- **Kept only where attested:** at least 5 uses in Maltese Wikipedia (lower case) plus the Leipzig Maltese
+  corpora (news 2020, newscrawl 2012, web 2012), and not already found by search.
+- **Prepositions with pronoun endings** (fih, bihom, lejha, għalija, bejnietna, nnifsi …): every person of each
+  preposition. għaliha, għalina, għalikom, għalihom and minna read first as għal and minn (`form-first.json`), not
+  as għali "expensive" and min "who".
+- **Negatives in -x** made from each verb's forms (kienx, jridx, ma qalux), plus the copulas mhux, mhix,
+  mhumiex, mhijiex on huwa. għad's negatives (għadx, għadux) go on the adverb "still".
+- **Verb forms** of loan verbs and derived verbs (jinkludu, tippubblika, ffurmaw), **feminine/plural adjectives
+  and participles** (a short list read by hand: ewlenija, mibnija, mdorrijin …), **noun plurals** in -iet/-ijiet,
+  and -i only on nouns with no root (loans: numri, testi), because -i on a Semitic noun is usually "my" (ommi,
+  rasi, oħti, missieri are left out).
+- **Ġabra's forms with object or possessive endings** (rnexxielu, jagħmilha, saqajh), used 5+ times, on the
+  entry with the same lemma and part of speech. Ġabra's duals stay out.
+- **Participles and passives of everyday verbs** listed by hand (nstab, maqtul, miżjud, mdawwar, mitkellem).
+- **Left out after reading:** forms that are other words (muri "walls", żbalji "mistakes", triqtu "his road",
+  idejna "our hands", koloni "colonies"), inawgura (not awgura), qisha/qishom ("like", no entry), and the
+  forms of sar "to become" (the dictionary only has sar "to ripen").
+- **Two entries spelt the same:** the form goes on the commoner sense (ħalla "to leave", mar "to go", beda
+  "to begin", qal "to say"); a plural both share stays on both (fatturi, pjani).
