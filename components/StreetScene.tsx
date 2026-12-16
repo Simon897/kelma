@@ -665,6 +665,12 @@ export function StreetScene({
   const c = fmt ? cfg(fmt) : null;
   const er = c ? c.eyeRad + 1 : 0;
   const layerHref = (layer: string) => (fmt ? plate(fmt, layer) : "");
+  // the art the balcony glass and the fanlight are cut from, for the lit windows (see the glow layer)
+  const glassHref = layerHref(fmt === "desktop" ? "3-street" : "1-sky");
+  // the fanlight glass, inside its green arch (cut 7% in, so the frame keeps the night tint)
+  const fr = c ? c.fan[2] * 0.93 : 0;
+  const fanPath = c ? `M${c.fan[0] - fr} ${c.fan[1]} A${fr} ${fr} 0 0 1 ${c.fan[0] + fr} ${c.fan[1]} Z` : "";
+
   // Every layer shares one view of the artboard, so they stay in register.
   const svgProps = c && {
     viewBox: fmt === "desktop" ? `${OVERSCAN} ${OVERSCAN / 2} ${c.W - 2 * OVERSCAN} ${c.H - OVERSCAN}` : `0 0 ${c.W} ${c.H}`,
@@ -942,20 +948,48 @@ export function StreetScene({
           )}
           {phase !== "day" && (
             <svg ref={layerRef("glow")} {...svgProps} style={{ pointerEvents: "none" }}>
+              {/* The windows are the street's own art, not shapes drawn over it: the glass is cut out of the
+                  plate above the tint and warmed with multiply, so each pane keeps its bars and paper grain
+                  as by day; a soft blur spills a little light onto the frames. At night the unlit glass is
+                  the same art, darkened. */}
+              <defs>
+                <clipPath id={`${uid}-litglass`}>
+                  {c.panes.map(([x, y, w, h], i) => (lit.dark.includes(i) ? null : <rect key={i} x={x} y={y} width={w} height={h} />))}
+                  <path d={fanPath} />
+                </clipPath>
+                <clipPath id={`${uid}-darkglass`}>
+                  {c.panes.map(([x, y, w, h], i) => (lit.dark.includes(i) ? <rect key={i} x={x} y={y} width={w} height={h} /> : null))}
+                </clipPath>
+                <filter id={`${uid}-spill`} x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="5" />
+                </filter>
+                <radialGradient id={`${uid}-panelight`} cx="0.5" cy="0.6" r="0.7">
+                  <stop offset="0" stopColor="#fff1c4" stopOpacity="0.55" />
+                  <stop offset="1" stopColor="#fff1c4" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              {night && lit.dark.length > 0 && (
+                <g clipPath={url("darkglass")}>
+                  <image href={glassHref} x="0" y="0" width={c.W} height={c.H} />
+                  <rect x="0" y="0" width={c.W} height={c.H} fill="#4b5286" style={{ mixBlendMode: "multiply" }} />
+                </g>
+              )}
+              <g opacity={lit.glow}>
+                <g filter={url("spill")} opacity="0.3">
+                  {c.panes.map(([x, y, w, h], i) => (lit.dark.includes(i) ? null : <rect key={i} x={x - 2} y={y - 2} width={w + 4} height={h + 4} fill="#ffb347" />))}
+                  <path d={fanPath} fill="#ffb347" />
+                </g>
+                <g clipPath={url("litglass")}>
+                  <image href={glassHref} x="0" y="0" width={c.W} height={c.H} />
+                  <rect x="0" y="0" width={c.W} height={c.H} fill="#ffcf7e" style={{ mixBlendMode: "multiply" }} />
+                  {c.panes.map(([x, y, w, h], i) =>
+                    lit.dark.includes(i) ? null : (
+                      <rect key={i} x={x} y={y} width={w} height={h} fill={url("panelight")} style={{ mixBlendMode: "screen" }} />
+                    ),
+                  )}
+                </g>
+              </g>
               <g style={{ mixBlendMode: "screen" }}>
-                {c.panes.map(([x, y, w, h], i) =>
-                  lit.dark.includes(i) ? null : (
-                    <g key={i} opacity={lit.glow}>
-                      <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx="8" fill="#ffb347" opacity="0.35" />
-                      <rect x={x} y={y} width={w} height={h} fill="#ffcf73" />
-                    </g>
-                  ),
-                )}
-                <path
-                  d={`M${c.fan[0] - c.fan[2]} ${c.fan[1]} A${c.fan[2]} ${c.fan[2]} 0 0 1 ${c.fan[0] + c.fan[2]} ${c.fan[1]} Z`}
-                  fill="#ffcf73"
-                  opacity={lit.glow * 0.8}
-                />
                 {night && (
                   <>
                     <defs>

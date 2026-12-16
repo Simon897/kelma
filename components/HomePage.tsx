@@ -40,8 +40,10 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           <p className="mt-1 text-sm font-semibold text-ink-soft sm:mt-2 sm:text-lg">{d.siteTagline}</p>
         </div>
         {/* Up to 1600px wide, so ultrawide screens see the street, not a zoomed band of it; wider than
-            that, its sides fade into the page like the pavement does. */}
-        <div className="relative mx-auto mt-1 h-[clamp(230px,38svh,300px)] w-full max-w-[1600px] md:h-[clamp(260px,40svh,380px)] min-[1600px]:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+            that, its sides fade into the page like the pavement does. The street is cropped from the top,
+            so its height grows with its width (32.4vw on the wide artboard, 67.6vw on the square one) to
+            keep the balconies whole below the top fade. */}
+        <div className="relative mx-auto mt-1 h-[clamp(230px,max(min(38svh,300px),67.6vw),520px)] w-full max-w-[1600px] md:h-[clamp(260px,min(32.4vw,60svh),520px)] min-[1600px]:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
           <HomeStreet />
         </div>
         {/* One slide per game, edge to edge so the next slide peeks in; the cards stand on the pavement. */}
