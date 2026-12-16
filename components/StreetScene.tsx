@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { asset } from "@/lib/site";
 import GEO from "./street-scene-geometry.json";
+import type { Phase } from "@/lib/street-time";
 
 /**
  * The street scene at the top of the home page, in felt and cut paper: the street (4 depth layers
@@ -45,6 +46,13 @@ type Cfg = {
   glass: string;
   lamp: [number, number, number];
   flags: { si: number; u: number; i: number }[];
+  /** The glass of the balconies (x, y, w, h), and the door's fanlight (cx, cy, r): lit at night. */
+  panes: [number, number, number, number][];
+  fan: [number, number, number];
+  /** Stars (x, y, size): only where the sky is never behind a roof. */
+  stars: [number, number, number][];
+  /** Where the sun sits at dawn and dusk, low behind the roofs. */
+  lowSun: [number, number];
 };
 
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -58,8 +66,44 @@ const FRAME_MS = 1000 / 24;
  * CSS transform, so following the mouse costs the compositor, not a repaint. Travel is in artboard
  * px, horizontal (vertical is half); sky and bunting stay still, pigeons move with the far layer.
  */
-type LayerName = "sky" | "far" | "bunting" | "pigeons" | "street" | "near";
-const DEPTH: Partial<Record<LayerName, number>> = { far: 4, pigeons: 4, street: 8, near: 12 };
+type LayerName = "sky" | "far" | "bunting" | "pigeons" | "street" | "near" | "nightsky" | "glow";
+const DEPTH: Partial<Record<LayerName, number>> = {
+  far: 4,
+  pigeons: 4,
+  street: 8,
+  near: 12,
+  glow: 8,
+};
+
+/**
+ * The light over the street at dawn, dusk and night, laid on top of it all with multiply: a gradient
+ * from the sky down to the pavement for each time of day. Day draws none, so the street is unchanged.
+ */
+const TINT: Record<Exclude<Phase, "day">, string> = {
+  dawn: "linear-gradient(to bottom, rgb(250,196,200), rgb(255,226,214) 55%, rgb(255,238,228))",
+  dusk: "linear-gradient(to bottom, rgb(246,150,112), rgb(255,192,146) 45%, rgb(226,172,156))",
+  night: "linear-gradient(to bottom, rgb(34,44,98), rgb(66,74,128) 50%, rgb(78,80,122))",
+};
+/** How brightly the panes are lit at each time of day, and which stay dark. */
+const LIT: Record<Phase, { glow: number; dark: number[] }> = {
+  dawn: { glow: 0.35, dark: [0, 2, 3, 5, 6, 8, 9, 11, 12, 14] },
+  day: { glow: 0, dark: [] },
+  dusk: { glow: 0.55, dark: [1, 4, 7, 10, 13] },
+  night: { glow: 0.9, dark: [2, 9] },
+};
+/** A few stars, scattered with a fixed seed so every visit shows the same sky. */
+function starField(n: number, w: number, h: number, keep: (x: number, y: number) => boolean) {
+  const out: [number, number, number][] = [];
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  while (out.length < n) {
+    const x = rnd() * w,
+      y = rnd() * h,
+      s = 0.6 + rnd() * 0.9;
+    if (keep(x, y)) out.push([x, y, s]);
+  }
+  return out;
+}
 /** The desktop view is inset 12px (6px top and bottom) so the near layer's travel never shows an edge. */
 const OVERSCAN = 12;
 /** Exponential ease towards the pointer: about 95% of the way in 300ms. */
@@ -139,6 +183,26 @@ function cfg(fmt: Fmt): Cfg {
             [1160, 545],
           ],
           bfS: 1.1,
+          panes: [
+            [35, 278, 47, 34],
+            [95, 278, 50, 34],
+            [156, 278, 49, 34],
+            [545, 260, 45, 35],
+            [600, 260, 43, 35],
+            [653, 260, 44, 35],
+            [860, 192, 58, 40],
+            [930, 192, 60, 40],
+            [1000, 192, 58, 40],
+            [1220, 250, 45, 38],
+            [1275, 250, 45, 38],
+            [1330, 250, 45, 38],
+            [1713, 270, 50, 35],
+            [1775, 270, 50, 35],
+            [1837, 270, 50, 35],
+          ],
+          fan: [961, 430, 67],
+          stars: starField(34, 1920, 200, (x, y) => y < 112 || ((x < 330 || x > 1590) && y < 190)),
+          lowSun: [1340, 168],
           ...parts(g),
         }
       : {
@@ -165,6 +229,20 @@ function cfg(fmt: Fmt): Cfg {
             [790, 835],
           ],
           bfS: 1.45,
+          panes: [
+            [50, 538, 50, 34],
+            [113, 538, 52, 34],
+            [178, 538, 52, 34],
+            [422, 458, 68, 45],
+            [505, 458, 67, 45],
+            [588, 458, 67, 45],
+            [848, 527, 52, 41],
+            [912, 527, 51, 41],
+            [977, 527, 50, 41],
+          ],
+          fan: [541, 741, 78],
+          stars: starField(30, 1080, 380, (x, y) => y < 270 || (x > 240 && y < 370)),
+          lowSun: [880, 360],
           ...parts(g),
         };
   const flags: Cfg["flags"] = [];
@@ -177,9 +255,25 @@ function cfg(fmt: Fmt): Cfg {
 
 type Els = Record<string, SVGElement | null>;
 
+/**
+ * Daisy, livelier: where she looks (eased lx, ly towards the target tx, ty,
+ * each -1…1, held until `until`), when she was last petted (`purr`), and the scene's clock (seconds).
+ */
+type Live = { lx: number; ly: number; tx: number; ty: number; until: number; purr: number; clock: number };
+/** How long a purr lasts, and the hearts that float up from her head during it. */
+const PURR = 2.6;
+const HEARTS = 3;
+const HEART =
+  "M0 3 C-4 0 -6 -2 -6 -4 C-6 -6 -4 -7 -2.6 -7 C-1.4 -7 -0.4 -6.2 0 -5.2 C0.4 -6.2 1.4 -7 2.6 -7 C4 -7 6 -6 6 -4 C6 -2 4 0 0 3 Z";
+/** Pupil width for each time of day, as a share of the eye: slits in the sun, round in the dark. */
+const PUPIL = { dawn: 0.34, day: 0.24, dusk: 0.42, night: 0.62 } as const;
+/** Towards (dx, dy) from her eyes, squashed into -1…1 (far away = all the way). */
+const toward = (dx: number, dy: number, k: number) => [dx / (Math.abs(dx) + k), dy / (Math.abs(dy) + k)] as const;
+
 /** Writes one frame: t seconds into the loop, `loop` loops in. */
-function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
-  const reward = loop % REWARD_EVERY === 0;
+function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false, night = false, live?: Live) {
+  // nobody waters the geraniums in the dark
+  const reward = loop % REWARD_EVERY === 0 && !night;
   const S = (k: string, a: string, v: string) => el[k]?.setAttribute(a, v);
   const cl = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
   const seg = (a: number, b: number) => cl((t - a) / (b - a));
@@ -204,6 +298,9 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
     const a = (Math.atan2(dy, dx) * 180) / Math.PI + 5 * wave(30 / 6, f.i * 0.45);
     S(`flag${f.i}`, "transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(2)})`);
   });
+  // stars twinkle, each at its own pace
+  if (night)
+    c.stars.forEach((_, i) => S(`star${i}`, "opacity", (0.55 + 0.45 * Math.sin(TAU * t * (0.12 + (i % 5) * 0.03) + i)).toFixed(3)));
   // clouds
   c.clouds.forEach((k, i) =>
     S(`cloud${i}`, "transform", `translate(${(k[0] + 16 * wave(30, i * 2.1)).toFixed(1)},${(k[1] + 1.5 * wave(15, i)).toFixed(1)}) scale(${k[2]})`),
@@ -221,6 +318,8 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
     lamp = k < 0.08 ? 1 : k < 0.16 ? 0 : k < 0.23 ? 0.8 : k < 0.3 ? 0.1 : 1;
     lamp *= 0.92 + 0.08 * Math.sin(t * 23) * Math.sin(t * 7);
   }
+  // at night the lantern stays on (and the glow layer above the dark carries its light)
+  if (night) lamp = 0.9 + 0.1 * Math.sin(t * 11) * Math.sin(t * 3);
   S("lamp", "opacity", lamp.toFixed(3));
   // bell
   const b0 = TIMES.bell,
@@ -244,6 +343,7 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
     S(wg, "transform", `translate(0,-1) scale(1,${Math.cos(TAU * (t * 5.5 + d)).toFixed(3)}) translate(0,1)`);
   });
   // butterflies
+  const bfAt: [number, number][] = [];
   (
     [
       ["bf1", "bf1w", 0],
@@ -253,6 +353,7 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
     const [x0, y0] = c.bf[i];
     const x = x0 + 30 * Math.sin((TAU * t) / 15 + ph) + 8 * Math.sin((TAU * t) / 5 + ph);
     const y = y0 - 18 + 12 * Math.sin((TAU * t) / 10 + ph * 1.3) + 3 * Math.sin((TAU * t) / 2);
+    bfAt.push([x, y]);
     S(g, "transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
     S(wg, "transform", `scale(${(0.25 + 0.75 * Math.abs(Math.sin(TAU * t * 2.6 + ph))).toFixed(3)},1)`);
   });
@@ -263,6 +364,45 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
     const k = t - b;
     if (k > 0 && k < 0.3) lid = Math.max(lid, k < 0.1 ? k / 0.1 : k < 0.16 ? 1 : 1 - (k - 0.16) / 0.14);
   });
+  // petted, she narrows her eyes happily for a moment (pk: 0…1 through the purr; pe: how strong)
+  const pk = live ? (live.clock - live.purr) / PURR : 2;
+  const pe = pk > 0 && pk < 1 ? Math.min(1, pk * 8, (1 - pk) * 5) : 0;
+  lid = Math.max(lid, 0.6 * pe);
+  if (live) {
+    const ex = (c.eyeL[0] + c.eyeR[0]) / 2,
+      ey = c.eyeL[1];
+    // where she looks: the pointer or a tap for a moment; else the bell while it rings, a butterfly
+    // now and then, or a slow look around
+    let tx = 0.25 * wave(13),
+      ty = 0.15 * wave(9, 1);
+    const at = (x: number, y: number) => toward(x - ex, y - ey, 120);
+    if (live.clock < live.until) [tx, ty] = [live.tx, live.ty];
+    else if (t > b0 - 0.2 && t < b0 + 3.4) [tx, ty] = at(c.bell[0], c.bell[1]);
+    else if (!night && t > 5 && t < 9.5) [tx, ty] = at(...bfAt[1]);
+    else if (!night && t > 20 && t < 24) [tx, ty] = at(...bfAt[0]);
+    live.lx += (tx - live.lx) * 0.2;
+    live.ly += (ty - live.ly) * 0.2;
+    const r0 = c.eyeRad;
+    (["L", "R"] as const).forEach((s) =>
+      S(`pupil${s}`, "transform", `translate(${(live.lx * r0 * 0.42).toFixed(2)},${(live.ly * r0 * 0.3).toFixed(2)})`),
+    );
+    // she breathes, slower asleep
+    const base = c.daisy.y + c.daisy.h;
+    S("daisyAll", "transform", `translate(0,${base}) scale(1,${(1 + 0.012 * wave(asleep ? 4.5 : 3.2)).toFixed(4)}) translate(0,${-base})`);
+    // hearts float up from her head while she purrs
+    for (let j = 0; j < HEARTS; j++) {
+      const hk = (pk * PURR - 0.15 - j * 0.4) / 1.6;
+      const on = hk > 0 && hk < 1;
+      const hx = ex + (j - 1) * c.eyeRad * 1.6 + 4 * Math.sin(hk * 7 + j);
+      const hy = c.earL.y - 4 - hk * c.eyeRad * 6;
+      S(
+        `heart${j}`,
+        "transform",
+        `translate(${hx.toFixed(1)},${hy.toFixed(1)}) scale(${((c.eyeRad / 9) * (0.8 + 0.4 * Math.min(1, hk * 4))).toFixed(3)})`,
+      );
+      S(`heart${j}`, "opacity", on ? Math.min(1, hk * 6, (1 - hk) * 3).toFixed(3) : "0");
+    }
+  }
   const er = c.eyeRad + 1,
     ls = er * 2;
   (
@@ -286,9 +426,11 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
   };
   const eL = c.earL,
     eR = c.earR;
-  S("earL", "transform", `rotate(${(-11 * twitch([9.4, b0 + 1.6, 4.8])).toFixed(2)} ${eL.px} ${eL.py})`);
-  S("earR", "transform", `rotate(${(11 * twitch([b0 + 0.4, 4.6, 26.2])).toFixed(2)} ${eR.px} ${eR.py})`);
-  let ta = 1.1 + 1.1 * wave(7.5);
+  // petted, her ears flick and her tail swishes
+  const flick = 6 * pe * Math.sin(pk * PURR * 18);
+  S("earL", "transform", `rotate(${(-11 * twitch([9.4, b0 + 1.6, 4.8]) - flick).toFixed(2)} ${eL.px} ${eL.py})`);
+  S("earR", "transform", `rotate(${(11 * twitch([b0 + 0.4, 4.6, 26.2]) + flick).toFixed(2)} ${eR.px} ${eR.py})`);
+  let ta = 1.1 + 1.1 * wave(7.5) + 7 * pe * (1 + Math.sin(pk * PURR * 8));
   [6.5, 15.8, 25.1].forEach((x) => {
     const k = (t - x) / 0.9;
     if (k > 0 && k < 1) ta += 4.5 * Math.sin(Math.PI * k);
@@ -346,8 +488,14 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false) {
 export function StreetScene({
   fill = false,
   asleep = false,
+  phase = "day",
+  lively = false,
   className = "",
 }: {
+  /** Daisy's eyes follow the pointer and things in the street, she breathes, and she purrs when petted. */
+  lively?: boolean;
+  /** The time of day in Malta (day draws the street as it always was). */
+  phase?: Phase;
   /**
    * Fill the parent (absolute), cropped from the bottom so the pavement and Daisy always show; the
    * pavement then fades into the page, so the cards standing on it sit on plain beige.
@@ -366,6 +514,7 @@ export function StreetScene({
   const [reduced, setReduced] = useState(false);
   const [near, setNear] = useState(false);
   const visible = useRef(false);
+  const live = useRef<Live>({ lx: 0, ly: 0, tx: 0, ty: 0, until: -1, purr: -99, clock: 0 });
   const clock = useRef(0);
   const layers = useRef<Partial<Record<LayerName, SVGSVGElement | null>>>({});
   const layerRef = (k: LayerName) => (node: SVGSVGElement | null) => {
@@ -441,7 +590,7 @@ export function StreetScene({
     if (!fmt || !near) return;
     const c = cfg(fmt);
     if (reduced) {
-      apply(c, els.current, 0, 0, asleep);
+      apply(c, els.current, 0, 0, asleep, phase === "night", lively ? live.current : undefined);
       return;
     }
     // Drawn at 24 fps, and not at all off screen: every moving part carries the paper filter,
@@ -471,11 +620,37 @@ export function StreetScene({
       if (now - drawn < FRAME_MS) return;
       drawn = now;
       const T = clock.current;
-      apply(c, els.current, T % LOOP, Math.floor(T / LOOP), asleep);
+      live.current.clock = T;
+      apply(c, els.current, T % LOOP, Math.floor(T / LOOP), asleep, phase === "night", lively ? live.current : undefined);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [fmt, near, reduced, asleep]);
+  }, [fmt, near, reduced, asleep, phase, lively]);
+
+  // she looks at the mouse while it moves, or where a finger taps, for a couple of seconds
+  useEffect(() => {
+    if (!lively || reduced) return;
+    const look = (e: PointerEvent) => {
+      const eyes = els.current.eyes;
+      if (!eyes) return;
+      const b = eyes.getBoundingClientRect();
+      if (!b.width) return;
+      const [tx, ty] = toward(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2), 140);
+      Object.assign(live.current, { tx, ty, until: live.current.clock + 2.5 });
+    };
+    const move = (e: PointerEvent) => e.pointerType === "mouse" && look(e);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerdown", look);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", look);
+    };
+  }, [lively, reduced]);
+  const pet = () => {
+    if (live.current.clock - live.current.purr > PURR * 0.7) live.current.purr = live.current.clock;
+  };
+  const night = phase === "night";
+  const lit = LIT[phase];
 
   const c = fmt ? cfg(fmt) : null;
   const er = c ? c.eyeRad + 1 : 0;
@@ -568,7 +743,10 @@ export function StreetScene({
             {/* desktop: the sky layer of the re-cut; phones: the whole plate in one image (nothing moves there) */}
             <image href={layerHref("1-sky")} x="0" y="0" width={c.W} height={c.H} />
 
-            <g transform={`translate(${c.sun[0]},${c.sun[1]}) scale(${c.sun[2]})`}>
+            <g
+              transform={`translate(${phase === "dawn" || phase === "dusk" ? c.lowSun.join(",") : `${c.sun[0]},${c.sun[1]}`}) scale(${c.sun[2]})`}
+              style={night ? { display: "none" } : undefined}
+            >
               <g ref={r("sunRays")}>
                 <image href={art("sun")} x={-SUN_W / 2} y={(-SUN_W * RATIO.sun) / 2} width={SUN_W} height={SUN_W * RATIO.sun} />
               </g>
@@ -596,7 +774,6 @@ export function StreetScene({
                 <circle cx="0" cy="12.6" r="1.4" fill="#6d4a36" />
               </g>
             </g>
-
           </svg>
           <svg ref={layerRef("bunting")} {...svgProps}>
             <g filter={url("paper")}>
@@ -614,14 +791,12 @@ export function StreetScene({
                 </g>
               );
             })}
-
           </svg>
           <svg ref={layerRef("pigeons")} {...svgProps}>
             <g filter={url("paper")}>
               {pigeon("pig1", "#8e8a92", "#7d7982", "#a8a4ac")}
               {pigeon("pig2", "#9a96a0", "#87838c", "#b3afb6")}
             </g>
-
           </svg>
           <svg ref={layerRef("street")} {...svgProps}>
             {fmt === "desktop" && <image href={layerHref("3-street")} x="0" y="0" width={c.W} height={c.H} />}
@@ -663,27 +838,128 @@ export function StreetScene({
           </svg>
           <svg ref={layerRef("near")} {...svgProps}>
             {fmt === "desktop" && <image href={layerHref("4-near")} x="0" y="0" width={c.W} height={c.H} />}
-            {/* Daisy: her body, then the ears and the tip of her tail that move */}
-            <image href={c.daisy.href} x={c.daisy.x} y={c.daisy.y} width={c.daisy.w} height={c.daisy.h} />
-            <g filter={url("paper")}>
+            <g filter={url("paper")} style={night ? { display: "none" } : undefined}>
               {butterfly("bf1", "#f3d36b")}
+
               {butterfly("bf2", "#f6efe0")}
             </g>
-
-            {img("earL", c.earL)}
-            {img("earR", c.earR)}
-            {img("tail", c.tail)}
-            {(["L", "R"] as const).map((s) => {
-              const l = lid(s === "L" ? c.eyeL : c.eyeR);
-              return (
-                <g key={s} clipPath={url(`eye${s}`)}>
-                  <rect ref={r(`lid${s}`)} x={l.x} y={l.y} width={l.s} height={l.s} fill={GEO.fur} transform="scale(1,0)" />
-                  <rect ref={r(`lash${s}`)} x={l.x} y={l.y} width={l.s} height="2" fill="#3a2a1f" opacity="0" />
+            {/* Daisy: her body, then the ears and the tip of her tail that move */}
+            <g ref={r("daisyAll")}>
+              <image href={c.daisy.href} x={c.daisy.x} y={c.daisy.y} width={c.daisy.w} height={c.daisy.h} />
+              {/* eyes drawn over hers, so the pupils can move (slits by day, round in the dark) */}
+              {lively && (
+                <g ref={r("eyes")}>
+                  {(["L", "R"] as const).map((s) => {
+                    const e = s === "L" ? c.eyeL : c.eyeR,
+                      rr = c.eyeRad;
+                    return (
+                      <g key={s} clipPath={url(`eye${s}`)}>
+                        <circle cx={e[0]} cy={e[1]} r={er} fill="#e8dd84" />
+                        <g ref={r(`pupil${s}`)}>
+                          <ellipse cx={e[0]} cy={e[1]} rx={rr * PUPIL[phase]} ry={rr * 0.82} fill="#2e221b" />
+                          <circle cx={e[0] + rr * 0.3} cy={e[1] - rr * 0.38} r={rr * 0.15} fill="#fbf6e6" />
+                        </g>
+                      </g>
+                    );
+                  })}
                 </g>
-              );
-            })}
+              )}
 
+              {img("earL", c.earL)}
+              {img("earR", c.earR)}
+              {img("tail", c.tail)}
+              {(["L", "R"] as const).map((s) => {
+                const l = lid(s === "L" ? c.eyeL : c.eyeR);
+                return (
+                  <g key={s} clipPath={url(`eye${s}`)}>
+                    <rect ref={r(`lid${s}`)} x={l.x} y={l.y} width={l.s} height={l.s} fill={GEO.fur} transform="scale(1,0)" />
+                    <rect ref={r(`lash${s}`)} x={l.x} y={l.y} width={l.s} height="2" fill="#3a2a1f" opacity="0" />
+                  </g>
+                );
+              })}
+            </g>
+            {lively && (
+              <>
+                <g filter={url("paper")}>
+                  {Array.from({ length: HEARTS }, (_, j) => (
+                    <path key={j} ref={r(`heart${j}`)} d={HEART} fill="#d9604f" opacity="0" />
+                  ))}
+                </g>
+                {/* pet her: a tap or a click on Daisy, or the doorstep around her (she is small on phones) */}
+                <rect
+                  x={c.daisy.x - c.daisy.w * 0.2}
+                  y={c.daisy.y - c.daisy.h * 0.7}
+                  width={c.daisy.w * 1.4}
+                  height={c.daisy.h * 1.7}
+
+                  fill="transparent"
+                  style={{ cursor: "pointer", pointerEvents: "all" }}
+                  onPointerDown={pet}
+                />
+              </>
+            )}
           </svg>
+          {phase !== "day" && (
+            <div className="pointer-events-none absolute inset-0 mix-blend-multiply" style={{ background: TINT[phase] }} />
+          )}
+          {/* above the dark: the moon and stars, which give their own light */}
+          {night && (
+            <svg ref={layerRef("nightsky")} {...svgProps} style={{ pointerEvents: "none" }}>
+              {night && (
+                <g filter={url("paper")}>
+                  {/* the moon rides lower than the sun, so the phone crop shows it */}
+                  <circle cx={c.lowSun[0]} cy={c.lowSun[1] - 70} r={30 * c.sun[2]} fill="#f6eed6" />
+                  <circle
+                    cx={c.lowSun[0] + 11 * c.sun[2]}
+                    cy={c.lowSun[1] - 70 - 6 * c.sun[2]}
+                    r={25 * c.sun[2]}
+                    fill="#d9cfb2"
+                    opacity="0.35"
+                  />
+                  {c.stars.map(([x, y, s], i) => (
+                    <path
+                      key={i}
+                      ref={r(`star${i}`)}
+                      transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(s * c.sun[2]).toFixed(2)})`}
+                      d="M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4 Z"
+                      fill="#f6eed6"
+                    />
+                  ))}
+                </g>
+              )}
+            </svg>
+          )}
+          {phase !== "day" && (
+            <svg ref={layerRef("glow")} {...svgProps} style={{ pointerEvents: "none" }}>
+              <g style={{ mixBlendMode: "screen" }}>
+                {c.panes.map(([x, y, w, h], i) =>
+                  lit.dark.includes(i) ? null : (
+                    <g key={i} opacity={lit.glow}>
+                      <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx="8" fill="#ffb347" opacity="0.35" />
+                      <rect x={x} y={y} width={w} height={h} fill="#ffcf73" />
+                    </g>
+                  ),
+                )}
+                <path
+                  d={`M${c.fan[0] - c.fan[2]} ${c.fan[1]} A${c.fan[2]} ${c.fan[2]} 0 0 1 ${c.fan[0] + c.fan[2]} ${c.fan[1]} Z`}
+                  fill="#ffcf73"
+                  opacity={lit.glow * 0.8}
+                />
+                {night && (
+                  <>
+                    <defs>
+                      <radialGradient id={`${uid}-lampglow`}>
+                        <stop offset="0" stopColor="#ffd66b" stopOpacity="0.85" />
+                        <stop offset="0.35" stopColor="#ffc94a" stopOpacity="0.35" />
+                        <stop offset="1" stopColor="#ffc94a" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <circle cx={c.lamp[0]} cy={c.lamp[1]} r={70 * c.lamp[2]} fill={url("lampglow")} />
+                  </>
+                )}
+              </g>
+            </svg>
+          )}
         </Fragment>
       )}
     </div>

@@ -20,12 +20,14 @@ import { WordOfDay } from "./WordOfDay";
 const footerLink =
   "inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-limestone-200 focus-visible:outline-limestone-50";
 
-export function HomePage({ lang }: { lang: Lang }) {
+/** `redirect` off: stay on this page whatever language the player chose (the prototypes use it). */
+export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boolean }) {
   const d = t(lang);
   return (
     // The footer sits at the bottom of the screen even when the page is shorter (tall or ultrawide screens).
     <div className="flex min-h-svh flex-col">
-      <HomeLangRedirect lang={lang} />
+      {redirect && <HomeLangRedirect lang={lang} />}
+
       {/* spare height (tall or ultrawide screens) goes above and below, so the page sits in the middle */}
       <main className="relative flex flex-1 flex-col justify-center">
         <div className="absolute right-4 top-4 z-20 flex items-center gap-2">

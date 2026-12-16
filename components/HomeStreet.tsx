@@ -1,9 +1,23 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { maltaPhase, type Phase } from "@/lib/street-time";
 import { useAllDone } from "./DoneForToday";
 import { StreetScene } from "./StreetScene";
+import { useStreetMood } from "./street-mood";
 
-/** The home page's street: Daisy naps on her doorstep once all of today's games are done. */
+/**
+ * The home page's street, at Malta's time of day (checked each minute), with a lively Daisy who
+ * naps on her doorstep once all of today's games are done.
+ */
 export function HomeStreet() {
-  return <StreetScene fill asleep={useAllDone()} />;
+  const mood = useStreetMood();
+  const [phase, setPhase] = useState<Phase>("day");
+  useEffect(() => {
+    const tick = () => setPhase(maltaPhase());
+    tick();
+    const id = setInterval(tick, 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return <StreetScene fill asleep={useAllDone()} phase={mood.phase ?? phase} lively={mood.lively ?? true} />;
 }
