@@ -79,10 +79,20 @@ const DEPTH: Partial<Record<LayerName, number>> = {
  * The light over the street at dawn, dusk and night, laid on top of it all with multiply: a gradient
  * from the sky down to the pavement for each time of day. Day draws none, so the street is unchanged.
  */
-const TINT: Record<Exclude<Phase, "day">, string> = {
+const TINT: Record<"dawn" | "dusk", string> = {
   dawn: "linear-gradient(to bottom, rgb(250,196,200), rgb(255,226,214) 55%, rgb(255,238,228))",
   dusk: "linear-gradient(to bottom, rgb(246,150,112), rgb(255,192,146) 45%, rgb(226,172,156))",
-  night: "linear-gradient(to bottom, rgb(34,44,98), rgb(66,74,128) 50%, rgb(78,80,122))",
+};
+/**
+ * Night is a "blue hour" (the user's choice, 2026-12-16, over a deep navy night and a lamp-lit amber
+ * one): a muted dusky blue, light enough that the street doesn't outweigh the play buttons. Its top and
+ * bottom colours stay close to the page's sand (#edd2a4) where the street fades into it, and the extra
+ * stops step the colour by hand, so the fade never passes through the muddy grey a two-stop sRGB blend
+ * gives. Phones show more sky, so theirs stays darker for longer.
+ */
+const NIGHT: Record<Fmt, string> = {
+  desktop: "linear-gradient(to bottom, rgb(160,152,186), rgb(100,104,158) 9%, rgb(120,120,172) 45%, rgb(152,148,188) 75%, rgb(200,190,204))",
+  mobile: "linear-gradient(to bottom, rgb(160,152,186), rgb(88,94,150) 9%, rgb(98,102,158) 24%, rgb(120,120,172) 45%, rgb(152,148,188) 75%, rgb(200,190,204))",
 };
 /** How brightly the panes are lit at each time of day, and which stay dark. */
 const LIT: Record<Phase, { glow: number; dark: number[] }> = {
@@ -900,7 +910,8 @@ export function StreetScene({
             )}
           </svg>
           {phase !== "day" && (
-            <div className="pointer-events-none absolute inset-0 mix-blend-multiply" style={{ background: TINT[phase] }} />
+            <div className="pointer-events-none absolute inset-0 mix-blend-multiply" style={{ background: phase === "night" ? NIGHT[fmt ?? "desktop"] : TINT[phase] }}
+ />
           )}
           {/* above the dark: the moon and stars, which give their own light */}
           {night && (
