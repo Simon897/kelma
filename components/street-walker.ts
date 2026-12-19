@@ -7,7 +7,8 @@
  * - she is drawn at SIZE of Codex's scale (her tap area keeps his);
  * - she never leaves the part of the street the screen shows (the home page crops it);
  * - when Nanna waters the geraniums (every other loop, by day) she goes to watch, and gets splashed;
- * - by night she doesn't hunt, and once the day's games are done she lies down on her step and sleeps.
+ * - by night a moth circles the lantern, and her hunt is after it (Codex's);
+ * - once the day's games are done she lies down on her step and sleeps.
  * Pure DOM writes from the scene's own 24 fps loop, no React state.
  */
 
@@ -82,8 +83,11 @@ export function createWalker(fmt: WalkFmt) {
     fly: { a: number; z: number; sign: number } | null = null,
     look: [number, number] | null = null,
     lookUntil = -1,
-    watered = -1;
+    watered = -1,
+    sleepStart = -1,
+    firstStep = true;
 
+  let restingRoot: SVGGElement | null = null;
   const clamp = (v: number) => Math.max(L, Math.min(R, v));
   const seq = (sheet: Sheet, ids: number[], fps = 8) => ids.forEach((i) => frames.push({ sheet, i, len: 1 / fps }));
   const hold = (len: number, sheet: Sheet = "rise", i = 3) => frames.push({ sheet, i, len });
@@ -100,7 +104,7 @@ export function createWalker(fmt: WalkFmt) {
 
   function run(action: Story | "auto", target?: number, night = false) {
     if (action === "auto") {
-      const opts: Story[] = (["walk", "sniff", "wash", "stretch", "trot", "yawn", ...(night ? [] : ["hunt"])] as Story[]).filter(
+      const opts: Story[] = (["walk", "sniff", "wash", "stretch", "trot", "yawn", "hunt"] as Story[]).filter(
         (n) => n !== last,
       );
       action = opts[Math.floor(Math.random() * opts.length)];
@@ -108,7 +112,7 @@ export function createWalker(fmt: WalkFmt) {
     if (action === "nap" && asleep) action = "wake";
     const lying = pose === "rise" && frame < 2,
       side = ["walk", "trot", "stalk", "stretch", "pounce"].includes(pose);
-    asleep = false;
+    if (action !== "pet" || !lying) asleep = false;
     frames = [];
     start = time;
     story = action;
@@ -117,7 +121,7 @@ export function createWalker(fmt: WalkFmt) {
     planX = x;
     if (side) seq("pivot", [3, 2, 1], 12);
     else if (lying && action !== "pet") {
-      seq("rise", [1, 2, 3]);
+      seq("rise", [1, 2, 3], action === "wake" ? 6 : 8);
       hold(0.16);
     }
     if (action === "pet") {
@@ -158,17 +162,30 @@ export function createWalker(fmt: WalkFmt) {
         seq("pivot", [1, 2, 3]);
         if (action === "hunt") {
           fly = { a: x, z: target, sign };
-          motion("stalk", target - sign * 66 * s);
-          hold(0.36, "stalk", 0);
-          motion("pounce", target);
-          hold(0.23, "pounce", 5);
+          if (night) {
+            // the moth comes down from the lantern to her as she walks, and goes back up
+            hold(0.55, "pivot", 3);
+            motion("walk", target);
+            hold(0.55, "pivot", 3);
+          } else {
+            motion("stalk", target - sign * 66 * s);
+            hold(0.36, "stalk", 0);
+            motion("pounce", target);
+            hold(0.23, "pounce", 5);
+          }
         } else if (action === "stretch") seq("stretch", [0, 1, 2, 3, 3, 3, 3, 3, 3, 2, 1, 0]);
         else motion(action === "trot" ? "trot" : "walk", target);
         seq("pivot", [2, 1]);
         hold(0.25);
       }
       if (action === "sniff") hold(1.7);
-      if (action === "nap") seq("rise", [2, 1, 0]);
+      if (action === "nap") {
+        // A short weight shift, folded legs, chest settling, then eyes shut.
+        hold(0.125);
+        hold(0.208, "rise", 2);
+        hold(0.208, "rise", 1);
+        hold(0.125, "rise", 0);
+      }
     }
     if (!["call", "pet", "nap", "wake"].includes(action)) last = action;
     due = time + 20;
@@ -187,8 +204,10 @@ export function createWalker(fmt: WalkFmt) {
       frames.shift();
       if (!frames.length) {
         fly = null;
-        if (story === "nap") asleep = true;
-        else if (!(story === "pet" && frame === 0)) {
+        if (story === "nap") {
+          asleep = true;
+          sleepStart = time;
+        } else if (!(story === "pet" && frame === 0)) {
           pose = "rise";
           frame = 3;
         }
@@ -214,6 +233,42 @@ export function createWalker(fmt: WalkFmt) {
     if (time >= due) run(last ? "auto" : "walk", undefined, night);
   }
 
+  /**
+   * By day, the butterfly she stalks, which gets away when she pounces; by night, the moth that circles
+   * the lantern and comes down to her when she hunts. It keeps flying while she sleeps.
+   */
+  function insects(els: WalkEls, night: boolean, lamp: [number, number]) {
+    if (els.fly && night) {
+      const [lx, ly] = lamp;
+      let u = lx + 43 * Math.cos(3 * time),
+        v = ly + 48 * Math.sin(2 * time);
+      if (fly) {
+        const k = Math.max(0, Math.min(1, Math.abs((x - fly.a) / (fly.z - fly.a || 1)))),
+          up = Math.sin(k * Math.PI);
+        u = lx + (fly.z - lx) * up + 26 * Math.cos(time * 7);
+        v = ly + (g.y - 145 * s - ly) * up + 15 * Math.sin(time * 8);
+      }
+      // as big as Codex drew it (about 30 units across): the live butterflies are half his size
+      els.fly.setAttribute("transform", `translate(${u.toFixed(1)},${v.toFixed(1)}) scale(1.3)`);
+      els.flyWing?.setAttribute("transform", `scale(${(0.16 + 0.84 * Math.abs(Math.cos(time * 13))).toFixed(3)},1)`);
+      els.flyWing?.firstElementChild?.setAttribute("fill", "#ffefd2");
+    } else if (els.fly) {
+      els.flyWing?.firstElementChild?.setAttribute("fill", "#f3d36b");
+      if (!fly) els.fly.setAttribute("transform", "translate(-300,-300)");
+      else {
+        let u = fly.z,
+          v = g.y - 109 * s + Math.sin(time * 9) * 10;
+        if (pose === "pounce" || (pose === "pivot" && Math.abs(x - fly.z) < 15)) {
+          const k = pose === "pounce" ? (frame + 1) / 6 : 1;
+          v -= k * 185 * s;
+          u += k * fly.sign * 82 * s;
+        }
+        els.fly.setAttribute("transform", `translate(${u.toFixed(1)},${v.toFixed(1)})`);
+        els.flyWing?.setAttribute("transform", `scale(${(0.25 + 0.75 * Math.abs(Math.sin(time * 13))).toFixed(3)},1)`);
+      }
+    }
+  }
+
   return {
     /** The part of the artboard the screen shows (the home page crops the street). */
     bounds(left: number, right: number) {
@@ -235,31 +290,58 @@ export function createWalker(fmt: WalkFmt) {
     },
     step(els: WalkEls, opts: { clock: number; t: number; /** when Nanna starts watering in this loop, or -1 */ water: number; night: boolean; tired: boolean; still: boolean; bell: [number, number]; lamp: [number, number] }) {
       time = opts.clock;
-      if (opts.still) {
+
+      // On a format swap the scene clock carries on. Do not replay sleep on rotation.
+      const resumeAsleep = firstStep && opts.tired && time > 0;
+      firstStep = false;
+      if (opts.still || resumeAsleep) {
         // reduced motion: on her step, sitting (or lying asleep), no stories
         frames = [];
         x = g.home;
         pose = "rise";
         frame = opts.tired ? 0 : 3;
         asleep = opts.tired;
+        story = "";
+        fly = null;
+        pet = -10;
+        sleepStart = time;
       }
       advance(opts.night, opts.tired, opts.still, opts.t, opts.water);
       const front = pose === "rise" || pose === "groom" || pose === "yawn" || (pose === "pivot" && frame === 0);
       const sx = (front ? 1 : dir) * s;
-      const breathe = pose === "rise" && !frames.length ? 1 + 0.009 * Math.sin(time * 2) : 1;
+      // Keep the paws fixed at local y=0. Ease between the four existing poses.
+      const settling = story === "nap" && pose === "rise" && frames.length > 0 && frames.length <= 4;
+      const rising = story === "wake" && pose === "rise" && (frame === 1 || frame === 2);
+      let height = 1, lean = 0;
+      if (settling || rising) {
+        const t = Math.max(0, Math.min(1, (time - start) / frames[0].len));
+        const u = rising ? 1 - t : t;
+        if (frame === 3) { lean = -0.06 * u; height = 1 - 0.026 * u; }
+        if (frame === 2) { lean = 0.13 - 0.17 * u; height = 0.956 - 0.106 * u; }
+        if (frame === 1) { lean = 0.06 * (1 - u); height = 1.13 - 0.13 * u; }
+      }
+      const breathe = opts.still || pose !== "rise" || frames.length ? 1 :
+        asleep ? 1 + 0.007 * Math.sin((time - sleepStart) * Math.PI * 2 / 4.5) : 1 + 0.009 * Math.sin(time * 2);
       const sniff = story === "sniff" && pose === "rise" && frame === 3 && frames.length === 1 ? 1 + 0.03 * Math.abs(Math.sin(time * 6)) : 1;
-      els.root?.setAttribute("transform", `translate(${x.toFixed(1)},${g.y}) scale(${sx.toFixed(3)},${(s * breathe * sniff).toFixed(4)})`);
+      // Only breathing changes between ticks of an uninterrupted nap.
+      const resting = asleep && !frames.length && !opts.still;
+      const transform = `translate(${x.toFixed(1)},${g.y}) scale(${sx.toFixed(3)},${(s * breathe * sniff * height).toFixed(4)})` +
+        (lean ? ` matrix(1 0 ${lean.toFixed(4)} 1 0 0)` : "");
+      if (els.root?.getAttribute("transform") !== transform) els.root?.setAttribute("transform", transform);
+      if (resting && restingRoot === els.root) return insects(els, opts.night, opts.lamp);
+      restingRoot = resting ? els.root : null;
       els.shadow?.setAttribute("rx", pose === "rise" && frame === 3 ? "53" : "79");
       for (const n of SHEET_NAMES) {
         const cell = els.cells[n];
         if (!cell) continue;
         if (n !== pose) {
-          cell.style.display = "none";
+          if (cell.style.display !== "none") cell.style.display = "none";
           continue;
         }
         const { cols } = SHEETS[n];
-        cell.style.display = "";
-        cell.setAttribute("viewBox", `${(frame % cols) * 256} ${Math.floor(frame / cols) * 256} 256 256`);
+        if (cell.style.display) cell.style.display = "";
+        const box = `${(frame % cols) * 256} ${Math.floor(frame / cols) * 256} 256 256`;
+        if (cell.getAttribute("viewBox") !== box) cell.setAttribute("viewBox", box);
       }
       // her eyes, over the drawing's, so they can look about and blink; only sitting or lying face-on
       const age = time - pet;
@@ -276,7 +358,7 @@ export function createWalker(fmt: WalkFmt) {
         const dx = target[0] - x,
           dy = target[1] - g.y + (frame === 0 ? 86 : 141) * s,
           l = Math.max(60, Math.hypot(dx, dy));
-        const shut = asleep || (purring && front) || time % 5.3 > 5.16;
+        const shut = asleep || (settling && frame === 0) || (purring && front) || time % 5.3 > 5.16;
         at.forEach(([u, v], k) => {
           els.scleras[k]?.setAttribute("cx", String(u));
           els.scleras[k]?.setAttribute("cy", String(v));
@@ -301,21 +383,7 @@ export function createWalker(fmt: WalkFmt) {
         h.setAttribute("opacity", Math.sin(p * Math.PI).toFixed(3));
         h.setAttribute("transform", `translate(${((frame === 0 ? 50 : 0) + Math.sin(i * 4 + p * 3) * 25).toFixed(1)},${((frame === 0 ? -145 : -202) - p * 85).toFixed(1)})`);
       });
-      // the butterfly she stalks, which gets away when she pounces
-      if (els.fly) {
-        if (!fly) els.fly.setAttribute("transform", "translate(-300,-300)");
-        else {
-          let u = fly.z,
-            v = g.y - 109 * s + Math.sin(time * 9) * 10;
-          if (pose === "pounce" || (pose === "pivot" && Math.abs(x - fly.z) < 15)) {
-            const k = pose === "pounce" ? (frame + 1) / 6 : 1;
-            v -= k * 185 * s;
-            u += k * fly.sign * 82 * s;
-          }
-          els.fly.setAttribute("transform", `translate(${u.toFixed(1)},${v.toFixed(1)})`);
-          els.flyWing?.setAttribute("transform", `scale(${(0.25 + 0.75 * Math.abs(Math.sin(time * 13))).toFixed(3)},1)`);
-        }
-      }
+      insects(els, opts.night, opts.lamp);
     },
   };
 }

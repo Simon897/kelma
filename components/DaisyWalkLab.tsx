@@ -6,7 +6,8 @@ import { StreetMoodContext } from "./street-mood";
 
 /**
  * PROTOTYPE (2026-12-19): the home page with Daisy walking the street, and a bar to try the street at
- * each time of day. "Now" follows Malta's clock, as the real page would.
+ * each time of day. "Now" follows Malta's clock, as the real page would. "Rieqda" (asleep) puts her to
+ * sleep as if the day's games were done.
  */
 const PHASES: { k: Phase | "now"; label: string }[] = [
   { k: "now", label: "Issa" },
@@ -18,6 +19,7 @@ const PHASES: { k: Phase | "now"; label: string }[] = [
 
 export function DaisyWalkLab({ children }: { children: React.ReactNode }) {
   const [pick, setPick] = useState<Phase | "now">("now");
+  const [asleep, setAsleep] = useState(false);
   const [now, setNow] = useState<Phase | undefined>(undefined);
   useEffect(() => {
     const tick = () => setNow(maltaPhase());
@@ -29,7 +31,7 @@ export function DaisyWalkLab({ children }: { children: React.ReactNode }) {
   const btn = (on: boolean) =>
     `min-h-11 rounded-full border-2 border-ink px-3 text-sm font-bold ${on ? "bg-ink text-limestone-50" : "bg-limestone-50 text-ink"}`;
   return (
-    <StreetMoodContext.Provider value={{ phase, lively: true, walk: true }}>
+    <StreetMoodContext.Provider value={{ phase, lively: true, walk: true, asleep }}>
       {children}
       <div
         className="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border-2 border-ink bg-limestone-50 p-2 shadow-lg"
@@ -40,6 +42,9 @@ export function DaisyWalkLab({ children }: { children: React.ReactNode }) {
             {p.label}
           </button>
         ))}
+        <button type="button" aria-pressed={asleep} className={btn(asleep)} onClick={() => setAsleep((a) => !a)}>
+          Rieqda {/* REVIEW */}
+        </button>
       </div>
     </StreetMoodContext.Provider>
   );

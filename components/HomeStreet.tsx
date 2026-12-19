@@ -20,5 +20,6 @@ export function HomeStreet() {
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
   }, []);
-  return <StreetScene fill asleep={useAllDone()} phase={mood.phase ?? phase} lively={mood.lively ?? true} walk={mood.walk ?? true} />;
+  const done = useAllDone();
+  return <StreetScene fill asleep={mood.asleep ?? done} phase={mood.phase ?? phase} lively={mood.lively ?? true} walk={mood.walk ?? true} />;
 }

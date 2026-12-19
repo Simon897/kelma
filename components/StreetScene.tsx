@@ -294,43 +294,55 @@ const PUPIL = { dawn: 0.34, day: 0.24, dusk: 0.42, night: 0.62 } as const;
 const toward = (dx: number, dy: number, k: number) => [dx / (Math.abs(dx) + k), dy / (Math.abs(dy) + k)] as const;
 
 /** Writes one frame: t seconds into the loop, `loop` loops in. */
-function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false, night = false, live?: Live) {
+function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false, night = false, live?: Live, walk = false, mobile = false) {
   // nobody waters the geraniums in the dark
   const reward = loop % REWARD_EVERY === 0 && !night;
-  const S = (k: string, a: string, v: string) => el[k]?.setAttribute(a, v);
+  const S = (k: string, a: string, v: string) => {
+    const node = el[k];
+    if (node && node.getAttribute(a) !== v) node.setAttribute(a, v);
+  };
   const cl = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
   const seg = (a: number, b: number) => cl((t - a) / (b - a));
   const io = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const TAU = Math.PI * 2;
   const wave = (per: number, ph = 0) => Math.sin((TAU * t) / per + ph);
 
-  // bunting
-  const sw = c.swags.map((s, si) => {
-    const low = s[4] + 3 * wave(6, si * 1.7);
-    return { s, cx: (s[0] + s[2]) / 2 + 6 * wave(10, si), cy: 2 * low - (s[1] + s[3]) / 2 };
-  });
-  sw.forEach((w, si) => S(`str${si}`, "d", `M${w.s[0]} ${w.s[1]} Q${w.cx.toFixed(1)} ${w.cy.toFixed(1)} ${w.s[2]} ${w.s[3]}`));
-  c.flags.forEach((f) => {
-    const w = sw[f.si],
-      u = f.u,
-      s = w.s;
-    const x = (1 - u) * (1 - u) * s[0] + 2 * u * (1 - u) * w.cx + u * u * s[2];
-    const y = (1 - u) * (1 - u) * s[1] + 2 * u * (1 - u) * w.cy + u * u * s[3];
-    const dx = 2 * (1 - u) * (w.cx - s[0]) + 2 * u * (s[2] - w.cx),
-      dy = 2 * (1 - u) * (w.cy - s[1]) + 2 * u * (s[3] - w.cy);
-    const a = (Math.atan2(dy, dx) * 180) / Math.PI + 5 * wave(30 / 6, f.i * 0.45);
-    S(`flag${f.i}`, "transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(2)})`);
-  });
+  if (!walk) {
+    // bunting
+    const sw = c.swags.map((s, si) => {
+      const low = s[4] + 3 * wave(6, si * 1.7);
+      return { s, cx: (s[0] + s[2]) / 2 + 6 * wave(10, si), cy: 2 * low - (s[1] + s[3]) / 2 };
+    });
+    sw.forEach((w, si) => S(`str${si}`, "d", `M${w.s[0]} ${w.s[1]} Q${w.cx.toFixed(1)} ${w.cy.toFixed(1)} ${w.s[2]} ${w.s[3]}`));
+    c.flags.forEach((f) => {
+      const w = sw[f.si],
+        u = f.u,
+        s = w.s;
+      const x = (1 - u) * (1 - u) * s[0] + 2 * u * (1 - u) * w.cx + u * u * s[2];
+      const y = (1 - u) * (1 - u) * s[1] + 2 * u * (1 - u) * w.cy + u * u * s[3];
+      const dx = 2 * (1 - u) * (w.cx - s[0]) + 2 * u * (s[2] - w.cx),
+        dy = 2 * (1 - u) * (w.cy - s[1]) + 2 * u * (s[3] - w.cy);
+      const a = (Math.atan2(dy, dx) * 180) / Math.PI + 5 * wave(30 / 6, f.i * 0.45);
+      S(`flag${f.i}`, "transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(2)})`);
+    });
+  }
   // stars twinkle, each at its own pace
-  if (night)
+  if (night && mobile) {
+    // Five soft, staggered twinkles. The moon keeps its paper filter.
+    const beat = Math.floor(t * 6) / 6;
+    for (let i = 0; i < c.stars.length; i += 6)
+      S(`star${i}`, "opacity", (0.7 + 0.26 * Math.sin(beat * 1.25 + i * 0.45)).toFixed(2));
+  } else if (night)
     c.stars.forEach((_, i) => S(`star${i}`, "opacity", (0.55 + 0.45 * Math.sin(TAU * t * (0.12 + (i % 5) * 0.03) + i)).toFixed(3)));
   // clouds
   c.clouds.forEach((k, i) =>
     S(`cloud${i}`, "transform", `translate(${(k[0] + 16 * wave(30, i * 2.1)).toFixed(1)},${(k[1] + 1.5 * wave(15, i)).toFixed(1)}) scale(${k[2]})`),
   );
-  // sun
-  S("sunRays", "transform", `rotate(${t.toFixed(2)})`);
-  S("sunCore", "transform", `scale(${(1 + 0.025 * wave(6)).toFixed(4)})`);
+  if (!night) {
+    // sun
+    S("sunRays", "transform", `rotate(${t.toFixed(2)})`);
+    S("sunCore", "transform", `scale(${(1 + 0.025 * wave(6)).toFixed(4)})`);
+  }
   // the lantern switches on with a stutter, glows, then goes off
   const [c0, c1] = TIMES.lamp,
     ss = c.sun[2];
@@ -367,106 +379,109 @@ function apply(c: Cfg, el: Els, t: number, loop: number, asleep = false, night =
   });
   // butterflies
   const bfAt: [number, number][] = [];
-  (
-    [
-      ["bf1", "bf1w", 0],
-      ["bf2", "bf2w", 2.4],
-    ] as const
-  ).forEach(([g, wg, ph], i) => {
-    const [x0, y0] = c.bf[i];
-    const x = x0 + 30 * Math.sin((TAU * t) / 15 + ph) + 8 * Math.sin((TAU * t) / 5 + ph);
-    const y = y0 - 18 + 12 * Math.sin((TAU * t) / 10 + ph * 1.3) + 3 * Math.sin((TAU * t) / 2);
-    bfAt.push([x, y]);
-    S(g, "transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
-    S(wg, "transform", `scale(${(0.25 + 0.75 * Math.abs(Math.sin(TAU * t * 2.6 + ph))).toFixed(3)},1)`);
-  });
-  // the cat: blinks, ears, tail
-  // Once the day's games are done she keeps her eyes shut.
-  let lid = asleep ? 1 : 0;
-  [3.2, 11.6, 11.98, 20.8, 27.4].forEach((b) => {
-    const k = t - b;
-    if (k > 0 && k < 0.3) lid = Math.max(lid, k < 0.1 ? k / 0.1 : k < 0.16 ? 1 : 1 - (k - 0.16) / 0.14);
-  });
-  // petted, she narrows her eyes happily for a moment (pk: 0…1 through the purr; pe: how strong)
-  const pk = live ? (live.clock - live.purr) / PURR : 2;
-  const pe = pk > 0 && pk < 1 ? Math.min(1, pk * 8, (1 - pk) * 5) : 0;
-  lid = Math.max(lid, 0.6 * pe);
-  if (live) {
-    const ex = (c.eyeL[0] + c.eyeR[0]) / 2,
-      ey = c.eyeL[1];
-    // where she looks: the pointer or a tap for a moment; else the bell while it rings, a butterfly
-    // now and then, or a slow look around
-    let tx = 0.25 * wave(13),
-      ty = 0.15 * wave(9, 1);
-    const at = (x: number, y: number) => toward(x - ex, y - ey, 120);
-    if (live.clock < live.until) [tx, ty] = [live.tx, live.ty];
-    else if (t > b0 - 0.2 && t < b0 + 3.4) [tx, ty] = at(c.bell[0], c.bell[1]);
-    else if (!night && t > 5 && t < 9.5) [tx, ty] = at(...bfAt[1]);
-    else if (!night && t > 20 && t < 24) [tx, ty] = at(...bfAt[0]);
-    live.lx += (tx - live.lx) * 0.2;
-    live.ly += (ty - live.ly) * 0.2;
-    const r0 = c.eyeRad;
-    (["L", "R"] as const).forEach((s) =>
-      S(`pupil${s}`, "transform", `translate(${(live.lx * r0 * 0.42).toFixed(2)},${(live.ly * r0 * 0.3).toFixed(2)})`),
-    );
-    // she breathes, slower asleep
-    const base = c.daisy.y + c.daisy.h;
-    S("daisyAll", "transform", `translate(0,${base}) scale(1,${(1 + 0.012 * wave(asleep ? 4.5 : 3.2)).toFixed(4)}) translate(0,${-base})`);
-    // hearts float up from her head while she purrs
-    for (let j = 0; j < HEARTS; j++) {
-      const hk = (pk * PURR - 0.15 - j * 0.4) / 1.6;
-      const on = hk > 0 && hk < 1;
-      const hx = ex + (j - 1) * c.eyeRad * 1.6 + 4 * Math.sin(hk * 7 + j);
-      const hy = c.earL.y - 4 - hk * c.eyeRad * 6;
-      S(
-        `heart${j}`,
-        "transform",
-        `translate(${hx.toFixed(1)},${hy.toFixed(1)}) scale(${((c.eyeRad / 9) * (0.8 + 0.4 * Math.min(1, hk * 4))).toFixed(3)})`,
-      );
-      S(`heart${j}`, "opacity", on ? Math.min(1, hk * 6, (1 - hk) * 3).toFixed(3) : "0");
-    }
-  }
-  const er = c.eyeRad + 1,
-    ls = er * 2;
-  (
-    [
-      ["lidL", "lashL", c.eyeL],
-      ["lidR", "lashR", c.eyeR],
-    ] as const
-  ).forEach(([lr, la, e]) => {
-    const top = e[1] - er;
-    S(lr, "transform", `translate(0,${top}) scale(1,${lid.toFixed(3)}) translate(0,${-top})`);
-    S(la, "transform", `translate(0,${(lid * ls - 1.6).toFixed(2)})`);
-    S(la, "opacity", lid > 0.02 ? "1" : "0");
-  });
-  const twitch = (times: number[]) => {
-    let a = 0;
-    times.forEach((x) => {
-      const k = (t - x) / 0.38;
-      if (k > 0 && k < 1) a += Math.sin(Math.PI * k) * Math.sin(3 * Math.PI * k);
+  if (!night) {
+    (
+      [
+        ["bf1", "bf1w", 0],
+        ["bf2", "bf2w", 2.4],
+      ] as const
+    ).forEach(([g, wg, ph], i) => {
+      const [x0, y0] = c.bf[i];
+      const x = x0 + 30 * Math.sin((TAU * t) / 15 + ph) + 8 * Math.sin((TAU * t) / 5 + ph);
+      const y = y0 - 18 + 12 * Math.sin((TAU * t) / 10 + ph * 1.3) + 3 * Math.sin((TAU * t) / 2);
+      bfAt.push([x, y]);
+      S(g, "transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+      S(wg, "transform", `scale(${(0.25 + 0.75 * Math.abs(Math.sin(TAU * t * 2.6 + ph))).toFixed(3)},1)`);
     });
-    return a;
-  };
-  const eL = c.earL,
-    eR = c.earR;
-  // petted, her ears flick and her tail swishes
-  const flick = 6 * pe * Math.sin(pk * PURR * 18);
-  S("earL", "transform", `rotate(${(-11 * twitch([9.4, b0 + 1.6, 4.8]) - flick).toFixed(2)} ${eL.px} ${eL.py})`);
-  S("earR", "transform", `rotate(${(11 * twitch([b0 + 0.4, 4.6, 26.2]) + flick).toFixed(2)} ${eR.px} ${eR.py})`);
-  let ta = 1.1 + 1.1 * wave(7.5) + 7 * pe * (1 + Math.sin(pk * PURR * 8));
-  [6.5, 15.8, 25.1].forEach((x) => {
-    const k = (t - x) / 0.9;
-    if (k > 0 && k < 1) ta += 4.5 * Math.sin(Math.PI * k);
-  });
-  // the tip of her tail lifts off the step (it lies to the right of its root, so it turns anticlockwise)
-  S("tail", "transform", `rotate(${(-ta).toFixed(2)} ${c.tail.px} ${c.tail.py})`);
-
+  }
+  if (!walk) {
+    // the cat: blinks, ears, tail
+    // Once the day's games are done she keeps her eyes shut.
+    let lid = asleep ? 1 : 0;
+    [3.2, 11.6, 11.98, 20.8, 27.4].forEach((b) => {
+      const k = t - b;
+      if (k > 0 && k < 0.3) lid = Math.max(lid, k < 0.1 ? k / 0.1 : k < 0.16 ? 1 : 1 - (k - 0.16) / 0.14);
+    });
+    // petted, she narrows her eyes happily for a moment (pk: 0…1 through the purr; pe: how strong)
+    const pk = live ? (live.clock - live.purr) / PURR : 2;
+    const pe = pk > 0 && pk < 1 ? Math.min(1, pk * 8, (1 - pk) * 5) : 0;
+    lid = Math.max(lid, 0.6 * pe);
+    if (live) {
+      const ex = (c.eyeL[0] + c.eyeR[0]) / 2,
+        ey = c.eyeL[1];
+      // where she looks: the pointer or a tap for a moment; else the bell while it rings, a butterfly
+      // now and then, or a slow look around
+      let tx = 0.25 * wave(13),
+        ty = 0.15 * wave(9, 1);
+      const at = (x: number, y: number) => toward(x - ex, y - ey, 120);
+      if (live.clock < live.until) [tx, ty] = [live.tx, live.ty];
+      else if (t > b0 - 0.2 && t < b0 + 3.4) [tx, ty] = at(c.bell[0], c.bell[1]);
+      else if (!night && t > 5 && t < 9.5) [tx, ty] = at(...bfAt[1]);
+      else if (!night && t > 20 && t < 24) [tx, ty] = at(...bfAt[0]);
+      live.lx += (tx - live.lx) * 0.2;
+      live.ly += (ty - live.ly) * 0.2;
+      const r0 = c.eyeRad;
+      (["L", "R"] as const).forEach((s) =>
+        S(`pupil${s}`, "transform", `translate(${(live.lx * r0 * 0.42).toFixed(2)},${(live.ly * r0 * 0.3).toFixed(2)})`),
+      );
+      // she breathes, slower asleep
+      const base = c.daisy.y + c.daisy.h;
+      S("daisyAll", "transform", `translate(0,${base}) scale(1,${(1 + 0.012 * wave(asleep ? 4.5 : 3.2)).toFixed(4)}) translate(0,${-base})`);
+      // hearts float up from her head while she purrs
+      for (let j = 0; j < HEARTS; j++) {
+        const hk = (pk * PURR - 0.15 - j * 0.4) / 1.6;
+        const on = hk > 0 && hk < 1;
+        const hx = ex + (j - 1) * c.eyeRad * 1.6 + 4 * Math.sin(hk * 7 + j);
+        const hy = c.earL.y - 4 - hk * c.eyeRad * 6;
+        S(
+          `heart${j}`,
+          "transform",
+          `translate(${hx.toFixed(1)},${hy.toFixed(1)}) scale(${((c.eyeRad / 9) * (0.8 + 0.4 * Math.min(1, hk * 4))).toFixed(3)})`,
+        );
+        S(`heart${j}`, "opacity", on ? Math.min(1, hk * 6, (1 - hk) * 3).toFixed(3) : "0");
+      }
+    }
+    const er = c.eyeRad + 1,
+      ls = er * 2;
+    (
+      [
+        ["lidL", "lashL", c.eyeL],
+        ["lidR", "lashR", c.eyeR],
+      ] as const
+    ).forEach(([lr, la, e]) => {
+      const top = e[1] - er;
+      S(lr, "transform", `translate(0,${top}) scale(1,${lid.toFixed(3)}) translate(0,${-top})`);
+      S(la, "transform", `translate(0,${(lid * ls - 1.6).toFixed(2)})`);
+      S(la, "opacity", lid > 0.02 ? "1" : "0");
+    });
+    const twitch = (times: number[]) => {
+      let a = 0;
+      times.forEach((x) => {
+        const k = (t - x) / 0.38;
+        if (k > 0 && k < 1) a += Math.sin(Math.PI * k) * Math.sin(3 * Math.PI * k);
+      });
+      return a;
+    };
+    const eL = c.earL,
+      eR = c.earR;
+    // petted, her ears flick and her tail swishes
+    const flick = 6 * pe * Math.sin(pk * PURR * 18);
+    S("earL", "transform", `rotate(${(-11 * twitch([9.4, b0 + 1.6, 4.8]) - flick).toFixed(2)} ${eL.px} ${eL.py})`);
+    S("earR", "transform", `rotate(${(11 * twitch([b0 + 0.4, 4.6, 26.2]) + flick).toFixed(2)} ${eR.px} ${eR.py})`);
+    let ta = 1.1 + 1.1 * wave(7.5) + 7 * pe * (1 + Math.sin(pk * PURR * 8));
+    [6.5, 15.8, 25.1].forEach((x) => {
+      const k = (t - x) / 0.9;
+      if (k > 0 && k < 1) ta += 4.5 * Math.sin(Math.PI * k);
+    });
+    // the tip of her tail lifts off the step (it lies to the right of its root, so it turns anticlockwise)
+    S("tail", "transform", `rotate(${(-ta).toFixed(2)} ${c.tail.px} ${c.tail.py})`);
+  }
   // the neighbour opens the shutters and waters the geraniums
   const ws = TIMES.water,
     wt = t - ws;
   const active = reward && wt > 0 && wt < 6.7;
   const winIn = el.winIn as SVGGElement | null;
-  if (winIn) winIn.style.display = active ? "" : "none";
+  if (winIn && winIn.style.display !== (active ? "" : "none")) winIn.style.display = active ? "" : "none";
   if (active) {
     const open = io(seg(ws, ws + 0.8)) * (1 - io(seg(ws + 5.8, ws + 6.6)));
     const sxl = 1 - 0.86 * open;
@@ -539,7 +554,7 @@ export function StreetScene({
   const [fmt, setFmt] = useState<Fmt | null>(null);
   const [reduced, setReduced] = useState(false);
   const [near, setNear] = useState(false);
-  const visible = useRef(false);
+  const [visible, setVisible] = useState(false);
   const live = useRef<Live>({ lx: 0, ly: 0, tx: 0, ty: 0, until: -1, purr: -99, clock: 0 });
   const clock = useRef(0);
   const layers = useRef<Partial<Record<LayerName, SVGSVGElement | null>>>({});
@@ -567,7 +582,13 @@ export function StreetScene({
     const node = wrap.current;
     // The artwork loads once the scene is near; the clock runs only while it's on screen.
     const nearObs = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "300px 0px" });
-    const visObs = new IntersectionObserver(([e]) => (visible.current = e.isIntersecting), { threshold: 0.02 });
+    let inView = false;
+    const syncVisibility = () => setVisible(inView && !document.hidden);
+    document.addEventListener("visibilitychange", syncVisibility);
+    const visObs = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      syncVisibility();
+    }, { threshold: 0.02 });
     if (node) {
       nearObs.observe(node);
       visObs.observe(node);
@@ -577,6 +598,7 @@ export function StreetScene({
       rm.removeEventListener("change", sync);
       nearObs.disconnect();
       visObs.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
     };
   }, []);
 
@@ -615,6 +637,8 @@ export function StreetScene({
     };
   }, [parallaxOn]);
 
+  useEffect(() => { walker.current = null; }, [fmt, walk]);
+
   useEffect(() => {
     if (!fmt || !near) return;
     const c = cfg(fmt);
@@ -631,7 +655,7 @@ export function StreetScene({
         lamp: [c.lamp[0], c.lamp[1]],
       });
     if (reduced) {
-      apply(c, els.current, 0, 0, asleep, phase === "night", lively ? live.current : undefined);
+      apply(c, els.current, 0, 0, asleep, phase === "night", lively ? live.current : undefined, walk, fmt === "mobile");
       if (walk) stepWalk(0, true);
       return;
     }
@@ -639,12 +663,12 @@ export function StreetScene({
     // which the browser re-renders each time it moves, so 60 fps kept phones busy (and warm).
     let raf = 0;
     let last: number | null = null;
-    let drawn = -Infinity;
+    if (!visible) return;
+    let nextDraw = 0;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const dt = last == null ? 0 : Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (!visible.current) return;
       clock.current += dt;
       // The parallax eases every frame while it's moving (a transform only, so it's cheap); the
       // drawing itself stays at 24 fps.
@@ -659,22 +683,21 @@ export function StreetScene({
           if (el) el.style.transform = `translate3d(${(-p.x * d * scale).toFixed(2)}px,${(-p.y * d * 0.5 * scale).toFixed(2)}px,0)`;
         }
       }
-      if (now - drawn < FRAME_MS) return;
-      drawn = now;
+      // Carry the fractional frame so 60 Hz screens do not round 24 fps down to 20.
+      if (now + 0.1 < nextDraw) return;
+      if (!nextDraw || now - nextDraw >= FRAME_MS) nextDraw = now;
+      nextDraw += FRAME_MS;
       const T = clock.current;
       live.current.clock = T;
-      apply(c, els.current, T % LOOP, Math.floor(T / LOOP), asleep, phase === "night", lively ? live.current : undefined);
+      apply(c, els.current, T % LOOP, Math.floor(T / LOOP), asleep, phase === "night", lively ? live.current : undefined, walk, fmt === "mobile");
       if (walk) stepWalk(T, false);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [fmt, near, reduced, asleep, phase, lively, walk]);
+  }, [fmt, near, reduced, asleep, phase, lively, walk, visible]);
 
   // PROTOTYPE (walk): a new walker for each format; she keeps to the part of the street on screen,
   // looks where the pointer is, and answers taps (on her: a purr; on the pavement: she comes)
-  useEffect(() => {
-    walker.current = null;
-  }, [fmt]);
   useEffect(() => {
     const svg = nearSvg.current;
     if (!walk || !svg || !fmt) return;
@@ -714,7 +737,7 @@ export function StreetScene({
 
   // she looks at the mouse while it moves, or where a finger taps, for a couple of seconds
   useEffect(() => {
-    if (!lively || reduced) return;
+    if (!lively || reduced || walk) return;
     const look = (e: PointerEvent) => {
       const eyes = els.current.eyes;
       if (!eyes) return;
@@ -730,7 +753,7 @@ export function StreetScene({
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", look);
     };
-  }, [lively, reduced]);
+  }, [lively, reduced, walk]);
   const pet = () => {
     if (live.current.clock - live.current.purr > PURR * 0.7) live.current.purr = live.current.clock;
   };
@@ -1095,7 +1118,8 @@ export function StreetScene({
           {night && (
             <svg ref={layerRef("nightsky")} {...svgProps} style={{ pointerEvents: "none" }}>
               {night && (
-                <g filter={url("paper")}>
+                <g filter={fmt === "mobile" ? undefined : url("paper")}>
+                  <g filter={fmt === "mobile" ? url("paper") : undefined}>
                   {/* the moon rides lower than the sun, so the phone crop shows it */}
                   <circle cx={c.lowSun[0]} cy={c.lowSun[1] - 70} r={30 * c.sun[2]} fill="#f6eed6" />
                   <circle
@@ -1105,10 +1129,12 @@ export function StreetScene({
                     fill="#d9cfb2"
                     opacity="0.35"
                   />
+                  </g>
                   {c.stars.map(([x, y, s], i) => (
                     <path
                       key={i}
                       ref={r(`star${i}`)}
+                      opacity={fmt === "mobile" ? 0.46 + (i % 5) * 0.1 : undefined}
                       transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(s * c.sun[2]).toFixed(2)})`}
                       d="M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4 Z"
                       fill="#f6eed6"
