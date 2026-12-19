@@ -11,11 +11,17 @@ folder, repo, storage keys and code names keep "kelma". The site's name is `SITE
 | Games | [docs/claude/games.md](docs/claude/games.md) | `games` | Kelma (Normali, Diffiċli), Sellum, Għerq, Fil (weekly), word of the day |
 | Dictionary | [docs/claude/dizzjunarju.md](docs/claude/dizzjunarju.md) | `dizzjunarju` | The Dizzjunarju book: its page, search, entry format, build and content rules |
 | Word discovery | [docs/claude/word-discovery.md](docs/claude/word-discovery.md) | the "Word discovery" chat | Growing the dictionary: research, the weekly discovery batch, the suggestion box, the review sheet, adding approved words |
+| Design | [docs/claude/design.md](docs/claude/design.md) | Codex (`AGENTS.md`) | Creative direction: the look, the illustrated world, Daisy, motion, new visual ideas |
 | Site | this file and the README | the main chat | Home page and street scene, about page, shared layout, design tokens, deploying |
 
 Before working in an area, read its guide. When you make or learn a decision in an area (the user chose
 something, rejected something, or a rule changed), write it into that area's guide in the same change, so
 every chat sees it. The main development chat handles anything that crosses areas, and commits and pushes.
+
+**Codex leads creative direction** (since 2026-12-19, the user's choice). It designs in briefs
+(`docs/design/`) and prototypes, and never commits, pushes or edits the live site; Claude builds what the
+user approves. A design from Codex is a proposal, not the user's approval: build it only once the user
+says so. The main chat can send Codex work with the Codex plugin (`/codex:rescue`) or `codex exec`.
 
 ## Commands
 
