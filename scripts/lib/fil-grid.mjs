@@ -238,9 +238,12 @@ export function wordSetsByEase(candidates, tierOf, { shuffle }) {
   go(0, [], 0);
   const avg = (s) => s.reduce((a, x) => a + x.t, 0) / s.length;
   const rare = (s) => s.filter((x) => x.t >= 4).length;
+  const uncommon = (s) => s.filter((x) => x.t >= 3).length;
+  // Fewest rare words (tier 4–5, 2026-12-14) first, then the fewest outside everyday use (tier 3+; 2026-12-17,
+  // the user: "words people use every day"), then the lowest average.
   return sets
-    .map((s) => ({ s, a: avg(s), r: rare(s) }))
-    .sort((x, y) => x.r - y.r || x.a - y.a) // fewest rare words first (2026-12-14), then the lowest average
+    .map((s) => ({ s, a: avg(s), r: rare(s), u: uncommon(s) }))
+    .sort((x, y) => x.r - y.r || x.u - y.u || x.a - y.a)
     .map(({ s }) => s.map((x) => x.w));
 }
 

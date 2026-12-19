@@ -20,13 +20,14 @@ const errors = [
       "word-of-day": read("word-of-day.json").map((e) => e.word),
       sellum: read("puzzles.json", "sellum").flatMap((p) => [p.start, p.target, ...p.example]),
       gherq: read("puzzles.json", "gherq").flatMap((p) => p.words.flatMap((w) => [w.word, ...w.alts])),
-      fil: read("puzzles.json", "fil").flatMap((p) => [...p.words.map((w) => w.word), ...p.bonus]),
+      "fil bonus": read("puzzles.json", "fil").flatMap((p) => p.bonus),
     },
     read("words.json", "dizzjunarju").map((r) => r[0]),
   ),
-  // Guesses (Kelma and Sellum) may also be a form the dictionary lists under a headword (KOTBA).
+  // Guesses (Kelma and Sellum) may also be a form the dictionary lists under a headword (KOTBA), and so may
+  // Kobba's theme words: collectives like ŻEBBUĠ are forms of their headword (2026-12-17).
   ...validateInDictionary(
-    { "valid-guesses": read("valid-guesses.json") },
+    { "valid-guesses": read("valid-guesses.json"), fil: read("puzzles.json", "fil").flatMap((p) => p.words.map((w) => w.word)) },
     [...read("words.json", "dizzjunarju").map((r) => r[0]), ...read("forms.json", "dizzjunarju").flatMap((f) => (f ? f.split(" ") : []))],
   ),
 ];

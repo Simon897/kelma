@@ -201,6 +201,28 @@ Sellum and Għerq last until 2027-09-28/29.
   114 puzzles (5 old + 52 + 57 from the two draft batches, interleaved) last until 2027-03-30; Christmas
   (`milied`) is puzzle 19 on 25 Dec, Carnival (`karnival`) puzzle 63 on Sunday 7 Feb 2027.
   On the dev server only, `/kobba?n=42` opens puzzle 42.
+- **One meaning only** (2026-12-17): a theme's `firstSense` words show just their first meaning; PASTIZZ's second
+  meaning in the dictionary is vulgar, so it can never appear on the board.
+- **Word rules** (2026-12-17, the user, after Is-siġar on 17 Dec, "I couldn't identify a single word"):
+  1. **Collective nouns where there is one**: ŻEBBUĠ, not ŻEBBUĠA. A theme lists the collective in `words` and
+     maps it in `collectives` (`{"TUFFIEĦ": "TUFFIEĦA"}`); the collective must be a form of that headword in
+     `data/dizzjunarju/forms.json`, and the puzzle shows the headword's meaning and is ranked by its tier.
+     `validate-data.mjs` accepts dictionary forms for Kobba's theme words (bonus words stay headwords). Done in
+     12 themes. Missing from the dictionary, so not yet used: naħal, nemel, qamel, fażol, qastan, ċiċri, piżelli,
+     ħjar, qargħ, tut, dulliegħ (sent to the Dizzjunarju chat, with TUTA's meaning: mulberry, not blackberry).
+     The Dizzjunarju chat added 11 of them the same day (not FAŻOL: not in Ġabra or any corpus, and the user said "Leave it out", 2026-12-17), and
+     they replaced their singulatives in Siġar, Frott, Ħaxix, Insetti, Legumi and Naħal; puzzles #14, #15, #98,
+     #111 and #112 were laid out again. QARGĦ became a Kelma guess.
+  2. **Everyday words**: the picker takes the fewest rare (tier 4–5) words first, then the fewest tier 3+, then
+     the lowest average. Tiers of hand-added words are rough: PASTIZZ, TIMPANA and LAMPUKA are everyday whatever
+     their tier, so judge by hand too.
+  3. **Close to the theme**: 51 specialist or loosely related words were taken out of the theme lists (the
+     specialist trees LUQ, DERU, FRAXXNU, ĠNIBRU, ŻAGĦRUN and KAWBA from Is-siġar; ŻARĠUN, TAMES, KAVILJA,
+     LENBUB, MIDRA, ANDAR and others; MEJT from Feeling ill). Feeling ill gained SĦANA, MARID, INFEZZJONI
+     and BARD; From wheat to bread gained FORN, ĦASAD and BIDWI so they still fill 48 tiles.
+  Puzzles from #14 on were laid out fresh; #1–#13 are unchanged (#12 and #13 had gone live before the push on 2026-12-19, so the main chat put them back as played).
+  The approved words ĠNIBRU, DERU and ŻAGĦRUN are out (the user called them uncommon); the other approved words
+  stay in. #12–#114: mean 2.27 → 2.26, 61 rare words (no change): most of what's left is the themes themselves.
 - **Easier puzzles** (2026-12-10: the user found the test puzzles too hard and chose "make hints 2 and
   prefer common words"): a hint now costs 2 bonus words (`WORDS_PER_HINT`, was 3). The build picks each new
   puzzle's words easiest first (`wordSetsByEase` in `scripts/lib/fil-grid.mjs`: lowest average dictionary

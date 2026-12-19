@@ -12,7 +12,10 @@
 // (lowest average dictionary tier; since 2026-12-10, when the user found the puzzles too hard).
 // A theme's `include` words (the user's picks, since 2026-12-13) go in when they can: a puzzle not yet out
 // whose grid lacks one is laid out again, from the word sets with the most `include` words, easiest first.
-// Words must be Dizzjunarju headwords (data/dizzjunarju/words.json), which give their English meanings.
+// Collective nouns where there is one (2026-12-17, the user: "ŻEBBUĠ not ŻEBBUĠA"): a theme's `collectives`
+// maps a collective (TUFFIEĦ) to the headword it is a form of (TUFFIEĦA, which must list it in
+// data/dizzjunarju/forms.json); the puzzle shows the headword's meaning and is ranked by its tier.
+// Other words must be Dizzjunarju headwords (data/dizzjunarju/words.json), which give their English meanings.
 // Each puzzle also gets its bonus words, for the hints: every Dizzjunarju headword of 4+ letters
 // that can be traced in its grid (since 2026-12-08: every word in every game is a dictionary word).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -36,7 +39,7 @@ for (const r of read("../data/dizzjunarju/words.json")) (meaning.get(up(r[0])) ?
 // ({ "GĦAJN": "eye" }: GĦAJN's first meaning is "spring"; since 2026-12-08).
 const meaningFor = (word, th) => {
   const hint = th.senses?.[word];
-  const all = meaning.get(word);
+  const all = meaning.get(th.collectives?.[word] ?? word);
   if (!hint) return all[0];
   const m = all.find((g) => g.toLowerCase().includes(hint.toLowerCase()));
   if (!m) throw new Error(`${th.id}: no meaning of ${word} mentions "${hint}"`);
@@ -55,6 +58,19 @@ for (const r of read("../data/dizzjunarju/words.json")) {
   if (!tier.has(w) || r[4] < tier.get(w)) tier.set(w, r[4]);
 }
 const tierOf = (w) => tier.get(w) ?? 5;
+
+// Every form the dictionary lists for each headword (forms.json runs parallel to words.json).
+const formsOf = new Map();
+const rows = read("../data/dizzjunarju/words.json");
+read("../data/dizzjunarju/forms.json").forEach((line, i) => {
+  const w = up(rows[i][0]);
+  for (const x of (line || "").split(" ").filter(Boolean)) (formsOf.get(w) ?? formsOf.set(w, new Set()).get(w)).add(up(x));
+});
+for (const th of themes)
+  for (const [coll, head] of Object.entries(th.collectives ?? {})) {
+    if (!th.words.includes(coll)) throw new Error(`${th.id}: collective ${coll} isn't in its words`);
+    if (!formsOf.get(head)?.has(coll)) throw new Error(`${th.id}: ${coll} isn't a form of ${head} in forms.json`);
+  }
 
 const fromAt = process.argv.indexOf("--from");
 const FROM = fromAt >= 0 ? Number(process.argv[fromAt + 1]) : filPuzzleIndex() + 1;
@@ -80,8 +96,8 @@ const puzzles = themes.map((th, i) => {
       old && !lacks
         ? [old.words.map((w) => w.word)]
         : include.length
-          ? wordSetsByEase(th.words, tierOf, r).sort((a, b) => has(b) - has(a)).slice(0, 120) // stable: easiest first within a count
-          : wordSetsByEase(th.words, tierOf, r).slice(0, 60);
+          ? wordSetsByEase(th.words, (w) => tierOf(th.collectives?.[w] ?? w), r).sort((a, b) => has(b) - has(a)).slice(0, 120) // stable: easiest first within a count
+          : wordSetsByEase(th.words, (w) => tierOf(th.collectives?.[w] ?? w), r).slice(0, 60);
     if (!sets.length) throw new Error(`${th.id}: no 6–9 of its words add up to 48 letters`);
     for (const chosen of sets) {
       for (let t = 0; t < (old && !lacks ? 400 : 8) && !layout; t++) {
@@ -95,8 +111,10 @@ const puzzles = themes.map((th, i) => {
     const missing = include.filter((w) => !layout.words.some((x) => x.word === w));
     report.push({ number, id: th.id, why: lacks ? [`new words${missing.length ? `, left out: ${missing.join(" ")}` : ""}`] : old ? checkPuzzle(old) : ["new"] });
   }
-  for (const w of layout.words) if (!meaning.has(w.word)) throw new Error(`${th.id}: ${w.word} isn't a Dizzjunarju headword`);
-  const words = layout.words.map(({ word, path }) => ({ word, gloss: short(meaningFor(word, th)), path }));
+  for (const w of layout.words) if (!meaning.has(w.word) && !th.collectives?.[w.word]) throw new Error(`${th.id}: ${w.word} isn't a Dizzjunarju headword`);
+  // A theme's `firstSense` words show only their first meaning (PASTIZZ's second is vulgar; 2026-12-17).
+  const glossOf = (word) => (th.firstSense?.includes(word) ? short(meaningFor(word, th)).split(";")[0].trim().replace(/\.$/, "") : short(meaningFor(word, th)));
+  const words = layout.words.map(({ word, path }) => ({ word, gloss: glossOf(word), path }));
   const own = new Set(words.map((w) => w.word));
   const bonus = [...traceableWords(layout.grid, valid)].filter((w) => !own.has(w)).sort();
   return { number, id: th.id, theme: th.theme, grid: layout.grid, words, bonus };
