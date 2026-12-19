@@ -4,6 +4,7 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { asset } from "@/lib/site";
 import GEO from "./street-scene-geometry.json";
 import type { Phase } from "@/lib/street-time";
+import { createWalker, SHEETS, SHEET_NAMES, type Sheet, type WalkEls, type Walker } from "./street-walker";
 
 /**
  * The street scene at the top of the home page, in felt and cut paper: the street (4 depth layers
@@ -121,6 +122,15 @@ const EASE_TAU = 0.1;
 /** Desktop draws the 4 depth layers; phones (no parallax) draw one plate, half the download. */
 const plate = (fmt: Fmt, layer: string) => art(fmt === "desktop" ? `street-${layer}` : "street-mobile");
 const REWARD_EVERY = 2;
+/**
+ * PROTOTYPE (walk): the two pavement planters by the door are covered so Daisy can walk past them:
+ * the wall just above each is repeated over it, and a plain stretch of pavement over its base
+ * (Codex's patches: left, right, the stone to copy, and the top, ledge and bottom of the planter).
+ */
+const PLANTERS: Record<Fmt, { top: number; ledge: number; bottom: number; cuts: [number, number, number][] }> = {
+  desktop: { top: 547, ledge: 624, bottom: 654, cuts: [[713, 794, 618], [1126, 1208, 1210]] },
+  mobile: { top: 878, ledge: 966, bottom: 1005, cuts: [[248, 344, 120], [736, 828, 834]] },
+};
 const TIMES = { water: 4.0, bell: 14.0, lamp: [21.5, 28.0] as const };
 const WING = "M0 -1 C-6 -9 -10 -4 -8 0 C-10 3 -5 6 0 1 Z M0 -1 C6 -9 10 -4 8 0 C10 3 5 6 0 1 Z";
 /** The felt pieces, by file name in public/media/scene/; their height for each unit of width. */
@@ -500,8 +510,11 @@ export function StreetScene({
   asleep = false,
   phase = "day",
   lively = false,
+  walk = false,
   className = "",
 }: {
+  /** PROTOTYPE: Daisy walks the street (frame-by-frame), with no bunting and no planters. */
+  walk?: boolean;
   /** Daisy's eyes follow the pointer and things in the street, she breathes, and she purrs when petted. */
   lively?: boolean;
   /** The time of day in Malta (day draws the street as it always was). */
@@ -532,6 +545,9 @@ export function StreetScene({
   };
   /** Pointer target and eased position (each -1…1), and the scene's size on screen. */
   const parallax = useRef({ tx: 0, ty: 0, x: 0, y: 0, w: 0, h: 0 });
+  const walker = useRef<Walker | null>(null);
+  const walkEls = useRef<WalkEls>({ root: null, shadow: null, cells: {}, eyes: null, pupils: [], lids: [], scleras: [], hearts: [], fly: null, flyWing: null });
+  const nearSvg = useRef<SVGSVGElement | null>(null);
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const url = (k: string) => `url(#${uid}-${k})`;
 
@@ -599,8 +615,20 @@ export function StreetScene({
   useEffect(() => {
     if (!fmt || !near) return;
     const c = cfg(fmt);
+    if (walk && !walker.current) walker.current = createWalker(fmt);
+    const stepWalk = (T: number, still: boolean) =>
+      walker.current?.step(walkEls.current, {
+        clock: T,
+        t: T % LOOP,
+        night: phase === "night",
+        tired: asleep,
+        still,
+        bell: [c.bell[0], c.bell[1]],
+        lamp: [c.lamp[0], c.lamp[1]],
+      });
     if (reduced) {
       apply(c, els.current, 0, 0, asleep, phase === "night", lively ? live.current : undefined);
+      if (walk) stepWalk(0, true);
       return;
     }
     // Drawn at 24 fps, and not at all off screen: every moving part carries the paper filter,
@@ -632,10 +660,53 @@ export function StreetScene({
       const T = clock.current;
       live.current.clock = T;
       apply(c, els.current, T % LOOP, Math.floor(T / LOOP), asleep, phase === "night", lively ? live.current : undefined);
+      if (walk) stepWalk(T, false);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [fmt, near, reduced, asleep, phase, lively]);
+  }, [fmt, near, reduced, asleep, phase, lively, walk]);
+
+  // PROTOTYPE (walk): a new walker for each format; she keeps to the part of the street on screen,
+  // looks where the pointer is, and answers taps (on her: a purr; on the pavement: she comes)
+  useEffect(() => {
+    walker.current = null;
+  }, [fmt]);
+  useEffect(() => {
+    const svg = nearSvg.current;
+    if (!walk || !svg || !fmt) return;
+    const toArt = (cx: number, cy: number) => {
+      const m = svg.getScreenCTM();
+      if (!m) return null;
+      const p = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+      return [p.x, p.y] as const;
+    };
+    const fit = () => {
+      const b = svg.getBoundingClientRect();
+      const a = toArt(b.left, b.top),
+        z = toArt(b.right, b.bottom);
+      if (a && z) walker.current?.bounds(a[0], z[0]);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(svg);
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const p = toArt(e.clientX, e.clientY);
+      if (p) walker.current?.lookAt(p[0], p[1]);
+    };
+    window.addEventListener("pointermove", move);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("pointermove", move);
+    };
+  }, [walk, fmt, near]);
+  const walkTap = (e: React.PointerEvent) => {
+    const m = nearSvg.current?.getScreenCTM();
+    if (!m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    walker.current?.lookAt(p.x, p.y);
+    if (!reduced) walker.current?.tap(p.x, p.y);
+  };
 
   // she looks at the mouse while it moves, or where a finger taps, for a couple of seconds
   useEffect(() => {
@@ -711,11 +782,33 @@ export function StreetScene({
     </g>
   );
 
+  /** PROTOTYPE (walk): the planters covered with the wall above them and a plain stretch of pavement. */
+  const planterPatches = (href: string) => {
+    if (!walk || !c || !fmt) return null;
+    const P = PLANTERS[fmt],
+      h = P.ledge - P.top;
+    return P.cuts.map(([l, r0, stone]) => {
+      const w = r0 - l;
+      return (
+        <Fragment key={l}>
+          <svg x={l} y={P.top} width={w} height={h} viewBox={`${l} ${P.top - h} ${w} ${h}`} preserveAspectRatio="none">
+            <image href={href} x="0" y="0" width={c.W} height={c.H} />
+          </svg>
+          <svg x={l} y={P.ledge} width={w} height={P.bottom - P.ledge} viewBox={`${stone} ${P.ledge} ${w} ${P.bottom - P.ledge}`} preserveAspectRatio="none">
+            <image href={href} x="0" y="0" width={c.W} height={c.H} />
+          </svg>
+        </Fragment>
+      );
+    });
+  };
+  const W_ = walkEls.current;
+  const walkDir = fmt === "mobile" ? "phone" : "desktop";
+
   return (
     <div
       ref={wrap}
       aria-hidden="true"
-      className={`${fill ? "absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_9%,black_80%,transparent)]" : "relative aspect-square w-full md:aspect-[1920/720] [mask-image:linear-gradient(to_bottom,transparent,black_9%)]"} overflow-hidden bg-bg ${className}`}
+      className={`${fill ? `absolute inset-0 ${walk ? "[mask-image:linear-gradient(to_bottom,transparent,black_9%,black_93%,transparent)]" : "[mask-image:linear-gradient(to_bottom,transparent,black_9%,black_80%,transparent)]"}` : "relative aspect-square w-full md:aspect-[1920/720] [mask-image:linear-gradient(to_bottom,transparent,black_9%)]"} overflow-hidden bg-bg ${className}`}
     >
       {c && near && (
         <Fragment key={fmt}>
@@ -758,6 +851,7 @@ export function StreetScene({
 
             {/* desktop: the sky layer of the re-cut; phones: the whole plate in one image (nothing moves there) */}
             <image href={layerHref("1-sky")} x="0" y="0" width={c.W} height={c.H} />
+            {fmt === "mobile" && planterPatches(layerHref("1-sky"))}
 
             <g
               transform={`translate(${phase === "dawn" || phase === "dusk" ? c.lowSun.join(",") : `${c.sun[0]},${c.sun[1]}`}) scale(${c.sun[2]})`}
@@ -791,7 +885,7 @@ export function StreetScene({
               </g>
             </g>
           </svg>
-          <svg ref={layerRef("bunting")} {...svgProps}>
+          <svg ref={layerRef("bunting")} {...svgProps} style={walk ? { display: "none" } : undefined}>
             <g filter={url("paper")}>
               {c.swags.map((_, i) => (
                 <path key={`s${i}`} ref={r(`str${i}`)} d="" fill="none" stroke="#3b3024" strokeWidth={c.strW} />
@@ -816,6 +910,7 @@ export function StreetScene({
           </svg>
           <svg ref={layerRef("street")} {...svgProps}>
             {fmt === "desktop" && <image href={layerHref("3-street")} x="0" y="0" width={c.W} height={c.H} />}
+            {fmt === "desktop" && planterPatches(layerHref("3-street"))}
 
             <g ref={r("winIn")} transform={`translate(${c.win[0]},${c.win[1]}) scale(${c.win[2]},${c.win[3]})`} style={{ display: "none" }}>
               <rect x="0" y="0" width="76" height="119" fill="#33251a" />
@@ -852,7 +947,13 @@ export function StreetScene({
               <polygon points={c.glass} fill="#ffc94a" style={{ mixBlendMode: "multiply" }} />
             </g>
           </svg>
-          <svg ref={layerRef("near")} {...svgProps}>
+          <svg
+            ref={(n) => {
+              layers.current.near = n;
+              nearSvg.current = n;
+            }}
+            {...svgProps}
+          >
             {fmt === "desktop" && <image href={layerHref("4-near")} x="0" y="0" width={c.W} height={c.H} />}
             <g filter={url("paper")} style={night ? { display: "none" } : undefined}>
               {butterfly("bf1", "#f3d36b")}
@@ -860,7 +961,7 @@ export function StreetScene({
               {butterfly("bf2", "#f6efe0")}
             </g>
             {/* Daisy: her body, then the ears and the tip of her tail that move */}
-            <g ref={r("daisyAll")}>
+            <g ref={r("daisyAll")} style={walk ? { display: "none" } : undefined}>
               <image href={c.daisy.href} x={c.daisy.x} y={c.daisy.y} width={c.daisy.w} height={c.daisy.h} />
               {/* eyes drawn over hers, so the pupils can move (slits by day, round in the dark) */}
               {lively && (
@@ -894,7 +995,74 @@ export function StreetScene({
                 );
               })}
             </g>
-            {lively && (
+            {walk && (
+              <>
+                {/* PROTOTYPE (walk): the butterfly she stalks */}
+                <g ref={(n) => { W_.fly = n; }} transform="translate(-300,-300)" filter={url("paper")}>
+                  <g transform={`scale(${c.bfS})`}>
+                    <g ref={(n) => { W_.flyWing = n; }}>
+                      <path d={WING} fill="#f3d36b" />
+                    </g>
+                    <rect x="-0.8" y="-4" width="1.6" height="8" fill="#5e5139" />
+                  </g>
+                </g>
+                {/* PROTOTYPE (walk): Daisy, one 256-unit cell of a sheet at a time, feet at her origin */}
+                <g ref={(n) => { W_.root = n; }} transform={`translate(-999,-999)`}>
+                  <ellipse ref={(n) => { W_.shadow = n; }} cx="0" cy="0" rx="53" ry="5" fill="#2e2618" opacity="0.17" />
+                  {SHEET_NAMES.map((n: Sheet) => {
+                    const { cols, rows } = SHEETS[n];
+                    return (
+                      <svg
+                        key={n}
+                        ref={(el) => { W_.cells[n] = el; }}
+                        x="-128"
+                        y="-224"
+                        width="256"
+                        height="256"
+                        viewBox="0 0 256 256"
+                        style={{ display: "none", overflow: "hidden" }}
+                      >
+                        <image href={asset(`/media/scene/walk/${walkDir}/${n}.webp`)} x="0" y="0" width={cols * 256} height={rows * 256} />
+                      </svg>
+                    );
+                  })}
+                  <g ref={(n) => { W_.eyes = n; }} style={{ display: "none" }}>
+                    {[0, 1].map((k) => (
+                      <g key={k}>
+                        <circle ref={(n) => { W_.scleras[k] = n; }} cx="0" cy="0" r="10" fill="#f8e995" />
+                        <ellipse ref={(n) => { W_.pupils[k] = n; }} cx="0" cy="0" rx="3.1" ry="8" fill="#2e2119" />
+                        <g ref={(n) => { W_.lids[k] = n; }} style={{ display: "none" }}>
+                          <ellipse cx="0" cy="0" rx="13" ry="14" fill="#887264" />
+                          <path d="M-10 0 Q0 8 10 0" fill="none" stroke="#38281f" strokeWidth="4" strokeLinecap="round" />
+                        </g>
+                      </g>
+                    ))}
+                  </g>
+                  <g filter={url("paper")}>
+                    {[0, 1, 2].map((k) => (
+                      <path
+                        key={k}
+                        ref={(n) => { W_.hearts[k] = n; }}
+                        d="M0 9L-10 -1C-16 -10 -4 -16 0 -7C4 -16 16 -10 10 -1Z"
+                        fill="#b3372b"
+                        opacity="0"
+                      />
+                    ))}
+                  </g>
+                </g>
+                {/* tap the pavement to call her, or tap her to make her purr */}
+                <rect
+                  x="0"
+                  y={fmt === "mobile" ? 700 : 400}
+                  width={c.W}
+                  height={fmt === "mobile" ? 380 : 320}
+                  fill="transparent"
+                  style={{ cursor: "pointer", pointerEvents: "all" }}
+                  onPointerDown={walkTap}
+                />
+              </>
+            )}
+            {lively && !walk && (
               <>
                 <g filter={url("paper")}>
                   {Array.from({ length: HEARTS }, (_, j) => (

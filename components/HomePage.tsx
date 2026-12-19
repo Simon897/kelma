@@ -20,8 +20,11 @@ import { WordOfDay } from "./WordOfDay";
 const footerLink =
   "inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-limestone-200 focus-visible:outline-limestone-50";
 
-/** `redirect` off: stay on this page whatever language the player chose (the prototypes use it). */
-export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boolean }) {
+/**
+ * `redirect` off: stay on this page whatever language the player chose (the prototypes use it).
+ * `walk` (PROTOTYPE): Daisy walks the pavement, so the cards stand just below it rather than on it.
+ */
+export function HomePage({ lang, redirect = true, walk = false }: { lang: Lang; redirect?: boolean; walk?: boolean }) {
   const d = t(lang);
   return (
     // The footer sits at the bottom of the screen even when the page is shorter (tall or ultrawide screens).
@@ -47,7 +50,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           <HomeStreet />
         </div>
         {/* One slide per game, edge to edge so the next slide peeks in; the cards stand on the pavement. */}
-        <div className="relative z-10 -mt-12 flex w-full justify-center md:-mt-16">
+        <div className={`relative z-10 flex w-full justify-center ${walk ? "mt-0 md:-mt-3" : "-mt-12 md:-mt-16"}`}>
           <GameCarousel lang={lang} solid />
         </div>
         <div className="flex flex-col items-center px-4 pb-6 text-center">
