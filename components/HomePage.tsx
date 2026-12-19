@@ -22,9 +22,10 @@ const footerLink =
 
 /**
  * `redirect` off: stay on this page whatever language the player chose (the prototypes use it).
- * `walk` (PROTOTYPE): Daisy walks the pavement, so the cards stand just below it rather than on it.
+ * `walk` (the default since 2026-12-19): Daisy walks the pavement, so the cards stand just below it
+ * rather than on it. The street's own walk comes from HomeStreet; this only places the cards.
  */
-export function HomePage({ lang, redirect = true, walk = false }: { lang: Lang; redirect?: boolean; walk?: boolean }) {
+export function HomePage({ lang, redirect = true, walk = true }: { lang: Lang; redirect?: boolean; walk?: boolean }) {
   const d = t(lang);
   return (
     // The footer sits at the bottom of the screen even when the page is shorter (tall or ultrawide screens).

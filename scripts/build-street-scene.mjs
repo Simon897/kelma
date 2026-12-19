@@ -484,6 +484,8 @@ const piece = async (sheet, [x0, y0, x1, y1], file, width, { flop = false, exten
 };
 const pieces = {
   // her dress continues below the picture's edge, so the window frame can crop her anywhere
+  // NB: public/media/scene/neighbour.webp and neighbour-can.webp are now Codex's redrawn Nanna
+  // (2026-12-19, sized in StreetScene.tsx): rerunning this overwrites them with the old cut-outs.
   nanna: await piece("neighbour.webp", [200, 0, 900, 806], "neighbour.webp", 240, { extendBottom: 0.3 }),
   arm: await piece("neighbour.webp", [1000, 300, 1800, 806], "neighbour-can.webp", 280, { flop: true }),
   sun: await piece("sky.webp", [0, 0, 660, 668], "sun.webp", 300),

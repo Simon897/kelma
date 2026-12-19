@@ -7,8 +7,9 @@ import { StreetScene } from "./StreetScene";
 import { useStreetMood } from "./street-mood";
 
 /**
- * The home page's street, at Malta's time of day (checked each minute), with a lively Daisy who
- * naps on her doorstep once all of today's games are done.
+ * The home page's street, at Malta's time of day (checked each minute), with Daisy walking the
+ * pavement (Codex's walking street, live since 2026-12-19); she naps on her doorstep once all of
+ * today's games are done.
  */
 export function HomeStreet() {
   const mood = useStreetMood();
@@ -19,5 +20,5 @@ export function HomeStreet() {
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
   }, []);
-  return <StreetScene fill asleep={useAllDone()} phase={mood.phase ?? phase} lively={mood.lively ?? true} walk={mood.walk} />;
+  return <StreetScene fill asleep={useAllDone()} phase={mood.phase ?? phase} lively={mood.lively ?? true} walk={mood.walk ?? true} />;
 }

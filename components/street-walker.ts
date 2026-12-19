@@ -1,11 +1,12 @@
 /**
- * PROTOTYPE (2026-12-19): Daisy walks the street. Codex's walking prototype
+ * Daisy walks the street (on the home page since 2026-12-19). Codex's walking prototype
  * (prototypes/daisy-on-the-street.html), rebuilt for the real StreetScene: she is drawn from Codex's
  * frame-by-frame sheets (public/media/scene/walk/), one 256-unit cell at a time, in the near layer, so
  * the time-of-day tint, the parallax and the cards over the pavement all apply to her as they do to the
  * rest of the street. Her stories, strides and timings are Codex's; what changed:
- * - she is smaller (SIZE), closer to the door's scale;
+ * - she is drawn at SIZE of Codex's scale (her tap area keeps his);
  * - she never leaves the part of the street the screen shows (the home page crops it);
+ * - when Nanna waters the geraniums (every other loop, by day) she goes to watch, and gets splashed;
  * - by night she doesn't hunt, and once the day's games are done she lies down on her step and sleeps.
  * Pure DOM writes from the scene's own 24 fps loop, no React state.
  */
@@ -28,22 +29,23 @@ export type Sheet = keyof typeof SHEETS;
 export const SHEET_NAMES = Object.keys(SHEETS) as Sheet[];
 
 /**
- * How big she is: Codex drew her at 1 (sitting, about 70% of the door's height, which the review found
- * too big). At 0.6 she sits about 43% of the door's height, about the size of the Daisy on the live site.
+ * How big she is, as a share of Codex's scale (WALK.s): the user asked for her slightly smaller than
+ * Codex drew her (2026-12-19), and Codex settled on 0.92. Her tap area and her margin from the screen's
+ * edges stay at his scale.
  */
-export const SIZE = 0.6;
+export const SIZE = 0.92;
 
 /** Her step (home), the line her feet walk on, and how far she may go, in artboard units. */
 export const WALK = {
-  desktop: { home: 962, y: 631, L: 420, R: 1500, s: SIZE },
-  mobile: { home: 543, y: 975, L: 180, R: 900, s: (SIZE * 224) / 190 },
+  desktop: { home: 962, y: 631, L: 420, R: 1500, s: 1 },
+  mobile: { home: 543, y: 975, L: 180, R: 900, s: 224 / 190 },
 } as const;
 
 /** Where her eyes are in her own frame units, sitting (rise 3) and lying (rise 0), from Codex. */
 const EYES = { sit: [[-6, -141], [26, -141]], lie: [[36, -86], [70, -86]] } as const;
 
 type Frame = { sheet: Sheet; i: number; len: number; a?: number; z?: number; flip?: number };
-type Story = "walk" | "trot" | "sniff" | "wash" | "yawn" | "stretch" | "hunt" | "call" | "pet" | "nap" | "wake";
+type Story = "walk" | "trot" | "sniff" | "wash" | "yawn" | "stretch" | "hunt" | "water" | "call" | "pet" | "nap" | "wake";
 
 export type WalkEls = {
   root: SVGGElement | null;
@@ -60,7 +62,8 @@ export type WalkEls = {
 
 export function createWalker(fmt: WalkFmt) {
   const g = WALK[fmt];
-  const s = g.s;
+  /** her drawing and strides */
+  const s = g.s * SIZE;
   let L: number = g.L,
     R: number = g.R;
   let x: number = g.home,
@@ -78,7 +81,8 @@ export function createWalker(fmt: WalkFmt) {
     time = 0,
     fly: { a: number; z: number; sign: number } | null = null,
     look: [number, number] | null = null,
-    lookUntil = -1;
+    lookUntil = -1,
+    watered = -1;
 
   const clamp = (v: number) => Math.max(L, Math.min(R, v));
   const seq = (sheet: Sheet, ids: number[], fps = 8) => ids.forEach((i) => frames.push({ sheet, i, len: 1 / fps }));
@@ -125,13 +129,29 @@ export function createWalker(fmt: WalkFmt) {
     } else if (action === "yawn") {
       seq("yawn", [0, 0, 1, 2, 2, 2, 2, 2, 1, 0]);
       hold(0.3);
+    } else if (action === "water") {
+      // over to the geraniums under Nanna's window, sit until the water comes, dart off and wash
+      const spot = clamp(fmt === "mobile" ? 782 : 1155);
+      if (Math.abs(x - spot) > 20) {
+        frames.push({ sheet: "rise", i: 3, len: 0.1, flip: Math.sign(spot - x) });
+        seq("pivot", [1, 2, 3]);
+        motion(Math.abs(x - spot) > 290 ? "trot" : "walk", spot);
+        seq("pivot", [2, 1]);
+      }
+      hold(Math.max(0.12, 5.02 - frames.reduce((n, f) => n + f.len, 0)));
+      frames.push({ sheet: "rise", i: 3, len: 0.1, flip: -1 });
+      seq("pivot", [1, 2, 3], 12);
+      motion("trot", planX - 133 * s);
+      seq("pivot", [2, 1]);
+      hold(0.38);
+      seq("groom", [0, 0, 1, 1, 2, 2, 1, 0]);
     } else if (action === "wake") hold(0.5);
     else {
       let sign = x > g.home + 30 ? -1 : x < g.home - 30 ? 1 : dir;
       // sniff: along to the neighbour's geraniums and back; nap: home to her step
       if (action === "sniff") target = clamp(fmt === "mobile" ? 787 : 1168);
       if (action === "nap") target = g.home;
-      if (target == null) target = clamp(x + sign * (action === "hunt" ? 187 : action === "stretch" ? 0 : fmt === "mobile" ? 290 : 385) * (s / SIZE));
+      if (target == null) target = clamp(x + sign * (action === "hunt" ? 187 : action === "stretch" ? 0 : fmt === "mobile" ? 290 : 385));
       sign = Math.sign(target - x) || sign;
       if (Math.abs(target - x) > 12 || action === "stretch") {
         frames.push({ sheet: "rise", i: 3, len: 0.12, flip: sign });
@@ -154,7 +174,7 @@ export function createWalker(fmt: WalkFmt) {
     due = time + 20;
   }
 
-  function advance(night: boolean, tired: boolean, still: boolean) {
+  function advance(night: boolean, tired: boolean, still: boolean, t: number, water: number) {
     while (frames.length) {
       const f = frames[0],
         u = Math.min(1, (time - start) / f.len);
@@ -184,13 +204,20 @@ export function createWalker(fmt: WalkFmt) {
       run("wake");
       return;
     }
+    // Nanna starts watering at `water` in this loop: Daisy sets off 1.5 s before, if she's free
+    const loopStart = time - t;
+    if (water >= 0 && !frames.length && watered !== loopStart && t >= water - 1.5 && t < water) {
+      watered = loopStart;
+      run("water");
+      return;
+    }
     if (time >= due) run(last ? "auto" : "walk", undefined, night);
   }
 
   return {
     /** The part of the artboard the screen shows (the home page crops the street). */
     bounds(left: number, right: number) {
-      const m = 120 * s;
+      const m = 120 * g.s;
       L = Math.max(g.L, left + m);
       R = Math.min(g.R, right - m);
       if (R < L) L = R = g.home;
@@ -198,14 +225,15 @@ export function createWalker(fmt: WalkFmt) {
     },
     /** A tap at (u, v) on the artboard: on her, a purr; on the pavement, she comes. */
     tap(u: number, v: number) {
-      if (Math.abs(x - u) < 112 * s && v > g.y - 230 * s && v < g.y + 32 * s) run("pet");
-      else if (v >= g.y - 105 * s * 1.6) run("call", clamp(u));
+      const k = g.s; // at Codex's scale, so she is as easy to tap as before
+      if (Math.abs(x - u) < 112 * k && v > g.y - 230 * k && v < g.y + 32 * k) run("pet");
+      else if (v >= g.y - 105 * k * 1.6) run("call", clamp(u));
     },
     lookAt(u: number, v: number) {
       look = [u, v];
       lookUntil = time + 2.5;
     },
-    step(els: WalkEls, opts: { clock: number; t: number; night: boolean; tired: boolean; still: boolean; bell: [number, number]; lamp: [number, number] }) {
+    step(els: WalkEls, opts: { clock: number; t: number; /** when Nanna starts watering in this loop, or -1 */ water: number; night: boolean; tired: boolean; still: boolean; bell: [number, number]; lamp: [number, number] }) {
       time = opts.clock;
       if (opts.still) {
         // reduced motion: on her step, sitting (or lying asleep), no stories
@@ -215,7 +243,7 @@ export function createWalker(fmt: WalkFmt) {
         frame = opts.tired ? 0 : 3;
         asleep = opts.tired;
       }
-      advance(opts.night, opts.tired, opts.still);
+      advance(opts.night, opts.tired, opts.still, opts.t, opts.water);
       const front = pose === "rise" || pose === "groom" || pose === "yawn" || (pose === "pivot" && frame === 0);
       const sx = (front ? 1 : dir) * s;
       const breathe = pose === "rise" && !frames.length ? 1 + 0.009 * Math.sin(time * 2) : 1;

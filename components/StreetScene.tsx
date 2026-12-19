@@ -144,9 +144,12 @@ const SUN_W = 120;
  * The neighbour's forearm and watering can, in the window's own units (76 × 119): drawn at x, y,
  * w wide; it turns about the cuff (pivot) to pour, and the water falls from the rose (spout).
  */
-const CAN = { x: 23.5, y: 62, w: 44, pivot: [66, 74] as const, spout: [26.6, 69.1] as const, tilt: -26 };
-/** The neighbour herself, in the window's units. */
-const NANNA = { x: 3, y: 9, w: 70 };
+const CAN = { x: 23.5, y: 62, w: 44, h: (44 * 188) / 340, pivot: [66, 74] as const, spout: [26.6, 69.1] as const, tilt: -26 };
+/**
+ * The neighbour herself, in the window's units. Both pictures are Codex's redrawn Nanna (2026-12-19,
+ * prototypes/nanna/, 420 × 862 and 340 × 188), not the build script's cut-outs.
+ */
+const NANNA = { x: 8, y: 3, w: 60, h: (60 * 862) / 420 };
 
 /** Daisy, the neighbour's window and the lantern, where the build measured them. */
 function parts(g: (typeof GEO)["desktop"]) {
@@ -513,7 +516,7 @@ export function StreetScene({
   walk = false,
   className = "",
 }: {
-  /** PROTOTYPE: Daisy walks the street (frame-by-frame), with no bunting and no planters. */
+  /** Daisy walks the street (frame-by-frame), with no bunting and no planters: the home page since 2026-12-19. */
   walk?: boolean;
   /** Daisy's eyes follow the pointer and things in the street, she breathes, and she purrs when petted. */
   lively?: boolean;
@@ -620,6 +623,7 @@ export function StreetScene({
       walker.current?.step(walkEls.current, {
         clock: T,
         t: T % LOOP,
+        water: Math.floor(T / LOOP) % REWARD_EVERY === 0 && phase !== "night" ? TIMES.water : -1,
         night: phase === "night",
         tired: asleep,
         still,
@@ -918,7 +922,7 @@ export function StreetScene({
               {/* she stands back in the room, her face clear of the geraniums; the window frames her */}
               <g clipPath={url("win")}>
                 <g ref={r("nanna")}>
-                  <image href={art("neighbour")} x={NANNA.x} y={NANNA.y} width={NANNA.w} height={NANNA.w * RATIO.nanna} />
+                  <image href={art("neighbour")} x={NANNA.x} y={NANNA.y} width={NANNA.w} height={NANNA.h} />
                 </g>
               </g>
               <path d="M0 0H76V8Q72 13 68 8Q64 13 60 8Q56 13 52 8Q48 13 44 8Q40 13 36 8Q32 13 28 8Q24 13 20 8Q16 13 12 8Q8 13 4 8Q2 11 0 8Z" fill="#efe2c6" />
@@ -931,7 +935,7 @@ export function StreetScene({
             <g transform={`translate(${c.win[0]},${c.win[1]}) scale(${c.win[2]},${c.win[3]})`}>
               <g ref={r("canArm")} opacity="0">
                 <g ref={r("can")}>
-                  <image href={art("neighbour-can")} x={CAN.x} y={CAN.y} width={CAN.w} height={CAN.w * RATIO.arm} />
+                  <image href={art("neighbour-can")} x={CAN.x} y={CAN.y} width={CAN.w} height={CAN.h} />
                 </g>
               </g>
               <g ref={r("drops")} opacity="0">
