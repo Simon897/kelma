@@ -388,6 +388,11 @@ for (const r of rows) {
   const placed = new Set();
   const put = (kind, form, hand = false) => {
     all.add(form);
+    // A kind given by hand replaces Ġabra's for the same form (ċiċri: Ġabra's plural, a collective).
+    if (hand && kind && placed.has(form)) {
+      for (const list of shown.values()) if (list.includes(form)) list.splice(list.indexOf(form), 1);
+      placed.delete(form);
+    }
     // One form of each kind from Ġabra; a form is never printed twice.
     if (kind && !placed.has(form) && (hand || !shown.get(kind).length)) {
       placed.add(form);

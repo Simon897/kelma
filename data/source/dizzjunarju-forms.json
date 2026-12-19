@@ -4105,5 +4105,16 @@
   { "word": "GĦAŻEL", "meaning": "to select", "kind": "search", "form": "ntagħżel", "note": "added 2026-12-14: a form of għażel (verb), used 20 times in Maltese text (Wikipedia, Leipzig); coverage gaps" },
   { "word": "IRRIKONOXXA", "kind": "search", "form": "tirrikonoxxix", "note": "added 2026-12-14: a form of irrikonoxxa (verb), used 8 times in Maltese text (Wikipedia, Leipzig); coverage gaps" },
   { "word": "IMPURTA", "kind": "search", "form": "jimpurtax", "note": "added 2026-12-14: a form of impurta (verb), used 55 times in Maltese text (Wikipedia, Leipzig); coverage gaps" },
-  { "word": "NGĦATA", "kind": "search", "form": "tingħatax", "note": "added 2026-12-14: a form of ngħata (verb), used 28 times in Maltese text (Wikipedia, Leipzig); coverage gaps" }
+  { "word": "NGĦATA", "kind": "search", "form": "tingħatax", "note": "added 2026-12-14: a form of ngħata (verb), used 28 times in Maltese text (Wikipedia, Leipzig); coverage gaps" },
+  { "word": "NAĦLA", "pos": "NOUN", "kind": "coll", "form": "naħal", "note": "added 2026-12-17: the collective (in Ġabra as the collective); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "NEMLA", "pos": "NOUN", "kind": "coll", "form": "nemel", "note": "added 2026-12-17: the collective (in Ġabra as the collective); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "QAMLA", "pos": "NOUN", "kind": "coll", "form": "qamel", "note": "added 2026-12-17: the collective (in Ġabra as the collective); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "ŻEBBUĠA", "pos": "NOUN", "kind": "coll", "form": "żebbuġ", "note": "added 2026-12-17: the collective (in Ġabra as the collective); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "QARGĦA", "pos": "NOUN", "kind": "coll", "form": "qargħ", "note": "added 2026-12-17: the collective (in Ġabra as the collective, spelt qara' there); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "ĊIĊRA", "pos": "NOUN", "kind": "coll", "form": "ċiċri", "note": "added 2026-12-17: the collective (in Ġabra as a plural); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "PIŻELLA", "pos": "NOUN", "kind": "coll", "form": "piżelli", "note": "added 2026-12-17: the collective (in Ġabra as a plural); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "TUTA", "pos": "NOUN", "kind": "coll", "form": "tut", "note": "added 2026-12-17: the collective (not in Ġabra; used 44 times in Maltese text); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "QASTNA", "pos": "NOUN", "kind": "coll", "form": "qastan", "note": "added 2026-12-17: the collective (not in Ġabra; used 40 times in Maltese text); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "ĦJARA", "pos": "NOUN", "kind": "coll", "form": "ħjar", "note": "added 2026-12-17: the collective (not in Ġabra; used 11 times in Maltese text); the user wants collectives in Kobba (via the Games chat)" },
+  { "word": "DULLIEGĦA", "pos": "NOUN", "kind": "coll", "form": "dulliegħ", "note": "added 2026-12-17: the collective (not in Ġabra; used 10 times in Maltese text); the user wants collectives in Kobba (via the Games chat)" }
 ]

@@ -311,3 +311,16 @@ did not change. What went in, and the rules to keep for later rounds:
   forms of sar "to become" (the dictionary only has sar "to ripen").
 - **Two entries spelt the same:** the form goes on the commoner sense (ħalla "to leave", mar "to go", beda
   "to begin", qal "to say"); a plural both share stays on both (fatturi, pjani).
+
+## Collectives and tuta (2026-12-17)
+
+From the user's Kobba feedback, through the Games chat:
+- **tuta is the mulberry**, not the blackberry (that is għollieq). Ġabra says blackberry; the fix is a `meaning`
+  record in `dizzjunarju-review.json` (ref "2026-12-17 tuta", written by hand), not `gloss-typos.json`, which
+  would also change għollieq's "blackberry bush".
+- **Collectives in Kobba where there is one** (ŻEBBUĠ, not ŻEBBUĠA): Kobba can only use a collective the entry
+  lists as kind "coll". Added in `dizzjunarju-forms.json`: naħal, nemel, qamel, żebbuġ, qargħ (Ġabra spells it
+  qara'), ċiċri, piżelli (Ġabra calls these two plurals), and tut, qastan, ħjar, dulliegħ (not in Ġabra, used
+  10–44 times in Maltese text). fażol was left out: not in Ġabra and not found in the texts.
+- A kind given by hand now replaces Ġabra's kind for the same form (`build-dizzjunarju.mjs`), so ċiċri and
+  piżelli show as collectives; no other entry changed.

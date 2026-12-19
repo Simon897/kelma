@@ -594,5 +594,6 @@
   {"ref":11864,"word":"kanizzata","answer":"fix","corrected_meaning":"floating fishing raft/float used to catch lampuki","do":"add","entry":{"word":"kanizzata","pos":"NOUN","meaning":"a floating raft used to catch lampuki","tier":3,"meaning_from":"his correction, reworded"}},
   {"ref":11865,"word":"fieni","answer":"no","do":"skip","why":"you left it out"},
   {"ref":11866,"word":"tippika","answer":"no","do":"skip","why":"you left it out"},
-  {"ref":11867,"word":"sporġa","answer":"add","do":"add","entry":{"word":"sporġa","pos":"VERB","meaning":"to protrude; to jut out","tier":3,"meaning_from":"the sheet, tidied"}}
+  {"ref":11867,"word":"sporġa","answer":"add","do":"add","entry":{"word":"sporġa","pos":"VERB","meaning":"to protrude; to jut out","tier":3,"meaning_from":"the sheet, tidied"}},
+  {"ref":"2026-12-17 tuta","word":"tuta","answer":"","note":"the user (Kobba feedback, via the Games chat, 2026-12-17): tuta is the mulberry, not the blackberry (that is għollieq). Ġabra says blackberry; meaning written by hand","do":"meaning","of":"tuta","replace":"mulberry"}
 ]
