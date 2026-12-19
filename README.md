@@ -172,12 +172,16 @@ Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kep
 
 ## Open items before launch
 
+- **Hidden until launch:** the site is live at kelmtejn.mt but not to be found yet (the user, 2026-12-19). `LAUNCHED` in `lib/site.ts` is `false`, so every page says `noindex`, `robots.txt` names no sitemap and the sitemap is empty (`tests/launch.test.ts`). To launch: set it to `true`, push, and submit `https://kelmtejn.mt/sitemap.xml` in Google Search Console.
 - **Epochs:** `EPOCH` (Kelma, provisional `2026-09-29`), `SELLUM_EPOCH` (provisional `2026-09-29`), `GHERQ_EPOCH` (provisional `2026-09-30`); set the real launch dates. (`FIL_EPOCH` is set: Sunday `2026-11-15`.)
 - **Maltese copy:** every string in `lib/i18n/mt.ts` is marked `// REVIEW` for a native speaker, as are the day and month names in `lib/day-index.ts`.
 - **Real content:** the placeholder answers (7 days per mode) get replaced by the monthly pipeline, which writes the same files. The `SBULA` note is a placeholder.
 - **Analytics:** `lib/analytics.ts` `track()` is a no-op stub. Pick a cookieless provider.
 - **Suggestion box:** deploy `scripts/suggestion-box.gs` and set `SUGGEST_URL`; until then the form shows an error.
-- **Site URL:** set `NEXT_PUBLIC_SITE_URL` so canonical/hreflang URLs point at the real domain.
+
+## The domain
+
+The site is at **https://kelmtejn.mt** (since 2026-12-19). The domain is registered at the .mt registry (registry.mt) under the user's Handle, renewed yearly (next: 18 Dec 2027). Its nameservers are Cloudflare's (free plan; journey and razvan.ns.cloudflare.com), where the DNS records live: four A records for the root to GitHub Pages (185.199.108.153, .109, .110, .111) and `www` as a CNAME to simon897.github.io, all "DNS only" (grey cloud) so GitHub issues the HTTPS certificate. GitHub Pages has the custom domain set in the repo's settings, with Enforce HTTPS on. The deploy workflow gets the base path ("") and the URL from `actions/configure-pages`, so no code names the domain except the fallback in `lib/site.ts`. The old address, simon897.github.io/kelma, redirects page by page. Saved games and streaks are kept per address, so anything played at the old address stays there.
 
 ## Checking contrast
 
@@ -189,7 +193,7 @@ Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kep
 
 ## Search (SEO)
 
-Every page's metadata comes from `pageMetadata` in `lib/metadata.ts`: a title of its own (the home page and the Kelma game have descriptive ones, `homeTitle` and `kelmaTitle`), a description of its own (`seoDescriptions` in `lib/i18n`), a self canonical with hreflang links to the other language, and Open Graph tags. `noindex` is only for the old Normali/Diffiċli addresses that forward to Kelma and the unlinked dictionary prototypes (`/dizzjunarju/antik`, `/dizzjunarju/gheruq`). `app/sitemap.ts` lists the pages in `INDEXED` (`lib/routes.ts`) in both languages; `app/robots.ts` allows everything. On simon897.github.io/kelma crawlers don't read `/kelma/robots.txt` (only a domain's root), so submit `https://simon897.github.io/kelma/sitemap.xml` in Google Search Console. Each page has one h1, then h2 and h3 in order. A new page: add it to `INDEXED` and give it a description.
+Every page's metadata comes from `pageMetadata` in `lib/metadata.ts`: a title of its own (the home page and the Kelma game have descriptive ones, `homeTitle` and `kelmaTitle`), a description of its own (`seoDescriptions` in `lib/i18n`), a self canonical with hreflang links to the other language, and Open Graph tags. `noindex` is only for the old Normali/Diffiċli addresses that forward to Kelma and the unlinked dictionary prototypes (`/dizzjunarju/antik`, `/dizzjunarju/gheruq`). `app/sitemap.ts` lists the pages in `INDEXED` (`lib/routes.ts`) in both languages; `app/robots.ts` allows everything. The site is at the root of kelmtejn.mt, so crawlers find `/robots.txt` and `/sitemap.xml`; submit `https://kelmtejn.mt/sitemap.xml` in Google Search Console. Each page has one h1, then h2 and h3 in order. A new page: add it to `INDEXED` and give it a description.
 
 **Share images.** Links shared on WhatsApp, Facebook or X show a 1200×630 picture from `public/og/`: one for each game (with its how-it-works page), one for the Dizzjunarju, and the street for every other page (`SHARE_IMAGE` in `lib/metadata.ts`). They are drawn by `scripts/share-images/template.html` in the site's tokens and font, and rendered with `node scripts/share-images/render.mjs` (needs Chrome and the internet for the font). Run it again when a game's tagline or the design changes, and commit the PNGs.
 

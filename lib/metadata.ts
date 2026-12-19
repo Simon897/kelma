@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { t, type Lang } from "./i18n";
 import { alternates, type PageKey } from "./routes";
-import { SITE_NAME, SITE_URL, asset } from "./site";
+import { LAUNCHED, SITE_NAME, SITE_URL, asset } from "./site";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -28,7 +28,8 @@ export function pageMetadata(page: PageKey, lang: Lang, title?: string, opts: { 
     title: { absolute: full },
     description,
     alternates: links,
-    robots: opts.noindex ? { index: false, follow: true } : { index: true, follow: true },
+    // before launch no page is indexed (lib/site.ts, LAUNCHED)
+    robots: opts.noindex || !LAUNCHED ? { index: false, follow: true } : { index: true, follow: true },
     icons: { icon: [{ url: asset("/icon.svg"), type: "image/svg+xml" }, { url: asset("/favicon-32.png"), sizes: "32x32", type: "image/png" }, { url: asset("/icon-192.png"), sizes: "192x192", type: "image/png" }], apple: asset("/apple-touch-icon.png") },
     other: { google: "notranslate" },
     // "Add to home screen": the manifest's paths are relative to it, so it works under any base path.

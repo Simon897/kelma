@@ -13,6 +13,15 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://kelmtejn.mt
  */
 export const SITE_NAME = "Kelmtejn";
 
+/**
+ * Whether the site has launched. Until then (the user, 2026-12-19: live at kelmtejn.mt but not to be
+ * found yet) every page asks search engines not to index it, robots.txt names no sitemap, and the
+ * sitemap is empty. Crawling stays allowed on purpose: a crawler that may not fetch a page never sees
+ * its noindex, and can still list the address if it finds a link to it. On launch day: set this to
+ * true, push, and submit https://kelmtejn.mt/sitemap.xml in Google Search Console.
+ */
+export const LAUNCHED = false;
+
 /** Prefix a public/ file path with the base path. next/link and next/font do this themselves. */
 export function asset(path: string): string {
   return `${BASE_PATH}${path}`;
