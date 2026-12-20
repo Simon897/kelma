@@ -3,6 +3,8 @@
  * The list in data/kelma/word-of-day.json is already shuffled; day N shows entry N mod length.
  * Unlike the puzzles it wraps around, and it runs before the epoch too.
  */
+import { bookWord, type BookWord, type LinkNumbers } from "./game-links";
+
 export interface WordOfDay {
   word: string;
   gloss: string;
@@ -24,4 +26,16 @@ export function pickWordOfDay(list: WordOfDay[], day: number, answers: ReadonlyS
     if (!answers.has(toAnswerForm(entry.word))) return entry;
   }
   return null;
+}
+
+/** The word of the day as the home page shows it: its day index, and the dictionary entry its word links to. */
+export interface ShownWordOfDay extends WordOfDay {
+  day: number;
+  link: BookWord | null;
+}
+
+/** Day `day`'s word with its link; `numbers` is data/game-links/word-of-day.json. */
+export function wordOfDayOn(list: WordOfDay[], numbers: LinkNumbers, day: number, answers: ReadonlySet<string>): ShownWordOfDay | null {
+  const entry = pickWordOfDay(list, day, answers);
+  return entry && { ...entry, day, link: bookWord(entry.word, entry.gloss, numbers) };
 }

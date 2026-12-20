@@ -133,6 +133,11 @@ Sellum and Għerq last until 2027-09-28/29.
   Anonymous (the sheet keeps only the word and the game), once per word per device (`kelma:rejected-sent`), nothing
   sent in dev. The sheet's script must be redeployed as a new version for it to start counting.
 
+- **Dictionary levels changed, 2026-12-19** (the user approved a corpus check of 251 levels; list in
+  docs/dictionary-levels-review.md). Kelma: the one future answer that fell below tier 3, TGĦIN (day 239, shown
+  as "to help; stabbing"), became GĦADA; the other future days kept their words. The 115 words that rose into
+  tiers 1–3 (żmien, ġimgħa, għada…) can become answers on the next rebuild of the list.
+
 ## Sellum (word ladder)
 
 - Start to target in exactly 4 one-letter steps, 3 lives; any shortest route counts.
@@ -185,6 +190,12 @@ Sellum and Għerq last until 2027-09-28/29.
 - No cat in the scene since 2026-12-11: the user removed it (it was the old Daisy drawing and didn't add much). The
   tree, pods and finale (breeze, pods ripen, two leaflets fall) stay; nothing in the game reacts to words any more.
 - Epoch `GHERQ_EPOCH` (provisional). Storage `kelma:gherq:*`.
+
+- **Levels changed, 2026-12-19**: Għerq takes its points from words.json, so future days changed points
+  (27 words, for example TAĦRIĠ 3→1, SLIEMA 1→3). Five roots lost their 1-point words and stopped qualifying
+  (t-q-l, n-s-b, b-l-t, ħ-f-f, ħ-r-s): `build-gherq.ts` now gives such a future day another qualifying root (120
+  days from any other use of it, no shared radical with its neighbours, nearest the weekday's ease) instead
+  of failing, so 12 days got new roots and every other day kept its own.
 
 ## Kobba, code name Fil (daily theme word search)
 
@@ -271,12 +282,17 @@ Sellum and Għerq last until 2027-09-28/29.
 - Kept from his spec: no crossings plus the checker; tap and drag input with step-back, shake on a wrong
   trace and "Diġà sibtha" on a repeat; the Fil card on the home page; progress saved per week with ticks.
 - Reverted to the original prototype after he played them: no spangram, no theme clue and no Faċli toggle
-  (the banner shows the theme from the start), no share button, no dictionary links from the end list,
+  (the banner shows the theme from the start), no share button, no dictionary links from the end list (back as word-page links since he asked, 2026-12-19: see Word pages below),
   no blanks list during play. Hints: every 3 other words of 4+ letters from the word sheet fill the
   button; a hint outlines one random unfound word, and the next waits until it's found (no "order" hint).
 - Found words are all **one green** (`--color-tile-correct`), lines too. He tried two alternating greens
   and colours by word length (common to legendary) and rejected both.
 - Don't bring back any of the reverted features unless he asks.
+
+- **Levels and Sellum** (2026-12-19): Sellum picks its start and target from
+  data/source/answer-candidates.json, not words.json, so the new levels don't reach it. Four future ladders
+  end in words the dictionary now rates tier 4: ĦADRA (days 215, 278) and SEDQA (227, 296). Left as they are
+  until the user decides. Kobba has no tier cutoff (tiers only rank its picks), so nothing changed.
 
 ## Design notes for games
 
@@ -329,3 +345,47 @@ It's at `/storja` and `/en/history`, linked from the foot of each game's stats p
   - Tapping a day scrolls its cards into view.
   - Every control is at least 44px.
 - The prototypes stay at `/prototip/storja-a` and `/prototip/storja-b` (noindex, uncommitted) until the user is happy.
+
+## Word pages: "On Kelmtejn" and the links (added 2026-12-20)
+
+The user, 2026-12-19: each Dizzjunarju word page lists the days the word was in any game, past days only,
+and the games' end screens and the word of the day link to the word's page.
+- **Which entry a game word is:** `lib/game-links.ts` (`bookWord`, `sellumWord`), a link being [spelling,
+  number] for `wordHref(spelling, number)`. The spelling: the word in small letters (BIDWI → bidwi), except the
+  hand list `OWN_SPELLINGS`: capitalised headwords (MALTI → Malti), words spelt alike but for a capital, told
+  apart by the meaning the game shows (NOFSINHAR "south" → Nofsinhar, "noon" → nofsinhar; GRIEG), and
+  Kobba's collectives, linked to the headword they are a form of (ĦUT → ħuta, SĦAB → sħaba, not sieħeb).
+  Ċiniż and ċiniż have one meaning in the book, so ĊINIŻ links the adjective. A Sellum form (KOTBA) links to
+  the headword its meaning names (ktieb). The number (words.json's, for words spelt the same): the
+  spelling's own when the book has one entry spelt so (Nofsinhar-1, nofsinhar-2, Grieg-1), else the only entry
+  whose meaning holds all of the meaning the game shows (Kobba's KANNELLA "brown" → kannella-2, GĦAJN "eye");
+  0, the spelling's page listing them all, when the meaning fits several or mixes them (Għerq often shows both
+  entries' meanings together, so most of its words stay 0). The numbers are in one small table per game,
+  `data/game-links/<game>.json` (Kelma 13 words, word of the day 35, Sellum 213, Għerq 22, Kobba 20), written by
+  `node scripts/build-game-links.mjs`: **run it after any game or dictionary rebuild.** Each game ships only its
+  own table (Sellum's, about 4 KB, loads with its meanings).
+- **The build checks every link:** `validateGameLinks` (`lib/game-link-check.ts`, run by `validate-data.mjs`
+  for every word of `scripts/lib/game-linked-words.mjs`) works out each game word's dictionary entry on every
+  day of every game (and every Sellum guess) from words.json and forms.json, and fails if a link's spelling
+  differs, if the meaning can't tell two spellings apart and the list doesn't say which, or if a table is out of
+  date. Its message says what to add or run. A word deliberately not linked goes in `OWN_SPELLINGS` as null.
+  After a rebuild, a failure usually means a new collective or capitalised word (add it) or a stale table (run
+  the script).
+- **"On Kelmtejn"** (`gameDaysFor` in `lib/game-days.ts`, build time): from each game's own functions, from
+  the day it was first on the site (first push, from git): Kelma and the word of the day 2026-09-29, Sellum
+  2026-10-03 (Sellum #4), Għerq 2026-10-04 (Għerq #6), Kobba 2026-11-18. What counts: Kelma's answer (#n =
+  day + 1); the word of the day as the home page picks it (no number); Sellum's start, target and the day's
+  ladder (the one a losing player sees, and the history shows), not a player's own steps; every Għerq word,
+  bonus words too; Kobba's theme words, not bonus words (no number: Kobba shows none). Kobba #1 came out on
+  Sunday 15 November but is dated 18 November, its first day on the site; #2–#4 on their Sundays; daily from
+  #5 (11 December). Repeats count under their new number. Each day carries the entry number (`hn`) its link has, so a page
+  of words spelt the same can show each entry's own days. **Today is left out**: a page built today
+  would give away today's puzzles, so a day shows from the next day's build. Kelma's days are what the
+  data says now: before 2026-12-08 (one mode) players saw other words, which are not kept.
+- **The links** are plain `<a>` (no next/link): Kelma's word card in its result panel has "Ara
+  fid-Dizzjunarju" (the result bar under the board doesn't, for room); the word of the day's word is the
+  link, and the home page is built with the build date's word (`lib/word-of-day-built.ts`), so its static HTML
+  has a plain link to a word page; the browser swaps in the reader's
+  own day's word only when the date differs; Sellum's, Għerq's and Kobba's word lists link each row (`components/WordLink.tsx`, rows at least
+  44px). Kobba's end list had dictionary links once and the user reverted them (2026-11-23, see Fil
+  decisions); these came back because he asked for links from every game's end screen (2026-12-19).

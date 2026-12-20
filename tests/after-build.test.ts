@@ -1,0 +1,115 @@
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { afterBuild, expectedWordPages, navReferences, referencedPath, wordPagesFromManifest } from "../scripts/after-build.mjs";
+
+const ROUTE = "/dizzjunarju/[slug]";
+let root = "";
+
+/** A small export as Next writes it: on Linux a page's segment files sit flat in its folder, on Windows in subfolders. */
+function fixture(files: Record<string, string>, pages: string[], other: Record<string, string> = {}) {
+  root = mkdtempSync(join(tmpdir(), "after-build-"));
+  for (const [p, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, "out", p)), { recursive: true });
+    writeFileSync(join(root, "out", p), body);
+  }
+  const routes = Object.fromEntries([...pages.map((p) => [p, { srcRoute: ROUTE }]), ...Object.entries(other).map(([p, src]) => [p, { srcRoute: src }])]);
+  mkdirSync(join(root, ".next"));
+  writeFileSync(join(root, ".next", "prerender-manifest.json"), JSON.stringify({ routes, dynamicRoutes: { [ROUTE]: {} } }));
+}
+const has = (p: string) => existsSync(join(root, "out", p));
+
+/** The book page, a non-word page in the same folder, and word pages with their navigation files. */
+const SITE = {
+  "dizzjunarju.html": "<html>book</html>",
+  "dizzjunarju.txt": "rsc",
+  "dizzjunarju/__next._tree.txt": "tree",
+  "dizzjunarju/__next.!KG10KQ.dizzjunarju.__PAGE__.txt": "seg",
+  "dizzjunarju/antik.html": "<html>antik</html>",
+  "dizzjunarju/antik.txt": "rsc",
+  "dizzjunarju/antik/__next._tree.txt": "tree",
+  "dizzjunarju/kitba.html": '<html><a href="/dizzjunarju/g%C4%A7ajn-2">għajn</a></html>',
+  "dizzjunarju/kitba.txt": "rsc",
+  "dizzjunarju/kitba/__next._full.txt": "full",
+  "dizzjunarju/kitba/__next._tree.txt": "tree",
+  "dizzjunarju/kitba/__next.!KG10KQ.dizzjunarju.$d$slug.__PAGE__.txt": "seg", // Linux
+  "dizzjunarju/għajn-2.html": "<html>għajn</html>",
+  "dizzjunarju/għajn-2.txt": "rsc",
+  "dizzjunarju/għajn-2/__next._tree.txt": "tree",
+  "dizzjunarju/għajn-2/__next.!KG10KQ/dizzjunarju/$d$slug/__PAGE__.txt": "seg", // Windows
+  "dizzjunarju/ta'.html": "<html>ta</html>",
+  "dizzjunarju/ta'.txt": "rsc",
+  "index.html": '<html><a href="/dizzjunarju/kitba">kitba</a></html>',
+  "index.txt": "rsc",
+};
+const WORDS = ["/dizzjunarju/kitba", "/dizzjunarju/għajn-2", "/dizzjunarju/ta'"];
+
+afterEach(() => root && rmSync(root, { recursive: true, force: true }));
+
+describe("after-build", () => {
+  it("deletes only the word pages' navigation files", () => {
+    fixture(SITE, WORDS, { "/dizzjunarju": "/dizzjunarju", "/dizzjunarju/antik": "/dizzjunarju/antik" });
+    const r = afterBuild({ root, env: {} });
+    expect(r.errors).toEqual([]);
+    expect(r.lines[0]).toMatch(/3 word pages: deleted 8 files \(3 \.txt files, 2 folders\)/);
+    for (const p of ["kitba", "għajn-2", "ta'"]) {
+      expect(has(`dizzjunarju/${p}.html`)).toBe(true);
+      expect(has(`dizzjunarju/${p}.txt`)).toBe(false);
+      expect(has(`dizzjunarju/${p}`)).toBe(false);
+    }
+    // the book page's own files and the other page's are kept
+    for (const p of ["dizzjunarju.txt", "dizzjunarju/__next._tree.txt", "dizzjunarju/__next.!KG10KQ.dizzjunarju.__PAGE__.txt", "dizzjunarju/antik.txt", "dizzjunarju/antik/__next._tree.txt", "index.txt"])
+      expect(has(p)).toBe(true);
+  });
+
+  it("deletes nothing when a word's folder holds anything but navigation files", () => {
+    fixture({ ...SITE, "dizzjunarju/kitba/extra.html": "<html></html>" }, WORDS);
+    const r = afterBuild({ root, env: {} });
+    expect(r.errors.join()).toMatch(/kitba: its folder holds more than navigation files \(extra\.html\)/);
+    expect(has("dizzjunarju/għajn-2.txt")).toBe(true);
+  });
+
+  it("fails when a page still refers to a deleted file", () => {
+    fixture({ ...SITE, "index.html": '<link rel="prefetch" href="/dizzjunarju/g%C4%A7ajn-2.txt?_rsc=1">' }, WORDS);
+    expect(afterBuild({ root, env: {} }).errors.join()).toMatch(/1 reference\(s\) to deleted navigation files.*g%C4%A7ajn-2\.txt/);
+  });
+
+  it("fails in CI when a word page has no HTML of its own (names differing by capitals on a case-insensitive disk)", () => {
+    fixture(SITE, [...WORDS, "/dizzjunarju/Ingliż"]);
+    const r = afterBuild({ root, env: { CI: "true" } });
+    expect(r.errors.join()).toMatch(/1 word page\(s\) have no HTML file of their own, e.g. \/dizzjunarju\/Ingliż/);
+  });
+
+  it("fails a full build that is missing pages, and an address not in NFC", () => {
+    fixture(SITE, [...WORDS, "/dizzjunarju/g\u0127ajn"]);
+    mkdirSync(join(root, "data", "dizzjunarju"), { recursive: true });
+    writeFileSync(join(root, "data", "dizzjunarju", "words.json"), JSON.stringify([["kitba", "n", "x", "", 1, 0]]));
+    writeFileSync(join(root, "out", "dizzjunarju", "għajn.html"), "<html></html>");
+    const r = afterBuild({ root, env: { WORD_PAGES: "all" } });
+    expect(r.errors.join()).toMatch(/Next generated 4 word pages; words.json asks for 1/);
+    rmSync(root, { recursive: true, force: true });
+    fixture(SITE, [...WORDS, "/dizzjunarju/z\u0307ejt"]);
+    expect(afterBuild({ root, env: {} }).errors.join()).toMatch(/not in Unicode NFC form/);
+  });
+});
+
+describe("after-build helpers", () => {
+  it("counts the pages words.json asks for: entries, and the spellings of numbered entries", () => {
+    const rows = [["kitba", "", "", "", 1, 0], ["għajn", "", "", "", 1, 1], ["għajn", "", "", "", 1, 2], ["Ingliż", "", "", "", 1, 1], ["ingliż", "", "", "", 1, 2]];
+    expect(expectedWordPages(rows)).toBe(5 + 3);
+  });
+
+  it("finds word pages by their route in Next's manifest", () => {
+    const m = { routes: { "/dizzjunarju": { srcRoute: "/dizzjunarju" }, "/dizzjunarju/kitba": { srcRoute: ROUTE }, "/prototip/dizzjunarju/kitba": { srcRoute: "/prototip/dizzjunarju/[slug]" } } };
+    expect(wordPagesFromManifest(m)).toEqual(["/dizzjunarju/kitba"]);
+  });
+
+  it("finds references to navigation files, and where they point", () => {
+    const html = `<a href="/x">x</a><script src="/_next/static/a.js"></script>"/dizzjunarju/kitba.txt?_rsc=1" '/dizzjunarju/kitba/__next._tree.txt' /robots.txt`;
+    expect(navReferences(html)).toEqual(["/dizzjunarju/kitba.txt", "/dizzjunarju/kitba/__next._tree.txt", "/robots.txt"]);
+    expect(referencedPath("/kelma/dizzjunarju/g%C4%A7ajn-2.txt", "/kelma")).toBe("dizzjunarju/għajn-2.txt");
+    expect(referencedPath("https://kelmtejn.mt/dizzjunarju/kitba.txt")).toBe("dizzjunarju/kitba.txt");
+    expect(referencedPath("kitba.txt")).toBeNull();
+  });
+});

@@ -338,6 +338,20 @@ for (const r of rows) {
   r.lemma = r.lemma.toLocaleLowerCase("mt");
 }
 
+/* ---------- levels set from corpus counts ---------- */
+// Levels changed after the check of 2026-12-19 (docs/dictionary-levels-review.md): { word, label, meaning?,
+// tier, was, note }. `meaning` (the start of the entry's meaning) picks one of two entries with the same
+// word and label. Applied after everything else, so it wins over the sheet's and the hand-added tiers.
+const LEVELS = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-levels.json", import.meta.url), "utf8"));
+for (const l of LEVELS) {
+  const hits = rows.filter((r) => r.lemma.toLocaleLowerCase("mt") === l.word.toLocaleLowerCase("mt") && r.label === l.label && (!l.meaning || tidy(r.gloss).startsWith(l.meaning)));
+  if (hits.length !== 1 || !(l.tier >= 1 && l.tier <= 5)) {
+    console.error(`dizzjunarju-levels.json: ${hits.length} entries match ${l.word} (${l.label}), or the tier isn't 1 to 5`);
+    process.exit(1);
+  }
+  hits[0].tier = l.tier;
+}
+
 /* ---------- numbers for words spelt the same ---------- */
 const sameSpelling = new Map();
 for (const r of rows) sameSpelling.set(r.lemma.toLocaleLowerCase("mt"), [...(sameSpelling.get(r.lemma.toLocaleLowerCase("mt")) ?? []), r]);

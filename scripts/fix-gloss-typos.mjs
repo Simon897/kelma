@@ -11,6 +11,7 @@ export const FILES = [
   "source/answer-candidates.json",
   "source/lexemes.json",
   "source/word-sheet.json",
+  "gherq/puzzles.json", // Għerq copies the meanings into its puzzles
 ];
 export const TYPOS = JSON.parse(readFileSync(new URL("../data/source/gloss-typos.json", import.meta.url), "utf8"));
 

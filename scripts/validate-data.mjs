@@ -1,12 +1,25 @@
 // Build-time content check. Runs before `next build` and fails it on any broken contract.
 import { readFileSync } from "node:fs";
 import { validateData, validateInDictionary, validateWordOfDay } from "../lib/validate-data.ts";
+import { bookIndex, validateGameLinks } from "../lib/game-link-check.ts";
+import { OWN_SPELLINGS, bookSpelling, bookWord } from "../lib/game-links.ts";
+import { LINK_GAMES, bookRows, gameLinkedWords } from "./lib/game-linked-words.mjs";
 import { validateSellum } from "../lib/sellum/validate.ts";
 import { validateGherq } from "../lib/gherq/validate.ts";
 import { validateFil } from "./validate-fil.mjs";
 import { FILES as GLOSS_FILES, TYPOS as GLOSS_TYPOS } from "./fix-gloss-typos.mjs";
 
 const read = (f, dir = "kelma") => JSON.parse(readFileSync(new URL(`../data/${dir}/${f}`, import.meta.url), "utf8"));
+
+// Every word the games link to a word page (lib/game-links.ts) must lead to the right entry, with the
+// number its game's table (data/game-links/<game>.json, scripts/build-game-links.mjs) gives it.
+const linkIndex = bookIndex(...bookRows());
+const linkWords = gameLinkedWords();
+const linkErrors = LINK_GAMES.flatMap((game) => {
+  const numbers = read(`${game}.json`, "game-links");
+  const number = (w, g) => bookWord(w, g, numbers)?.[1] ?? 0;
+  return validateGameLinks(linkWords[game], linkIndex, bookSpelling, OWN_SPELLINGS, number);
+});
 
 const errors = [
   ...validateData({ answers: read("answers.json") }, read("valid-guesses.json")),
@@ -30,6 +43,7 @@ const errors = [
     { "valid-guesses": read("valid-guesses.json"), fil: read("puzzles.json", "fil").flatMap((p) => p.words.map((w) => w.word)) },
     [...read("words.json", "dizzjunarju").map((r) => r[0]), ...read("forms.json", "dizzjunarju").flatMap((f) => (f ? f.split(" ") : []))],
   ),
+  ...linkErrors,
 ];
 
 // Typos fixed in Ġabra's meanings must not come back with a rebuild: run node scripts/fix-gloss-typos.mjs.

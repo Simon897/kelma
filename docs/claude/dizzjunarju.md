@@ -23,6 +23,164 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   meaningful hubs such as letter, root, word class or theme, not every combination), and build time.
   Addresses are permanent once live, so decide them before launch. A prototype for tabib and għajn was
   offered and put off.
+  **2026-12-19, the user, on the proposal** (claude.ai/artifact/F7VBB2PHAKmMY5dkb3kjMY): one page per word
+  for both languages (the labels follow the reader's language); no hub pages for now; extras at launch left
+  to Claude: the word family (same root) and the word's past game appearances (never a future date: work out
+  in the browser which are past); the verb table after launch. First step: one page, designed by Codex
+  (`docs/design/2026-12-19-word-page.md`), then built by Claude. Address format still to confirm; proposed:
+  `/dizzjunarju/<word as spelt, Maltese letters kept>`, with `-1`, `-2` for words spelt the same. Rules: only
+  the book's words get pages; no Maltese written by Claude (examples, usage); thin words get noindex (replaced 2026-12-19: all indexed, see below).
+  Codex's design chosen: `prototypes/word-page/kitba-flat.html`. The user, 2026-12-19: no pictures for now.
+  **Pilot built** (local, not pushed): `/prototip/kitba` (noindex), `components/dizzjunarju/WordPage.tsx`
+  with `lib/word-page.ts` (data for one word, read at build time; tests in `tests/word-page.test.ts`).
+  Game days are filtered by the build date, so a page never shows a future day; a day that passes after
+  the build shows from the next build. Links to other words go to the book (`dizzjunarju?q=`) until word
+  pages have their own addresses.
+  The user then asked for **every extra from the proposal on kitba, "to have an idea of the possibilities"**
+  (2026-12-19), so the pilot also shows: Ġabra's pronunciation, example sentences and "verbal noun of
+  kiteb" (copied by `scripts/word-page-pilot.mjs <gabra dir> <word>` into `data/dizzjunarju/pilot/`), the
+  forms the search knows (kitbiet), the verb's table (past, present, imperative; no object endings), "other
+  words for <meaning>" (exact same meaning), "close in meaning" (the book's related-words vectors, read at
+  build time; mixed quality, labelled as picked by computer), a search title and description, and its own
+  share picture (`node scripts/share-images/render.mjs --word kitba` → `public/og/dizzjunarju/`). Not shown:
+  hubs (the user said none for now) and links from the games (need the addresses first). Which extras stay
+  is the user's choice. Ġabra's examples are its corpus sentences, CC BY 4.0, shown with their source.
+  The user liked all of them, and asked for **more samples** (2026-12-19): 11 pages at
+  `/prototip/dizzjunarju/<word>` (index at `/prototip/dizzjunarju`, list in `SAMPLE_WORDS`, `lib/word-page.ts`),
+  at the proposed address format, Maltese letters kept: kitba, kiteb (verb), tabib, għajn-1/-2 (spelt the
+  same), sabiħ (adjective), kif (thin), qattus, bidwi (past Kelma), twerdin (rare), raħ (archaic). Links
+  between samples go page to page. Findings: the build writes Maltese file names (`għajn-2.html`) fine, but
+  the dev server only matches them if the encoded spelling is listed too (done in development only);
+  Ġabra repeats some example sentences with small differences, so the script keeps one of each. "Same
+  meaning" matches whole meanings only ("spring (water)" must not match the season). Ġabra's examples cover
+  4,330 of the book's 11,097 spellings (48% at level 1, 14% at level 5). Example sources discussed: Ġabra
+  first, with the user approving; Korpus Malti is CC BY-NC-SA (ask MLRS); Tatoeba CC BY; hand-written later.
+  The user added the level (the book's five dots and "Livell n minn 5") to the pages, then decided
+  (2026-12-19, ahead of making the pages site-wide): **the address format is confirmed**:
+  `kelmtejn.mt/dizzjunarju/<word as spelt, Maltese letters kept>`, `-1`, `-2` for words spelt the same;
+  permanent once live. **No share picture per word**: every word page uses the Dizzjunarju's
+  (`public/og/dizzjunarju.png`). Size measured on the samples: about 42 KB of HTML plus about 36 KB of
+  Next's navigation files per page, so about 0.8–0.9 GB for 11,665 words against GitHub Pages' 1 GB:
+  the navigation files must go (links to word pages are plain links), and the page made lighter.
+  More answers (2026-12-19): **"On Kelmtejn" covers all the games** (Kelma, word of the day, Sellum,
+  Għerq, Kobba), past days only. **Link to word pages** from the book's entries, the games' end screens
+  and the word of the day, and give the pages **breadcrumbs: Home → Dizzjunarju → <word>**. Examples: the
+  user asked Claude to check Ġabra's examples itself and pass on only the ones it can't settle (a check
+  of the text and its source, not writing Maltese). The new Maltese labels wait for the user's review
+  later; keep them in mind. **Game days stay current by a daily rebuild** (the user, 2026-12-19): a
+  scheduled run of the deploy workflow just after midnight Malta time; pages show only days up to the
+  build date (late at worst, never early). **Thin pages are indexed and in the sitemap like the rest**
+  (the user, 2026-12-19, replacing the 14 December rule that they get noindex): after launch, watch
+  Search Console's "Crawled – currently not indexed"; if Google skips many short pages, noindex those then.
+  First check of Ġabra's 5,774 examples (the site's Maltese checker plus length, numbers, names, whole
+  sentence, word present): 1,170 pass everything (1,049 words). 2,180 fail only on words missing from
+  Ġabra's forms, mostly forms with pronoun endings Ġabra doesn't list (rasu, miegħu, ommi) but also English
+  words (woodwork, pushchairs): teaching the check those endings should clear most. The rest have numbers,
+  names, length or fragment problems: leave them out rather than ask the user. Ġabra can't tell whether a
+  sentence is natural or suitable (crime news, politics): that needs reading.
+- **Word pages, site-wide** (built 2026-12-20, replacing the pilot and its `/prototip/dizzjunarju` samples):
+  route `app/(mt)/dizzjunarju/[slug]/page.tsx`, data `lib/word-page.ts` (`pageOf`), page
+  `components/dizzjunarju/WordPage.tsx` + `word-page.css`, search text and JSON-LD `lib/word-seo.ts`, sitemap
+  `lib/sitemap.ts`; tests `tests/word-page.test.ts`. Every entry at `wordSlug(w, hn)`; every exact spelling with
+  no unnumbered entry gets a **spelling page** listing its numbered words (556 on 2026-12-20). The book numbers
+  across capitals (Ingliż¹ n.m., ingliż² aġġ.; 16 such groups), so Ingliż and ingliż both have a spelling page
+  listing both words, and both name the lowercase one as canonical (only it is in the sitemap): any book
+  spelling's `wordHref(w)` reaches a page, which is how the games link. Links between word pages are plain
+  `<a>` with `wordHref`. **Breadcrumbs** Kelmtejn → Dizzjunarju → word (the home crumb shows the site's name,
+  not a "Home" label, so it needs no Maltese). "On Kelmtejn" groups `gameDaysFor`'s days by game (Kelma with
+  the day's answer as tiles), only days before the build's Malta date; for words spelt the same a day is on
+  the page of the entry it meant (`GameDay.hn`, the games' side), and on the spelling's page only when it
+  fits more than one (hn 0). Word pages preload only Plex Serif bold (`lib/fonts-serif-word.ts`); the
+  regular, for examples only, loads where used. Content rules kept from the pilot (family, same meaning,
+  close in meaning, now also excluding same-meaning words before taking the top 6); changed: **a verb lists no
+  "other forms"** (the search's forms of sab include nsab's nstab, and object endings), only its table; other
+  words keep the search's forms, labelled with Ġabra's kinds. Extras (examples by meaning, verb
+  tables, verbal noun's verb) come from `data/dizzjunarju/word-pages.json`. Structured data: WebPage,
+  BreadcrumbList, DefinedTerm in a DefinedTermSet (schema.org has no inLanguage on DefinedTerm, so it sits on the
+  page and the set). Title "word: meanings · Dizzjunarju · Kelmtejn" within 60 characters, description about
+  160. **Titles are unique** across all pages (`titleOf`, tested over every page): a spelling page says
+  "(2 words)", and words spelt the same whose titles would match add their word class, then their number
+  (10 pairs on 2026-12-20: eżatt, kieni, ċuċ, qabel, soċjalist, baħnan, ħabbej, infidil, fessej, ħabsi). Each
+  word spelt the same links to the others and to its spelling's page under its heading (the spelling pages
+  had no link in). The side column's "Same meaning" and "Related words" are h2s styled smaller (`wp-h2s`),
+  peers of the family, not sections inside it. **The user, 2026-12-20:** the near-meaning list is headed
+  "Kliem relatati" / "Related words" (was "Qrib fit-tifsira" / "Close in meaning"), with no note that a
+  computer picked it; and word pages carry **no source line** (Ġabra, CC BY 4.0) at the foot: to mention
+  it less often, the credit is on the About page and the Dizzjunarju page, which every word page links to,
+  and that meets CC BY's "any reasonable manner". The examples still say "Eżempju minn Ġabra". Local builds and the dev server make `SAMPLE_SLUGS` only; CI or `WORD_PAGES=all` make all. The
+  bookshelf prototypes moved to `/prototip/kotba/antik` and `/prototip/kotba/gheruq` (antik is a word). The
+  book's headwords link to their pages (a 44 px target from padding, so the book's layout doesn't move).
+  New labels wait for review (`// REVIEW`): wordCrumbs "Fejn inti", wordAround "Fil-ktieb", wordSpeltSame "Kliem
+  miktub l-istess", allWords "Il-kliem kollu" (wordGames' kelmaHard was removed with the hard mode).
+- **A–Z index** (the user's decision, 2026-12-20: an index of every word, linked from the footer, like an
+  "All categories" page): `/dizzjunarju/a-z` and `/dizzjunarju/a-z/<letter>` (`lib/word-index.ts`,
+  `AzPage.tsx`; README, "The A–Z index"). The book's letters and order; every entry once, plus the canonical
+  spelling pages; letters over 1,200 links split into `/<letter>/2` (only t). "Il-kliem kollu" in the
+  footer of every page that has one; the full-screen games have none (a footer would make them scroll).
+- **The word pages' Ġabra data** (`data/dizzjunarju/word-pages.json`, built 2026-12-20, replacing the pilot's
+  `data/dizzjunarju/pilot/` and `scripts/word-page-pilot.mjs`, both deleted): `node scripts/build-word-pages.mjs
+  <unpacked dump>` (about 3 minutes; `--report FILE` lists every decision, `--to-read FILE` the sentences
+  waiting for reading). Shape `{ v: 1, source, words: { <slug>: { ex?: [[meaning index, sentence]], fm?:
+  [[form, label]], vn?: <verb slug>, vb?: { perf, impf, imp: [[who, form]] } } } }`, empty fields left out;
+  tests `tests/word-pages-data.test.ts`. Rules and results (2026-12-20):
+  - **Matching**: a Ġabra entry (verified: not pending, not hypothetical) belongs to a book entry only when they
+    share a meaning and it is the only entry of that spelling and word class that does (10,645), or by
+    elimination (8). 30 Ġabra entries that share a meaning with two same-spelt book entries, and 35 book
+    entries with several candidates and no shared meaning, get no data; 1,036 book entries have no Ġabra entry.
+  - **No pronunciation** (`ph` dropped): Ġabra's `phonetic` field looks machine-made (ħ always written h, no
+    vowel length, final devoicing wrong: ħobż as hɔbs) and agreed with Wiktionary's IPA for 24 of 34 words.
+  - **Verb tables only where Wiktionary agrees.** Ġabra's verb forms are mostly generated, and compared cell by
+    cell with Wiktionary's conjugation tables, a third of the verbs differ somewhere (beda: Ġabra jibdi,
+    Wiktionary jibda; għadda: għaddit / għaddejt; wera: p3 pl urejna; laqa': imperative aiqa'). So a table
+    needs, besides one verified, positive, object-free form in every cell and the headword as the past "he",
+    a cell-by-cell match with Wiktionary, the i the book adds to a doubled first consonant aside (issemmi /
+    ssemmi, the 2026-11-23 issikka rule). The confirmed verbs are `verbsConfirmed` in
+    `data/source/word-page-examples.json`: 203 of the 2,646 tables that pass Ġabra's own checks (309 verbs
+    whose Wiktionary page was read; the other 2,337 not yet). Two Ġabra entries for one verb (ipprova,
+    pprova) give one table when their forms agree. Checking the rest means fetching about 2,300 Wiktionary
+    pages (some 2 hours at one every 3 seconds).
+  - **Verbal nouns** (`vn`): only when Ġabra marks the word a verbal noun and names its verb, or its root has
+    exactly one verified verb, and that verb has a table: 5 now (44 before the tables were cut). Matching
+    "Xing" to "to X" in the meanings was tried and left out: it picks the wrong verb of the root (tiżjid to
+    żied, not żejjed; tiswiq to saq, not sewwaq).
+  - **Forms** (`fm`, not on verbs): the search's forms that Ġabra labels with a number (sg, pl, coll ...),
+    duals left out: 5,968 entries.
+  - **Examples** (`ex`): Ġabra's corpus sentences, never edited (only the tokenising undone). One goes on when
+    (a) the site's Maltese check (`scripts/check-maltese.mjs`, now importable) passes, a word Ġabra lacks
+    being accepted only as a preposition with a pronoun ending from Wiktionary's tables (fuqu, miegħu), a
+    verified Ġabra noun with a possessive ending (rasu, ommi), 'il, or a word Wiktionary has as Maltese in that
+    spelling and doesn't mark misspelt, nonstandard, obsolete, archaic, dated or a pronunciation spelling
+    (`wiktionary` in the same file, 459 words; never the open-question forms tibda, jibda, jimla, jiswa,
+    tistax and the like); (b) it is a whole sentence of 5–25 words, no digits, at most two names, no quotes,
+    brackets or tokenising left (a space before a full stop, "' il"), with the word or one of its forms in it;
+    (c) it sits under the book meaning its Ġabra gloss matches; (d) Claude read it and found it natural and
+    suitable: no violence, crime, accidents or deaths, politics or public affairs, contentious religion, real
+    people or organisations or news about them, sex, drugs, drink or gambling, fragments, English, typing slips,
+    or a sentence that doesn't show the meaning (`read` and `readOut` with the reason, in the same file).
+    Near copies are kept once; at most 2 per meaning and 3 per word, shortest and plainest first.
+    Result: 1,218 examples on 1,194 words. Claude read 1,559 sentences and left out 371. 1,780 more
+    wait on a word none of the evidence above settles (sew, minbarra, bħall, għaddej, warajh ...): they stay off
+    the pages and off the review list, as the "no unverified words" rule asks. The review list
+    (`data/discovery/word-page-examples-review-2026-12-20.csv`) is empty: every sentence was either settled
+    or left out. The user's own rulings, if any, go in `approved` / `rejected` and win.
+  - **The site's spellings in the sentences** (the user, 2026-12-20): a published sentence takes the site's
+    spellings, by `siteSpelling` in `build-word-pages.mjs`, applied as the file is written (and by
+    `node scripts/build-word-pages.mjs --site-spelling` to the file already built): anke → anki, ġieb → ġab,
+    turnavit → tornavit, paġama → piġama (the 2026-12-09 entry of the corrections log in `docs/claude/maltese.md`),
+    and month names in small letters (F'Mejju → F'mejju, Bejn Jannar u Marzu → Bejn jannar u marzu) unless one
+    starts the sentence (Diċembru, bix-xita …). Whole words only. Rulings keep Ġabra's text; the test compares
+    through the same function.
+  - **Second check (2026-12-20, the malti agent):** a sample of 80 published examples (60 random, seed
+    20261220, plus the 20 shortest) found 5 problems (6%): one shows another meaning (blokka "lump": a block
+    of flats), four look like slips (nersqu for nirsqu, mportanti after a consonant, ċagħaq, "Dan huwa
+    forma"). Those, and 7 with a weak fit or an open spelling question (nstabet, każi, bankijiet,
+    imbarazz), were moved to `readOut` and taken off every page: 1,205 examples remain. The rate suggests
+    others remain in the unsampled ones; a full second read is the way to find them. Open for the user:
+    whether quoted Ġabra sentences take his spellings (anke → anki, months in small letters); the
+    ċagħak / ċagħaq headword pair; blokka's meaning "a piece of marijuana resin" on a family site.
+    New labels to ask him about: wordNear "Kliem relatati" (his wording; the site's other label
+    for the same idea is dictRelated "Kliem relatat", kliem taking the masculine singular), Passat / Preżent / Imperattiv (not in Ġabra), kelma arkajka, "Kelma ta' qabel"
+    beside "Kelma li jmiss" (maybe "Il-kelma ta' qabel"), "Kif tinqara", "Fejn inti".
 - **Filters shelved** (2026-12-05, the user: not happy with their quality, "shelf them for now (all of
   them)"): `SHOW_FILTERS = false` in `DizzjunarjuPage.tsx` hides the whole row; the code and data stay.
   He also had the rarity chip ("Ta' kuljum") removed and the chips wrap instead of scrolling sideways.
@@ -38,7 +196,7 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   (`wordnet-report.tsv`). It needs Open English WordNet 2025 (CC BY 4.0, credit it if this ships) and
   Princeton WordNet 3.0's `index.sense` for sense counts. An ambiguous English meaning is held, not
   guessed; about 840 entries are placed. `?temi=qodma` shows the old themes to compare. The bookshelf of special books (`BookShelf.tsx`, `lib/dizzjunarju-books.ts`:
-  Il-Għeruq and Kliem antik) is **off for now**; its `/dizzjunarju/gheruq` and `/dizzjunarju/antik` pages
+  Il-Għeruq and Kliem antik) is **off for now**; its `/prototip/kotba/gheruq` and `/prototip/kotba/antik` pages (at `/dizzjunarju/…` until 2026-12-20)
   still exist but nothing links to them.
 - Data: `data/dizzjunarju/words.json` (one row per entry: word, label, meaning, root, tier, number, forms
   shown) and `forms.json` (every other form, for search). `public/dizzjunarju-search/embeddings.bin` holds
@@ -87,6 +245,17 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   `node scripts/fix-gloss-typos.mjs` applies it to the files already built (dictionary, word of the day, Sellum's
   meanings, the source lists); the data check fails the build if one comes back. Found by a scan for words used
   once in all the meanings and one letter off a common one ("tp", "resuljt", "momey", "be be"): add new finds to the list.
+  **Second scan, 2026-12-20** (the user saw "Engish" and "Engligh" on Ingliż's page and in its title; a reader
+  found wirt's "inheitance"): every word in the meanings checked against Open English WordNet's words (with
+  plural, -ed, -ing, -ly … endings taken off) and the 3,000 commonest words of en_50k (the full 50,000 let
+  subtitle typos like "strenght" through), and against Wikipedia's list of common misspellings. 53 sure
+  corrections added (Ingliż, wirt, maqbar "cemetary", Portugiż "Portugese", kastiljan "Castillian", loki "watercloset" …;
+  54 meanings). Left as they are, as not sure: epidemy (mxija; an old English word), enlighted (iddawwal; old
+  English), chastize (a variant), smokey (daħna), mimated (mimmat), corphene (lampuka; coryphene?), firemane
+  (najjar), stratched (ngiref: stretched or scratched?), seafring vessel (qoxra: seafaring?). Għerq's
+  `puzzles.json` copies the meanings, so `fix-gloss-typos.mjs` now fixes it too (19 + 3 places). After a fix,
+  rebuild the search files (`build-dizzjunarju-embeddings.mjs`, `build-dizzjunarju-english.mjs`) and the games'
+  links (`build-game-links.mjs`: Sellum's ĦATEN is keyed by its meaning).
 - **Real duals by hand** (2026-12-11, the user: the site's new name "isn't a word in the dictionary"): Ġabra's
   duals stay out (most are built by rule), but real ones go in `dizzjunarju-forms.json` with kind `dual`, shown
   on the entry and searchable. The first is kelmtejn under kelma (the site is Kelmtejn); on 2026-12-11 the user approved the 8 "real,
@@ -324,3 +493,38 @@ From the user's Kobba feedback, through the Games chat:
   10–44 times in Maltese text). fażol was left out: not in Ġabra and not found in the texts.
 - A kind given by hand now replaces Ġabra's kind for the same form (`build-dizzjunarju.mjs`), so ċiċri and
   piżelli show as collectives; no other entry changed.
+
+## Levels check (2026-12-19)
+
+The user asked for a check of the levels (the dots) against real usage. The report is
+[docs/dictionary-levels-review.md](../dictionary-levels-review.md), and the review list is
+`data/discovery/levels-review-2026-12-19.csv`. The user said "apply them" (2026-12-19): the 251 "change" rows (archaic ġagħal left at 5) are in
+`data/source/dizzjunarju-levels.json` ({ word, label, meaning?, tier, was, note }), which the build applies last, over
+the sheet and hand-added tiers; the "your call" rows (mostly words hardly ever written) are unchanged. Corpora and scripts are in
+`%LOCALAPPDATA%/kelma-discovery/freq`. What to remember when setting a level:
+- Count all of a word's forms, not just the headword spelling: loan verbs live in their forms (jipprovdi, not ipprovda).
+- Wikipedia alone overrates encyclopedia words (ġeoloġija, tassonomija); weigh news and web text too.
+- A spelling that is mostly another word (trid, żgħar, naxxar) says nothing about this entry's own sense.
+- Written corpora can't judge spoken everyday words (biskott, ombrellun): those need the user's judgement.
+- Levels feed the games: Kelma takes tiers 1–3 and Għerq scores by tier, both from words.json (Sellum has its own list,
+  answer-candidates.json). Changes go through the Games chat, for tomorrow onwards.
+
+## Spoken spellings (2026-12-20)
+
+- rimiżolja (pl. rimiżolji, odds and ends) was already in the book, but searches for the user's mum's
+  rumużulji and the user's rimużolji found nothing: spoken words are rarely written (no spelling of it is in
+  the 170M-word corpus), so people type them with their own vowels. Both are now kind "search" forms of
+  RIMIŻOLJA in `dizzjunarju-forms.json`. Add such spellings only from a real speaker or source, never the
+  variants an AI answer lists (Google's overview offered remiżolji as "standard" with nothing behind it).
+- **"Did you mean" for other vowels** (2026-12-21, the user: "Build the vowel-forgiving search. Make it only
+  for zero results searches"): when a search finds nothing at all (no Maltese word or form, no English
+  meaning, none of the one-or-two-letter misspelling matches), search looks for headwords and forms with the
+  same consonants and other vowels (each run of vowels as one mark, `vowelKey`: qittos finds qattus, beħir
+  baħar) and offers up to three under "Forsi ridt:" / "Did you mean:", fewest letter changes first, then the
+  commoner level; a form that matched shows in brackets. No related words then. It still counts as a missed
+  search (lib/missed-searches.ts). `otherVowels` and `ExactResult.vowel` in `lib/dizzjunarju-book.ts`,
+  `results()` in `DictionaryBook.tsx`; tests "other vowels (did you mean)". Measured first (shared notes,
+  dialect-search-2026-12-20.md): the right word in the three for 98-99% of 1-3 vowel slips and 83% of Ġabra's
+  vowel variants, first for 70-90%; collapsing vowels beat dropping them (half the false suggestions). Not
+  fixable this way: a dialect spelling that is itself another word (12% of Ġabra's variants): add it as a
+  search form. The "Missed searches" tab of the suggestion box sheet is the real test set to check it on.

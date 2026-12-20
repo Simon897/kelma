@@ -67,6 +67,7 @@ export const mt = {
   todaysWord: "Il-kelma tal-lum", // REVIEW
   rootLabel: "Għerq", // REVIEW
   didYouKnow: "Kont taf?", // REVIEW
+  seeInDizzjunarju: "Ara fid-Dizzjunarju", // REVIEW (the link from a game's word to its page)
   nextWordIn: "Kelma ġdida fi", // REVIEW
   newWordReady: "Il-kelma l-ġdida lesta", // REVIEW
   playNew: "Ilgħab", // REVIEW
@@ -273,6 +274,7 @@ export const mt = {
   dictEmptyBody: "Il-qattus fittex paġna paġna. Ipprova kitba oħra.", // REVIEW
   dictRelated: "Kliem relatat", // REVIEW
   dictRelatedLoading: "Qed infittex kliem relatat…", // REVIEW
+  dictDidYouMean: "Forsi ridt:", // REVIEW
   dictLoading: "Qed niftaħ id-dizzjunarju…", // REVIEW
   dictFrontBlurb: "Il-kliem tal-logħob ta' Kelmtejn, mill-A saż-Z.", // REVIEW
   dictHowTitle: "Kif taqra kelma", // REVIEW
@@ -326,6 +328,36 @@ export const mt = {
   dictOldBlurb: "Kliem li m'għadux jintuża ta' kuljum. Għadu ktieb irqiq: se jikber.", // REVIEW
   dictOldCount: (n: number) => `${n} kelma`, // REVIEW
   dictBackToMain: "Lura għad-Dizzjunarju", // REVIEW
+  // A word's own page (PILOT, 2026-12-19; labels proposed by Codex)
+  wordMeanings: "It-tifsiriet", // REVIEW
+  wordFamily: "Il-familja tal-għerq", // REVIEW
+  wordOnSite: "Fuq Kelmtejn", // REVIEW
+  wordOpenBook: "Iftaħ fil-ktieb", // REVIEW
+  wordPrev: "Kelma ta' qabel", // REVIEW
+  wordNext: "Kelma li jmiss", // REVIEW
+  wordHandWritten: "Tifsira miktuba bl-idejn minn Kelmtejn", // REVIEW
+  wordArchaic: "kelma arkajka", // REVIEW
+  wordPlural: "plural", // REVIEW
+  wordFeminine: "femminil", // REVIEW
+  wordDate: (day: number, month: string, year: number) => `${day} ta' ${month} ${year}`, // REVIEW
+  wordSay: "Kif tinqara", // REVIEW
+  wordVerbalNoun: ["nom verbali ta' ", ""], // REVIEW (the words before and after the verb, which is a link)
+  wordExample: "Eżempju minn Ġabra", // REVIEW
+  wordOtherForms: "Forom oħra", // REVIEW
+  wordVerb: "Il-verb", // REVIEW
+  wordPast: "Passat", // REVIEW
+  wordPresent: "Preżent", // REVIEW
+  wordImperative: "Imperattiv", // REVIEW
+  wordPersons: { "p1 sg": "jien", "p2 sg": "inti", "p3 sg m": "hu", "p3 sg f": "hi", "p1 pl": "aħna", "p2 pl": "intom", "p3 pl": "huma" } as Record<string, string>, // REVIEW
+  wordSameMeaning: "Bl-istess tifsira", // REVIEW
+  wordNear: "Kliem relatati", // REVIEW (the user's wording, 2026-12-20)
+  // word pages, site-wide (2026-12-20)
+  wordCrumbs: "Fejn inti", // REVIEW (the breadcrumb trail's label for screen readers: "where you are")
+  wordAround: "Fil-ktieb", // REVIEW (label of the previous / open in the book / next links)
+  wordSpeltSame: "Kliem miktub l-istess", // REVIEW (from dictLegendNotes)
+  // the A–Z index of every word, linked from every page's footer (2026-12-20)
+  allWords: "Il-kliem kollu", // REVIEW ("all the words")
+  wordGames: { kelma: "Kelma", sellum: "Sellum", gherq: "Għerq", fil: "Kobba" }, // the games' names (the word of the day is wordOfDayTitle)
   dictEndAlt: "Il-qattus rieqed fuq munzell kotba, b'marki ta' saqajh bil-linka mal-paġna.", // REVIEW
   dictCredit: "Il-biċċa l-kbira tal-kliem u t-tifsiriet minn Ġabra, Università ta' Malta (CC BY 4.0); il-bqija minn testi Maltin oħra, bit-tifsiriet miktuba bl-idejn.", // REVIEW
   // The Dizzjunarju's section on the home page

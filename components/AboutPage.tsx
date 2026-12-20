@@ -1,5 +1,6 @@
 "use client";
 
+import { AllWordsFooter } from "@/components/AllWordsLink";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
@@ -406,6 +407,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
       <main className="mx-auto max-w-[40rem] space-y-8 px-4 pb-16 pt-4 text-lg">
         {lang === "mt" ? <Maltese /> : <English />}
       </main>
+      <AllWordsFooter lang={lang} />
     </div>
   );
 }

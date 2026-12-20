@@ -18,6 +18,8 @@ import {
 } from "@/lib/fil/game";
 import { PUZZLES, puzzleFor, type FilPuzzle } from "@/lib/fil/puzzles";
 import { loadFilState, saveFilState } from "@/lib/fil/store";
+import numbers from "@/data/game-links/fil.json";
+import { bookWord } from "@/lib/game-links";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { applySettings, loadSettings } from "@/lib/settings";
@@ -28,6 +30,7 @@ import { LangToggle } from "../LangToggle";
 import { Modal } from "../Modal";
 import { HistoryLink } from "../HistoryLink";
 import { PlayNext } from "../PlayNext";
+import { WordLink, linkedWord } from "../WordLink";
 import { FilBoard } from "./FilBoard";
 
 
@@ -271,12 +274,19 @@ export function FilGame({ lang }: { lang: Lang }) {
             </div>
             <h2 className="mb-2 mt-4 text-lg font-extrabold">{d.filWordsTitle}</h2>
             <ul className="grid gap-1">
-              {puzzle.words.map((w) => (
-                <li key={w.word} className="flex justify-between gap-3 rounded-tile bg-limestone-50 px-3 py-1.5">
-                  <b className="font-extrabold">{w.word}</b>
-                  <span className="text-right text-sm text-ink-soft">{w.gloss}</span>
-                </li>
-              ))}
+              {puzzle.words.map((w) => {
+                const link = bookWord(w.word, w.gloss, numbers);
+                return (
+                  <li key={w.word}>
+                    <WordLink to={link} className="flex items-center justify-between gap-3 rounded-tile bg-limestone-50 px-3 py-1.5">
+                      <b lang="mt" className={`font-extrabold ${link ? linkedWord : ""}`}>
+                        {w.word}
+                      </b>
+                      <span className="text-right text-sm text-ink-soft">{w.gloss}</span>
+                    </WordLink>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}

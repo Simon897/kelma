@@ -196,18 +196,33 @@ if (pool.length <= ROOT_COOLDOWN) throw new Error(`only ${pool.length} qualifyin
  * the weekday's target ease as the tie-break. Returns the order and its number of clashes.
  */
 const familyOf = new Map(qualifying.map((f) => [f.root, f]));
-const pinned: Family[] = previous.map((p) => {
+const pinned: (Family | null)[] = previous.map((p) => {
   const key = p.root.join("-").toLocaleLowerCase("mt");
   const f = familyOf.get(key);
   if (f) return f;
   if (p.day < FROM) return { root: key, words: p.words, ease: 0 }; // frozen: copied as it is below
-  throw new Error(`day ${p.day} (${key}) no longer qualifies with the new word list`);
+  return null; // replaced below
 });
+// A future day whose root no longer qualifies (the dictionary's levels changed: TQAL went to tier 4,
+// 2026-12-19) gets another qualifying root: not played within ROOT_COOLDOWN days either side, sharing no
+// radical with the day before or after, as close to the weekday's target ease as possible. Other days keep theirs.
+for (let day = 0; day < pinned.length; day++) {
+  if (pinned[day]) continue;
+  const want = 0.8 - (weekday(day) / 6) * 0.6;
+  const near = (f: Family) => pinned.some((g, d) => g === f && Math.abs(d - day) < ROOT_COOLDOWN);
+  const next = familyOf.get(previous[day + 1]?.root.join("-").toLocaleLowerCase("mt") ?? "");
+  const best = qualifying
+    .filter((f) => !near(f) && !(pinned[day - 1] && shares(f.root, pinned[day - 1]!.root)) && !(next && shares(f.root, next.root)))
+    .sort((x, y) => Math.abs(x.ease - want) - Math.abs(y.ease - want))[0];
+  if (!best) throw new Error(`day ${day}: no root can replace ${previous[day].root.join("-")}`);
+  console.log(`day ${day}: ${previous[day].root.join("-").toLocaleLowerCase("mt")} no longer qualifies, now ${best.root}`);
+  pinned[day] = best;
+}
 
 function schedule(order: Family[]): { picked: Family[]; clashes: number } {
-  const picked: Family[] = [...pinned];
+  const picked: Family[] = [...(pinned as Family[])];
   const lastDay = new Map<Family, number>();
-  pinned.forEach((f, day) => lastDay.set(f, day));
+  pinned.forEach((f, day) => lastDay.set(f!, day));
   let clashes = 0;
   for (let day = pinned.length; day < days; day++) {
     const want = 0.8 - (weekday(day) / 6) * 0.6; // Monday easiest … Sunday richest

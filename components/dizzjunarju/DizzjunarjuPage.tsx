@@ -1,5 +1,6 @@
 "use client";
 
+import { AllWordsLink } from "@/components/AllWordsLink";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { plexSerif } from "@/lib/fonts-serif";
@@ -81,6 +82,7 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
             {d.howSourceLink}
             <ArrowIcon className="size-4" />
           </a>
+          <AllWordsLink lang={lang} className="inline-flex min-h-11 items-center font-bold text-sea-deep underline underline-offset-2" />
         </footer>
       </main>
     </div>

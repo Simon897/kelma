@@ -4,28 +4,33 @@ import { useEffect, useState } from "react";
 import { dayIndex, formatMaltaDate } from "@/lib/day-index";
 import { t, type Lang } from "@/lib/i18n";
 import { allAnswerWords } from "@/lib/answers";
-import { pickWordOfDay, type WordOfDay as Entry } from "@/lib/word-of-day";
+import type { LinkNumbers } from "@/lib/game-links";
+import { wordHref } from "@/lib/word-href";
+import { wordOfDayOn, type ShownWordOfDay, type WordOfDay as Entry } from "@/lib/word-of-day";
 
 /**
- * Kelma ta' kuljum on the home page. The list (~100 KB) is loaded after mount as its own
- * chunk, so it never slows the buttons down; the date is read after mount like everywhere else.
+ * Kelma ta' kuljum on the home page. The page is built with the word of its build date (`built`, from
+ * HomePage), so the static HTML carries the word and a plain link to its page; the site rebuilds just
+ * after midnight in Malta. After mount the reader's own date is read, like everywhere else: on another
+ * day the list (~100 KB) is loaded as its own chunk and that day's word replaces the built one.
  */
-export function WordOfDay({ lang }: { lang: Lang }) {
+export function WordOfDay({ lang, built }: { lang: Lang; built: { word: ShownWordOfDay | null; date: string } }) {
   const d = t(lang);
-  const [entry, setEntry] = useState<Entry | null>(null);
-  const [date, setDate] = useState("");
+  const [entry, setEntry] = useState(built.word);
+  const [date, setDate] = useState(built.date);
 
   useEffect(() => {
     setDate(formatMaltaDate(lang, new Date(), { year: false }));
+    const day = dayIndex();
+    if (built.word?.day === day) return;
     let live = true;
-    import("@/data/kelma/word-of-day.json").then((mod) => {
-      const list = (mod.default ?? mod) as Entry[];
-      if (live) setEntry(pickWordOfDay(list, dayIndex(), allAnswerWords()));
+    Promise.all([import("@/data/kelma/word-of-day.json"), import("@/data/game-links/word-of-day.json")]).then(([list, numbers]) => {
+      if (live) setEntry(wordOfDayOn((list.default ?? list) as Entry[], (numbers.default ?? numbers) as LinkNumbers, day, allAnswerWords()));
     });
     return () => {
       live = false;
     };
-  }, [lang]);
+  }, [lang, built.word?.day]);
 
   return (
     <section aria-labelledby="wotd-title" className="mx-auto w-full max-w-[26rem] text-center">
@@ -41,12 +46,22 @@ export function WordOfDay({ lang }: { lang: Lang }) {
           </>
         )}
       </div>
-      {/* Space is reserved so nothing jumps when the word arrives. */}
-      <div className="min-h-[3.75rem]" aria-live="polite">
+      {/* Space is reserved so nothing jumps if another day's word arrives. */}
+      <div className="min-h-[4.5rem]" aria-live="polite">
         {entry && (
           <>
-            <p lang="mt" className="mt-1.5 text-[1.75rem] font-bold leading-tight">
-              {entry.word}
+            <p lang="mt" className="mt-0.5 text-[1.75rem] font-bold leading-tight">
+              {entry.link ? (
+                // a plain link: word pages are built without Next's navigation files (lib/word-href.ts)
+                <a
+                  href={wordHref(...entry.link)}
+                  className="inline-flex min-h-11 items-center underline decoration-ink/30 decoration-2 underline-offset-4 hover:decoration-ink"
+                >
+                  {entry.word}
+                </a>
+              ) : (
+                entry.word
+              )}
             </p>
             <p className="mt-1 text-balance text-base leading-snug">{entry.gloss}</p>
           </>

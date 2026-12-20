@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { sellumWord, type LinkNumbers, type SellumGloss } from "@/lib/game-links";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import type { SellumState } from "@/lib/sellum/game";
@@ -10,16 +11,19 @@ import type { SellumPuzzle } from "@/lib/sellum/validate";
 import { Countdown } from "../Countdown";
 import { PlayNext } from "../PlayNext";
 import { ArrowIcon } from "../Icons";
+import { WordLink, linkedWord } from "../WordLink";
 
-type Gloss = string | { lemma: string; gloss: string };
+type Glosses = { glosses: Record<string, SellumGloss>; numbers: LinkNumbers };
 
-/** The glosses (~450 KB) load only once the panel is shown, as their own chunk. */
+/** The glosses (~450 KB), with the word-page numbers (~4 KB), load only once the panel is shown, as their own chunks. */
 function useGlosses(enabled: boolean) {
-  const [map, setMap] = useState<Record<string, Gloss> | null>(null);
+  const [map, setMap] = useState<Glosses | null>(null);
   useEffect(() => {
     if (!enabled || map) return;
     let live = true;
-    import("@/data/sellum/glosses.json").then((m) => live && setMap((m.default ?? m) as Record<string, Gloss>));
+    Promise.all([import("@/data/sellum/glosses.json"), import("@/data/game-links/sellum.json")]).then(
+      ([g, n]) => live && setMap({ glosses: (g.default ?? g) as Record<string, SellumGloss>, numbers: (n.default ?? n) as LinkNumbers }),
+    );
     return () => {
       live = false;
     };
@@ -27,18 +31,22 @@ function useGlosses(enabled: boolean) {
   return map;
 }
 
-function WordList({ words, glosses, d }: { words: string[]; glosses: Record<string, Gloss> | null; d: ReturnType<typeof t> }) {
+function WordList({ words, glosses, d }: { words: string[]; glosses: Glosses | null; d: ReturnType<typeof t> }) {
   return (
-    <ol className="space-y-1.5">
+    <ol className="-mx-1.5">
       {words.map((w, i) => {
-        const g = glosses?.[w];
+        const g = glosses?.glosses[w];
         const text = !g ? "" : typeof g === "string" ? g : `${d.formOf(g.lemma)}: ${g.gloss}`;
+        // A form (KOTBA) links to its headword's page (ktieb). Links wait for the meanings, which say which.
+        const link = glosses ? sellumWord(w, g, glosses.numbers) : null;
         return (
-          <li key={`${w}-${i}`} className="grid grid-cols-[4.6rem_1fr] items-baseline gap-2">
-            <span lang="mt" className="font-bold tracking-wide">
-              {w}
-            </span>
-            <span className="text-sm leading-snug text-ink-soft">{text}</span>
+          <li key={`${w}-${i}`}>
+            <WordLink to={link} className="grid grid-cols-[4.6rem_1fr] content-center items-baseline gap-2 px-1.5 py-1">
+              <span lang="mt" className={`font-bold tracking-wide ${link ? linkedWord : ""}`}>
+                {w}
+              </span>
+              <span className="text-sm leading-snug text-ink-soft">{text}</span>
+            </WordLink>
           </li>
         );
       })}

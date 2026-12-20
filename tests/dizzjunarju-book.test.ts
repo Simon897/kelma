@@ -234,6 +234,44 @@ describe("dizzjunarju book: misspelt words", () => {
   });
 });
 
+describe("dizzjunarju book: other vowels (did you mean)", () => {
+  const vowel = (q: string) => (searchExact(ents, q).vowel ?? []).map((i) => ents[i].w);
+
+  it("finds the user's mum's rumużulji (2026-12-20), a search form of rimiżolja", () => {
+    expect(searchExact(ents, "rumużulji").hits.map((i) => ents[i].w)).toContain("rimiżolja");
+  });
+
+  it("finds a word said with other vowels when nothing else is found", () => {
+    for (const [q, w] of [["qittos", "qattus"], ["beħir", "baħar"]]) {
+      const r = searchExact(ents, q);
+      expect(r.hits, q).toEqual([]);
+      expect(vowel(q)[0], q).toBe(w);
+      expect(wantsRelated(r), q).toBe(false); // "Did you mean" instead of related words
+    }
+  });
+
+  it("offers at most three, fewest vowel changes first, and says which form matched", () => {
+    const r = searchExact(ents, "teqia");
+    expect(r.vowel!.length).toBe(3);
+    expect(vowel("teqia")).toContain("tieqa");
+    const forms = r.vowel!.filter((i) => r.via[i]).map((i) => r.via[i]);
+    expect(forms).toContain("taqa'"); // waqa' found through its form taqa'
+  });
+
+  it("never when the search found something", () => {
+    for (const q of ["kelb", "dog", "karretun", "kutba", "rumużulja", "rimiżolji", "ġornati", "there"]) {
+      const r = searchExact(ents, q);
+      expect(r.hits.length, q).toBeGreaterThan(0);
+      expect(r.vowel, q).toBeUndefined();
+    }
+  });
+
+  it("not for searches under four letters or with no consonant pattern in the book", () => {
+    expect(vowel("qto")).toEqual([]);
+    expect(vowel("xyzw")).toEqual([]);
+  });
+});
+
 describe("dizzjunarju book: other forms of a word", () => {
   const entry = (w: string, pos?: string) => ents.find((e) => e.w === w && (!pos || e.pos === pos))!;
   const top = (q: string) => searchExact(ents, q).hits.map((i) => ents[i].w);
@@ -270,9 +308,14 @@ describe("dizzjunarju book: other forms of a word", () => {
       ["comp", "akbar"],
     ]);
     expect(entry("kiteb", "v.").forms).toEqual([]);
+    // looked up once, not per entry: the loop below runs over every entry (it neared the 5 s limit)
+    const byHand = new Set(handForms.map((h) => h.word));
+    const fromReview = new Set(
+      review.flatMap((r) => [...(r.entry?.forms ? [r.entry.word] : []), ...(r.do === "form" ? [(r as { of?: string }).of] : [])]),
+    );
     for (const e of ents) {
-      if (handForms.some((h) => h.word === e.w.toLocaleUpperCase("mt"))) continue; // forms added by hand
-      if (review.some((r) => (r.entry?.word === e.w && r.entry.forms) || (r.do === "form" && (r as { of?: string }).of === e.w))) continue; // and from the review sheet
+      if (byHand.has(e.w.toLocaleUpperCase("mt"))) continue; // forms added by hand
+      if (fromReview.has(e.w)) continue; // and from the review sheet
       const allowed = e.pos === "aġġ." ? ["f", "pl", "comp"] : ["pl"];
       for (const [kind, forms] of e.forms) {
         expect(allowed, `${e.w}: ${kind}`).toContain(kind);

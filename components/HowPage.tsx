@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AllWordsFooter } from "@/components/AllWordsLink";
 import type { ReactNode } from "react";
 import { tiles } from "@/lib/game";
 import { t, type Lang } from "@/lib/i18n";
@@ -119,6 +120,7 @@ export function HowPage({ lang }: { lang: Lang }) {
           </Link>
         </div>
       </main>
+      <AllWordsFooter lang={lang} />
     </div>
   );
 }

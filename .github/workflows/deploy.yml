@@ -1,9 +1,18 @@
-# Builds the static site and publishes it to GitHub Pages on every push to main.
+# Builds the static site and publishes it to GitHub Pages on every push to main, and again every night.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  # The daily rebuild (the user, 2026-12-19): word pages list the game days up to the build date, so a
+  # rebuild just after midnight in Malta adds the day that just ended. GitHub reads the time in Europe/Malta
+  # (summer time included); a runner that ignored `timezone` would read it as 00:05 UTC, still after
+  # Malta's midnight. GitHub's caveats (README, "Building and deploying"): a scheduled run can start late or, at very
+  # busy times, be dropped (the next night's catches up); it runs the latest commit of main only; and in a
+  # public repository GitHub turns the schedule off after 60 days without activity in the repository.
+  schedule:
+    - cron: "5 0 * * *"
+      timezone: "Europe/Malta"
   workflow_dispatch:
 
 permissions:
@@ -11,13 +20,19 @@ permissions:
   pages: write
   id-token: write
 
+# One run at a time. A run in progress is never cancelled (GitHub's own Pages workflow does the same, so a
+# deployment isn't cut off half-way); a run that arrives meanwhile waits, and a newer one replaces it.
+# Every run builds the latest commit, so whichever finishes last publishes the newest site.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A full build (all ~12,200 word pages) took under 3 minutes on a 12-thread PC (2026-12-20); on GitHub's
+    # 4-core runner, expect roughly 10-15 minutes for the whole job. This stops a stuck run long before the 6-hour default.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,10 +43,12 @@ jobs:
         uses: actions/configure-pages@v5
       - run: npm ci
       - run: npm test
-      # prebuild runs the data check; a broken word list fails the deploy here.
+      # prebuild runs the data check (a broken word list fails the deploy here); after `next build`,
+      # scripts/after-build.mjs trims the word pages' navigation files and checks the size (fails over 900 MB).
+      # GitHub sets CI=true, so every word page is built (lib/word-page.ts, pageSlugs).
       - run: npm run build
         env:
-          # Filled in by configure-pages: "/kelma" + github.io URL now, "" + your domain once one is attached.
+          # Filled in by configure-pages: "" and https://kelmtejn.mt for the custom domain.
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3

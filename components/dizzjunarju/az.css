@@ -1,0 +1,114 @@
+/*
+ * The Dizzjunarju's A–Z index (AzPage.tsx), on the word pages' frame and classes (word-page.css). Tokens
+ * of app/globals.css only; phone first.
+ */
+
+/* the letters, at the top of a letter's page */
+.az-strip ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.az-strip a {
+  display: grid;
+  min-width: 40px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--color-limestone-400);
+  border-radius: var(--radius-tile);
+  background: var(--color-limestone-50);
+  padding-inline: 6px;
+  font-family: var(--serif);
+  font-weight: 700;
+}
+.az-strip a:hover {
+  border-color: var(--color-ink);
+}
+.az-strip a[aria-current] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-limestone-50);
+}
+
+.az-part {
+  margin-left: 8px;
+  font-size: 0.45em;
+  letter-spacing: 0;
+  color: var(--color-ink-soft);
+}
+
+/* the index: one tile per letter, with its count */
+.az-letters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+.az-letters a {
+  display: flex;
+  min-height: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-tile);
+  background: var(--color-limestone-50);
+  box-shadow: var(--shadow-block-sm);
+}
+.az-letters a:hover {
+  background: var(--color-limestone-100);
+}
+/* a split letter's pages, under its tile */
+.az-letters .az-pages {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.az-letters .az-pages a {
+  min-height: 44px;
+  min-width: 36px;
+  border-width: 1px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+.az-letters strong {
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.1;
+}
+.az-letters small {
+  font-size: 13px;
+  color: var(--color-ink-soft);
+}
+
+/* a letter's words: plain links in columns, in book order (down each row, as text reads) */
+.az-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  column-gap: 16px;
+}
+.az-list a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-limestone-200);
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-sea-deep);
+  overflow-wrap: anywhere;
+}
+.az-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

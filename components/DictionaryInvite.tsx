@@ -30,6 +30,8 @@ export function DictionaryInvite({ lang }: { lang: Lang }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const word = q.trim();
+    // close the phone's keyboard before the book opens
+    (document.activeElement as HTMLElement | null)?.blur();
     router.push(word ? `${page}?q=${encodeURIComponent(word)}` : page);
   };
 

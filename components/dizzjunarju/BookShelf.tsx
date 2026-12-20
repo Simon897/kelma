@@ -27,8 +27,8 @@ export function BookShelf({ d, current }: { d: Dict; current: ShelfId }) {
 
   const books: { id: ShelfId; href: string; title: string; count: (n: number) => string }[] = [
     { id: "main", href: "/dizzjunarju", title: d.dictTitle, count: d.dictMainCount },
-    { id: "gheruq", href: "/dizzjunarju/gheruq", title: d.dictRootsTitle, count: d.dictRootsCount },
-    { id: "antik", href: "/dizzjunarju/antik", title: d.dictOldTitle, count: d.dictOldCount },
+    { id: "gheruq", href: "/prototip/kotba/gheruq", title: d.dictRootsTitle, count: d.dictRootsCount },
+    { id: "antik", href: "/prototip/kotba/antik", title: d.dictOldTitle, count: d.dictOldCount },
   ];
 
   return (

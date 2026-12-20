@@ -1,0 +1,55 @@
+# Words scripts/check-maltese.mjs accepts though Ġabra lacks them. One per line; the reason after a #.
+# Only words that are certainly standard Maltese spelling: anything doubtful stays flagged for review.
+# Inflected forms Ġabra misses (verbs with endings, nouns with pronouns) are NOT added here: the checker
+# agent judges them one by one (docs/claude/maltese.md).
+
+# common words Ġabra has no entry for (checked 2026-12-19)
+li          # that, which
+oħra        # other (f.)
+oħrajn      # other (pl.)
+ewwel       # first
+kollha      # all (f., pl.)
+dik         # that (f.)
+hu          # he, it is
+hi          # she, it is
+huwa        # he
+hija        # she
+huma        # they
+inhu        # what is it (x'inhu)
+erba'       # four
+sitt        # six (before a noun)
+nett        # at all, completely
+billi       # since, by (doing)
+wħud        # some (people)
+
+# a preposition with a pronoun ending
+minnu       # from him
+minnha      # from her
+minnhom     # from them
+fuqha       # on her/it
+taħthom     # under them
+ħdejha      # beside her
+għalihom    # for them
+
+# participles and adverbs of motion
+ġej         # coming (m.)
+ġejja       # coming (f.)
+ġejjin      # coming (pl.)
+
+# negatives of the pronouns
+mhix        # she/it isn't
+mhuwiex     # he/it isn't
+
+# the Dizzjunarju's grammar labels (abbreviations, not words)
+aġġ         # aġġettiv
+avv         # avverbju
+eż          # eżempju
+interj      # interjezzjoni
+komp        # komparattiv
+konġ        # konġunzjoni
+num         # numru
+nru         # numru
+pl          # plural
+prep        # prepożizzjoni
+pron        # pronom
+sing        # singular

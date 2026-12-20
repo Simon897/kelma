@@ -10,6 +10,7 @@
  * Phones first: swipe the calendar for another month and the day cards for another day; tapping a day
  * scrolls its cards into view; every control is at least 44px.
  */
+import { AllWordsFooter } from "@/components/AllWordsLink";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { formatMaltaDate, monthName } from "@/lib/day-index";
@@ -383,6 +384,7 @@ export function HistoryPage({ lang }: { lang: Lang }) {
         <LangToggle lang={lang} page="history" />
       </header>
       {ready ? <HistoryView lang={lang} /> : <div className="min-h-svh" />}
+      <AllWordsFooter lang={lang} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AllWordsFooter } from "@/components/AllWordsLink";
 import type { ReactNode } from "react";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
@@ -86,6 +87,7 @@ export function SellumHowPage({ lang }: { lang: Lang }) {
           </Link>
         </div>
       </main>
+      <AllWordsFooter lang={lang} />
     </div>
   );
 }

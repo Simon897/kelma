@@ -6,6 +6,7 @@ import { fromTable, loadNear, loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict, Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
 import { asset, SITE_NAME } from "@/lib/site";
+import { wordHref } from "@/lib/word-href";
 import { Logo } from "../Logo";
 import { openSuggestBox } from "./SuggestBox";
 
@@ -93,6 +94,23 @@ const SINGLE_BELOW = 900;
  */
 const SINGLE_CHROME = 270;
 
+/**
+ * The screen's height with the browser's bars showing (CSS 100svh), which an open on-screen keyboard
+ * does not change. window.innerHeight does shrink under the keyboard on phones, so a search sent
+ * from the home page (keyboard still up as the book loads) laid the pages out half as tall.
+ */
+function screenHeight(): number {
+  try {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
+    const h = probe.getBoundingClientRect().height;
+    probe.remove();
+    if (h > 0) return h;
+  } catch {}
+  return window.innerHeight;
+}
+
 interface Flip {
   from: number;
   to: number;
@@ -179,6 +197,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   private layout: Layout | null = null;
   private geo: Geo = { single: false, W: 520, H: 760, pad: 38, scale: 1 };
   private boxWidth = 0;
+  private boxHeight = 0;
   private fontProbe = 0;
   private mounted = false;
 
@@ -225,6 +244,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       this.observer = new ResizeObserver(() => this.measureBox());
       this.observer.observe(this.box.current);
     }
+    window.addEventListener("resize", this.onResize);
     const arrival = this.readArrival();
     if (arrival?.q) this.q = arrival.q;
     loadEntries().then((ents) => {
@@ -256,6 +276,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   componentWillUnmount() {
     this.mounted = false;
     this.observer?.disconnect();
+    window.removeEventListener("resize", this.onResize);
     if (this.raf) cancelAnimationFrame(this.raf);
     clearTimeout(this.relatedTimer);
     clearTimeout(this.missedTimer);
@@ -323,16 +344,21 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     if (this.mounted) this.setState({ tick: performance.now() });
   }
 
+  /** A turned phone changes the screen's height without always changing the book's width. */
+  private onResize = () => this.measureBox();
+
   /** Sizes the book for the space it has. A change of page size means new page breaks. */
   private measureBox() {
     const w = this.box.current?.clientWidth ?? 0;
-    if (!w || w === this.boxWidth) return;
+    const h = screenHeight();
+    if (!w || (w === this.boxWidth && h === this.boxHeight)) return;
     this.boxWidth = w;
+    this.boxHeight = h;
     const was = this.geo;
     if (w >= SINGLE_BELOW) this.geo = { single: false, W: 520, H: 760, pad: 38, scale: Math.min(1, w / FULL_WIDTH) };
     else {
       const W = Math.min(520, w - 44);
-      this.geo = { single: true, W, H: Math.max(300, Math.min(760, window.innerHeight - SINGLE_CHROME)), pad: W < 440 ? 22 : 38, scale: 1 };
+      this.geo = { single: true, W, H: Math.max(300, Math.min(760, h - SINGLE_CHROME)), pad: W < 440 ? 22 : 38, scale: 1 };
     }
     if (was.single !== this.geo.single || was.W !== this.geo.W || was.H !== this.geo.H) this.relayout();
     else this.redraw();
@@ -757,6 +783,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     const exact = this.exact.hits;
     let related: number[] = [];
     let head = "";
+    // nothing found: the same consonants with other vowels (rumużulji -> rimiżolja), under "Did you mean"
+    if (!exact.length && this.exact.vowel?.length) return { exact, related: this.exact.vowel, head: this.props.d.dictDidYouMean, all: this.exact.vowel };
     if (wantsRelated(this.exact)) {
       if (this.related?.q === this.exact.raw) {
         related = this.related.ids.filter((i) => !exact.includes(i)).slice(0, 4);
@@ -906,16 +934,30 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     );
   }
 
-  private entryHead(word: string, hn: number, pos: string, root: string, tier: number, mark?: { width: string; background: string }, archaic = false) {
+  /** An entry's first line. `link`: the headword links to the word's own page (not for the legend's sample). */
+  private entryHead(word: string, hn: number, pos: string, root: string, tier: number, mark?: { width: string; background: string }, archaic = false, link = false) {
     const d = this.props.d;
+    const head = (
+      <>
+        <span lang="mt" style={{ position: "relative", fontFamily: SERIF, fontWeight: 700, fontSize: 18, lineHeight: "24px", color: INK }}>
+          {word}
+        </span>
+        {hn > 0 && <span style={{ position: "relative", top: -7, marginLeft: 1, fontWeight: 600, fontSize: 11, lineHeight: "12px", color: SOFT }}>{hn}</span>}
+      </>
+    );
     return (
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, height: 24, whiteSpace: "nowrap" }}>
         <span style={{ position: "relative", display: "inline-block" }}>
           {mark && <span aria-hidden style={{ position: "absolute", left: -3, top: 3, bottom: 0, width: mark.width, background: mark.background, borderRadius: 2 }} />}
-          <span lang="mt" style={{ position: "relative", fontFamily: SERIF, fontWeight: 700, fontSize: 18, lineHeight: "24px", color: INK }}>
-            {word}
-          </span>
-          {hn > 0 && <span style={{ position: "relative", top: -7, marginLeft: 1, fontWeight: 600, fontSize: 11, lineHeight: "12px", color: SOFT }}>{hn}</span>}
+          {link ? (
+            // a plain link (word pages have no client-side navigation files); the padding makes a 44 px
+            // target without moving the line
+            <a href={wordHref(word, hn)} className="dict-word" style={{ position: "relative", paddingBlock: 10, color: INK, textDecoration: "none" }}>
+              {head}
+            </a>
+          ) : (
+            head
+          )}
         </span>
         <span lang="mt" style={{ ...label, color: SOFT }}>
           {pos}
@@ -963,7 +1005,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     }
     return (
       <div key={r.i} style={{ height: r.h, marginBottom: ROW_GAP }}>
-        {this.entryHead(e.w, e.hn, e.pos, e.group ? "" : e.root, e.tier, mark, e.archaic)}
+        {this.entryHead(e.w, e.hn, e.pos, e.group ? "" : e.root, e.tier, mark, e.archaic, true)}
         {e.forms.length > 0 && (
           <div lang="mt" style={{ height: FORMS_H, fontSize: 14, lineHeight: `${FORMS_H}px`, color: SOFT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {e.forms.map(([kind, forms], k) => (

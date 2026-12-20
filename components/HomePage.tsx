@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Lang } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { builtWordOfDay } from "@/lib/word-of-day-built";
 import { GameCarousel } from "./GameCarousel";
 import { DictionaryInvite } from "./DictionaryInvite";
 import { DoneForToday } from "./DoneForToday";
@@ -10,6 +11,7 @@ import { HomeLangRedirect } from "./HomeClient";
 import { HomeStreet } from "./HomeStreet";
 import { LangToggle } from "./LangToggle";
 import { ContactEmail } from "./ContactEmail";
+import { AllWordsLink } from "./AllWordsLink";
 import { WordOfDay } from "./WordOfDay";
 
 /**
@@ -57,7 +59,7 @@ export function HomePage({ lang, redirect = true, walk = true }: { lang: Lang; r
         <div className="flex flex-col items-center px-4 pb-6 text-center">
           <DoneForToday lang={lang} />
           <div className="mt-3 w-full max-w-[26rem] border-t-2 border-ink/15 pt-3 sm:mt-4">
-            <WordOfDay lang={lang} />
+            <WordOfDay lang={lang} built={builtWordOfDay(lang)} />
           </div>
           {/* the way into the Dizzjunarju: Daisy over an open book that searches it */}
           <DictionaryInvite lang={lang} />
@@ -67,6 +69,7 @@ export function HomePage({ lang, redirect = true, walk = true }: { lang: Lang; r
         <Link href={href("about", lang)} className={footerLink}>
           {d.aboutLink}
         </Link>
+        <AllWordsLink lang={lang} className={footerLink} />
         {/* the contact, in full: easier to find than on the about page alone (the user, 2026-12-12) */}
         <span className="inline-flex min-h-11 items-center gap-1.5">
           {d.contactLabel}

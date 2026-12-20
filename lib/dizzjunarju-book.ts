@@ -49,6 +49,9 @@ export interface Entry {
   fn: string[];
   /** the same forms as written, in step with `fn` */
   fw: string[];
+  /** `n` and `fn` with each run of vowels as one mark (`vowelKey`), worked out the first time they're needed */
+  vk?: string;
+  fk?: string[];
   /** a special book's group heading, such as the root k-t-b in the roots book; consecutive entries share it */
   group?: string;
 }
@@ -274,6 +277,11 @@ export interface ExactResult {
   same?: number[];
   /** an English meaning matched the query exactly or as a whole word ("dog" in "a dog") */
   meaning?: boolean;
+  /**
+   * only when nothing else was found: up to three entries spelt with the same consonants and other vowels,
+   * fewest vowel changes first (rumużulji -> rimiżolja), for a "Did you mean" line
+   */
+  vowel?: number[];
 }
 
 /**
@@ -497,10 +505,51 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
     });
   }
   scored.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  // still nothing: the same consonants with other vowels, as a word is said in one village or another
+  // (rumużulji for rimiżolji). Only offered, under "Did you mean", never counted as found.
+  const vowel = !scored.length && single && nq.length >= FUZZY_MIN ? otherVowels(ents, nq, via) : [];
   const hits = scored.slice(0, limit);
   const level = Math.max(0, ...hits.map((x) => x[3]));
   const same = level ? hits.filter((x) => x[3] === level).map((x) => x[1]) : [];
-  return { raw, hits: hits.map((x) => x[1]), isMaltese, malteseTop: scored.length > 0 && scored[0][2], via, meaning, same };
+  return { raw, hits: hits.map((x) => x[1]), isMaltese, malteseTop: scored.length > 0 && scored[0][2], via, meaning, same, ...(vowel.length ? { vowel } : {}) };
+}
+
+/** A spelling with each run of vowels as one mark: rimizolji and rumuzulji are both "r.m.z.lj.". */
+export const vowelKey = (n: string) => n.replace(/[aeiou]+/g, ".");
+/** Suggestions offered for a search that found nothing. */
+const VOWEL_MAX = 3;
+
+/**
+ * Entries with a spelling (headword or form) that has the query's consonants and other vowels, fewest
+ * letter changes first, then the more common. Sets `via` for one found through a form. Measured on
+ * 2026-12-20: for words with 1 to 3 vowels changed the right one is in the three for 98-99% and first for
+ * 79-90%; Ġabra's own vowel variants 83% and 70%.
+ */
+function otherVowels(ents: Entry[], nq: string, via: Record<number, string>): number[] {
+  const key = vowelKey(nq);
+  const found: [changes: number, tier: number, entry: number, form: string][] = [];
+  ents.forEach((e, i) => {
+    e.vk ??= vowelKey(e.n);
+    let best = e.vk === key && e.n !== nq ? editDistance(nq, e.n, 9) : 99;
+    let form = "";
+    if (e.fn.length) {
+      e.fk ??= e.fn.map(vowelKey);
+      for (let k = 0; k < e.fk.length; k++) {
+        if (e.fk[k] !== key || e.fn[k] === nq) continue;
+        const d = editDistance(nq, e.fn[k], 9);
+        if (d < best) {
+          best = d;
+          form = e.fw[k];
+        }
+      }
+    }
+    if (best < 99) found.push([best, e.tier, i, form]);
+  });
+  found.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  return found.slice(0, VOWEL_MAX).map(([, , i, form]) => {
+    if (form) via[i] = form;
+    return i;
+  });
 }
 
 /**
@@ -509,6 +558,7 @@ export function searchExact(ents: Entry[], query: string, limit = 5): ExactResul
  * A Maltese word typed in full gets its related words from its own meanings instead (`same`, loadNear).
  */
 export function wantsRelated(r: ExactResult): boolean {
+  if (r.vowel?.length) return false; // "Did you mean" instead
   return r.raw.length >= 3 && !r.isMaltese && !r.malteseTop && !/[ċġħż]/.test(r.raw);
 }
 
@@ -517,6 +567,7 @@ export function attachForms(ents: Entry[], rows: string[]): void {
   for (const e of ents) {
     e.fw = rows[e.ri] ? rows[e.ri].split(" ") : [];
     e.fn = e.fw.map(normalise);
+    e.fk = undefined;
   }
 }
 

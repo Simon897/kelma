@@ -24,17 +24,10 @@ export function pageMetadata(page: PageKey, lang: Lang, title?: string, opts: { 
   const description = d.seoDescriptions[page as Described] ?? d.siteDescription;
   const links = alternates(page, lang);
   return {
-    metadataBase: new URL(SITE_URL),
+    ...shared(Boolean(opts.noindex)),
     title: { absolute: full },
     description,
     alternates: links,
-    // before launch no page is indexed (lib/site.ts, LAUNCHED)
-    robots: opts.noindex || !LAUNCHED ? { index: false, follow: true } : { index: true, follow: true },
-    icons: { icon: [{ url: asset("/icon.svg"), type: "image/svg+xml" }, { url: asset("/favicon-32.png"), sizes: "32x32", type: "image/png" }, { url: asset("/icon-192.png"), sizes: "192x192", type: "image/png" }], apple: asset("/apple-touch-icon.png") },
-    other: { google: "notranslate" },
-    // "Add to home screen": the manifest's paths are relative to it, so it works under any base path.
-    manifest: asset("/manifest.webmanifest"),
-    appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
@@ -46,6 +39,53 @@ export function pageMetadata(page: PageKey, lang: Lang, title?: string, opts: { 
       images: [{ url: shareImage(page), width: 1200, height: 630, alt: full }],
     },
     twitter: { card: "summary_large_image", title: full, description, images: [shareImage(page)] },
+  };
+}
+
+/** What every page's metadata has: the robots rule, icons, the manifest. */
+function shared(noindex: boolean): Metadata {
+  return {
+    metadataBase: new URL(SITE_URL),
+    // before launch no page is indexed (lib/site.ts, LAUNCHED)
+    robots: noindex || !LAUNCHED ? { index: false, follow: true } : { index: true, follow: true },
+    icons: { icon: [{ url: asset("/icon.svg"), type: "image/svg+xml" }, { url: asset("/favicon-32.png"), sizes: "32x32", type: "image/png" }, { url: asset("/icon-192.png"), sizes: "192x192", type: "image/png" }], apple: asset("/apple-touch-icon.png") },
+    other: { google: "notranslate" },
+    // "Add to home screen": the manifest's paths are relative to it, so it works under any base path.
+    manifest: asset("/manifest.webmanifest"),
+    appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
+  };
+}
+
+/** A Dizzjunarju word page's address in full (link previews and canonicals need it absolute), percent-encoded. */
+export function wordPageUrl(slug: string): string {
+  // each part encoded: a word has no "/", the A–Z index has parts (a-z/t/2)
+  return `${SITE_URL}/dizzjunarju/${slug.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+/**
+ * A Dizzjunarju word page's metadata (/dizzjunarju/<word>): like pageMetadata, but its address is outside
+ * the routes table and one address serves both languages, so there are no hreflang links. `canonical` is
+ * the page's own address part, or the one search engines should use instead (Ingliż -> ingliż). The share picture is
+ * the Dizzjunarju's (the user, 2026-12-19: none per word).
+ */
+export function wordPageMetadata({ canonical, title, description }: { canonical: string; title: string; description: string }): Metadata {
+  const url = wordPageUrl(canonical);
+  const image = shareImage("dizzjunarju");
+  return {
+    ...shared(false),
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      title,
+      description,
+      url,
+      locale: "mt_MT",
+      images: [{ url: image, width: 1200, height: 630, alt: `Dizzjunarju · ${SITE_NAME}` }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

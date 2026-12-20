@@ -14,10 +14,13 @@ import {
   type GherqStats,
   type GherqWord,
 } from "@/lib/gherq/game";
+import numbers from "@/data/game-links/gherq.json";
+import { bookWord } from "@/lib/game-links";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { Countdown } from "../Countdown";
 import { ArrowIcon } from "../Icons";
+import { WordLink, linkedWord } from "../WordLink";
 import { CarobScene } from "./Art";
 import { PlayNext } from "../PlayNext";
 import { PodIcon, Pods, PointsBadge, RootTiles, Stars } from "./Parts";
@@ -120,23 +123,27 @@ export function GherqResult({
           {groups.map((g) => (
             <div key={g.key} className="mt-3">
               <h3 className="mb-1 text-sm font-bold text-ink-soft">{g.title}</h3>
-              <ul className="space-y-1.5">
+              <ul className="-mx-1.5 space-y-0.5">
                 {g.words.map((w) => {
                   const got = found.has(w.word);
                   const missed = !got && !g.bonus;
+                  const link = bookWord(w.word, w.gloss, numbers);
                   return (
-                    <li key={w.word} className={`flex items-start justify-between gap-2 ${got ? "" : "text-ink-soft"}`}>
-                      <span className="min-w-0">
-                        <span
-                          lang="mt"
-                          className={`font-bold tracking-wide ${got ? "text-ink" : missed ? "text-ink-soft line-through decoration-1" : "text-ink-soft"}`}
-                        >
-                          {w.word}
+                    <li key={w.word}>
+                      <WordLink to={link} className={`flex items-start justify-between gap-2 px-1.5 py-0.5 ${got ? "" : "text-ink-soft"}`}>
+                        <span className="min-w-0">
+                          {/* a missed word keeps its strike-through: the row is still a link */}
+                          <span
+                            lang="mt"
+                            className={`font-bold tracking-wide ${got ? "text-ink" : missed ? "text-ink-soft line-through decoration-1" : "text-ink-soft"} ${link && !missed ? linkedWord : ""}`}
+                          >
+                            {w.word}
+                          </span>
+                          {missed && <span className="ml-1.5 rounded-tile border border-ink-soft px-1 text-xs font-semibold">{d.missed}</span>}
+                          <span className="block text-sm leading-snug">{w.gloss}</span>
                         </span>
-                        {missed && <span className="ml-1.5 rounded-tile border border-ink-soft px-1 text-xs font-semibold">{d.missed}</span>}
-                        <span className="block text-sm leading-snug">{w.gloss}</span>
-                      </span>
-                      {g.bonus ? <PodIcon filled={got} /> : <PointsBadge points={w.points} d={d} muted={!got} />}
+                        {g.bonus ? <PodIcon filled={got} /> : <PointsBadge points={w.points} d={d} muted={!got} />}
+                      </WordLink>
                     </li>
                   );
                 })}
