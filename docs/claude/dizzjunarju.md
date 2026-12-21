@@ -110,6 +110,11 @@ The user wants "no mistakes": a word goes in only when it's verified, and meanin
   and that meets CC BY's "any reasonable manner". The examples still say "Eżempju minn Ġabra". Local builds and the dev server make `SAMPLE_SLUGS` only; CI or `WORD_PAGES=all` make all. The
   bookshelf prototypes moved to `/prototip/kotba/antik` and `/prototip/kotba/gheruq` (antik is a word). The
   book's headwords link to their pages (a 44 px target from padding, so the book's layout doesn't move).
+  A › after the headword's labels (after għerq, or after the word type when there is no root) shows on a
+  phone that the word opens its page: the user chose it on 2026-12-21 from six prototypes
+  (`/prototip/kliem`: underline, arrow, whole row, colour, "Ara l-paġna", one-time hint), and placed it
+  beside the labels rather than at the end of the line. The › is a link too, hidden from screen readers and
+  the keyboard (`.dict-chev` in `app/globals.css`).
   New labels wait for review (`// REVIEW`): wordCrumbs "Fejn inti", wordAround "Fil-ktieb", wordSpeltSame "Kliem
   miktub l-istess", allWords "Il-kliem kollu" (wordGames' kelmaHard was removed with the hard mode).
 - **A–Z index** (the user's decision, 2026-12-20: an index of every word, linked from the footer, like an

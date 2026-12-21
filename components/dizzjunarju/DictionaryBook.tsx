@@ -93,6 +93,10 @@ const SINGLE_BELOW = 900;
  * 48, letters 52, arrows 48, the cover's edge 16, gaps and padding 50.
  */
 const SINGLE_CHROME = 270;
+/** Widths on an entry's first line: the › after the labels (.dict-chev, less its -2 px margin), and the
+ * five rarity dots (6 px each, 3 px apart). */
+const CHEV_W = 15;
+const DOTS_W = 42;
 
 /**
  * The screen's height with the browser's bars showing (CSS 100svh), which an open on-screen keyboard
@@ -199,6 +203,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   private boxWidth = 0;
   private boxHeight = 0;
   private fontProbe = 0;
+  private headCtx: CanvasRenderingContext2D | null = null;
+  private headFonts: { serif: string; sans: string } | null = null;
   private mounted = false;
 
   /** which view (spread, or page when single) is open */
@@ -372,6 +378,41 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       if (ctx) ctx.font = `15px ${family}`;
     } catch {}
     return (s) => (ctx ? ctx.measureText(s).width : s.length * 7.6);
+  }
+  /** Whether an entry's first line has room for its root on this page size. On a phone a long headword
+   * (komplementarju aġġ. għerq: k-m-pl-j) would push the › and the rarity dots off the page, so the root
+   * gives way: it is the least needed part of the line, and the word's own page shows it. */
+  private rootFits(word: string, hn: number, pos: string, root: string): boolean {
+    if (!this.headCtx) {
+      try {
+        this.headCtx = document.createElement("canvas").getContext("2d");
+      } catch {}
+      // the font variables are set on the page's wrapper, so read them inside the book
+      const css = getComputedStyle(this.probe.current ?? document.documentElement);
+      this.headFonts = {
+        serif: css.getPropertyValue("--font-plex-serif").trim() || "Georgia, serif",
+        sans: css.getPropertyValue("--font-sans").trim() || "system-ui, sans-serif",
+      };
+    }
+    const ctx = this.headCtx;
+    const f = this.headFonts!;
+    const w = (s: string, font: string) => {
+      if (!ctx) return s.length * 8;
+      ctx.font = font;
+      return ctx.measureText(s).width;
+    };
+    const { W, pad } = this.geo;
+    const room = W - 2 * pad - 4;
+    // the headword (and its homonym number), the labels, the root, the ›, the dots, and the gaps between
+    const used =
+      w(word, `700 18px ${f.serif}`) +
+      (hn > 0 ? w(String(hn), `600 11px ${f.sans}`) + 1 : 0) +
+      w(pos, `500 13px ${f.sans}`) +
+      w(`${this.props.d.dictRoot}: ${root}`, `500 12px ${f.sans}`) +
+      CHEV_W +
+      DOTS_W +
+      5 * 8;
+    return used <= room;
   }
   private fontWidth(): number {
     return this.measurer()("abcdefghijklmnopqrstuvwxyz ċġħż;,.");
@@ -926,7 +967,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
 
   private dots(tier: number, label: string) {
     return (
-      <span role="img" aria-label={label} style={{ display: "flex", gap: 3, alignSelf: "center" }}>
+      <span role="img" aria-label={label} style={{ display: "flex", flexShrink: 0, gap: 3, alignSelf: "center" }}>
         {[1, 2, 3, 4, 5].map((n) => (
           <span key={n} style={{ width: 6, height: 6, borderRadius: 9999, background: tier >= n ? INK : "var(--color-limestone-400)" }} />
         ))}
@@ -937,6 +978,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   /** An entry's first line. `link`: the headword links to the word's own page (not for the legend's sample). */
   private entryHead(word: string, hn: number, pos: string, root: string, tier: number, mark?: { width: string; background: string }, archaic = false, link = false) {
     const d = this.props.d;
+    const posText = pos + (archaic ? (pos ? " " : "") + ARCHAIC_LABEL : "");
+    const showRoot = root !== "" && (!link || this.rootFits(word, hn, posText, root));
     const head = (
       <>
         <span lang="mt" style={{ position: "relative", fontFamily: SERIF, fontWeight: 700, fontSize: 18, lineHeight: "24px", color: INK }}>
@@ -960,13 +1003,19 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
           )}
         </span>
         <span lang="mt" style={{ ...label, color: SOFT }}>
-          {pos}
-          {archaic && (pos ? " " : "") + ARCHAIC_LABEL}
+          {posText}
         </span>
-        {root && (
+        {showRoot && (
           <span style={{ fontSize: 12, fontWeight: 500, color: SOFT }}>
             {d.dictRoot}: <span lang="mt">{root}</span>
           </span>
+        )}
+        {link && (
+          // the sign that the headword opens a page (phones have no hover); a second way in for a thumb,
+          // hidden from screen readers and the keyboard, which have the headword's own link
+          <a href={wordHref(word, hn)} className="dict-chev" aria-hidden tabIndex={-1}>
+            ›
+          </a>
         )}
         <span style={{ flexGrow: 1 }} />
         {this.dots(tier, d.dictLevel(tier))}
