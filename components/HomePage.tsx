@@ -13,6 +13,9 @@ import { LangToggle } from "./LangToggle";
 import { ContactEmail } from "./ContactEmail";
 import { AllWordsLink } from "./AllWordsLink";
 import { WordOfDay } from "./WordOfDay";
+import { RecentWords } from "./RecentWords";
+import { recentWords } from "@/lib/recent-words";
+import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
 /**
  * The home page opens on the street: the wordmark, then a strip of the street scene with Daisy
@@ -63,6 +66,10 @@ export function HomePage({ lang, redirect = true, walk = true }: { lang: Lang; r
           </div>
           {/* the way into the Dizzjunarju: Daisy over an open book that searches it */}
           <DictionaryInvite lang={lang} />
+          {/* the words added to the dictionary most recently (the user, 2026-12-21) */}
+          <div className={`${plexSerifBoldLazy.variable} flex w-full justify-center`}>
+            <RecentWords lang={lang} words={recentWords()} />
+          </div>
         </div>
       </main>
       <footer className="flex flex-wrap items-center justify-center gap-x-5 bg-ink px-4 py-5 text-center text-sm text-limestone-50">

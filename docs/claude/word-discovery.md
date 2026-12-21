@@ -25,6 +25,9 @@ by the user first, and the content rules in [dizzjunarju.md](dizzjunarju.md) app
 4. **Applying his answers** at the next run: add the approved words (`dizzjunarju-added.json`, forms in
    `dizzjunarju-forms.json`), rebuild, run the tests, mark the suggestion rows Added or Skipped, and
    record every decision in a ledger so a skipped word never comes back.
+   New words go at the **end** of `dizzjunarju-added.json`: the home page shows the last five there as
+   "New in the dictionary" (`lib/recent-words.ts`, the user asked for it 2026-12-21), so never re-sort the file.
+   A respelling of a word already in the dictionary gets a note starting "Respelt", and the home page skips it.
 5. **Runs weekly** (Sunday evening) as a scheduled task while the user's computer and Chrome are on (the
    sheets need his Google sign-in). Never writes `dizzjunarju-review.xlsx`; never commits or pushes.
 

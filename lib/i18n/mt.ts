@@ -364,6 +364,9 @@ export const mt = {
   homeDictBlurb: "Aktar minn 10,000 kelma Maltija, bit-tifsira bl-Ingliż.", // REVIEW
   homeDictGo: "Fittex", // REVIEW
   homeDictOpen: "Iftaħ", // the user, 2026-12-10
+  homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
+  homeRecentPause: "Waqqaf il-kliem il-ġdid", // REVIEW
+  homeRecentPlay: "Erħi l-kliem il-ġdid", // REVIEW
   dictEmptySuggest: "Taħseb li għandha tkun fil-ktieb? Issuġġeriha", // REVIEW
   suggestTitle: "Sibt kelma nieqsa?",
   suggestBlurb: "Id-dizzjunarju mhux komplut. Għidilna xi kliem sibt neqsin u nirriveduhom. Is-suġġerimenti huma anonimi.",

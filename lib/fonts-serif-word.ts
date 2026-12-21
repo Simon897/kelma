@@ -18,3 +18,11 @@ export const plexSerifRegular = IBM_Plex_Serif({
   display: "swap",
   preload: false,
 });
+// The home page's "New in the dictionary" headwords: the same bold, not preloaded, since that row is far below the fold.
+export const plexSerifBoldLazy = IBM_Plex_Serif({
+  subsets: ["latin", "latin-ext"],
+  weight: ["700"],
+  variable: "--font-plex-serif",
+  display: "swap",
+  preload: false,
+});
