@@ -49,6 +49,8 @@ export const OWN_SPELLINGS: Readonly<Record<string, string | null | readonly (re
   TUFFIEĦ: "tuffieħa",
   WARD: "warda",
   XEWK: "xewka",
+  // a guess spelt another way than the book (2026-12-21: SIKUR is a search spelling of sigur)
+  SIKUR: "sigur",
 };
 
 /** The book spelling a game word stands for, given the meaning the game shows with it; null when not linked. */

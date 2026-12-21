@@ -34,6 +34,25 @@ by the user first, and the content rules in [dizzjunarju.md](dizzjunarju.md) app
 First suggestions handled by the main chat (2026-12-13): barun, mazzita, krustini, bażwi added (editor
 meanings); għożża was already in; DAĦNU, PAĠIR, PANIN (no meanings, look like Kelma guesses) left out.
 
+### Daily since 2026-12-21
+
+The user (2026-12-21): run it **daily**, with **at least 15 words** each time, shown **in a visual in the Word
+discovery chat** (not the batch sheet), and **alert him when new words get hard to find**. This replaces the
+weekly timing and the sheet; the rest of the steps below still hold.
+
+- **Schedule:** the scheduled task `kelmtejn-weekly-words` (now daily, evenings) only messages the Word discovery
+  chat, which does the run, so the words appear there.
+- **Answers:** a form where every word goes in unless he taps Skip, with a box for fixes. Save them as
+  `runs/<date>/answers.csv`, then apply, rebuild, test and hand over as in "The weekly run". Don't stack batches: if the
+  last one is unanswered, show it again instead of making a new one.
+- **Sources, in order:** players' signals; `leads.tsv` in the work folder and `leads-later.tsv` of
+  extended run 2; then news, web and subtitle texts, less formal than Wikipedia:
+  `web-counts.mjs <run>/web-counts.tsv` merges the counts in `kelma-discovery/freq`, and
+  `find-candidates.mjs` reads that file in place of Wikipedia's (its "articles" column is then uses per 10
+  million words). First run 2026-12-21: 564 candidates known to Ġabra, 16,911 unknown (mostly forms, English and junk).
+- **When to alert him:** fewer than 15 words pass the checks in a run, the only ones left are narrow technical
+  terms or doubtful spellings, or he skips a third or more of a batch. Never fill up to 15 with weak words.
+
 ### Where things are
 
 - **The work folder**, outside the project: `%LOCALAPPDATA%\kelma-discovery` (`KELMA_DISCOVERY` overrides it).
@@ -150,6 +169,41 @@ how sure it is.
     dictionary** (a vowel more or less: xlokk/xilokk, ġeografija/ġografija).
   - He accepted every learned Italian-based word offered (adverbs in -ment, -zzjoni nouns, -ali/-anti
     adjectives): for him these are part of the language, so the formal leads are worth offering.
+
+- 2026-12-21, **first daily batch** (`2026-12-21`, 20 words, from news and web text): **all 20 added**, no fixes, and he asked to
+  carry on researching the same day (batch `2026-12-21b`, 29 words). Levels weigh web use as well as Wikipedia, which rates
+  everyday words too rare (karburant, proteina, paniku, onestà at 2; kamin, skoss, grillu, investa at 3). kurjożità is a search spelling of kurżità.
+  Rebuilding takes about 15 minutes, nearly all of it `build-dizzjunarju-english.mjs`: run that in the background.
+
+- 2026-12-21, **second daily batch** (`2026-12-21b`, 29 words): **all 29 added**, no fixes. riklam is a search spelling of reklam.
+  He asked to carry on again (batch `2026-12-21c`, 28 words).
+
+- 2026-12-21, **third daily batch** (`2026-12-21c`, 28 words): **all 28 added**, no fixes.
+
+### Research by themed agents (2026-12-21)
+
+The user, after three batches approved whole: "research differently … deploy agent swarms … relay the instructions in detail
+… a large but reasonable review list", then "make the agent swarm research different word themes". Eight research agents,
+one theme each, then three `malti` agents that try to prove every row wrong. Briefs, lists and verdicts are in
+`runs/2026-12-21-swarm` (`BRIEF.md`, `CHECK-BRIEF.md`: reuse them).
+
+- **`scripts/discovery/check-words.mjs`** is the shared check: is a word new, how much is it used, what does Ġabra say, which
+  dictionary words are spelt nearly the same; and `--en "bran, ladle"` finds English meanings with no Maltese word in the
+  dictionary. Run `--build` (1.5 minutes) now and then: it only refreshes the usage and Ġabra index; the dictionary itself is read live.
+- **What the agents found about supply:** old Semitic words are nearly exhausted in every theme (Ġabra's verified ones still
+  missing are hardly used). Plenty is left among Italian-based adjectives, verbs, nouns of action, science, church, sport and medicine.
+- Give each agent its own temporary subfolder: they share one scratchpad, and two overwrote each other's lists.
+
+- **Result: 150 of 152 added** (`2026-12-21-swarm`, 140 words, all kept with no fixes; `2026-12-21-swarm-decided`, the doubtful
+  ones he settled). The agents proposed 229 words: 196 passed the second check, 30 needed a decision and 3 were dropped.
+- **His spelling decisions:** sigur (not sikur), ażil (not asil), dimenzja, konverżazzjoni, orfanatrofju, sintendi. The other
+  spellings are search forms. **Kull meta and kull fejn are two words**, so they are phrases and stay out.
+- **Other decisions:** għata "cover" is feminine; bavalor is a baby's bib; noli is hide-and-seek (gender still unknown, so it
+  shows plain "n."); ġieli means "sometimes" only, not "ever".
+- Participles of a verb already in (minsi, mifrud) are search forms by the rule in dizzjunarju.md, so don't offer them as words.
+- **Still open:** Maltese words for corkscrew, toothpick, teapot, sugar bowl and tin opener (asked, not answered); 56 checked
+  words held in `leads.tsv`; the other doubtful words (siċċa, trill, terran, iżmalt, formola, villeġġjatura and so on) in
+  `joined.json` with their questions.
 
 ## How to rerun it
 

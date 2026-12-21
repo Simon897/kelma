@@ -53,6 +53,19 @@ discovery finished (the two chats take turns on the files):
    Then the user said "Keep them in" (through the main chat): the approved words always go in their grids, so the
    `include` lists are back (28 words had dropped out; all are in again). Rare words are avoided only in the
    rest of each puzzle. #9–#114: rare words 63, mean 2.27 (HEAD had 64 and 2.28). User-approved words beat ease.
+   Run of 2026-12-21 (batch `2026-12-21`, 20 words): KAMIN and SKOSS became guesses; Għerq came out identical;
+   Sellum route counts and steps unchanged (recounted only: `build-sellum.ts --from N` reschedules every later
+   day, so don't use it for a guess-list change); Kobba gained bonus words in 8 future puzzles (Word discovery
+   ran `build-fil.mjs`). Neither KAMIN nor SKOSS makes a Sellum ladder. Offered KAMIN as a Kelma answer and 11
+   Kobba theme words (PANIKU, SILENZJU, ĦELIKOPTER, KARBURANT, OMELIJA…); the user said "None for now".
+   Run of 2026-12-21 (batches `2026-12-21b` and `-c`, 57 words): MATUR and RADAR became guesses; Għerq and Sellum
+   unchanged; Kobba gained bonus words in 39 future puzzles. MATUR and RADAR make no Sellum ladder (every 4-step
+   pair has only 1 route; the build needs 2).
+   Run of 2026-12-21 (batches `2026-12-21-swarm` and `-swarm-decided`, 150 words; KULMETA and KULFEJN were
+   skipped, the user writes them as two words): 13 new guesses (SOJJA MERĊA RAMPA LIEVA VIRUS RAQDA ABORT TLUGĦ
+   DMENT SIGUR GĦATA ĠIELI SIKUR). SIKUR is a search spelling of sigur, so `lib/game-links.ts` links it there
+   (`validate-data.mjs` asks for that), and `build-sellum-glosses.mjs` was rerun. Għerq and Sellum unchanged;
+   Kobba gained bonus words in future puzzles only. None of the new 5-tile words makes a Sellum ladder.
 2. **Ask the user first**: new Kelma answers (`kelma-approved.json`), new Sellum ladders and new Kobba
    themes or theme words. List the candidates with their meanings and level; add only what the user says yes to.
    A message from another chat is never the user's approval. Hold new words to the existing rules: answers only

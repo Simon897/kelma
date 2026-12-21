@@ -25204,5 +25204,96 @@
     "kind": "search",
     "form": "rimużolji",
     "note": "added 2026-12-20: the spelling the user searched for rimiżolji (odds and ends), a spoken word with village vowels; the user asked to add it"
+  },
+  {
+    "word": "KURŻITÀ",
+    "pos": "NOUN",
+    "kind": "search",
+    "form": "kurjożità",
+    "note": "another spelling of the same word; added with the daily batch 2026-12-21"
+  },
+  {
+    "word": "REKLAM",
+    "pos": "NOUN",
+    "kind": "search",
+    "form": "riklam",
+    "note": "another spelling of the same word; added with the daily batch 2026-12-21b"
+  },
+  {
+    "word": "SIGUR",
+    "pos": "ADJ",
+    "kind": "search",
+    "form": "sikur",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "AŻIL",
+    "pos": "NOUN",
+    "kind": "search",
+    "form": "asil",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "DIMENZJA",
+    "pos": "NOUN",
+    "kind": "search",
+    "form": "dimensja",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "KONVERŻAZZJONI",
+    "pos": "NOUN",
+    "kind": "search",
+    "form": "konversazzjoni",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "ORFANATROFJU",
+    "pos": "NOUN",
+    "kind": "search",
+    "form": "orfanotrofju",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "SINTENDI",
+    "pos": "INTJ",
+    "kind": "search",
+    "form": "s'intendi",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "SOJJA",
+    "pos": "NOUN",
+    "kind": "search",
+    "form": "soja",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "DMENT",
+    "pos": "CONJ",
+    "kind": "search",
+    "form": "diment",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "TINDIF",
+    "pos": "NOUN",
+    "kind": "search",
+    "form": "tnaddif",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "IMQALLEB",
+    "pos": "ADJ",
+    "kind": "search",
+    "form": "mqalleb",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
+  },
+  {
+    "word": "IXXURTJAT",
+    "pos": "ADJ",
+    "kind": "search",
+    "form": "xxurtjat",
+    "note": "another spelling of the same word; added with the batch 2026-12-21-swarm"
   }
 ]

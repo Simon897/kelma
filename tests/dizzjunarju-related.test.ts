@@ -112,11 +112,9 @@ describe("dizzjunarju related words for English words, worked out in advance", (
 
   it("has the 20,000 commonest words, each with 12 entries of the dictionary", () => {
     expect(table.size).toBe(20000);
-    for (const [w, found] of table) {
-      expect(w).toMatch(/^[a-z]+$/);
-      expect(found).toHaveLength(12);
-      for (const row of found) expect(row >= 0 && row < rows.length, `${w}: ${row}`).toBe(true);
-    }
+    // one expect for the whole table: one for each of its 240,000 entries came close to the 5 s limit
+    const bad = [...table].filter(([w, found]) => !/^[a-z]+$/.test(w) || found.length !== 12 || ![...found].every((row) => row >= 0 && row < rows.length));
+    expect(bad).toEqual([]);
     // common words; names and slang that WordNet doesn't list stay out (it lists john, "a toilet")
     for (const w of ["house", "doctor", "physician", "sea", "beautiful", "run"]) expect(table.has(w), w).toBe(true);
     for (const w of ["london", "michael", "sarah", "paris", "gonna"]) expect(table.has(w), w).toBe(false);
