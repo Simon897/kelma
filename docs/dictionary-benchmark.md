@@ -103,9 +103,64 @@ What the misses are, among the commonest 4,000 words (in order of frequency):
    never copied from Dizzjunarju.mt, Glosbe or any other dictionary (CLAUDE.md).
 4. **Recheck Dizzjunarju.mt** at each rerun: its size, and whether its search finds forms and misspellings.
 
+## Recheck: 21 December 2026
+
+A week on, after the word pages, the A–Z index and the vowel-forgiving search went live (fc67f78, 9f2345f).
+
+**The competitors**
+- **Dizzjunarju.mt:** 171 entries in its sitemap (about 130 on 14 Dec), updated today. Still **2 of 22** on
+  the fixed searches (tabib, physician): most of the words aren't in it yet, and it still finds no plural
+  (kotba), verb form, misspelling or typing without ċ ġ ħ ż. At this pace, about 40 entries a week, it reaches
+  our size in years, not months; its entries stay far richer.
+- **Glosbe:** spot-checked only (kotba, qatus, mowbajl: not found), as before; not rescored.
+- **Ġabra** (mlrs.research.um.edu.mt) still returns "not found", and maltesedictionary.org.mt doesn't answer.
+
+**Kelmtejn**
+- Fixed searches: 20 of 22, unchanged. physician and the description are still found only by the related
+  words under the results, not directly.
+- Coverage: the first two targets are met. Top 1,000: 95.4% of the words (target 95%), 97.6% of uses; top
+  5,000: 80.6% (target 80%), 94.7% of uses. What's still missed in the top 1,000 is nearly all foreign words
+  and abbreviations (de, of, km), plus jiffurmaw, f' and istatus.
+- New since 14 Dec: a page of its own for every word (12,221 pages), with the forms, verb tables, about 1,000
+  hand-checked example sentences from Ġabra, the root's family, words with the same meaning, related words,
+  the games each word appeared in, and structured data for search engines; an A–Z index; a "did you mean"
+  for searches that find nothing because of a vowel (qittos → qattus); the › on phones.
+
+**Features, updated** (changes since 14 Dec in bold)
+
+| | Kelmtejn | Dizzjunarju.mt | Glosbe |
+|---|---|---|---|
+| English meaning | Yes | Yes | Yes (translations) |
+| Definition in Maltese | No | Yes | No |
+| Pronunciation | No | Yes: IPA and audio | Not checked |
+| Example sentences | **Yes, on word pages: about 1,000, hand-checked, from Ġabra** | Yes, from real use | Yes, unchecked |
+| Verb tables | **Yes, on word pages** | Not checked | No |
+| Idioms and phrases | No | Yes | Some |
+| Word history (etymology) | No | Yes | No |
+| Root and word family | **Root and family on each word page** | Yes | No |
+| A page of its own per word | **Yes, 12,221** | Yes, 171 | Yes |
+| Finds a word from its forms | Yes (44,772 forms) | Some (tabiba → tabib) | No |
+| Typing without ċ ġ ħ ż, misspellings | Yes, **and "did you mean" for vowels** | No | Partly |
+| Related words (by meaning) | Yes, English and Maltese | No | No |
+| How common a word is | Yes (5 levels) | No | No |
+| Links to word games | **Yes, both ways** | No | No |
+| Found by search engines | **Not yet: hidden until launch** | Yes | Yes |
+| Size | 11,665 entries | 171 | Large, uneven |
+
+**Where it stands now**
+- **Further ahead on finding words and on size.** The gap to Dizzjunarju.mt widened: we added 12,221 word
+  pages; it added about 40 entries.
+- **The depth gap narrowed:** examples, verb tables and word families now have pages. Still missing:
+  pronunciation, Maltese definitions, idioms and word history, where Dizzjunarju.mt stays ahead.
+- **The biggest gap now is being found.** Dizzjunarju.mt's pages and Glosbe's are in Google; ours are hidden
+  until launch (`LAUNCHED = false`). Every other advantage counts only once people can find the pages.
+- **Next targets:** physician and the description found directly (target 2); examples for more of the
+  commonest words (about 1,000 now); launch, then measure search traffic in Search Console.
+
 ## History
 
 | Date | Commit | Entries | Fixed searches | Top 1,000 (words / uses) | Top 5,000 | Top 20,000 | Notes |
 |---|---|---|---|---|---|---|---|
 | 2026-12-14 | 2007b8b | 11,665 | 20 / 22 | 89.9% / 95.8% | 71.3% / 91.4% | 44.9% / 87.7% | Baseline. Dizzjunarju.mt 2/22, Glosbe 12/22, Ġabra offline |
 | 2026-12-14 | (uncommitted) | 11,665 | 20 / 22 | 95.4% / 97.6% | 80.6% / 94.7% | 54.5% / 91.5% | Coverage forms: 3,823 search forms on existing headwords (44,765 forms in all); no new entries |
+| 2026-12-21 | 9f2345f | 11,665 | 20 / 22 | 95.4% / 97.6% | 80.6% / 94.7% | 54.5% / 91.5% | Word pages live (12,221), A–Z, vowel "did you mean"; 44,772 forms. Dizzjunarju.mt 2/22 with 171 entries; Ġabra still offline |
