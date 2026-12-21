@@ -83,11 +83,7 @@ function English() {
           <a href={GABRA_URL} className={linkClass}>
             Ġabra
           </a>
-          , the University of Malta&rsquo;s open lexicon of Maltese, shared under the{" "}
-          <a href={LICENCE_URL} className={linkClass}>
-            CC BY 4.0
-          </a>{" "}
-          licence. Ġabra gives most of the words, their meanings in English, their roots and their forms.
+          , the University of Malta&rsquo;s open lexicon of Maltese. Ġabra gives most of the words, their meanings in English, their roots and their forms.
         </p>
         <p>
           Ġabra is large and not all of it is meant for readers: it also holds suggestions sent in by the public
@@ -129,6 +125,13 @@ function English() {
         <p>
           The Dizzjunarju has over 11,000 entries today, and it is still not a complete dictionary of Maltese. If a
           word is missing, the box under the book sends it to me.
+        </p>
+        <p>
+          Ġabra&rsquo;s words and meanings are used under the{" "}
+          <a href={LICENCE_URL} className={linkClass} rel="license">
+            CC BY 4.0
+          </a>{" "}
+          licence.
         </p>
       </Section>
 
@@ -248,11 +251,7 @@ function Maltese() {
           <a href={GABRA_URL} className={linkClass}>
             Ġabra
           </a>
-          , il-lessiku miftuħ tal-Malti tal-Università ta&rsquo; Malta, maqsum taħt il-liċenzja{" "}
-          <a href={LICENCE_URL} className={linkClass}>
-            CC BY 4.0
-          </a>
-          . Minn Ġabra ġejjin il-biċċa l-kbira tal-kliem, it-tifsiriet tiegħu bl-Ingliż, l-għeruq u l-forom.
+          , il-lessiku miftuħ tal-Malti tal-Università ta&rsquo; Malta. Minn Ġabra ġejjin il-biċċa l-kbira tal-kliem, it-tifsiriet tiegħu bl-Ingliż, l-għeruq u l-forom.
         </p>
         <p>
           Ġabra hija kbira, u mhux kollha saret għall-qarrej: fiha wkoll suġġerimenti mibgħuta mill-pubbliku li
@@ -297,6 +296,14 @@ function Maltese() {
         <p>
           Illum id-Dizzjunarju fih aktar minn 11,000 kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna
           li xi kelma nieqsa, il-kaxxa taħt il-ktieb tibgħathieli.
+        </p>
+        <p>
+          {/* REVIEW */}
+          Il-kliem u t-tifsiriet ta&rsquo; Ġabra huma użati taħt il-liċenzja{" "}
+          <a href={LICENCE_URL} className={linkClass} rel="license">
+            CC BY 4.0
+          </a>
+          .
         </p>
       </Section>
 

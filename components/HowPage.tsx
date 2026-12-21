@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { tiles } from "@/lib/game";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
-import { GABRA_URL, LICENCE_URL, SITE_NAME } from "@/lib/site";
+import { GABRA_URL, SITE_NAME } from "@/lib/site";
 import { Logo } from "./Logo";
 import { ArrowIcon } from "./Icons";
 import { LangToggle } from "./LangToggle";
@@ -95,17 +95,6 @@ export function HowPage({ lang }: { lang: Lang }) {
               className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2"
             >
               {d.howSourceLink}
-              <ArrowIcon className="size-4" />
-            </a>
-          </p>
-          <p>
-            <a
-              href={LICENCE_URL}
-              target="_blank"
-              rel="noopener license"
-              className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2"
-            >
-              {d.howLicenceLink}
               <ArrowIcon className="size-4" />
             </a>
           </p>

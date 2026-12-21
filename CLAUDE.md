@@ -51,7 +51,9 @@ never next/link: their navigation files are deleted. Details: README, "Building 
   write `dizzjunarju-review.xlsx` (see the dictionary guide).
 - **Maltese letters:** a tile is one character, so GĦ and IE take two tiles in every game. The other
   letters are ċ ġ ħ ż (no c or y in Maltese).
-- **Words and meanings come from Ġabra** (University of Malta, MLRS, CC BY 4.0), credited on the site.
+- **Words and meanings come from Ġabra** (University of Malta, MLRS, CC BY 4.0), credited on the site. Credits say only "from Ġabra";
+  the licence is named and linked once, at the end of the About page's dictionary section (the user's
+  choice, 2026-12-21: CC BY needs it somewhere).
   No proper nouns, place names or English-only words in any word list. Meanings written by hand are
   marked as such in the source files, and are never copied from another dictionary.
 - **Maltese UI text** is in `lib/i18n/mt.ts`, with English in `lib/i18n/en.ts` (same keys). New Maltese

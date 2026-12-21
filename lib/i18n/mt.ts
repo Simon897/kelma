@@ -121,9 +121,8 @@ export const mt = {
   howDailyTitle: "Kelma ġdida kuljum", // REVIEW
   howDailyBody: "Il-kelma tinbidel f'nofsillejl, ħin Malta, u hi l-istess għal kulħadd.", // REVIEW
   howSourceTitle: "Id-dizzjunarju", // REVIEW
-  howSourceBody: "Il-biċċa l-kbira tal-kliem u t-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta, taħt il-liċenzja CC BY 4.0. Il-bqija nstab f'testi Maltin oħra, u t-tifsiriet tiegħu nkitbu bl-idejn.", // REVIEW
+  howSourceBody: "Il-biċċa l-kbira tal-kliem u t-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta. Il-bqija nstab f'testi Maltin oħra, u t-tifsiriet tiegħu nkitbu bl-idejn.", // REVIEW
   howSourceLink: "Ġabra fuq GitHub", // REVIEW
-  howLicenceLink: "Il-liċenzja CC BY 4.0", // REVIEW
 
   // --- Sellum (word ladder) ---
   sellumTagline: "Inżel is-sellum: ittra waħda kull darba", // REVIEW
@@ -258,7 +257,7 @@ export const mt = {
   ],
   dictCategory: { "herbs-spices": "Ħwawar", "fruit-vegetables": "Frott u ħaxix", "around-the-house": "Id-dar", "animals-birds": "Annimali u għasafar", "fish-seafood": "Ħut u frott tal-baħar" }, // REVIEW
   dictCarousel: (name: string) => `${name}: il-kliem kollu`, // REVIEW
-  dictSourceBody: "Il-biċċa l-kbira tal-kliem u t-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta (CC BY 4.0). Il-bqija nstab f'testi Maltin oħra u ġie ċċekkjat bl-idejn, bit-tifsiriet miktuba bl-idejn.", // REVIEW
+  dictSourceBody: "Il-biċċa l-kbira tal-kliem u t-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta. Il-bqija nstab f'testi Maltin oħra u ġie ċċekkjat bl-idejn, bit-tifsiriet miktuba bl-idejn.", // REVIEW
 
   // --- dizzjunarju: the book ---
   dictSubtitle: "Aqleb il-paġni jew fittex kelma.", // REVIEW
@@ -359,14 +358,12 @@ export const mt = {
   allWords: "Il-kliem kollu", // REVIEW ("all the words")
   wordGames: { kelma: "Kelma", sellum: "Sellum", gherq: "Għerq", fil: "Kobba" }, // the games' names (the word of the day is wordOfDayTitle)
   dictEndAlt: "Il-qattus rieqed fuq munzell kotba, b'marki ta' saqajh bil-linka mal-paġna.", // REVIEW
-  dictCredit: "Il-biċċa l-kbira tal-kliem u t-tifsiriet minn Ġabra, Università ta' Malta (CC BY 4.0); il-bqija minn testi Maltin oħra, bit-tifsiriet miktuba bl-idejn.", // REVIEW
+  dictCredit: "Il-biċċa l-kbira tal-kliem u t-tifsiriet minn Ġabra, Università ta' Malta; il-bqija minn testi Maltin oħra, bit-tifsiriet miktuba bl-idejn.", // REVIEW
   // The Dizzjunarju's section on the home page
   homeDictBlurb: "Aktar minn 10,000 kelma Maltija, bit-tifsira bl-Ingliż.", // REVIEW
   homeDictGo: "Fittex", // REVIEW
   homeDictOpen: "Iftaħ", // the user, 2026-12-10
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
-  homeRecentPause: "Waqqaf il-kliem il-ġdid", // REVIEW
-  homeRecentPlay: "Erħi l-kliem il-ġdid", // REVIEW
   dictEmptySuggest: "Taħseb li għandha tkun fil-ktieb? Issuġġeriha", // REVIEW
   suggestTitle: "Sibt kelma nieqsa?",
   suggestBlurb: "Id-dizzjunarju mhux komplut. Għidilna xi kliem sibt neqsin u nirriveduhom. Is-suġġerimenti huma anonimi.",

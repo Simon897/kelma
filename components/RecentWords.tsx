@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { t, type Lang } from "@/lib/i18n";
 import type { RecentWord } from "@/lib/recent-words";
 import { wordHref } from "@/lib/word-href";
@@ -14,11 +14,11 @@ import s from "./RecentWords.module.css";
  *
  * The row rolls left by scrolling, so it can also be swiped: it rests 1.5 s, then moves 23 px a second.
  * It stops while a mouse is over it, a word has focus, the page is hidden or the row is off screen, and
- * for 3 s after a swipe; the button beside the heading pauses it for good. The list is drawn twice so the
- * loop has no seam; the second copy is hidden from screen readers and the keyboard. With reduced motion
- * it is one still row to scroll by hand, without the button. On phones it runs to the screen's edges.
+ * for 3 s after a swipe (no pause button: the user, 2026-12-21). The list is drawn twice so the loop has no
+ * seam; the second copy is hidden from screen readers and the keyboard. With reduced motion it is one still
+ * row to scroll by hand. On phones it runs to the screen's edges.
  */
-function Row({ words, paused }: { words: RecentWord[]; paused: boolean }) {
+function Row({ words }: { words: RecentWord[] }) {
   const rail = useRef<HTMLDivElement>(null);
   const holdUntil = useRef(0);
 
@@ -58,7 +58,7 @@ function Row({ words, paused }: { words: RecentWord[]; paused: boolean }) {
     function sync() {
       cancelAnimationFrame(frame);
       previous = 0;
-      if (visible && !paused && !reduced.matches && !document.hidden && !hovered && !touching && !el!.matches(":focus-within")) {
+      if (visible && !reduced.matches && !document.hidden && !hovered && !touching && !el!.matches(":focus-within")) {
         frame = requestAnimationFrame(tick);
       }
     }
@@ -108,7 +108,7 @@ function Row({ words, paused }: { words: RecentWord[]; paused: boolean }) {
       resize.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [paused]);
+  }, []);
 
   return (
     <div className={s.rail} ref={rail} tabIndex={-1}>
@@ -133,19 +133,13 @@ function Row({ words, paused }: { words: RecentWord[]; paused: boolean }) {
 
 export function RecentWords({ lang, words }: { lang: Lang; words: RecentWord[] }) {
   const d = t(lang);
-  const [paused, setPaused] = useState(false);
   if (words.length === 0) return null;
   return (
     <section aria-labelledby="recent-words-title" className={s.panel}>
-      <div className={s.title}>
-        <h2 id="recent-words-title">{d.homeRecentWords}</h2>
-        <button type="button" aria-label={paused ? d.homeRecentPlay : d.homeRecentPause} onClick={() => setPaused(!paused)}>
-          <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <path d={paused ? "M4 1 15 8 4 15Z" : "M3 2h4v12H3zM9 2h4v12H9z"} />
-          </svg>
-        </button>
-      </div>
-      <Row words={words} paused={paused} />
+      <h2 id="recent-words-title" className={s.title}>
+        {d.homeRecentWords}
+      </h2>
+      <Row words={words} />
     </section>
   );
 }
