@@ -38,11 +38,12 @@ export function maltaSun(now = new Date()) {
 }
 
 /** Dawn runs from half an hour before sunrise to 45 minutes after it; dusk mirrors it at sunset. */
-export function maltaPhase(now = new Date()): Phase {
-  const s = maltaSun(now);
+export function phaseAt(s: { hour: number; sunrise: number; sunset: number }): Phase {
   if (s.hour >= s.sunrise - 0.5 && s.hour < s.sunrise + 0.75) return "dawn";
   if (s.hour >= s.sunset - 0.75 && s.hour < s.sunset + 0.5) return "dusk";
   if (s.hour >= s.sunrise && s.hour < s.sunset) return "day";
   return "night";
 }
+
+export const maltaPhase = (now = new Date()) => phaseAt(maltaSun(now));
 

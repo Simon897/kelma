@@ -9,7 +9,8 @@
     "prebuild": "node scripts/validate-data.mjs",
     "build": "next build && node scripts/after-build.mjs",
     "start": "node scripts/serve-static.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

@@ -344,7 +344,7 @@ It's at `/storja` and `/en/history`, linked from the foot of each game's stats p
   - Swipe the calendar to change month, and the day cards to change day.
   - Tapping a day scrolls its cards into view.
   - Every control is at least 44px.
-- The prototypes stay at `/prototip/storja-a` and `/prototip/storja-b` (noindex, uncommitted) until the user is happy.
+- The two prototypes it came from are in the "Kelma archive" folder, outside the project (2026-12-21).
 
 ## Word pages: "On Kelmtejn" and the links (added 2026-12-20)
 

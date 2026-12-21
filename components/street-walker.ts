@@ -1,6 +1,6 @@
 /**
  * Daisy walks the street (on the home page since 2026-12-19). Codex's walking prototype
- * (prototypes/daisy-on-the-street.html), rebuilt for the real StreetScene: she is drawn from Codex's
+ * (docs/claude/design.md), rebuilt for the real StreetScene: she is drawn from Codex's
  * frame-by-frame sheets (public/media/scene/walk/), one 256-unit cell at a time, in the near layer, so
  * the time-of-day tint, the parallax and the cards over the pavement all apply to her as they do to the
  * rest of the street. Her stories, strides and timings are Codex's; what changed:

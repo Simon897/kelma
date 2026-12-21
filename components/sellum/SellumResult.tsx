@@ -1,16 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { sellumWord, type LinkNumbers, type SellumGloss } from "@/lib/game-links";
 import { t, type Lang } from "@/lib/i18n";
-import { href } from "@/lib/routes";
 import type { SellumState } from "@/lib/sellum/game";
 import { displaySellumStreak, type SellumStats } from "@/lib/sellum/stats";
 import type { SellumPuzzle } from "@/lib/sellum/validate";
 import { Countdown } from "../Countdown";
 import { PlayNext } from "../PlayNext";
-import { ArrowIcon } from "../Icons";
 import { WordLink, linkedWord } from "../WordLink";
 
 type Glosses = { glosses: Record<string, SellumGloss>; numbers: LinkNumbers };

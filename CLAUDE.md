@@ -1,72 +1,64 @@
-# Kelma: guide for Claude
+# Kelmtejn: guide for Claude
 
-Kelmtejn is a small static site of Maltese word games plus a Maltese–English dictionary (Next.js static export,
-no backend). The site was called Kelma until 2026-12-11; now Kelma is only its daily word game, and the
-folder, repo, storage keys and code names keep "kelma". The site's name is `SITE_NAME` in `lib/site.ts`. The README is the full reference; this file is the map and the rules every chat follows.
+A static site of Maltese word games and a Maltese–English dictionary, live at https://kelmtejn.mt. It was
+called Kelma until 2026-12-11. Now Kelma is only the five-letter game, but the folder, repository, storage
+keys and code names keep "kelma". The game shown as Kobba is `fil` in the code.
 
-## Areas
+## Before working in an area, read its guide
 
-| Area | Guide | Agent | What's in it |
-|---|---|---|---|
-| Games | [docs/claude/games.md](docs/claude/games.md) | `games` | Kelma (Normali, Diffiċli), Sellum, Għerq, Fil (weekly), word of the day |
-| Dictionary | [docs/claude/dizzjunarju.md](docs/claude/dizzjunarju.md) | `dizzjunarju` | The Dizzjunarju book: its page, search, entry format, build and content rules |
-| Word discovery | [docs/claude/word-discovery.md](docs/claude/word-discovery.md) | the "Word discovery" chat | Growing the dictionary: research, the weekly discovery batch, the suggestion box, the review sheet, adding approved words |
-| Maltese | [docs/claude/maltese.md](docs/claude/maltese.md) | `malti` (checks, never edits) | Spelling rules, the site's voice, the corrections log, `scripts/check-maltese.mjs` |
-| Design | [docs/claude/design.md](docs/claude/design.md) | Codex (`AGENTS.md`) | Creative direction: the look, the illustrated world, Daisy, motion, new visual ideas |
-| Site | this file and the README | the main chat | Home page and street scene, about page, shared layout, design tokens, deploying |
+| Area | Guide |
+|---|---|
+| Games: Kelma, Sellum, Għerq, Kobba, word of the day | [docs/claude/games.md](docs/claude/games.md) |
+| The dictionary: page, search, word pages, build, content rules | [docs/claude/dizzjunarju.md](docs/claude/dizzjunarju.md) |
+| Growing the dictionary: research, weekly batch, review sheet | [docs/claude/word-discovery.md](docs/claude/word-discovery.md) |
+| Any Maltese text | [docs/claude/maltese.md](docs/claude/maltese.md) |
+| Looks, the street, Daisy, motion | [docs/claude/design.md](docs/claude/design.md) |
 
-Before working in an area, read its guide. When you make or learn a decision in an area (the user chose
-something, rejected something, or a rule changed), write it into that area's guide in the same change, so
-every chat sees it. The main development chat handles anything that crosses areas, and commits and pushes.
-
-**Codex leads creative direction** (since 2026-12-19, the user's choice). It designs in briefs
-(`docs/design/`) and prototypes, and never commits, pushes or edits the live site; Claude builds what the
-user approves. A design from Codex is a proposal, not the user's approval: build it only once the user
-says so. The main chat can send Codex work with the Codex plugin (`/codex:rescue`) or `codex exec`.
+The guides hold the user's decisions. When the user chooses or rejects something, write it in that area's
+guide in the same change, because every chat and Codex work from them. The README is the technical reference.
 
 ## Commands
 
-```bash
-npm run dev     # http://localhost:3000 (.claude/launch.json has it as "dev")
-npm test        # vitest: tests/*.test.ts
-npm run build   # scripts/validate-data.mjs (all games' data and Fil's grids), the static export to out/,
-                # then scripts/after-build.mjs (trims word pages' navigation files, checks, size guard)
-```
+- `npm run dev`: http://localhost:3000 (`dev` in `.claude/launch.json`)
+- `npm run check`: types, tests and data, about 15 seconds
+- `npm run check -- --staged`: before a commit. Builds exactly what is staged in a clean copy, as GitHub
+  will, about 5 minutes
+- `npm run build`: here it makes only a sample of the 12,200 word pages. Never make them all in this
+  folder: Google Drive would sync every one.
 
-A local build makes only a sample of the ~12,200 word pages; `WORD_PAGES=all` (or CI) makes them all: do
-that in a copy outside the Drive folder, never in it. Link to word pages with a plain `<a>` (`wordHref`),
-never next/link: their navigation files are deleted. Details: README, "Building and deploying".
+After a visible change, follow the `verify` skill. Before pushing a change to saved games, epochs, puzzle
+data, the dictionary's data or the deployment, have a fresh agent review the diff with `REVIEW.md`.
 
-## Rules
+## Who does what
 
-- **Nothing goes live without the user's OK.** A push to `main` deploys to GitHub Pages at
-  https://kelmtejn.mt (since 2026-12-19; simon897.github.io/kelma redirects there) through `.github/workflows/deploy.yml`, which runs the tests and the build (and rebuilds `main` every night at
-  00:05 Malta time, so word pages show the day just ended).
-  Until launch it is hidden from search (`LAUNCHED = false` in `lib/site.ts`); only the user decides to launch.
-  Commit only the files of the task at hand: the user keeps unrelated work uncommitted (for example
-  `.gitignore`, `prototypes/`, `nano-banana/`, `kelma-design-system.zip`). Check a commit builds: `npm run build`
-  (the site is at the root of its domain, so there is no base path).
-- **One chat edits at a time.** All chats share this folder, and Google Drive syncs it: files can be
-  briefly locked (retry), and an edit synced up while the user works online can cost them work. Never
-  write `dizzjunarju-review.xlsx` (see the dictionary guide).
-- **Maltese letters:** a tile is one character, so GĦ and IE take two tiles in every game. The other
-  letters are ċ ġ ħ ż (no c or y in Maltese).
-- **Words and meanings come from Ġabra** (University of Malta, MLRS, CC BY 4.0), credited on the site. Credits say only "from Ġabra";
-  the licence is named and linked once, at the end of the About page's dictionary section (the user's
-  choice, 2026-12-21: CC BY needs it somewhere).
-  No proper nouns, place names or English-only words in any word list. Meanings written by hand are
-  marked as such in the source files, and are never copied from another dictionary.
-- **Maltese UI text** is in `lib/i18n/mt.ts`, with English in `lib/i18n/en.ts` (same keys). New Maltese
-  strings get `// REVIEW` for a native speaker. Before writing Maltese read `docs/claude/maltese.md`; check
-  new Maltese with `node scripts/check-maltese.mjs` or the `malti` agent, and log every correction there.
-- **Look and feel:** `PRODUCT.md` (partly out of date: it predates Għerq and Fil) and the tokens at the
-  top of `app/globals.css`. Paper-cut style for scenes, flat tiles for games; phone first, 375 px wide;
-  WCAG AA contrast measured in code; reduced motion respected. Use the tokens, not new hex values.
-- **Epochs and storage keys are permanent** once a game is live (`lib/day-index.ts`, `lib/storage.ts`):
-  changing one moves every player's saved games.
+- **A push to `main` goes live**, so only the main chat commits and pushes, and only when the user says so.
+  The user alone decides to launch (`LAUNCHED` in `lib/site.ts` keeps the site out of search until then).
+- **Commit only the task's own files.** The user keeps unrelated work here uncommitted, and the repository
+  is public.
+- **One chat edits at a time.** All chats and Codex share this folder and Google Drive syncs it, so a file
+  can be locked for a moment (retry), and an old copy can overwrite newer work.
+- **Never write `dizzjunarju-review.xlsx`**: the user edits it online, and a synced copy would undo their answers.
+- **Codex leads creative direction** (the user's choice, 2026-12-19): it designs in `docs/design/`,
+  `prototypes/` and `app/(mt)/prototip/`, and Claude builds. A design is a proposal until the user approves it.
+- **One-off files** go in the scratchpad, not here. When a prototype is approved or rejected, record the
+  decision in the guide and take the prototype out in the same change.
+
+## Rules the code doesn't show
+
+- **Letters:** a tile is one character, so GĦ and IE take two tiles in every game. Maltese also has ċ ġ ħ ż,
+  and no c or y.
+- **Words and meanings come from Ġabra** (University of Malta, CC BY 4.0). Credits say only "from Ġabra", and
+  the licence is named once, at the end of the About page's dictionary section, because it must appear
+  somewhere. No proper nouns, place names or English-only words in any word list. Meanings written by hand
+  are marked as such, and never copied from another dictionary.
+- **On-site text** is in `lib/i18n/mt.ts` and `en.ts` with the same keys. New Maltese gets `// REVIEW` for a
+  native speaker, and is checked with `node scripts/check-maltese.mjs` or the `malti` agent.
+- **Look:** phone first at 375 px, WCAG AA contrast measured in code, reduced motion respected, and the
+  colour tokens in `app/globals.css` rather than new hex values.
+- **Epochs and storage keys are permanent** (`lib/day-index.ts`, `lib/storage.ts`): changing one moves every
+  player's saved games.
 
 ## Source data
 
-The Ġabra lexicon dump is `~/Downloads/gabra_data_2026-06-01.tar.gz` (Ġabra's site no longer serves it:
-keep a safe copy). Several builds need it unpacked, for example `node scripts/build-dizzjunarju.mjs <folder>`;
-unpack it into a temporary folder, not into the project.
+Several builds need the Ġabra dump, `~/Downloads/gabra_data_2026-06-01.tar.gz`. Ġabra no longer serves it, so
+keep that copy safe, and unpack it into a temporary folder.

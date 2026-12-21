@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git reset --hard*)",
+      "PowerShell(git reset --hard*)",
+      "Bash(git * --hard*)",
+      "PowerShell(git * --hard*)",
+      "Bash(git clean *)",
+      "PowerShell(git clean *)",
+      "Bash(git checkout -- *)",
+      "PowerShell(git checkout -- *)",
+      "Bash(git checkout .)",
+      "PowerShell(git checkout .)",
+      "Bash(git restore *)",
+      "PowerShell(git restore *)",
+      "Bash(git stash drop *)",
+      "PowerShell(git stash drop *)",
+      "Bash(git stash clear*)",
+      "PowerShell(git stash clear*)",
+      "Bash(git push --force*)",
+      "PowerShell(git push --force*)",
+      "Bash(git push -f*)",
+      "PowerShell(git push -f*)",
+      "Bash(git push * --force*)",
+      "PowerShell(git push * --force*)",
+      "Bash(git push * -f*)",
+      "PowerShell(git push * -f*)",
+      "Edit(/dizzjunarju-review.xlsx)"
+    ],
+    "ask": [
+      "Bash(node scripts/make-dictionary-review.mjs*)",
+      "PowerShell(node scripts/make-dictionary-review.mjs*)"
+    ]
+  }
+}

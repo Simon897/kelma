@@ -8,8 +8,7 @@
 //   daisy.webp      Daisy lying down, looking at the viewer
 //   neighbour.webp  the neighbour (bust) and her forearm with the watering can
 //   sky.webp        the sun and three clouds
-//   bunting.webp    five pennants: red, cream, green, ochre, blue
-//   washing.webp    a shirt, a tea towel, a t-shirt and shorts, with pegs
+// (bunting.webp and washing.webp are there too, no longer drawn)
 //
 // Writes public/media/scene/*.webp and components/street-scene-geometry.json. Desktop positions are
 // in the 1920×720 artboard (the street scaled by 0.96); the phone plate is a 1080×1080 crop around
@@ -467,7 +466,7 @@ const savePart = async (buf, w, h, file) => {
 await savePart(body, dz.W, dz.H, "daisy.webp");
 for (const k of ["earL", "earR", "tail"]) await savePart(parts[k].buf, parts[k].w, parts[k].h, `daisy-${k === "tail" ? "tail" : k === "earL" ? "ear-l" : "ear-r"}.webp`);
 
-/* ---------------- the sheets: neighbour, sky, bunting, washing ---------------- */
+/* ---------------- the sheets: neighbour, sky ---------------- */
 
 /** crops a piece from a sheet, trims it and saves it `width` px wide (optionally mirrored) */
 const piece = async (sheet, [x0, y0, x1, y1], file, width, { flop = false, extendBottom = 0 } = {}) => {
@@ -493,14 +492,6 @@ const pieces = {
   cloud2: await piece("sky.webp", [1360, 0, 2000, 316], "cloud-2.webp", 420),
   cloud3: await piece("sky.webp", [700, 316, 1830, 668], "cloud-3.webp", 520),
 };
-for (let i = 0; i < 5; i++) pieces[`flag${i}`] = await piece("bunting.webp", [[20, 420, 800, 1190, 1580][i], 100, [420, 800, 1190, 1580, 1990][i], 600], `flag-${i + 1}.webp`, 120);
-const WASH = [
-  [20, 60, 610, 610],
-  [610, 60, 1050, 610],
-  [1050, 60, 1495, 610],
-  [1495, 60, 1990, 610],
-];
-for (let i = 0; i < 4; i++) pieces[`wash${i}`] = await piece("washing.webp", WASH[i], `wash-${i + 1}.webp`, 160);
 // the sun's middle, cut round, so it can pulse while the rays turn
 {
   const s = pieces.sun;

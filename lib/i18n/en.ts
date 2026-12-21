@@ -384,7 +384,6 @@ export const en: Dict = {
   filHelpHints: "Every 2 other words of 4 or more letters that aren't on the theme fill the Hint button. A hint outlines one word's letters.",
   filHelpLetters: "GĦ and IE take two tiles each, as in Kelma.",
   // --- Game history (/en/history), added 2026-12-13 ---
-  historyNav: "History",
   historyTitle: "Your history",
   historyStreaks: "Days in a row",
   historySummary: (days: number, words: number) => `${days} ${days === 1 ? "day" : "days"} played · ${words} ${words === 1 ? "word" : "words"} met`,

@@ -1,25 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { maltaPhase, type Phase } from "@/lib/street-time";
+import { maltaSun } from "@/lib/street-time";
 import { useAllDone } from "./DoneForToday";
+import type { StreetLight } from "./street-light";
 import { StreetScene } from "./StreetScene";
 import { useStreetMood } from "./street-mood";
 
 /**
- * The home page's street, at Malta's time of day (checked each minute), with Daisy walking the
- * pavement (Codex's walking street, live since 2026-12-19); she naps on her doorstep once all of
- * today's games are done.
+ * The home page's street, in Malta's light at this hour (checked each minute), with Daisy walking the
+ * pavement; she naps on her doorstep once all of today's games are done.
  */
 export function HomeStreet() {
   const mood = useStreetMood();
-  const [phase, setPhase] = useState<Phase>("day");
+  // noon until the clock is read in the browser: the street isn't drawn before then
+  const [light, setLight] = useState<StreetLight>({ hour: 12, sunrise: 6, sunset: 18 });
   useEffect(() => {
-    const tick = () => setPhase(maltaPhase());
+    const tick = () => {
+      const { hour, sunrise, sunset } = maltaSun();
+      setLight({ hour, sunrise, sunset });
+    };
     tick();
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
   }, []);
   const done = useAllDone();
-  return <StreetScene fill asleep={mood.asleep ?? done} phase={mood.phase ?? phase} lively={mood.lively ?? true} walk={mood.walk ?? true} />;
+  return <StreetScene fill asleep={mood.asleep ?? done} light={mood.light ?? light} />;
 }

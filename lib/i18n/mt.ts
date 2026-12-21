@@ -404,7 +404,6 @@ export const mt = {
   filHelpHints: "Kull 2 kelmiet oħra ta' 4 ittri jew aktar li ma jagħmlux parti mit-tema jimlew il-buttuna Ħjiel. Il-ħjiel jimmarka l-ittri ta' kelma.", // REVIEW
   filHelpLetters: "GĦ u IE jieħdu żewġ kaxxi, bħal f'Kelma.", // REVIEW
   // --- Game history (/storja), added 2026-12-13 ---
-  historyNav: "L-istorja", // REVIEW
   historyTitle: "L-istorja tiegħek", // REVIEW
   historyStreaks: "Jiem wara xulxin", // REVIEW
   historySummary: (days: number, words: number) => `${days === 1 ? "Jum wieħed" : days === 2 ? "Jumejn" : days <= 10 ? `${days} ijiem` : `${days} jum`} lgħabt · ${words === 1 ? "kelma waħda" : words === 2 ? "żewġ kelmiet" : words <= 10 ? `${words} kelmiet` : `${words} kelma`} rajt`, // REVIEW

@@ -1,16 +1,13 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { Phase } from "@/lib/street-time";
+import type { StreetLight } from "./street-light";
 
 /**
- * How the home page's street looks: its time of day, and whether Daisy is livelier.
- * Prototype pages set it to try a time of day or a quieter Daisy; without it the home page follows
- * Malta's clock with a lively Daisy.
+ * Lets the test page (/prototip/triq) set the street's hour and put Daisy to sleep. Without it the home
+ * page follows Malta's clock, and Daisy naps when the day's games are done.
  */
-export type StreetMood = { phase?: Phase; lively?: boolean; /** Daisy walks the street (the default). */ walk?: boolean;
-  /** Prototype pages only: Daisy asleep as if the day's games were done. */ asleep?: boolean;
-};
+export type StreetMood = { light?: StreetLight; asleep?: boolean };
 
 export const StreetMoodContext = createContext<StreetMood>({});
 export const useStreetMood = () => useContext(StreetMoodContext);

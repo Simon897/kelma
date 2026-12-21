@@ -27,10 +27,8 @@ const footerLink =
 
 /**
  * `redirect` off: stay on this page whatever language the player chose (the prototypes use it).
- * `walk` (the default since 2026-12-19): Daisy walks the pavement, so the cards stand just below it
- * rather than on it. The street's own walk comes from HomeStreet; this only places the cards.
  */
-export function HomePage({ lang, redirect = true, walk = true }: { lang: Lang; redirect?: boolean; walk?: boolean }) {
+export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boolean }) {
   const d = t(lang);
   return (
     // The footer sits at the bottom of the screen even when the page is shorter (tall or ultrawide screens).
@@ -56,7 +54,7 @@ export function HomePage({ lang, redirect = true, walk = true }: { lang: Lang; r
           <HomeStreet />
         </div>
         {/* One slide per game, edge to edge so the next slide peeks in; the cards stand on the pavement. */}
-        <div className={`relative z-10 flex w-full justify-center ${walk ? "mt-0 md:-mt-3" : "-mt-12 md:-mt-16"}`}>
+        <div className="relative z-10 flex w-full justify-center md:-mt-3">
           <GameCarousel lang={lang} solid />
         </div>
         <div className="flex flex-col items-center px-4 pb-6 text-center">

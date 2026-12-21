@@ -54,16 +54,15 @@ four game cards standing on its pavement, the word of the day, and the way into 
   `components/street-scene-geometry.json`. Desktop has four parallax layers (sky, far, street, near) that
   follow the mouse; phones get one square plate. The street is cropped from the top and fades into the sand
   page at both edges; its height grows with its width so the balconies stay whole.
-- **What moves** (a 30-second loop at 24 fps, in `apply()`): sun and clouds, bunting and washing, the bell
+- **What moves** (a 30-second loop at 24 fps, in `apply()`): sun and clouds, the bell
   and pigeons, two butterflies, the lantern, the neighbour (Nanna) who waters her geraniums, Daisy.
 - **Time of day** follows Malta's clock (`lib/street-time.ts`): pink dawn, day, orange dusk with a low sun,
   and a dusky "blue hour" night with the lantern on, moon, stars and lit windows. The colour is a multiply
   layer; lit windows are cut from the plate's own art and warmed, so panes keep their bars and grain.
-- **Lively Daisy:** her pupils follow the mouse or a tap, the bell and the butterflies (slits by day,
-  round at night); she breathes; a tap makes her purr (eyes narrow, ears flick, tail swish, paper hearts).
-  When all of today's games are done she sleeps.
-- **Trying things out:** `/prototip/triq` shows the home page with buttons for each time of day
-  (`components/StreetMoodLab.tsx`, `components/street-mood.tsx` lets a page fix the time and liveliness).
+- **Daisy** walks the pavement (`components/street-walker.ts`), frame by frame, and never leaves the screen.
+  Tap the pavement to call her; tap her and she purrs. When all of today's games are done she sleeps.
+- **Trying things out:** `/prototip/triq` shows the home page with a slider for the hour, the whole day in 30
+  seconds, and Daisy asleep or awake (`components/StreetLab.tsx`).
 
 ## Decisions so far
 
@@ -75,6 +74,7 @@ four game cards standing on its pavement, the word of the day, and the way into 
 | 2026-12-16 | Night is a "blue hour", chosen over deep navy (a dark band that clashed with the sand page and outweighed the play buttons) and a lamp-lit amber night. |
 | 2026-12-17 | Lit windows must match the day art (no flat yellow blocks); balconies must never be cut off. |
 | 2026-12-19 | Six whole-new home pages were prototyped at `/prototip/dar` (a newspaper page, Maltese floor tiles, a dictionary-first page, a café table, a map of Malta, Daisy as host). The user rejected them all: "stick with what I have and develop it further." |
+| 2026-12-21 | The user approved the light that falls on the street and had it pushed live. The same day the project was tidied: prototypes that had shipped or been rejected were moved out of it, to a "Kelma archive" folder beside it on the user's computer. A path here that no longer exists is there. |
 
 ## Next: Daisy walks the street (not started)
 
@@ -97,11 +97,20 @@ everything she does now. Claude's draft plan (2026-12-19), for Codex to take ove
   paused when the tab is hidden.
 - **Open questions for the user:** the art approach; how lively; tap-to-call; may she leave the screen.
 
+## The light on the street (live since 2026-12-21)
+
+By Claude, at the user's request, prototyped first and then pushed live on their word. Balconies,
+sills and house corners cast shadows that turn with Malta's sun. After dark the lantern, the fanlight and the
+lit windows light the wall and the pavement, and the windows go out one by one until about 01:15. The colours
+of dawn, day, dusk and night fade into one another over half an hour. No new art: it is all in
+`components/street-light.tsx`, and Daisy's shadow follows the sun, or the lantern at night.
+
 ## Assets
 
 - `data/source/street-scene/`: the street's source art. `public/media/scene/`: the cut pieces.
 - `nano-banana/`: ChatGPT art and the prompts that made it (Daisy views, the style sheet, examples).
-- `prototypes/`: earlier experiments (Rive Daisy, a happy Daisy, a scene redraw, a home redesign).
+- `prototypes/`: the drawings behind Daisy's walk and Nanna, the book cover ideas, and the dictionary filters.
+  Finished experiments are in the archive (see 2026-12-21 above).
 - `public/annimali/`: animal pictures for the Dizzjunarju.
 - `media-kit/`: the profile picture and animation.
-- `app/(mt)/prototip/`: prototype pages (`triq` the street lab, `dar` the six home concepts).
+- `app/(mt)/prototip/`: prototype pages (`triq`, the street at any hour).

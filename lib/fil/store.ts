@@ -10,7 +10,6 @@ export function saveFilState(p: FilPuzzle, s: FilState): void {
   writeJSON(KEYS.filState(p.number), s);
   if (s.found.length) recordResult(filDate(p.number), "fil", { found: s.found.length, total: p.words.length, solved: isSolved(p, s) });
 }
-export const isFilSolved = (p: FilPuzzle) => isSolved(p, loadFilState(p));
 
 /** Today's puzzle on the home page: done when solved, started once a word is found. */
 export function filProgressToday(instant: Date = new Date()): Progress {

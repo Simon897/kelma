@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import {
   averageStars,
@@ -17,7 +16,6 @@ import {
 import numbers from "@/data/game-links/gherq.json";
 import { bookWord } from "@/lib/game-links";
 import { t, type Lang } from "@/lib/i18n";
-import { href } from "@/lib/routes";
 import { Countdown } from "../Countdown";
 import { ArrowIcon } from "../Icons";
 import { WordLink, linkedWord } from "../WordLink";

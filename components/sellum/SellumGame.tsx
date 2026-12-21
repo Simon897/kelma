@@ -25,7 +25,7 @@ import { getSellumPuzzle } from "@/lib/sellum/puzzles";
 import { sellumShareText } from "@/lib/sellum/share";
 import { emptySellumStats, type SellumStats } from "@/lib/sellum/stats";
 import { completeSellum, loadSellumState, loadSellumStats, saveSellumState } from "@/lib/sellum/store";
-import { KEYS, readJSON, writeJSON } from "@/lib/storage";
+import { readJSON, writeJSON } from "@/lib/storage";
 import type { SellumPuzzle } from "@/lib/sellum/validate";
 import { Logo } from "../Logo";
 import { Countdown } from "../Countdown";
