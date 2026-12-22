@@ -113,7 +113,8 @@ type Index = {
   byForm: Map<string, number[]>;
   /** row of words.json -> entry (the vectors are indexed by row) */
   byRow: Map<number, number>;
-  handWritten: Set<string>;
+  /** Entries (by position) whose meaning Kelmtejn wrote. */
+  handWritten: Set<number>;
   extras: Record<string, Extra>;
 };
 
@@ -162,7 +163,15 @@ function idx(): Index {
     list.sort((a, b) => ents[a].hn - ents[b].hn); // by number: the book puts Sinjur³ before sinjur¹
     for (const w of new Set(list.map((i) => ents[i].w))) spellings.set(w, list);
   }
-  const handWritten = new Set((added as { word: string; from: string }[]).filter((e) => e.from !== "gabra").map((e) => e.word));
+  const sameSpelling = new Map<string, number[]>();
+  ents.forEach((e, i) => push(sameSpelling, e.w, i));
+  const handWritten = new Set<number>();
+  for (const { word, from, meaning } of added as { word: string; from: string; meaning?: string }[]) {
+    if (from === "gabra") continue;
+    // spelt like a Ġabra word (mela "so", mela "to fill"): only the one with the written meaning is ours
+    const same = sameSpelling.get(word) ?? [];
+    for (const i of same.length > 1 ? same.filter((j) => ents[j].gloss === meaning) : same) handWritten.add(i);
+  }
   index = { ents, bySlug, spellings, byRoot, byMeaning, byN, byForm, byRow: new Map(ents.map((e, i) => [e.ri, i])), handWritten, extras: readExtras() };
   return index;
 }
@@ -356,7 +365,7 @@ function wordData(i: number, today: string): WordPageData {
     forms,
     root: e.root,
     archaic: e.archaic,
-    handWritten: handWritten.has(e.w),
+    handWritten: handWritten.has(i),
     phonetic: typeof x.ph === "string" ? x.ph : "",
     verbOf: verbOf != null ? [ents[verbOf].w, ents[verbOf].hn] : null,
     verb,

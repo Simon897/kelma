@@ -317,7 +317,7 @@
   {"ref":7725,"word":"fażull","answer":"no","do":"skip","why":"you left it out"},
   {"ref":7726,"word":"prem","answer":"no","do":"skip","why":"you left it out"},
   {"ref":7727,"word":"turnavit","answer":"add","do":"form","of":"tornavit","kind":"search","form":"turnavit","merged":"2026-12-09: a second spelling of tornavit, which was already in the dictionary"},
-  {"ref":7737,"word":"saba'","answer":"add","do":"form","of":"seba'","kind":"search","form":"saba'"},
+  {"ref":7737,"word":"saba'","answer":"add","do":"form","of":"seba'","kind":"search","form":"saba'","pos":"NOUN"},
   {"ref":7780,"word":"iġġebbed","answer":"fix","corrected_meaning":"to strech or to strech out","do":"meaning","of":"iġġebbed","add":"to stretch; to stretch out"},
   {"ref":7859,"word":"jahseb","answer":"fix","corrected_meaning":"he thinks","do":"form","of":"ħaseb","kind":"search","form":"jahseb"},
   {"ref":7887,"word":"watar","answer":"no","do":"skip","why":"you left it out"},
@@ -514,7 +514,7 @@
   {"ref":10911,"word":"aviva","answer":"no","note":"not a maltese word","do":"skip","why":"you left it out"},
   {"ref":10920,"word":"żerżuqija","answer":"no","do":"skip","why":"you left it out"},
   {"ref":10929,"word":"ghorfa","answer":"add","do":"skip","why":"the same word as row 7494 (għorfa)"},
-  {"ref":10930,"word":"subghajh","answer":"fix","corrected_meaning":"his finger","do":"form","of":"seba'","kind":"search","form":"subgħajh"},
+  {"ref":10930,"word":"subghajh","answer":"fix","corrected_meaning":"his finger","do":"form","of":"seba'","kind":"search","form":"subgħajh","pos":"NOUN"},
   {"ref":10931,"word":"sillar","answer":"no","do":"skip","why":"you left it out"},
   {"ref":10967,"word":"tkakka","answer":"fix","corrected_meaning":"to poop","do":"add","entry":{"word":"tkakka","pos":"VERB","meaning":"to poop","tier":5,"meaning_from":"his correction, reworded"}},
   {"ref":11020,"word":"ghaleb","answer":"add","do":"skip","why":"misspelt: għeleb (\"to overcome; to win over sb.\") is already in the dictionary"},
@@ -552,7 +552,7 @@
   {"ref":11585,"word":"xaraf","answer":"no","do":"skip","why":"you left it out"},
   {"ref":11586,"word":"xaraf","answer":"no","do":"skip","why":"you left it out"},
   {"ref":11587,"word":"ssossa","answer":"fix","corrected_meaning":"to shake or rattle something violently","do":"add","entry":{"word":"issossa","pos":"VERB","meaning":"to shake violently; to rattle","tier":3,"meaning_from":"his correction, reworded"}},
-  {"ref":11590,"word":"gimaghtejn","answer":"add","do":"form","of":"ġimgħa","kind":"search","form":"ġimagħtejn"},
+  {"ref":11590,"word":"gimaghtejn","answer":"add","do":"form","of":"ġimgħa","kind":"search","form":"ġimagħtejn","pos":"NOUN","meaning":"a week"},
   {"ref":11591,"word":"għamm","answer":"add","do":"add","entry":{"word":"għamm","pos":"NOUN","meaning":"paternal uncle","tier":3,"meaning_from":"the sheet, tidied"}},
   {"ref":11592,"word":"ħmu","answer":"add","note":"archaic","do":"add","entry":{"word":"ħmu","pos":"NOUN","meaning":"father-in-law","archaic":true,"tier":5,"meaning_from":"the sheet, tidied"}},
   {"ref":11593,"word":"allusion","answer":"no","note":"not a maltese word","do":"skip","why":"you left it out"},
@@ -595,5 +595,6 @@
   {"ref":11865,"word":"fieni","answer":"no","do":"skip","why":"you left it out"},
   {"ref":11866,"word":"tippika","answer":"no","do":"skip","why":"you left it out"},
   {"ref":11867,"word":"sporġa","answer":"add","do":"add","entry":{"word":"sporġa","pos":"VERB","meaning":"to protrude; to jut out","tier":3,"meaning_from":"the sheet, tidied"}},
-  {"ref":"2026-12-17 tuta","word":"tuta","answer":"","note":"the user (Kobba feedback, via the Games chat, 2026-12-17): tuta is the mulberry, not the blackberry (that is għollieq). Ġabra says blackberry; meaning written by hand","do":"meaning","of":"tuta","replace":"mulberry"}
+  {"ref":"2026-12-17 tuta","word":"tuta","answer":"","note":"the user (Kobba feedback, via the Games chat, 2026-12-17): tuta is the mulberry, not the blackberry (that is għollieq). Ġabra says blackberry; meaning written by hand","do":"meaning","of":"tuta","replace":"mulberry"},
+  {"ref":"2026-12-22 sar","word":"sar","answer":"","note":"the user, 2026-12-22 (\"Add both\"): \"to become\" was missing. An unfinished Ġabra record says the same. The everyday sense goes first; the old senses stay. Written by hand","do":"meaning","of":"sar","pos":"VERB","replace":"to become; to be cooked; to ripen"}
 ]

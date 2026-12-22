@@ -80,10 +80,12 @@ export function classifyEntry(
   const canonical = spellingIndex(puzzle).get(entry);
   if (canonical) return { kind: found.has(canonical) ? "repeat" : "ok", word: canonical };
   if (!lexicon) return { kind: "pending" };
-  if (!(entry in lexicon)) {
-    // A plural or verb form of one of today's words: point at its dictionary form instead.
+  if (lexicon[entry] == null) {
+    // A plural or verb form of one of today's words: point at its dictionary form instead, also when the
+    // form is a headword the dictionary gives no root (TIFLA beside TIFEL).
     const form = forms?.[entry]?.[rootKey(puzzle.root)];
-    return form ? { kind: "form", form } : { kind: "not-word" };
+    if (form) return { kind: "form", form };
+    if (!(entry in lexicon)) return { kind: "not-word" };
   }
   // A real word of today's root that isn't in the puzzle (e.g. removed in approval) doesn't count.
   return { kind: rootsOf(lexicon[entry]).includes(rootKey(puzzle.root)) ? "excluded" : "wrong-root" };

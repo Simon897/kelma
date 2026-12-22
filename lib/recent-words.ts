@@ -13,13 +13,15 @@ import type { WordRow } from "./dizzjunarju-book";
 export type RecentWord = { word: string; hn: number; pos: string; meaning: string };
 
 export function recentWords(count = 5): RecentWord[] {
-  const rows = new Map<string, WordRow>();
-  for (const row of words as WordRow[]) if (!rows.has(row[0])) rows.set(row[0], row);
+  const rows = new Map<string, WordRow[]>();
+  for (const row of words as WordRow[]) rows.set(row[0], [...(rows.get(row[0]) ?? []), row]);
   const out: RecentWord[] = [];
-  const list = added as { word: string; note?: string }[];
+  const list = added as { word: string; meaning?: string; note?: string }[];
   for (let i = list.length - 1; i >= 0 && out.length < count; i--) {
-    const { word, note = "" } = list[i];
-    const row = rows.get(word);
+    const { word, meaning, note = "" } = list[i];
+    // spelt like an older word (mela "so", mela "to fill"): the new one is the one with the added meaning
+    const same = rows.get(word) ?? [];
+    const row = same.find((r) => r[2] === meaning) ?? same[0];
     if (!row || /^Respelt/.test(note) || out.some((w) => w.word === word)) continue;
     out.push({ word, hn: row[5], pos: row[1], meaning: row[2].split(";")[0].trim() });
   }

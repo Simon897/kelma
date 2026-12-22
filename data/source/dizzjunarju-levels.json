@@ -43,7 +43,7 @@
   { "word": "ġakketta", "label": "n.f.", "tier": 2, "was": 4, "note": "levels check 2026-12-19: commoner than its level, 8.687 uses per million words; the user said \"apply them\"" },
   { "word": "ġeometriku", "label": "aġġ.", "tier": 2, "was": 4, "note": "levels check 2026-12-19: commoner than its level, 5.864 uses per million words; the user said \"apply them\"" },
   { "word": "ġewż", "label": "n.", "tier": 2, "was": 4, "note": "levels check 2026-12-19: commoner than its level, 11.892 uses per million words; the user said \"apply them\"" },
-  { "word": "ġimgħa", "label": "n.f.", "tier": 1, "was": 3, "note": "levels check 2026-12-19: commoner than its level, 355.881 uses per million words; the user said \"apply them\"" },
+  {"word":"ġimgħa","label":"n.f.","meaning":"a week","tier":1,"was":3,"note":"levels check 2026-12-19: commoner than its level, 355.881 uses per million words; the user said \"apply them\""},
   { "word": "ġisem", "label": "n.m.", "tier": 1, "was": 3, "note": "levels check 2026-12-19: commoner than its level, 82.828 uses per million words; the user said \"apply them\"" },
   { "word": "gerriem", "label": "n.m.", "tier": 3, "was": 5, "note": "levels check 2026-12-19: commoner than its level, 0.416 uses per million words; the user said \"apply them\"" },
   { "word": "grazzja", "label": "n.f.", "tier": 2, "was": 4, "note": "levels check 2026-12-19: commoner than its level, 11.823 uses per million words; the user said \"apply them\"" },

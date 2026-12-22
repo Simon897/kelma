@@ -80,6 +80,10 @@ describe("entry classification (rules table)", () => {
     expect(classifyEntry("BĦUR", KTB, none, LEX, FORMS).kind).toBe("not-word");
     // without the forms table, forms are not dictionary words
     expect(classifyEntry("KOTBA", KTB, none, LEX).kind).toBe("not-word");
+    // a form that is also a headword without a root keeps the hint (TIFLA beside TIFEL)
+    const withHeadword = { ...LEX, KOTBA: null, BĦUR: null };
+    expect(classifyEntry("KOTBA", KTB, none, withHeadword, FORMS)).toEqual({ kind: "form", form: "pl" });
+    expect(classifyEntry("BĦUR", KTB, none, withHeadword, FORMS).kind).toBe("wrong-root");
   });
   it("fewer than 2 letters is a shake with no toast", () => {
     expect(classifyEntry("K", KTB, none, LEX).kind).toBe("short");

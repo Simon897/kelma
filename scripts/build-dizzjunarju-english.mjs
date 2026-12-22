@@ -28,9 +28,11 @@
 // by spaces. The browser (lib/dizzjunarju-related.ts) refuses a table whose count doesn't match.
 //
 // The model (about 110 MB) is cached outside the project, in KELMA_MODEL_CACHE or ~/.cache/kelma-models.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { availableParallelism, homedir } from "node:os";
 import { join } from "node:path";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { gunzipSync, gzipSync, brotliCompressSync } from "node:zlib";
 
 export const MODEL = "Xenova/bge-base-en-v1.5";
@@ -52,7 +54,8 @@ export function fnv1a(rows) {
 }
 
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/").split("/").pop());
-if (isMain) await main();
+if (!isMainThread && workerData?.rank) parentPort.postMessage(rankWords(workerData.rank));
+else if (isMain && isMainThread) await main();
 
 async function main() {
   const inputs = join(homedir(), ".cache", "kelma-english");
@@ -98,46 +101,69 @@ async function main() {
   });
 
   const embed = await T.pipeline("feature-extraction", MODEL, { dtype: "q8" });
-  const run = async (texts, label) => {
-    let out = null;
-    let dim = 0;
-    for (let i = 0; i < texts.length; i += 64) {
-      const r = await embed(texts.slice(i, i + 64), { pooling: "cls", normalize: true });
-      if (!out) {
-        dim = r.dims.at(-1);
-        out = new Float32Array(texts.length * dim);
-      }
-      out.set(r.data, i * dim);
-      if (i % 3200 === 0) console.log(`${label}: ${i} / ${texts.length}`);
+  // One text at a time: the q8 model scales its numbers over a whole batch, so in a batch a text's vector
+  // depends on its neighbours, and one new meaning reshuffled the whole table (found 2026-12-22). Alone, the
+  // same text always gives the same vector, so the vectors are kept for the next rebuild, outside the project.
+  const dim = 768;
+  const store = join(T.env.cacheDir, "english-vectors-v1");
+  const madeBy = `${MODEL} q8, transformers ${T.env.version}`;
+  const sha = (b) => createHash("sha256").update(b).digest("hex");
+  const kept = new Map();
+  if (existsSync(`${store}.json`) && existsSync(`${store}.bin`)) {
+    const { model, texts, sum } = JSON.parse(readFileSync(`${store}.json`, "utf8"));
+    const bin = readFileSync(`${store}.bin`);
+    // only vectors from this very model and library, in a file that matches its list of texts
+    if (model === madeBy && sum === sha(bin) && bin.length === texts.length * dim * 4) {
+      const all = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
+      texts.forEach((s, i) => kept.set(s, all.subarray(i * dim, (i + 1) * dim)));
     }
-    return { v: out, dim };
+  }
+  const run = async (texts, label) => {
+    const out = new Float32Array(texts.length * dim);
+    const fresh = new Set(texts.filter((s) => !kept.has(s)));
+    console.log(`${label}: ${texts.length}, ${fresh.size} of them new`);
+    let done = 0;
+    for (const s of fresh) {
+      const r = await embed([s], { pooling: "cls", normalize: true });
+      if (r.dims.at(-1) !== dim) throw new Error(`The model gave ${r.dims.at(-1)} numbers, not ${dim}`);
+      kept.set(s, Float32Array.from(r.data));
+      if (++done % 4000 === 0) console.log(`${label}: ${done} / ${fresh.size}`);
+    }
+    texts.forEach((s, i) => out.set(kept.get(s), i * dim));
+    return out;
   };
-  const { v: sv, dim } = await run(senses, "meanings");
-  const { v: qv } = await run(list, "words");
+  const sv = await run(senses, "meanings");
+  const qv = await run(list, "words");
+  const used = [...new Set([...senses, ...list])];
+  const all = new Float32Array(used.length * dim);
+  used.forEach((s, i) => all.set(kept.get(s), i * dim));
+  const bytes = Buffer.from(all.buffer);
+  for (const [ext, data] of [["bin", bytes], ["json", JSON.stringify({ model: madeBy, sum: sha(bytes), texts: used })]]) {
+    writeFileSync(`${store}.${ext}.new`, data);
+    renameSync(`${store}.${ext}.new`, `${store}.${ext}`);
+  }
 
   const lines = [`en ${words.length} ${fnv1a(words)}`];
-  const best = new Float32Array(words.length);
-  for (let k = 0; k < list.length; k++) {
-    best.fill(-9);
-    const q = k * dim;
-    for (let i = 0; i < senses.length; i++) {
-      const o = i * dim;
-      let x = 0;
-      for (let j = 0; j < dim; j++) x += qv[q + j] * sv[o + j];
-      if (x > best[owner[i]]) best[owner[i]] = x;
-    }
-    const rank = (r) => best[r] - 0.015 * words[r][4];
-    const top = [];
-    for (let r = 0; r < words.length; r++) {
-      if (best[r] === -9) continue;
-      if (top.length < TOP || rank(r) > rank(top[TOP - 1])) {
-        top.push(r);
-        top.sort((a, b) => rank(b) - rank(a));
-        if (top.length > TOP) top.pop();
-      }
-    }
-    lines.push(`${list[k]} ${top.map((r) => r.toString(36)).join(" ")}`);
-  }
+  // Every word against every meaning: split over the processor's cores, leaving some free.
+  const shared = (v) => {
+    const s = new Float32Array(new SharedArrayBuffer(v.byteLength));
+    s.set(v);
+    return s;
+  };
+  const [q, m] = [shared(qv), shared(sv)];
+  const levels = words.map((r) => r[4]);
+  const jobs = Math.max(1, Math.min(8, availableParallelism() - 2));
+  const parts = await Promise.all(
+    Array.from({ length: jobs }, (_, j) => {
+      const [from, to] = [j, j + 1].map((x) => Math.round((x * list.length) / jobs));
+      return new Promise((resolve, reject) => {
+        const w = new Worker(new URL(import.meta.url), { workerData: { rank: { q, m, dim, owner, levels, from, to } } });
+        w.once("message", resolve);
+        w.once("error", reject);
+      });
+    }),
+  );
+  parts.flat().forEach((top, k) => lines.push(`${list[k]} ${top.map((r) => r.toString(36)).join(" ")}`));
 
   const text = lines.join("\n") + "\n";
   mkdirSync(new URL("../public/dizzjunarju-search/", import.meta.url), { recursive: true });
@@ -146,4 +172,32 @@ async function main() {
   console.log(
     `Wrote public/dizzjunarju-search/english.txt: ${list.length} words, ${kb(text.length)} (gzip ${kb(gzipSync(text).length)}, brotli ${kb(brotliCompressSync(text).length)}).`,
   );
+}
+
+/** For the words from..to: the rows of the TOP entries, closest first. */
+function rankWords({ q: qv, m: sv, dim, owner, levels, from, to }) {
+  const best = new Float32Array(levels.length);
+  const out = [];
+  for (let k = from; k < to; k++) {
+    best.fill(-9);
+    const q = k * dim;
+    for (let i = 0; i < owner.length; i++) {
+      const o = i * dim;
+      let x = 0;
+      for (let j = 0; j < dim; j++) x += qv[q + j] * sv[o + j];
+      if (x > best[owner[i]]) best[owner[i]] = x;
+    }
+    const rank = (r) => best[r] - 0.015 * levels[r];
+    const top = [];
+    for (let r = 0; r < levels.length; r++) {
+      if (best[r] === -9) continue;
+      if (top.length < TOP || rank(r) > rank(top[TOP - 1])) {
+        top.push(r);
+        top.sort((a, b) => rank(b) - rank(a));
+        if (top.length > TOP) top.pop();
+      }
+    }
+    out.push(top);
+  }
+  return out;
 }

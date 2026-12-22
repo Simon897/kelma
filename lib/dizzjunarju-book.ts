@@ -345,7 +345,8 @@ export function withoutArticle(raw: string): string {
   const k = w.indexOf("-");
   const art = w.slice(0, k);
   // the article takes on the word's first letter (ix-xemx, tad-dar), so x-ray and t-shirt stay as they are
-  if (k > 0 && ARTICLES.has(art) && (art.endsWith("l") || w[k + 1] === art[art.length - 1])) w = w.slice(k + 1);
+  // (nor does an article typed on its own, tal- or fil-, which has an entry)
+  if (k > 0 && k < w.length - 1 && ARTICLES.has(art) && (art.endsWith("l") || w[k + 1] === art[art.length - 1])) w = w.slice(k + 1);
   return w.replace(JOINED, "");
 }
 

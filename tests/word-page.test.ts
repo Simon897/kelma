@@ -304,3 +304,16 @@ describe("sitemap", () => {
     expect(all.find((e) => e.url.endsWith("/kitba"))).toEqual({ url: `${SITE_URL}/dizzjunarju/kitba` });
   });
 });
+
+describe("meanings written by Kelmtejn", () => {
+  it("marks the word whose meaning it is, not Ġabra's word spelt the same", () => {
+    const ours = (slug: string) => {
+      const [w, hn] = parseWordSlug(slug)!;
+      return wordPageData(w, hn)?.handWritten;
+    };
+    expect(ours("mela-2")).toBe(true); // "so"
+    expect(ours("mela-1")).toBe(false); // "to fill", from Ġabra
+    expect(ours("tifla")).toBe(true);
+    expect(ours("tabib")).toBe(false);
+  });
+});

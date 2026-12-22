@@ -29,6 +29,9 @@ spellings are left, or they skip a third or more of a batch.
 - Leave out proper nouns, English, phrases, junk, participles and other forms of known words, and near-twins in one batch.
 - Large downloads need the user's OK. Large files stay in the work folder, outside the project.
 - Never commit or push, and never write `dizzjunarju-review.xlsx`.
+- **The user's rulings of 2026-12-22:** pronouns (hija, jien) and joined articles (fil-, tal-) are entries of their own.
+  A person word in -ist is masculine, with -ista as its feminine (pjanist, pjanista). English loans go in only when no
+  everyday Maltese word exists, marked "from English", after the user has seen the list.
 
 ## Showing a batch and applying the answers
 
@@ -37,9 +40,12 @@ spellings are left, or they skip a third or more of a batch.
 - The run's folder is `runs/<date>` in the work folder. `weekly-batch.mjs` turns `batch.json` into the saved batch
   (`data/discovery/batches/`); save the answers there as `answers.csv`, and `weekly-apply.mjs <run> --dry`, then without `--dry`, applies them.
   Levels come from Wikipedia counts unless you set `tier` on a word in `batch.json`. A meaning the user wrote is held until you rewrite it in the batch file (`"rewritten": true`).
-- Then `npm run dictionary`, in the background (about 15 minutes).
+- Then `npm run dictionary`, in the background (about 3 minutes; about 15 if the kept vectors in `~/.cache/kelma-models` are gone).
 - When it passes, message the Games chat (`local_70518aae-221f-472f-ba1b-1194d08b0415`) with the batch file and the
   words added, removed or respelt, and stop editing until it says it is done. Tell the main chat what changed.
+- **A word spelt like one already in** gets `"twin": true` in `dizzjunarju-added.json` (ġimgħa "Friday" beside "week").
+  The older word's page moves to `-1`, so first tie its forms, level and review records to it with `pos` or `meaning`,
+  then rename its key in `data/dizzjunarju/word-pages.json` and `verbsConfirmed` (`data/source/word-page-examples.json`).
 
 The evening task `kelmtejn-weekly-words` starts each run by messaging this chat.
 
@@ -94,6 +100,8 @@ Keep this short and current: change it when an answer changes the picture.
 - Old Semitic words are nearly exhausted in every theme. Plenty is left among Italian-based adjectives, verbs,
   nouns of action, science, church, sport and medicine.
 - **Paid off:** news and web text; themed searches with a second check; everyday topics listed by hand.
+- **Paid off most (2026-12-22):** every spelling in a large text count, commonest first, searched in the site's own search.
+  It found about 770 common words the themes had missed. The rest are on the user's review page.
 - **Didn't:** Falzon's 1845 dictionary for archaic words (nobody can verify them); Ġabra's duals (built by rule);
   Wikidata (almost no Maltese). Not tried: IATE's official EU terms, and the kaikki.org Maltese word list.
 

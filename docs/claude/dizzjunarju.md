@@ -15,7 +15,7 @@ The user wants **"no mistakes"**: a word goes in only when it is verified, and a
 - Sources in `data/source/`: `word-sheet.json`, `dizzjunarju-added.json` (words added by hand), `-forms.json`,
   `-roots.json`, `-levels.json`, `-review.json` (the user's sheet answers) and `gloss-typos.json`.
 
-**To rebuild after any change to a source: `npm run dictionary`** (about 15 minutes; run it in the background). It
+**To rebuild after any change to a source: `npm run dictionary`** (about 3 minutes, or 15 if the vectors kept in `~/.cache/kelma-models` are gone; run it in the background). It
 does every step in order and ends with the checks. If words were added, removed or respelt, tell the Games chat after it.
 Word pages' examples and verb tables are separate: `node scripts/build-word-pages.mjs <dump>`, about 3 minutes.
 `npm run build` in this folder makes only sample word pages; `WORD_PAGES=all` or CI makes them all.
@@ -132,7 +132,6 @@ Unverified words the user reviews are in the Google Sheet "dizzjunarju-review" (
 
 ## Waiting for the user
 
-- **sar "to become"** (only "to ripen" is in) and qisu, qisha "like" have no entry, though both are very common: add them?
 - The 195 "your call" rows of the levels check, `data/discovery/levels-review-2026-12-19.csv`.
 - maħruq "burnt" is a participle of ħaraq: an entry (as now), or a search form?
 - ċagħak and ċagħaq: two entries for one word? And blokka's drug meaning, on a family site.

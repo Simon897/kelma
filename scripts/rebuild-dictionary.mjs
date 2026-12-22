@@ -5,7 +5,8 @@
  *   npm run dictionary                 the unpacked Ġabra dump is found in the word discovery work folder
  *   npm run dictionary -- <folder>     or say where it is
  *
- * About 15 minutes when words or meanings changed, nearly all of it the English table, which is skipped
+ * About 3 minutes when words or meanings changed (15 if the vectors kept in ~/.cache/kelma-models are gone),
+ * nearly all of it the English table, which is skipped
  * when it already matches. It stops at the first step that fails.
  *
  * Not included, because they are only needed now and then, or change a game's schedule: the Għerq and Kelma builds, scripts/build-word-pages.mjs (Ġabra's examples and

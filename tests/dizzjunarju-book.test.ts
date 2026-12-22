@@ -332,7 +332,9 @@ describe("dizzjunarju book: other forms of a word", () => {
     expect(top("bajda")).toContain("bajd"); // abjad (white) comes first: bajda is its feminine too
     expect(top("ħobża")[0]).toBe("ħobż");
     expect(top("bebbuxiet")[0]).toBe("bebbux");
-    expect(top("tifla")[0]).toBe("tifel");
+    // tifla has had its own entry since 2026-12-22; its masculine still follows
+    expect(top("tifla")[0]).toBe("tifla");
+    expect(top("tifla")).toContain("tifel");
   });
 
   it("has none of the duals built by rule, shown or searchable; only real ones added by hand", () => {
@@ -428,6 +430,10 @@ describe("dizzjunarju book: words as they appear in a text", () => {
     expect(top("the dog")).toBe("kelb"); // an English phrase is left alone
     expect(withoutArticle("x-ray")).toBe("x-ray"); // not an article: ix- takes on the word's first letter
     expect(withoutArticle("t-shirt")).toBe("t-shirt");
+  });
+
+  it("finds a joined article typed on its own, with its hyphen", () => {
+    for (const w of ["il-", "fil-", "bil-", "tal-", "mill-", "lill-", "mal-", "sal-", "għall-", "bħall-"]) expect(top(w), w).toBe(w);
   });
 
   it("finds a word joined to a short one with an apostrophe", () => {

@@ -288,7 +288,8 @@ for (const p of puzzles) {
   for (const w of p.words)
     for (const s of [w.word, ...w.alts])
       for (const [form, kind] of Object.entries(wordforms[s] ?? {})) {
-        if (form in lexicon || !okSpelling(form)) continue;
+        // a headword with a root answers for itself; one without (TIFLA) still gets the hint
+        if ((form in lexicon && lexicon[form] !== null) || !okSpelling(form)) continue;
         (forms[form] ??= {})[key] ??= kind;
       }
 }

@@ -34,7 +34,9 @@ describe("dizzjunarju related words for Maltese words", () => {
   });
 
   it("finds the obvious related words", () => {
-    expect(related("tabib").slice(0, 4)).toEqual(expect.arrayContaining(["mediku", "kirurgu"]));
+    expect(related("tabib").slice(0, 4)).toContain("mediku");
+    // in the first six, not the four shown: mediku "medical" and speċjalista go before it since 2026-12-22
+    expect(related("tabib").slice(0, 6)).toContain("kirurgu");
     expect(related("baħar").slice(0, 4)).toContain("oċean");
     expect(related("qattus").slice(0, 4)).toEqual(expect.arrayContaining(["pejxu", "kelb"]));
     expect(related("knisja").slice(0, 6)).toContain("kleru");

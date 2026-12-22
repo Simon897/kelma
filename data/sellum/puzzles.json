@@ -278,7 +278,7 @@
   {"day":276,"start":"PALAT","target":"ĦAREB","routes":2,"example":["PALAT","ĦALAT","ĦARAT","ĦARAB","ĦAREB"]},
   {"day":277,"start":"KANNA","target":"PARTI","routes":3,"example":["KANNA","KANTA","KARTA","PARTA","PARTI"]},
   {"day":278,"start":"BORMA","target":"ĦADRA","routes":2,"example":["BORMA","BARMA","BARRA","ĦARRA","ĦADRA"]},
-  {"day":279,"start":"RABTA","target":"PASSU","routes":2,"example":["RABTA","RASTA","RASSA","PASSA","PASSU"]},
+  {"day":279,"start":"RABTA","target":"PASSU","routes":3,"example":["RABTA","RASTA","RASSA","PASSA","PASSU"]},
   {"day":280,"start":"QASBA","target":"BALLU","routes":3,"example":["QASBA","QALBA","QALLA","BALLA","BALLU"]},
   {"day":281,"start":"NANNU","target":"DAQQA","routes":2,"example":["NANNU","DANNU","DANNA","DAQNA","DAQQA"]},
   {"day":282,"start":"QABLA","target":"ĦERBA","routes":2,"example":["QABLA","ĦABLA","ĦABBA","ĦARBA","ĦERBA"]},

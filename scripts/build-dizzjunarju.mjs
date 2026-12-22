@@ -67,6 +67,7 @@ const NO_LABEL = new Set(["DAWWARA|INTJ", "QAQ|INTJ", "ŻELLIEQ|INTJ"]);
 const HAND_FORMS = new URL("../data/source/dizzjunarju-forms.json", import.meta.url);
 /**
  * Words missing from the sheet, added by hand: [{ word, pos, tier, from, meaning?, gender?, root?, archaic?, note }].
+ * twin: true allows a different word with the same spelling and part of speech (ġimgħa "Friday" beside "week").
  * archaic: true labels the entry ark. and gives it tier 5, as for the sheet's archaic rows.
  * from "gabra": a verified Ġabra entry the sheet doesn't have; meaning, gender and forms come from Ġabra.
  * from "editor": not verified in Ġabra; the meaning and gender (m, f or pl) are written here.
@@ -207,7 +208,7 @@ ADDED.forEach((a, k) => {
     process.exit(1);
   };
   if (!(a.tier >= 1 && a.tier <= 5)) fail("needs a tier from 1 to 5");
-  if (rows.some((r) => r.word === word && r.pos === a.pos)) fail("already in the dictionary from the sheet; remove it here");
+  if (!a.twin && rows.some((r) => r.word === word && r.pos === a.pos)) fail("already in the dictionary from the sheet; remove it here");
   const r = { word, pos: a.pos, tier: a.tier, i: sheet.length + k };
   if (a.from === "gabra") {
     // never a hypothetical entry (a form Ġabra built by rule, not one in real use); an archaic addition
@@ -242,7 +243,7 @@ for (const rec of REVIEW) {
   };
   if (rec.do === "form") {
     if (!rec.of || !rec.form || !rec.kind) fail("a form needs of, kind and form");
-    for (const form of [rec.form, ...(rec.also ?? [])]) reviewForms.push({ word: up(rec.of), ...(rec.pos ? { pos: rec.pos } : {}), kind: rec.kind, form, note: `review sheet, ref ${rec.ref}` });
+    for (const form of [rec.form, ...(rec.also ?? [])]) reviewForms.push({ word: up(rec.of), ...(rec.pos ? { pos: rec.pos } : {}), ...(rec.meaning ? { meaning: rec.meaning } : {}), kind: rec.kind, form, note: `review sheet, ref ${rec.ref}` });
     continue;
   }
   if (rec.do !== "add") continue;

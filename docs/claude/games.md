@@ -33,10 +33,11 @@ After a discovery run that adds, removes or respells words, the Word discovery c
 batch. Then only the Games chat edits, until it says it is done.
 
 **Safe to do without asking:**
-- Add new 5-tile headwords and forms to `valid-guesses.json` (letters only, no accents or apostrophes; keep Maltese
-  order), and drop words that left the dictionary.
+- Run `node scripts/update-guesses.mjs` (`--dry` to look first): it puts new 5-tile headwords and forms in
+  `valid-guesses.json`, drops words that left the dictionary, recounts Sellum's `routes`, and reports any ladder a new
+  word shortens. TARMA is held out there, because it would cut the played Sellum day 9 to 3 steps.
 - Rebuild Għerq's word lists and Kobba's bonus lists (`build-gherq.ts` and `build-fil.mjs` start from tomorrow by default).
-- Recount Sellum's `routes` where they changed, then `build-sellum-glosses.mjs`. No future ladder may drop below 4
+- Then run `build-sellum-glosses.mjs`. No future ladder may drop below 4
   steps: if a new word causes that, tell the user and offer a replacement ladder. Don't use `build-sellum.ts --from N` for this: it reschedules every later day.
 - Run `node scripts/build-game-links.mjs` after any game or dictionary rebuild.
 
@@ -129,7 +130,8 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
   `fil-theme-check.mjs` checks a draft and writes the review list. After the user's yes, append to
   `data/source/fil-themes.json` and run `build-fil.mjs`: it keeps published layouts and lays out only new or failing
   puzzles (`--fresh` redoes future ones). The hardest 18 themes run last, puzzles 97–114.
-- Not headwords, so not usable: ĦAMIS and SIBT (so no days-of-the-week theme), STIVALI, SABA. Check the
+- Not headwords, so not usable: STIVALI, SABA. ĦAMIS and SIBT became headwords on 2026-12-22, so a
+  days-of-the-week theme is now possible (not yet approved). Check the
   dictionary again before ruling out a word: it keeps growing.
 
 ## Game history (`/storja`, `/en/history`)
