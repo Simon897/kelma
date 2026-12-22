@@ -48,7 +48,7 @@ for (const b of batch) {
   const u = wiki.get(b.word) ?? (otherISpelling(b.word) && wiki.get(otherISpelling(b.word)));
   b.articles = u?.articles ?? 0;
   b.example = u?.example ? `${u.example} (Wikipedija: ${u.title})` : "";
-  b.tier = tierOf(b.articles);
+  b.tier ??= tierOf(b.articles); // a level set by hand in batch.json wins
   b.label = b.pos === "NOUN" ? ({ m: "n.m.", f: "n.f.", pl: "n.pl." }[b.gender] ?? "n.") : (LABEL[b.pos] ?? "");
 }
 if (errors.length) {

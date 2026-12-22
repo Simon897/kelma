@@ -36,7 +36,7 @@ export const rootLabel = (root: string[]) => root.join("-");
 
 /**
  * Points by word familiarity: tiers 1–2 → 1, tier 3 → 2. Uncommon and rare words (tiers 4–5, or
- * no data) are bonus words worth 3: their points count towards the stars, but no star needs them.
+ * no data) are bonus words worth 3, on top of the stars: those count clue words only (starPoints).
  */
 export function pointsForTier(tier: number | null | undefined): 1 | 2 | 3 {
   if (tier === 1 || tier === 2) return 1;

@@ -11,10 +11,12 @@ checking they want, that wins.
 
 ## Start
 
-`npm run check` (types, tests, data; about 15 seconds). Then start the `dev` server from
+`npm run check` (under a minute). Then start the `dev` server from
 `.claude/launch.json` in the browser pane: http://localhost:3000. It needs no data or account.
 
-## Look
+## Done means
+
+Checked in whatever order suits the change:
 
 1. **Both widths:** 375 × 812 and 1280 × 800. On the home page also 375 × 667: the first game's play button
    must be on screen without scrolling. Nothing scrolls sideways.
@@ -43,5 +45,5 @@ can't be tested from here, so say so whenever touch or phone speed matters.
 
 ## Before a commit
 
-Stage only the task's files, then `npm run check -- --staged` (about 5 minutes): it builds exactly what is
+Stage only the task's files, then `npm run check -- --staged` (about 7 minutes, so in the background): it builds exactly what is
 staged, as GitHub will.

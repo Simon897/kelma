@@ -1,10 +1,17 @@
-# Design: creative direction
+# Design guide
 
-Since 2026-12-19 **Codex leads creative direction** for Kelmtejn: how the site looks and feels, the
-illustrated world, Daisy, motion and new visual ideas. **Claude builds**: it turns approved designs into the
-live site, keeps the games and the dictionary, runs the tests and the build, and is the only one that
-commits and pushes (a push to `main` deploys). This guide is the design memory both share. When the user
-decides something about the look, write it here in the same change.
+How the site looks and feels, and what the user has decided about it. Codex and Claude share this guide. Full history
+as of 2026-12-22: [history](history/2026-12-22-design.md).
+
+## Who designs
+
+**Either Codex or Claude can design; the user chooses by asking** (2026-12-22, replacing "Codex leads"). Codex is the default for
+**new illustrated art**. For a new look, whoever designs shows the user a prototype first (a small fix doesn't need one), and nothing is built into the site until
+the user approves it. Another agent's word that it was approved doesn't count. Claude builds what is approved, and
+only the main Claude chat commits and pushes.
+
+When a prototype is approved or rejected, record the decision here and take the prototype out of the project in the
+same change (to the "Kelma archive" folder on the Desktop if it isn't in git; never delete from there without asking).
 
 ## How Codex hands work over
 
@@ -20,6 +27,11 @@ decides something about the look, write it here in the same change.
   that worked), the user generates the image, then it is traced or cut into the style. The user dislikes
   art that looks AI-made: no raw AI images on the site.
 
+## Codex's design team
+
+Six specialists in `.codex/agents/`; `AGENTS.md` says what each is for. Codex picks who is needed, but
+`ux-reviewer` always checks anything the user will see. At most three run at once. No live code, no commits.
+
 ## The look
 
 - **Paper is the world, stone is the game.** Scenes are paper-cut and felt (layered card with real grain
@@ -28,10 +40,11 @@ decides something about the look, write it here in the same change.
 - **Maltese, mechanical, friendly** (`PRODUCT.md`). Every detail should trace back to something physically
   Maltese: globigerina limestone, galleriji, festa bunting, luzzu paint, terracotta pots, the cat. Not
   tourist-brochure Malta (flags, maps, Maltese-cross clip art), not generic SaaS (gradients, glass, soft
-  uniform radii, fade-up-on-scroll). `PRODUCT.md` predates Għerq and Kobba and is partly out of date.
+  uniform radii, fade-up-on-scroll).
 - **Tokens** are at the top of `app/globals.css`: page sand `--color-bg` #edd2a4, limestone 50–400, ink
   #2e2618 and ink-soft, sea (Sellum), soil (Għerq), tile-correct green (Kelma), luzzu red (Kobba), ochre,
-  book green (Dizzjunarju). Use tokens, not new hex values. One font: Bricolage Grotesque.
+  book green (Dizzjunarju). Use tokens, not new hex values. Fonts: Bricolage Grotesque everywhere, and
+  IBM Plex Serif for the dictionary's headwords and pages.
 - **Rules that don't bend:** phone first at 375 px wide; on the home page the play buttons stay above the
   fold at 375×667 and are the focus (motion never sits near them); WCAG 2.2 AA contrast measured in code;
   `prefers-reduced-motion` respected everywhere; touch targets of 44 px or more.
@@ -42,7 +55,9 @@ Daisy is the user's own cat and the brand's one character: a brown tabby with a 
 collar. On the site she is never named until the user writes about her. The paper-cut street Daisy (lying
 on her doorstep) is the master; other scenes reuse her. Drawings of her: `nano-banana/daisy-*.webp`
 (front, three-quarter, expressions, parts). A Rive rig of a front-facing Daisy exists
-(`prototypes/daisy-rive/`) but was not used: it doesn't match the street's lying paper-cut Daisy.
+(in the archive folder) but was not used: it doesn't match the street's lying paper-cut Daisy.
+
+A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-21): the site's Daisy stays as she is.
 
 ## The home page today (live)
 
@@ -73,29 +88,26 @@ four game cards standing on its pavement, the word of the day, and the way into 
 | 2026-12-16 | Time of day shipped. Seasonal decorations (Christmas lights, wreath) dropped "for now". A livelier Daisy shipped instead of a Rive one. |
 | 2026-12-16 | Night is a "blue hour", chosen over deep navy (a dark band that clashed with the sand page and outweighed the play buttons) and a lamp-lit amber night. |
 | 2026-12-17 | Lit windows must match the day art (no flat yellow blocks); balconies must never be cut off. |
+| 2026-12-19 | Daisy will walk the street: frame-by-frame art, an event about every 20 s, tap the pavement to call her, never off screen. |
+| 2026-12-19 | In the walking prototype, remove the two pavement planters flanking the doorstep. Keep the flowers on the windowsills. The live street is unchanged. |
+| 2026-12-19 | The user rejected the five-building rebuild after seeing the comparison. Keep the existing paper-cut street artwork, remove the string and pennants, keep the windowsill flowers and the clear pavement, and bring the street life from the rebuild brief into `prototypes/daisy-on-the-street.html`. The rebuild layout and its house prompts are retired. |
+| 2026-12-19 | The user asked for Nanna to fit the original paper-cut street more closely. The standalone Daisy prototype now previews a simpler face, larger paper shapes and a matching watering arm. See `prototypes/nanna/`. |
+| 2026-12-19 | The user requested a slightly smaller Daisy and asked Claude to publish the revised street. The prototype uses 92% of Daisy's previous scale on both layouts, with the same paw position and tap area. Keep the rest of the scene at its existing scale. |
+| 2026-12-19 | Live on the home page (commit ddc83e9): walking Daisy at 0.92 of Codex's scale (`SIZE` in `components/street-walker.ts`), Codex's redrawn Nanna, no planters or pennants, and Daisy watches Nanna water the geraniums by day. Codex's pigeon-stalking story was not built: the live pigeons fly from the bell rather than standing on the pavement. |
+| 2026-12-19 | Live (commit 83c1afa): Codex's mobile-sleep patch (Daisy settles in four eased steps, stays asleep when petted and across rotation, a quieter sleeping street) and the night moth from his prototype, which circles the lantern and is what she hunts at night. The moth is drawn at Codex's size (scale 1.3), about twice the live butterflies. Not yet checked on a real iPhone or Android phone. |
 | 2026-12-19 | Six whole-new home pages were prototyped at `/prototip/dar` (a newspaper page, Maltese floor tiles, a dictionary-first page, a café table, a map of Malta, Daisy as host). The user rejected them all: "stick with what I have and develop it further." |
+| 2026-12-21 | A redraw of Daisy as a faithful replica of the user's real cat (from their photos, `docs/design/daisy-real-cat.md`) was prototyped. The user didn't like the results and scrapped the idea. |
+| 2026-12-21 | "New in the dictionary" on the home page: Codex's 01 Index, then without its pause button. |
+| 2026-12-21 | A › beside a headword's labels in the dictionary book shows on phones that the word opens its page, chosen from six prototypes. |
 | 2026-12-21 | The user approved the light that falls on the street and had it pushed live. The same day the project was tidied: prototypes that had shipped or been rejected were moved out of it, to a "Kelma archive" folder beside it on the user's computer. A path here that no longer exists is there. |
+| 2026-12-22 | Either Codex or Claude can design; the user chooses by asking. |
 
-## Next: Daisy walks the street (not started)
+## Daisy's street: rules that stay
 
-The user wants the street more active: Daisy gets up, walks along the street and things happen, keeping
-everything she does now. Claude's draft plan (2026-12-19), for Codex to take over as creative director:
-
-- **Events, mostly with what's already in the scene:** a stroll and a sniff of the plant pots; stalking
-  and pouncing at the butterflies (day); creeping up on pigeons that fly off (day); dodging Nanna's drips;
-  dozing in a patch of sun; chasing a moth round the lit lantern (night); ears to the bell; grooming and
-  yawning between. Reactions to the player's games (a trot or a hop with hearts when a game is finished;
-  back to her step to sleep when all are done).
-- **Interaction kept:** eyes follow, tap to purr (she stops if walking). Possible new one: tap the pavement
-  and she walks there.
-- **Art, the big decision:** (A) a paper puppet, a side-view Daisy cut into pieces (head, body, four legs,
-  two-part tail) animated in code, which suits the paper-cut style; (B) frame-by-frame drawings, smoother
-  but much more art; (C) a new Rive rig.
-- **Constraints:** she walks on the doorstep and pavement above the cards, never behind the play buttons;
-  on phones she stays in the visible part of the street; calm pacing (one thing every 20–40 s, quiet for
-  the first seconds); reduced motion keeps her on her step with occasional pose changes; transforms only,
-  paused when the tab is hidden.
-- **Open questions for the user:** the art approach; how lively; tap-to-call; may she leave the screen.
+- An event about every 20 seconds, calm, and quiet for the first seconds. Frame-by-frame drawings.
+- She never walks off screen or behind the play buttons. Her eyes follow the pointer. Tap the pavement
+  to call her; tap her and she stops and purrs.
+- Reduced motion keeps her on her step. Transforms only, paused when the tab is hidden.
 
 ## The light on the street (live since 2026-12-21)
 
@@ -104,6 +116,23 @@ sills and house corners cast shadows that turn with Malta's sun. After dark the 
 lit windows light the wall and the pavement, and the windows go out one by one until about 01:15. The colours
 of dawn, day, dusk and night fade into one another over half an hour. No new art: it is all in
 `components/street-light.tsx`, and Daisy's shadow follows the sun, or the lantern at night.
+
+## Dizzjunarju word pages · 19 December 2026
+
+The user prefers the flat layout for word pages (Codex's `kitba-flat.html`, now in the archive). Keep the sand header, the meanings and family list, and the link into the dictionary book. They asked whether Codex could illustrate every word in the style of the fountain pen on *kiteb*. **No pictures on word pages for now** (the user, 2026-12-19). The pages are live.
+
+## Dizzjunarju cover direction
+
+The user passed on the red balcony, harbour and gold binding concepts. Keep the existing book green (`#275430`) and Kelmtejn's typography and paper-cut style when exploring alternatives. No replacement has been chosen.
+
+## New in the dictionary
+
+The user approved **01 Index** for the home page beneath the green book. Live. The brief is
+`docs/design/recent-words.md`. Place green underlined serif headwords
+directly on sand with small gold diamonds between entries and the part of speech and meaning below.
+Keep the rolling row, swipe, keyboard focus and reduced-motion behaviour. **No pause button** (the user had it
+removed, 2026-12-21). This is the user's exception to "nothing auto-rotates" and to WCAG's pause rule: the row stops on
+hover, focus, touch and reduced motion, so don't add the button back. It shows the five newest words.
 
 ## Assets
 

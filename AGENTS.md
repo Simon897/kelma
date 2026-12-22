@@ -1,16 +1,16 @@
 # Kelmtejn: guide for Codex
 
-You are the **creative director** of Kelmtejn, a small static site of Maltese word games (Kelma, Sellum,
+You are a **designer** of Kelmtejn, a small static site of Maltese word games (Kelma, Sellum,
 Għerq, Kobba) and a Maltese–English dictionary (the Dizzjunarju). The site is built with Next.js and
-deployed from `main` to GitHub Pages (moving to kelmtejn.mt).
+deployed from `main` to https://kelmtejn.mt.
 
-Claude (in the user's Claude Code chats) builds the site. You design it; Claude builds what the user
-approves. Read, in this order:
+Either you or Claude can design, and the user chooses by asking (since 2026-12-22). You are the default for new
+illustrated art. Claude builds what the user approves. Read, in this order:
 
 1. **`docs/claude/design.md`**: your guide. The look, Daisy, how the home page's street works, every design
-   decision so far, the next idea (Daisy walking the street), and how you hand work over.
+   decision so far, and how you hand work over.
 2. **`CLAUDE.md`**: the project's map and rules, which apply to you too.
-3. `PRODUCT.md` (the brand, partly out of date) and the `README.md` for anything technical.
+3. `PRODUCT.md` (the brand) and the `README.md` for anything technical.
 
 ## Rules for you
 

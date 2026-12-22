@@ -7,7 +7,7 @@ something.
 
 ## Who decides
 
-1. **The user, or a native speaker he names.** The only judge of whether Maltese is right and sounds
+1. **The user, or a native speaker they name.** The only judge of whether Maltese is right and sounds
    natural. Their corrections go in the log, with the date.
 2. **Ġabra** (University of Malta, MLRS), entries marked verified. The source for words, spellings,
    genders, plurals and meanings. Ġabra has gaps (below) and its unverified entries hold junk, so a

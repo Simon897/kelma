@@ -1,9 +1,10 @@
 /**
  * The checks every change has to pass.
  *
- *   npm run check             types, tests and data, on the files as they are now (under a minute)
+ *   npm run check             types, tests, data and published puzzles, on the files as they are now
+ *                              (under a minute)
  *   npm run check -- --staged  before a commit: builds exactly what is staged, in a clean copy outside this
- *                              folder, the way GitHub does (npm ci, tests, every word page). About 5 minutes.
+ *                              folder, the way GitHub does (npm ci, tests, every word page). About 7 minutes.
  *
  * The staged check catches what the quick one can't: a commit that only works because of a file that
  * isn't in it. It exits with 1 if anything failed.
@@ -44,6 +45,7 @@ async function quick() {
     run("types", "npx tsc --noEmit"),
     run("tests", "npx vitest run"),
     run("data", "node scripts/validate-data.mjs"),
+    run("published", "node scripts/check-published.mjs"),
   ]);
   return results.every(Boolean);
 }
@@ -67,14 +69,14 @@ async function staged() {
   writeFileSync(patchFile, patch);
   try {
     git(["apply", "--whitespace=nowarn", patchFile], { cwd: copy });
-    for (const [name, command] of [
-      ["install", "npm ci --no-audit --no-fund"],
-      ["types", "npx next typegen && npx tsc --noEmit"],
-      ["tests", "npx vitest run"],
-      ["full build", "npm run build"],
-    ])
-      if (!(await run(name, command, copy, { CI: "true" }))) return false;
-    return true;
+    const inCopy = (name, command) => run(name, command, copy, { CI: "true" });
+    if (!(await inCopy("install", "npm ci --no-audit --no-fund"))) return false;
+    const checks = await Promise.all([
+      inCopy("types", "npx next typegen && npx tsc --noEmit"),
+      inCopy("tests", "npx vitest run"),
+      inCopy("published", "node scripts/check-published.mjs"),
+    ]);
+    return checks.every(Boolean) && (await inCopy("full build", "npm run build"));
   } finally {
     rmSync(base, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
     if (!existsSync(copy)) git(["worktree", "prune"]);

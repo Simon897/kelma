@@ -1,4 +1,4 @@
-// Shared parts of the weekly discovery run (docs/claude/word-discovery.md, "The weekly discovery system").
+// Shared parts of the weekly discovery run (docs/claude/word-discovery.md).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";

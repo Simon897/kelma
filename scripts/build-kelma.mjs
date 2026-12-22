@@ -75,7 +75,7 @@ if (process.argv[1]?.endsWith("build-kelma.mjs")) {
   const difficulty = new Map(read("source/kelma-difficulty.json").map((d) => [d.word, d]));
   const usage = read("source/kelma-usage.json");
   const guesses = new Set(read("kelma/valid-guesses.json"));
-  const wordOfDay = new Set(read("kelma/word-of-day.json").map((e) => e.word));
+  const wordOfDay = new Set(read("kelma/word-of-day.json").map((e) => e.word.toLocaleUpperCase("mt")));
   const rejected = new Set(read("source/kelma-rejected.json").map((r) => r.word));
   const listFile = new URL("../data/kelma/answers.json", import.meta.url);
   const entries = (existsSync(listFile) ? read("kelma/answers.json") : []).slice(0, FROM ?? Infinity);

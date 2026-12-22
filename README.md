@@ -10,7 +10,8 @@ There is no backend. All puzzle data is static JSON in `data/kelma/`, and the br
 npm install
 npm run dev          # http://localhost:3000
 npm test             # vitest unit tests
-npm run check        # types, tests and data; with -- --staged, a full build of what is staged (scripts/check.mjs)
+npm run check        # types, tests, data, and that nothing published changed; with -- --staged, a full build of what is staged (scripts/check.mjs)
+npm run dictionary   # rebuilds everything that depends on the dictionary's sources, then checks (scripts/rebuild-dictionary.mjs)
 npm run build        # checks the data, does the static export to out/, then trims and checks it (below)
 npm start            # serves out/ on http://localhost:4173 (clean URLs + 404)
 ```
@@ -80,7 +81,7 @@ node scripts/build-sellum-glosses.mjs
 
 A pair qualifies when start and target are tier 1–3 Dizzjunarju headwords with no flags, they differ in exactly 4 places and are 4 steps apart (so every step puts one of the target's letters in place, never a detour through a letter the target doesn't have), there are at least 2 shortest routes in total, and at least 1 of those uses only dictionary words (tier 1–5, no flags). With the dictionary-only guess list (since 2026-12-08) that gives 382 pairs; until day 17 ladders could detour. `--from N` keeps days before N (their route counts are recounted; the check needs at least 1 route, since 9 played days dropped to 1). Start and target words rest for 35 days, pairs never repeat, and consecutive days don't share a start or target first letter. The build checks every puzzle (words in the list, distance exactly 4, a legal example, the route count, and no gaps in the days).
 
-Sellum has its own epoch, `SELLUM_EPOCH` in `lib/day-index.ts` (provisional), and its own storage keys: `kelma:sellum:state` and `kelma:sellum:stats`.
+Sellum has its own epoch, `SELLUM_EPOCH` in `lib/day-index.ts`, and its own storage keys: `kelma:sellum:state` and `kelma:sellum:stats`.
 
 ## Għerq (root words)
 
@@ -114,7 +115,7 @@ node scripts/build-gherq.ts           # rebuilds the puzzles
 
 Answers in `data/source/root-review.json` (word -> root, or null for no root) are kept: a re-import of the sheet applies them again, and answered words aren't asked again.
 
-Għerq has its own epoch, `GHERQ_EPOCH` in `lib/day-index.ts` (provisional), and storage keys `kelma:gherq:{state,stats,tracked,visited,seen-help}`.
+Għerq has its own epoch, `GHERQ_EPOCH` in `lib/day-index.ts`, and storage keys `kelma:gherq:{state,stats,tracked,visited,seen-help}`.
 
 ## The street on the home page
 
@@ -159,7 +160,7 @@ The page used to show Maltese words for everyday things, one carousel per catego
 
 **Word pages** (2026-12-20). Every entry has its own page at `/dizzjunarju/<word as spelt>`, capitals kept, with `-1`, `-2` for words spelt the same (`wordHref` in `lib/word-href.ts`; permanent once live). Every exact spelling with no unnumbered entry has a page at the bare spelling listing its numbered words (`/dizzjunarju/għajn`: għajn¹ "spring", għajn² "eye"). The book numbers across capitals (Ingliż¹, ingliż²), so `/dizzjunarju/Ingliż` and `/dizzjunarju/ingliż` list the same two words, and both name the lowercase one as canonical. So `wordHref(spelling)` reaches a page for every book spelling, which is how the games link their words. The route is `app/(mt)/dizzjunarju/[slug]/page.tsx`; the data is `lib/word-page.ts` (`pageOf(slug)`), indexed once per build process, each page worked out once: meanings, the book's forms and (not for verbs, whose search forms include other stems' forms) the search's other forms with Ġabra's labels, the root family in book order, other words with a meaning word for word the same (family left out), the 6 closest by the related-words vectors (family and same-meaning words left out), the previous and next word in the book, and Ġabra's extras from `data/dizzjunarju/word-pages.json` (examples by meaning, a verb's table, a verbal noun's verb; no pronunciation, see below; a missing or half-written file just means no extras). "On Kelmtejn" lists the days the word was in a game (`gameDaysFor`, `lib/game-days.ts`: days before the build's Malta date, never today or later), grouped by game, Kelma's with the answer's tiles as the game spelt it (the day's answer from `lib/answers.ts`, which can differ from the page's word); among words spelt the same, a day is on the page of the entry it meant (`GameDay.hn`: għajn² has Kobba's 22 November), and a day that fits more than one (hn 0) is on the spelling's page. Each of those words links, under its heading, to the others and to the spelling's canonical page ("Words spelt the same"), so every page that search engines should index has a link in (the 16 capitalised twins, `Ingliż`, are reached only from the games and point to their lowercase page). The page's serif (`lib/fonts-serif-word.ts`) preloads only IBM Plex Serif bold, which every page shows; the regular is only for example sentences (1,194 words), so only those fetch it (26 KB less on the rest). The page (`components/dizzjunarju/WordPage.tsx`, styles in `word-page.css`) has breadcrumbs (Kelmtejn → Dizzjunarju → word), labels in the reader's language (the header button switches them in place, and the page's `lang` with them; the word and its forms stay `lang="mt"`, meanings `lang="en"`), and plain `<a>` links to other word pages. Every page's build reads the Malta date once (`BUILD_DAY`), so a build that runs past midnight gives all pages the same days. The book's headwords link to their pages. A local build makes `SAMPLE_SLUGS` only; CI or `WORD_PAGES=all` make all (see "Building and deploying"). Working out the related words for all ~12,200 pages takes about 4–5 minutes of CPU, shared across the build's workers. Size, measured on the sample: about 18–24 KB of HTML a page (kitba 23 KB), of which about 11 KB is Next's own page data and metadata, the same on every page.
 
-**The word pages' Ġabra data** is `data/dizzjunarju/word-pages.json` (about 0.5 MB), written by `node scripts/build-word-pages.mjs path/to/gabra` (the unpacked dump; about 3 minutes; `--report FILE` lists every decision). It holds Ġabra's example sentences by meaning, the labelled forms, verb tables and a verbal noun's verb, for book entries matched to exactly one Ġabra entry by a shared meaning. No pronunciation: Ġabra's looks machine-made and often disagrees with Wiktionary. A verb table goes on only if every cell matches Wiktionary's table (203 verbs so far, `verbsConfirmed`); an example only if it passes the site's Maltese check, has the right shape, and Claude read it and found it suitable (1,218 on 1,194 words). The rulings, the user's and Claude's, are in `data/source/word-page-examples.json`; the rules in full are in `docs/claude/dizzjunarju.md`. Tests: `tests/word-pages-data.test.ts`.
+**The word pages' Ġabra data** is `data/dizzjunarju/word-pages.json` (about 0.5 MB), written by `node scripts/build-word-pages.mjs path/to/gabra` (the unpacked dump; about 3 minutes; `--report FILE` lists every decision). It holds Ġabra's example sentences by meaning, the labelled forms, verb tables and a verbal noun's verb, for book entries matched to exactly one Ġabra entry by a shared meaning. No pronunciation: Ġabra's looks machine-made and often disagrees with Wiktionary. A verb table goes on only if every cell matches Wiktionary's table (203 verbs so far, `verbsConfirmed`); an example only if it passes the site's Maltese check, has the right shape, and Claude read it and found it suitable (1,218 on 1,194 words). The rulings, the user's and Claude's, are in `data/source/word-page-examples.json`; the rules in full are in `docs/claude/history/2026-12-22-dizzjunarju.md`. Tests: `tests/word-pages-data.test.ts`.
 
 The suggestion box under the book (`components/dizzjunarju/SuggestBox.tsx`) lets anyone suggest a missing word, with an optional description. When a search has no exact match, the results end with a link that fills the box in. Suggestions are anonymous and go to a Google Sheet through a Google Apps Script web app: `scripts/suggestion-box.gs` holds the script and its setup steps, and its URL goes in `SUGGEST_URL` in `lib/site.ts`. Each word gets one row, with a count of how many times it was suggested.
 
@@ -185,16 +186,15 @@ The 114 puzzles in `data/fil/puzzles.json` last until 30 March 2027; add themes 
 
 Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kept its weekly name): found words, bonus words, hint credit, the outlined word and hints used.
 
-## Permanent things (don't change after launch)
+## Permanent things (never change)
 
-- `EPOCH` in `lib/day-index.ts` (day 0). Changing it shifts every saved game and streak.
+- `EPOCH` (Kelma, `2026-09-29`), `SELLUM_EPOCH` (`2026-09-30`) and `GHERQ_EPOCH` (`2026-09-29`) in `lib/day-index.ts`: each game's day 0. People already play, so launch day doesn't reset them: changing one shifts every saved game and streak. `npm run check` fails if one changes.
 - Storage keys in `lib/storage.ts`: `kelma:normali:{state,stats}` (Kelma; named from its old Normali mode), `kelma:rejected-sent`, `kelma:{lang,settings,seen-help}`, Fil's `kelma:fil:week:N`, `kelma:fil:seen-help`.
 - `FIL_EPOCH` (Sunday `2026-11-15`, puzzle 1) and `FIL_DAILY_START` (`2026-12-11`, puzzle 5, the first daily one) in `lib/day-index.ts`. Changing either renumbers the puzzles.
 
 ## Open items before launch
 
 - **Hidden until launch:** the site is live at kelmtejn.mt but not to be found yet (the user, 2026-12-19). `LAUNCHED` in `lib/site.ts` is `false`, so every page says `noindex`, `robots.txt` names no sitemap and the sitemap is empty (`tests/launch.test.ts`). To launch: set it to `true`, push, and submit `https://kelmtejn.mt/sitemap.xml` in Google Search Console.
-- **Epochs:** `EPOCH` (Kelma, provisional `2026-09-29`), `SELLUM_EPOCH` (provisional `2026-09-29`), `GHERQ_EPOCH` (provisional `2026-09-30`); set the real launch dates. (`FIL_EPOCH` is set: Sunday `2026-11-15`.)
 - **Maltese copy:** every string in `lib/i18n/mt.ts` is marked `// REVIEW` for a native speaker, as are the day and month names in `lib/day-index.ts`.
 - **Real content:** the placeholder answers (7 days per mode) get replaced by the monthly pipeline, which writes the same files. The `SBULA` note is a placeholder.
 - **Analytics:** `lib/analytics.ts` `track()` is a no-op stub. Pick a cookieless provider.

@@ -20,7 +20,7 @@
 // 768 numbers per meaning: too big to run in the browser, better than the browser's all-MiniLM-L6-v2),
 // ranked as the browser ranks them: each entry by its closest meaning, minus 0.015 per tier, so between
 // near-equal ones the more common word comes first. Tested on data/source/related-search-test.json on
-// 2026-12-14 (see docs/claude/dizzjunarju.md).
+// 2026-12-14 (see docs/claude/history/2026-12-22-dizzjunarju.md).
 //
 // Writes public/dizzjunarju-search/english.txt. First line: "en <entries> <check>", the number of rows
 // in words.json and a check number of their words and meanings (fnv1a below). Then one line per word,

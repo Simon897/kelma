@@ -250,7 +250,7 @@ export function FilGame({ lang }: { lang: Lang }) {
               aria-label={d.filHintAria(state.credit, WORDS_PER_HINT)}
               className={`${ctrl} ${hintReady ? "bg-ochre text-ink" : "bg-limestone-50 text-ink disabled:opacity-60"}`}
             >
-              {/* Progress: the button fills as bonus words are found, 3 to a hint. */}
+              {/* Progress: the button fills as bonus words are found, WORDS_PER_HINT to a hint. */}
               <span aria-hidden className="absolute inset-0 origin-left bg-ochre/40 transition-transform duration-300" style={{ transform: `scaleX(${hintReady ? 0 : fill})` }} />
               <span className="relative">{d.filHint}</span>
             </button>

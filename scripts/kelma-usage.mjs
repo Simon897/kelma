@@ -3,7 +3,7 @@
 //
 //   node scripts/kelma-usage.mjs <wiki-counts.tsv> <leipzig words.txt> [more leipzig words.txt …]
 //
-// Inputs live outside the project (see docs/claude/word-discovery.md): wiki-counts.tsv from
+// Inputs live outside the project (see docs/claude/history/2026-12-22-word-discovery.md): wiki-counts.tsv from
 // scripts/discovery/count-wikipedia.mjs (word, freq, articles …; it splits il-kelb into il and kelb),
 // and Leipzig "*-words.txt" files (id, word, count; il-kelb stays one token, so a word after the
 // article or a joined preposition, il-kaxxa or fil-kaxxa, counts too).

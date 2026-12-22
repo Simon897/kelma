@@ -1,5 +1,5 @@
 // The extras on the dictionary's word pages that only the Ġabra dump has (docs/claude/dizzjunarju.md,
-// "Word pages: the Ġabra data"): example sentences, the forms Ġabra labels, "verbal noun of", and a verb's
+// "Word pages (live)"): example sentences, the forms Ġabra labels, "verbal noun of", and a verb's
 // table. Everything is Ġabra's text (CC BY 4.0), copied, never written by us; this script only decides what
 // is safe to show.
 //   node scripts/build-word-pages.mjs path/to/gabra        (the folder with lexemes.bson and wordforms.bson)
@@ -357,7 +357,7 @@ async function main() {
   const readOk = new Set(rulings.read ?? []);
   const readOut = new Map((rulings.readOut ?? []).map(([s, why]) => [s, why]));
   /** Words Ġabra lacks that Wiktionary has as Maltese, in the same spelling, and doesn't call a misspelling,
-   *  nonstandard, obsolete or archaic (checked by Claude, 2026-12-20; see docs/claude/dizzjunarju.md). */
+   *  nonstandard, obsolete or archaic (checked by Claude, 2026-12-20; see docs/claude/history/2026-12-22-dizzjunarju.md). */
   const wiktionary = new Set(rulings.wiktionary ?? []);
 
   /**

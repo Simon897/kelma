@@ -7,9 +7,8 @@
  */
 
 /**
- * Day 0. FROZEN once players have streaks: changing it shifts every saved
+ * Day 0. FROZEN, also on launch day, because people already play: changing it shifts every saved
  * game and breaks every streak.
- * TODO(launch): provisional — confirm the real launch date before going live.
  */
 export const EPOCH = "2026-09-29";
 
@@ -66,13 +65,11 @@ function dayNumber({ year, month, day }: DateParts): number {
 
 /**
  * Sellum's own day 0 (Sellum #1). Same freezing rule as EPOCH.
- * TODO(launch): provisional — set to Sellum's real launch date.
  */
 export const SELLUM_EPOCH = "2026-09-30";
 
 /**
  * Għerq's own day 0 (Għerq #1). Same freezing rule as EPOCH.
- * TODO(launch): provisional — set to Għerq's real launch date.
  */
 export const GHERQ_EPOCH = "2026-09-29";
 
