@@ -11,6 +11,8 @@ import { join } from "node:path";
 import words from "../data/dizzjunarju/words.json";
 import formRows from "../data/dizzjunarju/forms.json";
 import added from "../data/source/dizzjunarju-added.json";
+import moved from "../data/source/moved-addresses.json";
+import review from "../data/source/dizzjunarju-review.json";
 import sensitiveWords from "../data/source/sensitive-words.json";
 import { attachForms, buildEntries, type Entry, type WordRow } from "./dizzjunarju-book";
 import { nearRows, parseVectors, type Vectors } from "./dizzjunarju-related";
@@ -195,6 +197,11 @@ export function bookEntries(): { ents: readonly Entry[]; spellings: ReadonlyMap<
   return { ents, spellings };
 }
 
+/** Each corrected word's earlier spellings. */
+const oldSpellings = new Map<string, Set<string>>();
+for (const [from, to] of [...Object.entries(moved), ...(review as { do: string; of?: string; to?: string }[]).flatMap((r) => (r.do === "respell" && r.of && r.to ? [[r.of, r.to]] : []))])
+  oldSpellings.set(to, (oldSpellings.get(to) ?? new Set()).add(from));
+
 let nevers: number[] | null = null;
 /** The entries that are never featured (lib/sensitive-words.ts). */
 const neverRows = () => (nevers ??= idx().ents.flatMap((e, i) => (rule.never(e.w) ? [i] : [])));
@@ -349,7 +356,9 @@ function wordData(i: number, today: string): WordPageData {
   for (const [kind, fs] of e.forms) for (const f of fs.split(/,\s*/)) if (f) add(kind, f);
   const shown = new Set([e.w, ...forms.flatMap(([, fs]) => fs), ...(verbOf == null ? verb.flatMap(([, ...fs]) => fs) : [])]);
   const label = new Map((x.fm ?? []).map(([f, n]) => [f, n]));
-  if (e.pos !== "v.") for (const f of e.fw) if (!shown.has(f)) add(kindOf(label.get(f)), f);
+  // The spelling a word was corrected from is searchable, but isn't one of its forms (vjolonċell, now vjolinċell).
+  const old = (f: string) => !label.has(f) && (oldSpellings.get(e.w)?.has(f) ?? false);
+  if (e.pos !== "v.") for (const f of e.fw) if (!shown.has(f) && !old(f)) add(kindOf(label.get(f)), f);
 
   const family = e.root ? (byRoot.get(e.root) ?? []) : [];
   const inFamily = new Set(family);

@@ -45,7 +45,7 @@ const errors = [
   // … and only there: a puzzle still to come uses the new one
   ...validateInDictionary(
     {
-      sellum: read("puzzles.json", "sellum").filter((p) => p.day > sellumDayIndex() && p.day !== 104).flatMap((p) => [p.start, p.target, ...p.example]), // 104 starts with QIRDA: the user was asked, 2026-12-22
+      sellum: read("puzzles.json", "sellum").filter((p) => p.day > sellumDayIndex()).flatMap((p) => [p.start, p.target, ...p.example]),
       gherq: read("puzzles.json", "gherq").filter((p) => p.day > gherqDayIndex()).flatMap((p) => p.words.flatMap((w) => [w.word, ...w.alts])),
     },
     read("words.json", "dizzjunarju").map((r) => r[0]),

@@ -317,3 +317,8 @@ describe("meanings written by Kelmtejn", () => {
     expect(ours("tabib")).toBe(false);
   });
 });
+
+it("doesn't show the spelling a word was corrected from as one of its forms", () => {
+  for (const [w, old] of [["vjolinċell", "vjolonċell"], ["taxi", "taksi"], ["xprun", "xpruna"]])
+    expect(JSON.stringify(wordPageData(w)!.forms), w).not.toContain(`"${old}"`);
+});

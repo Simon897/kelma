@@ -135,8 +135,7 @@ nirriveduhom; Issettjar. English: bonus, puzzle, Spelling, layout, iOS's "Share 
 kull wieħed iżid → kull waħda tżid (gherqHowPoints3); nom femminil → femminili (dictLegend); dictIntro
 has no REVIEW mark and writes iktar where the site writes aktar.
 
-**Content, not language:** Sellum says "Itla'" (seoDescriptions.sellum) but "Inżel" (sellumTagline);
-10,000 words (homeDictBlurb) or 11,000 (seoDescriptions); dictCatAlt still says "ta' Kelma", not
+**Content, not language:** Sellum says "Itla'" (seoDescriptions.sellum) but "Inżel" (sellumTagline); dictCatAlt still says "ta' Kelma", not
 Kelmtejn.
 
 ## English loans

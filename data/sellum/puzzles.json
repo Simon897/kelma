@@ -103,7 +103,7 @@
   {"day":101,"start":"ĦALLA","target":"PARTI","routes":2,"example":["ĦALLA","PALLA","PARLA","PARTA","PARTI"]},
   {"day":102,"start":"SUFRA","target":"ĦARBA","routes":2,"example":["SUFRA","SAFRA","SARRA","ĦARRA","ĦARBA"]},
   {"day":103,"start":"ĦAJRA","target":"BORMA","routes":2,"example":["ĦAJRA","ĦARRA","BARRA","BARMA","BORMA"]},
-  {"day":104,"start":"QIRDA","target":"FAXXA","routes":3,"example":["QIRDA","FIRDA","FARDA","FARXA","FAXXA"]},
+  {"day":104,"start":"PINNA","target":"KOSTA","routes":2,"example":["PINNA","PINTA","PONTA","POSTA","KOSTA"]},
   {"day":105,"start":"BALLU","target":"QABDA","routes":4,"example":["BALLU","BALLA","QALLA","QABLA","QABDA"]},
   {"day":106,"start":"SATRA","target":"KORSA","routes":2,"example":["SATRA","SARRA","SORRA","KORRA","KORSA"]},
   {"day":107,"start":"RABTA","target":"ĦERBA","routes":5,"example":["RABTA","ĦABTA","ĦARTA","ĦARBA","ĦERBA"]},

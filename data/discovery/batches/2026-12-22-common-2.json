@@ -1641,7 +1641,7 @@
   {"word":"bonus","pos":"NOUN","gender":"m","from":"editor","origin":"en","meaning":"bonus; extra payment","tier":1,"perMillion":65.1,"why":"in real use","gabra":"","note":""},
   {"word":"fajl","pos":"NOUN","gender":"m","from":"editor","origin":"en","meaning":"file (on a computer, or of papers)","tier":1,"perMillion":75.8,"why":"in real use","gabra":"","note":""},
   {"word":"internet","pos":"NOUN","gender":"m","from":"editor","origin":"en","meaning":"the internet","tier":1,"perMillion":154.2,"why":"in real use","gabra":"","note":""},
-  {"word":"vjolonċell","pos":"NOUN","gender":"m","from":"editor","meaning":"cello","tier":3,"perMillion":0,"why":"in real use","gabra":"","note":""},
+  {"word":"vjolinċell","pos":"NOUN","gender":"m","from":"editor","meaning":"cello","tier":3,"perMillion":0,"why":"in real use","gabra":"","note":"added as vjolonċell; spelling corrected the same day"},
   {"word":"tettiera","pos":"NOUN","gender":"f","from":"editor","meaning":"teapot","tier":3,"perMillion":0,"why":"in real use","gabra":"","note":""},
   {"word":"awrora","pos":"NOUN","gender":"f","from":"editor","meaning":"aurora (northern or southern lights)","tier":4,"perMillion":0,"why":"in real use","gabra":"","note":""},
   {"word":"kapuċċino","pos":"NOUN","gender":"m","from":"editor","meaning":"cappuccino","tier":2,"perMillion":0,"why":"in real use","gabra":"","note":""},

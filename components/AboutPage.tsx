@@ -123,7 +123,7 @@ function English() {
           (CC BY 4.0); the table built from it is shared under CC BY-SA 4.0 too.
         </p>
         <p>
-          The Dizzjunarju has over 11,000 entries today, and it is still not a complete dictionary of Maltese. If a
+          The Dizzjunarju has over 14,000 entries today, and it is still not a complete dictionary of Maltese. If a
           word is missing, the box under the book sends it to me.
         </p>
         <p>
@@ -294,7 +294,7 @@ function Maltese() {
           (CC BY 4.0); it-tabella mibnija minnha hija maqsuma wkoll taħt CC BY-SA 4.0.
         </p>
         <p>
-          Illum id-Dizzjunarju fih aktar minn 11,000 kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna
+          Illum id-Dizzjunarju fih aktar minn 14,000 kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna
           li xi kelma nieqsa, il-kaxxa taħt il-ktieb tibgħathieli.
         </p>
         <p>

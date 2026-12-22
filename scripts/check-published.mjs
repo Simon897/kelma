@@ -22,7 +22,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ALLOWED = {
   // "sellum day 12 changed": "why, and when the user said yes",
-  "word page xpruna now shows another word": "the spur is now spelt xprun, and xpruna is a new verb; put to the user with the release of the second lot, 2026-12-22",
 };
 
 const LIVE = "origin/main";

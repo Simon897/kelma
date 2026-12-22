@@ -1,5 +1,5 @@
 // Renders the share images (Open Graph, 1200×630) from template.html into public/og/.
-//   node scripts/share-images/render.mjs [path to chrome.exe]
+//   node scripts/share-images/render.mjs [path to chrome.exe] [names, e.g. dizzjunarju; all when left out]
 // Needs Google Chrome (or Edge) and an internet connection for the font. The images are committed,
 // so this only runs again when the design or a game's text changes.
 import { spawn } from "node:child_process";
@@ -11,10 +11,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(here, "../../public/og");
 const template = pathToFileURL(join(here, "template.html")).href;
-const IMAGES = ["site", "kelma", "sellum", "gherq", "kobba", "dizzjunarju"];
+const ALL = ["site", "kelma", "sellum", "gherq", "kobba", "dizzjunarju"];
+const args = process.argv.slice(2);
+const named = args.filter((a) => ALL.includes(a));
+const IMAGES = named.length ? named : ALL;
 
 const candidates = [
-  process.argv[2],
+  args.find((a) => !ALL.includes(a)),
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

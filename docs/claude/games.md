@@ -80,7 +80,8 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
 - The message for too few letters is "Mhux biżżejjed ittri" (the user's wording).
 - Storage says `kelma:normali:*`, from an old mode: keep it.
 - Cards on days not yet played follow the dictionary's current meanings (updated by hand after lot 2, 2026-12-22).
-- Open, asked 2026-12-22: ROTOT (day 196, now a plural) for ŻMIEN, and ĠEWWA (day 276, now an adverb) for SPEĊI.
+- When the dictionary changes a future answer into a plural or an adverb, it is swapped, with the user's yes: ŻMIEN
+  replaced ROTOT (day 196) and SPEĊI replaced ĠEWWA (day 276), 2026-12-22.
 - Open: ISLAM, the months LULJU and MEJJU, ĦAMSA, and KAWŻA beside KAWZA.
 
 ## Sellum (word ladder)
@@ -90,7 +91,8 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
   routes (`NEW_MIN_ROUTES`); nine old ones have 1, which the check allows. A word rests 35 days before it returns.
 - It takes start and target from `data/source/answer-candidates.json`, so changed dictionary levels don't reach it.
 - Help text: no "every word must be Maltese", and "tiħdlok ħajja", not "tieħdok" (the user's edits).
-- Open, asked 2026-12-22: day 104 starts with QIRDA, an old spelling; PINNA-KOSTA was offered.
+- A future ladder whose start or target is respelt gets another ladder, with the user's yes: PINNA-KOSTA replaced
+  QIRDA-FAXXA on day 104, 2026-12-22.
 - Open: future ladders with rare words, ĦADRA (level 5; days 215, 278) and SEDQA (level 4; 227, 296).
 
 ## Għerq (root words)
