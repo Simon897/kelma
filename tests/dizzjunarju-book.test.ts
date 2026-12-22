@@ -44,6 +44,11 @@ describe("dizzjunarju book: the word list", () => {
       (r.entry.archaic ? old : clean).add(r.entry.word.toLocaleUpperCase("mt"));
       expect(["add", "fix", ""], `ref ${r.ref}: only approved rows become entries`).toContain(r.answer);
     }
+    // the review page can respell an entry, or mark it archaic
+    for (const r of reviewAnswers as { do: string; to?: string; of?: string; archaic?: boolean }[]) {
+      if (r.do === "respell") clean.add(r.to!.toLocaleUpperCase("mt"));
+      if (r.do === "meaning" && r.archaic) old.add(r.of!.toLocaleUpperCase("mt"));
+    }
     for (const r of words) {
       const w = r[0].toLocaleUpperCase("mt");
       if (r[7] === 1) {
@@ -58,7 +63,7 @@ describe("dizzjunarju book: the word list", () => {
 
   it("has no English-only spellings and none of the words left out by hand", () => {
     const all = new Set(words.map((r) => r[0].toLowerCase()));
-    for (const w of ["july", "positive", "merchandising", "barcode", "incoterms", "upstream", "downstream", "timeshare", "netting", "dumping", "forfaiting", "beige", "drink", "panel", "żvizzera", "mediterran", "stigma"]) expect(all.has(w), w).toBe(false);
+    for (const w of ["july", "positive", "merchandising", "barcode", "incoterms", "upstream", "downstream", "timeshare", "netting", "dumping", "forfaiting", "beige", "drink", "panel", "żvizzera", "mediterran"]) expect(all.has(w), w).toBe(false);
     // c without a dot and y are not Maltese letters
     for (const [w] of words) expect(/[cy]/i.test(w), w).toBe(false);
   });

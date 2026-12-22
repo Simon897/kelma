@@ -491,7 +491,7 @@
   {
     "day": 89,
     "word": "UNIKU",
-    "gloss": "unique"
+    "gloss": "only; sole"
   },
   {
     "day": 90,
@@ -560,7 +560,7 @@
   {
     "day": 102,
     "word": "SEHEM",
-    "gloss": "share; the part one plays in sth.",
+    "gloss": "share; stake",
     "root": "s-h-m"
   },
   {
@@ -638,7 +638,7 @@
   {
     "day": 116,
     "word": "ĊIFRA",
-    "gloss": "estimate; quantity"
+    "gloss": "figure; number"
   },
   {
     "day": 117,
@@ -648,13 +648,13 @@
   {
     "day": 118,
     "word": "ĦABIB",
-    "gloss": "friend",
+    "gloss": "friend; pal",
     "root": "ħ-b-b"
   },
   {
     "day": 119,
     "word": "PESTA",
-    "gloss": "plague"
+    "gloss": "plague; pest (e.g. an insect that damages crops)"
   },
   {
     "day": 120,
@@ -719,7 +719,7 @@
   {
     "day": 131,
     "word": "MIXJA",
-    "gloss": "walk; gait",
+    "gloss": "walk; hike",
     "root": "m-x-j"
   },
   {
@@ -750,7 +750,7 @@
   {
     "day": 137,
     "word": "REQQA",
-    "gloss": "caution; scruples",
+    "gloss": "care; precision",
     "root": "r-q-q"
   },
   {
@@ -767,7 +767,7 @@
   {
     "day": 140,
     "word": "ŻAMMA",
-    "gloss": "holding; tenure",
+    "gloss": "keeping; holding",
     "root": "ż-m-m"
   },
   {
@@ -831,7 +831,7 @@
   {
     "day": 152,
     "word": "NANNU",
-    "gloss": "grandfather"
+    "gloss": "grandfather; grandpa"
   },
   {
     "day": 153,
@@ -841,7 +841,7 @@
   {
     "day": 154,
     "word": "KOBOR",
-    "gloss": "large size; importance",
+    "gloss": "size; large size",
     "root": "k-b-r"
   },
   {
@@ -853,12 +853,12 @@
   {
     "day": 156,
     "word": "GWIDA",
-    "gloss": "guide"
+    "gloss": "guide; guidance"
   },
   {
     "day": 157,
     "word": "ĦABTA",
-    "gloss": "bump; coup",
+    "gloss": "bump; knock",
     "root": "ħ-b-t"
   },
   {
@@ -890,7 +890,7 @@
   {
     "day": 163,
     "word": "RAĠEL",
-    "gloss": "man; husband",
+    "gloss": "man; guy",
     "root": "r-ġ-l"
   },
   {
@@ -943,7 +943,7 @@
   {
     "day": 173,
     "word": "XORTA",
-    "gloss": "kind"
+    "gloss": "kind; sort"
   },
   {
     "day": 174,
@@ -959,7 +959,7 @@
   {
     "day": 176,
     "word": "BORŻA",
-    "gloss": "paper bag; pouch"
+    "gloss": "bag; pouch"
   },
   {
     "day": 177,
@@ -980,7 +980,7 @@
   {
     "day": 180,
     "word": "TABIB",
-    "gloss": "doctor",
+    "gloss": "doctor; physician",
     "root": "t-b-b"
   },
   {
@@ -1003,7 +1003,7 @@
   {
     "day": 184,
     "word": "SFORZ",
-    "gloss": "strain; endeavour"
+    "gloss": "effort; strain"
   },
   {
     "day": 185,
@@ -1049,13 +1049,13 @@
   {
     "day": 193,
     "word": "WAĦDU",
-    "gloss": "alone; lone",
+    "gloss": "alone; by himself",
     "root": "w-ħ-d"
   },
   {
     "day": 194,
     "word": "DITTA",
-    "gloss": "brand; company"
+    "gloss": "firm; company"
   },
   {
     "day": 195,
@@ -1119,7 +1119,7 @@
   {
     "day": 206,
     "word": "IKRAH",
-    "gloss": "ugly; unappealing",
+    "gloss": "ugly; hideous",
     "root": "k-r-h"
   },
   {
@@ -1185,7 +1185,7 @@
   {
     "day": 218,
     "word": "SANTU",
-    "gloss": "saint"
+    "gloss": "holy; Saint (before some names: Santu Wistin)"
   },
   {
     "day": 219,
@@ -1224,7 +1224,7 @@
   {
     "day": 225,
     "word": "RENJU",
-    "gloss": "reign"
+    "gloss": "kingdom; realm"
   },
   {
     "day": 226,
@@ -1365,7 +1365,7 @@
   {
     "day": 251,
     "word": "STIMA",
-    "gloss": "estimate"
+    "gloss": "estimate; valuation"
   },
   {
     "day": 252,
@@ -1376,7 +1376,7 @@
   {
     "day": 253,
     "word": "QGĦAD",
-    "gloss": "staying put; unemployment",
+    "gloss": "unemployment; staying put",
     "root": "q-għ-d"
   },
   {
@@ -1421,7 +1421,7 @@
   {
     "day": 261,
     "word": "WAQFA",
-    "gloss": "a stop; a pause",
+    "gloss": "a stop; a halt",
     "root": "w-q-f"
   },
   {
@@ -1473,7 +1473,7 @@
   {
     "day": 270,
     "word": "ŻGĦIR",
-    "gloss": "small; tiny",
+    "gloss": "small; little",
     "root": "ż-għ-r"
   },
   {
@@ -1549,7 +1549,7 @@
   {
     "day": 284,
     "word": "KAŻIN",
-    "gloss": "club; casino"
+    "gloss": "club (e.g. a band, social or party club)"
   },
   {
     "day": 285,
@@ -1570,7 +1570,7 @@
   {
     "day": 288,
     "word": "ĦAKMA",
-    "gloss": "colonisation; subordination",
+    "gloss": "rule; domination",
     "root": "ħ-k-m"
   },
   {
@@ -1586,7 +1586,7 @@
   {
     "day": 291,
     "word": "SERQA",
-    "gloss": "a robbery",
+    "gloss": "a theft; a robbery",
     "root": "s-r-q"
   },
   {
@@ -1597,7 +1597,7 @@
   {
     "day": 293,
     "word": "MKIEN",
-    "gloss": "place; somewhere",
+    "gloss": "nowhere; (with a negative) anywhere",
     "root": "k-w-n"
   },
   {
@@ -1613,7 +1613,7 @@
   {
     "day": 296,
     "word": "PROVA",
-    "gloss": "trial; ordeal"
+    "gloss": "proof, evidence; test, trial"
   },
   {
     "day": 297,
@@ -1686,7 +1686,7 @@
   {
     "day": 310,
     "word": "GĦOLI",
-    "gloss": "aloud; high",
+    "gloss": "high; tall",
     "root": "għ-l-j"
   },
   {
@@ -1703,7 +1703,7 @@
   {
     "day": 313,
     "word": "KOMDU",
-    "gloss": "convenient; cosy"
+    "gloss": "comfortable; cosy"
   },
   {
     "day": 314,
@@ -1714,7 +1714,7 @@
   {
     "day": 315,
     "word": "SABIĦ",
-    "gloss": "beautiful; handsome",
+    "gloss": "beautiful; nice",
     "root": "s-b-ħ"
   },
   {
@@ -1731,7 +1731,7 @@
   {
     "day": 318,
     "word": "DRITT",
-    "gloss": "the truth; the morally correct option"
+    "gloss": "a right; law (as a subject)"
   },
   {
     "day": 319,
@@ -1758,7 +1758,7 @@
   {
     "day": 323,
     "word": "SAĦĦA",
-    "gloss": "strength; health",
+    "gloss": "health; strength",
     "root": "s-ħ-ħ"
   },
   {
@@ -1862,7 +1862,7 @@
   {
     "day": 341,
     "word": "SEJBA",
-    "gloss": "a trove",
+    "gloss": "discovery; find",
     "root": "s-j-b"
   },
   {

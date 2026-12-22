@@ -70,6 +70,7 @@ const HAND_FORMS = new URL("../data/source/dizzjunarju-forms.json", import.meta.
  * twin: true allows a different word with the same spelling and part of speech (ġimgħa "Friday" beside "week").
  * archaic: true labels the entry ark. and gives it tier 5, as for the sheet's archaic rows.
  * from "gabra": a verified Ġabra entry the sheet doesn't have; meaning, gender and forms come from Ġabra.
+ * origin: "en" marks an English loan (the user's rule of 2026-12-22: only when Maltese has no everyday word).
  * from "editor": not verified in Ġabra; the meaning and gender (m, f or pl) are written here.
  */
 const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.json", import.meta.url), "utf8"));
@@ -81,7 +82,11 @@ const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.
  *            printed kind (pl, f, comp); pos? (when `of` has several entries), also? [more forms],
  *            add? (senses to append to `of`, as for meaning)
  *   meaning  changes the meaning of the entry `of` (pos optional): `add` appends senses it doesn't have,
- *            `replace` replaces it
+ *            `replace` replaces it; label and newPos? correct its part of speech or gender; archaic marks it ark.
+ *   respell  the entry `of` is spelt `to` from now on; the old spelling stays searchable
+ *   remove   the entry `of` goes, for the reason in `note`
+ *            (meaning, respell and remove: was? is the start of the entry's meaning until then, to pick one of
+ *            two spelt the same)
  *   skip, held   nothing (held rows wait for an answer to `question`)
  */
 // Roots for Semitic words Ġabra gives none (participles, nouns of one act, words Ġabra files under another
@@ -297,6 +302,12 @@ rows = rows.filter((r) => !absorbed.has(r));
 
 /* ---------- meanings changed from the review sheet ---------- */
 let reviewMeanings = 0;
+/** The one entry a review record is about. */
+function theEntry(rec, fail) {
+  const hits = rows.filter((r) => r.lemma.toLocaleLowerCase("mt") === rec.of.toLocaleLowerCase("mt") && (!rec.pos || r.pos === rec.pos) && (!rec.was || tidy(r.gloss).startsWith(rec.was)));
+  if (hits.length !== 1) fail(`${hits.length} entries are spelt ${rec.of}; give a pos, or was`);
+  return hits[0];
+}
 for (const rec of REVIEW) {
   // a form can also bring senses its entry doesn't have (a second spelling, merged: ġieb into ġab)
   if (rec.do !== "meaning" && !(rec.do === "form" && rec.add)) continue;
@@ -304,16 +315,22 @@ for (const rec of REVIEW) {
     console.error(`dizzjunarju-review.json: ref ${rec.ref} (${rec.word}): ${why}`);
     process.exit(1);
   };
-  const hits = rows.filter((r) => r.lemma.toLocaleLowerCase("mt") === rec.of.toLocaleLowerCase("mt") && (!rec.pos || r.pos === rec.pos));
-  if (hits.length !== 1) fail(`${hits.length} entries are spelt ${rec.of}; give a pos`);
-  const r = hits[0];
+  const r = theEntry(rec, fail);
+  if (rec.label) {
+    r.label = rec.label;
+    r.pos = rec.newPos ?? r.pos;
+  }
+  if (rec.archaic) {
+    r.archaic = true;
+    r.tier = 5;
+  }
   if (rec.replace?.trim()) r.gloss = rec.replace.trim();
   else if (rec.add?.trim()) {
     const have = new Set(senseList(r.gloss).map((x) => x.toLowerCase()));
     const extra = senseList(rec.add).filter((x) => !have.has(x.toLowerCase()) && have.add(x.toLowerCase()));
     if (!extra.length) fail(`${rec.of} already has all of "${rec.add}"`);
     r.gloss = [...senseList(r.gloss), ...extra].join("; ");
-  } else fail("a meaning change needs add or replace");
+  } else if (!rec.label && !rec.archaic) fail("a meaning change needs add, replace, label or archaic");
   reviewMeanings++;
 }
 
@@ -342,7 +359,8 @@ for (const r of rows) {
 /* ---------- levels set from corpus counts ---------- */
 // Levels changed after the check of 2026-12-19 (docs/dictionary-levels-review.md): { word, label, meaning?,
 // tier, was, note }. `meaning` (the start of the entry's meaning) picks one of two entries with the same
-// word and label. Applied after everything else, so it wins over the sheet's and the hand-added tiers.
+// word and label. `keepNumber`: its page address was published, so it is still numbered by its old level (`was`).
+// Applied after everything else, so it wins over the sheet's and the hand-added tiers.
 const LEVELS = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-levels.json", import.meta.url), "utf8"));
 for (const l of LEVELS) {
   const hits = rows.filter((r) => r.lemma.toLocaleLowerCase("mt") === l.word.toLocaleLowerCase("mt") && r.label === l.label && (!l.meaning || tidy(r.gloss).startsWith(l.meaning)));
@@ -351,6 +369,27 @@ for (const l of LEVELS) {
     process.exit(1);
   }
   hits[0].tier = l.tier;
+  if (l.keepNumber) hits[0].numberAs = l.was;
+}
+
+/* ---------- entries respelt or removed from the review sheet ---------- */
+// After everything above, so those records still name the entry by its old spelling.
+for (const rec of REVIEW) {
+  if (rec.do !== "respell" && rec.do !== "remove") continue;
+  const fail = (why) => {
+    console.error(`dizzjunarju-review.json: ref ${rec.ref} (${rec.word}): ${why}`);
+    process.exit(1);
+  };
+  const r = theEntry(rec, fail);
+  if (rec.do === "remove") {
+    rows = rows.filter((x) => x !== r);
+    continue;
+  }
+  if (!rec.to?.trim()) fail("respell needs to");
+  r.oldWord = r.word;
+  r.oldSpelling = r.lemma.toLocaleLowerCase("mt");
+  r.lemma = rec.to;
+  r.word = up(rec.to);
 }
 
 /* ---------- numbers for words spelt the same ---------- */
@@ -358,7 +397,8 @@ const sameSpelling = new Map();
 for (const r of rows) sameSpelling.set(r.lemma.toLocaleLowerCase("mt"), [...(sameSpelling.get(r.lemma.toLocaleLowerCase("mt")) ?? []), r]);
 for (const group of sameSpelling.values()) {
   if (group.length < 2) continue;
-  group.sort((a, b) => a.tier - b.tier || a.i - b.i);
+  // a published address (ħalla-1) keeps its word: `keepNumber` in the levels file numbers it by its old level
+  group.sort((a, b) => (a.numberAs ?? a.tier) - (b.numberAs ?? b.tier) || a.i - b.i);
   group.forEach((r, k) => (r.number = k + 1));
 }
 
@@ -376,9 +416,11 @@ for (const group of sameSpelling.values()) {
 //   f, m  feminine, masculine      pl, dual, comp  plural, dual, comparative
 const SHOWN = ["sing", "coll", "f", "m", "pl", "dual", "comp"];
 // kind "search" (forms from the review sheet): found by search, never printed.
+// kind "not": Ġabra lists the form here by mistake, so it is taken away (the surname Mizzi under miżż).
+const isWord = (r, w) => w === r.word || w === r.oldWord;
 const byHand = [...(existsSync(HAND_FORMS) ? JSON.parse(readFileSync(HAND_FORMS, "utf8")) : []), ...reviewForms];
 for (const h of byHand) {
-  if (!(SHOWN.includes(h.kind) || h.kind === "search") || !rows.some((r) => r.word === h.word && (!h.meaning || r.gloss.includes(h.meaning)))) {
+  if (!(SHOWN.includes(h.kind) || h.kind === "search" || h.kind === "not") || !rows.some((r) => isWord(r, h.word) && (!h.meaning || r.gloss.includes(h.meaning)))) {
     console.error(`${h.note?.startsWith("review") ? "dizzjunarju-review.json" : HAND_FORMS.pathname.split("/").pop()}: no entry ${h.word}, or unknown kind ${h.kind}`);
     process.exit(1);
   }
@@ -414,12 +456,19 @@ for (const r of rows) {
       shown.get(kind).push(form);
     }
   };
-  for (const k of SHOWN) for (const f of lex.forms) if (f.form !== own && kindOf(f, lex, r.pos) === k) put(k, f.form);
+  // a respelt entry prints only forms given by hand: Ġabra's are in the old spelling
+  if (!r.oldWord) for (const k of SHOWN) for (const f of lex.forms) if (f.form !== own && kindOf(f, lex, r.pos) === k) put(k, f.form);
   for (const f of lex.forms) if (f.form !== own) put(null, f.form);
   // a merged twin's forms, and the spelling without the i in front: searchable, not printed
   for (const x of r.absorbed ?? []) for (const f of x.lex.forms) if (f.form !== own) put(null, f.form);
   for (const b of [r.bare, ...(r.absorbed ?? []).map((x) => x.bare)]) if (b && b !== own) put(null, b);
-  for (const h of byHand) if (h.word === r.word && (!h.pos || h.pos === r.pos) && (!h.meaning || r.gloss.includes(h.meaning)) && h.form.toLocaleLowerCase("mt") !== own) put(h.kind === "search" ? null : h.kind, h.form.toLocaleLowerCase("mt"), true);
+  if (r.oldSpelling) put(null, r.oldSpelling);
+  for (const h of byHand) if (isWord(r, h.word) && (!h.pos || h.pos === r.pos) && (!h.meaning || r.gloss.includes(h.meaning)) && h.kind !== "not" && h.form.toLocaleLowerCase("mt") !== own) put(h.kind === "search" ? null : h.kind, h.form.toLocaleLowerCase("mt"), true);
+  for (const h of byHand) {
+    if (h.kind !== "not" || !isWord(r, h.word) || (h.pos && h.pos !== r.pos) || (h.meaning && !r.gloss.includes(h.meaning))) continue;
+    all.delete(h.form);
+    for (const list of shown.values()) if (list.includes(h.form)) list.splice(list.indexOf(h.form), 1);
+  }
   r.shown = SHOWN.filter((k) => shown.get(k).length).map((k) => [k, shown.get(k).join(", ")]);
   r.forms = [...all].join(" ");
   if (r.shown.length) withShown++;

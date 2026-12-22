@@ -26,8 +26,9 @@ Word pages' examples and verb tables are separate: `node scripts/build-word-page
 - **No proper nouns, place names, surnames or English-only words**, even when the user approves the row. If the word
   also has an ordinary meaning (qlejgħa "small fortress"), only that goes in. Exclusions the sheet doesn't flag are in
   `EXCLUDE` in `build-dizzjunarju.mjs`, with the reason.
-- **Loans:** Italian and Sicilian ones are everyday Maltese and go in. Don't add new Maltese spellings of English words
-  (ditektiv, vidjow, softwer); established ones already in, such as klabb and sport, stay. Ask when a case is unclear.
+- **Loans:** Italian and Sicilian ones are everyday Maltese and go in. English loans go in only when widely used and needed,
+  with no everyday Maltese word for them, marked `"origin": "en"` (the user, 2026-12-22; the spelling rules are in
+  [maltese.md](maltese.md)). Ones already in, such as klabb and sport, stay.
 - **Months are words:** all twelve, n.m., in small letters.
 - **A headword is one word.** "Ski tal-baħar", "kull meta" and "kull fejn" are phrases, so they stay out.
 - **Inflected forms are search forms, not entries:** verb forms, plurals, words with a pronoun ending, and participles
@@ -59,6 +60,8 @@ Word pages' examples and verb tables are separate: `node scripts/build-word-page
 - **Collectives** the games need are forms of kind `coll` (tut, naħal, ħjar). fażol stays out. tuta is the mulberry.
 - **Wrong meanings:** a typo goes in `gloss-typos.json`; a wrong meaning gets a `meaning` record in
   `dizzjunarju-review.json`. Unsure ones are left as they are.
+- **A respelling** is a `respell` record in `dizzjunarju-review.json`: the old spelling stays searchable, and Ġabra's printed
+  forms are dropped, so add the plural and feminine in the new spelling by hand. A puzzle word goes in `lib/game-links.ts`.
 - Long meanings wrap to 3 lines, then "…".
 
 ## Levels (the five dots)
@@ -66,7 +69,8 @@ Word pages' examples and verb tables are separate: `node scripts/build-word-page
 - From use in real text: Wikipedia articles 150+ → 1, 20+ → 2, 4+ → 3, else 4, weighed against news and web text.
   Count **all of a word's forms**. Written text can't judge spoken everyday words, so ask the user about those.
 - Levels the user set or checked say so in the entry's note: never recalculate them. Corrections go in
-  `dizzjunarju-levels.json`. Levels feed Kelma and Għerq, so tell the Games chat.
+  `dizzjunarju-levels.json`. Levels feed Kelma and Għerq, so tell the Games chat. Where a change would renumber words spelt the same,
+  add `"keepNumber": true`, so each address (`/ħalla-1`) keeps its word.
 
 ## Search
 
@@ -95,7 +99,15 @@ Word pages' examples and verb tables are separate: `node scripts/build-word-page
 
 - **Address, permanent:** `/dizzjunarju/<word as spelt, Maltese letters kept>`, with `-1`, `-2` for words spelt the
   same, plus a page for the spelling itself listing them. So when a namesake arrives, the old address becomes that page. A respelt
-  or removed word would lose its address: ask the user first. The published check fails if one disappears or moves.
+  word's old address leads to the new one (the user, 2026-12-22): add it to `data/source/moved-addresses.json`, and
+  `after-build.mjs` writes the page. The dev server doesn't have these. Ask the user before removing a word. The published
+  check fails if an address leads nowhere.
+- An English loan (`"origin": "en"`) says "mill-Ingliż" / "from English" beside its part of speech.
+- **Sensitive words** (the user, 2026-12-22): abuse, sexual violence, suicide and killing, vulgar words and slurs, listed in
+  `data/source/sensitive-words.json`. They keep their entry, search and indexed page, but are never featured: not among the
+  home page's new words, as the word of the day, or as a game's answer, theme word or suggested route, and they get no example
+  sentence. Where only one sense is sensitive (pastizz), only that sense is left out. Ordinary news words (terroriżmu, abort)
+  are not on it. The rule and its check are in `lib/sensitive-words.ts`.
 - One page serves both languages. Links to word pages are plain `<a>` with `wordHref`. Titles are unique.
 - **Every page is indexed** and in the sitemap, thin ones too. After launch, watch Search Console's "Crawled –
   currently not indexed" and reconsider if Google skips many. Until launch the whole site is hidden from search.

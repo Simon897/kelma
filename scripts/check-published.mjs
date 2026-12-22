@@ -3,7 +3,8 @@
  * push to main is what goes live) and fails on any difference in
  *
  *   - a puzzle or word of the day dated today or earlier (a player can be half way through today's)
- *   - the address of a word page, or which word an address leads to
+ *   - the address of a word page, or which word an address leads to (a respelt word's old address may lead to
+ *     the new one: data/source/moved-addresses.json)
  *   - an epoch, or a key saved games are kept under
  *
  * Meanings may be corrected, and later puzzles may change. In the last hour before midnight in Malta,
@@ -21,6 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ALLOWED = {
   // "sellum day 12 changed": "why, and when the user said yes",
+  "word page xpruna now shows another word": "the spur is now spelt xprun, and xpruna is a new verb; put to the user with the release of the second lot, 2026-12-22",
 };
 
 const LIVE = "origin/main";
@@ -111,15 +113,30 @@ const [wordsBefore, wordsNow] = pair("data/dizzjunarju/words.json");
 const address = ([word, , , , , n]) => (n ? `${word}-${n}` : word);
 const byAddress = new Map(wordsNow.map((r) => [address(r), r]));
 const spellings = new Set(wordsNow.map((r) => r[0]));
+/** Old addresses that lead to a new one, live and now: once live, such a link must keep working too. */
+const MOVED = "data/source/moved-addresses.json";
+const moved = JSON.parse(now(MOVED));
+const isPage = (at) => byAddress.has(at) || spellings.has(at);
+const works = (at) => isPage(at) || isPage(moved[at]);
+if (git("ls-tree", "--name-only", LIVE, "--", MOVED).trim()) for (const at of Object.keys(JSON.parse(live(MOVED)))) if (!works(at)) problems.push(`old address ${at} leads nowhere`);
 const meanings = new Map(); // "word|meaning" -> its address now
 for (const r of wordsNow) meanings.set(`${r[0]}|${r[2]}`, address(r));
+/** Whether a live word's meaning is now at another address, one that didn't already have it (eżatt-1 and eżatt-2 shared one). */
+const before = new Map(wordsBefore.map((r) => [address(r), r[2]]));
+const movedTo = (r) => meanings.has(`${r[0]}|${r[2]}`) && before.get(meanings.get(`${r[0]}|${r[2]}`)) !== r[2];
+/** Whether a live word was respelt, and its old address is now another word's (xpruna "spur", now xprun). */
+const respellings = JSON.parse(now("data/source/dizzjunarju-review.json")).filter((x) => x.do === "respell");
+const respelt = (r) => respellings.some((x) => x.of === r[0] && wordsNow.some((w) => w[0] === x.to && w[2] === r[2]));
 for (const r of wordsBefore) {
   const at = address(r);
   if (!byAddress.has(at)) {
     // a word that gained a namesake (dar → dar-1, dar-2): its old address is now the page listing both
-    if (r[5] || !spellings.has(at)) problems.push(`word page ${at} is gone`);
-  } else if (byAddress.get(at)[2] !== r[2] && meanings.has(`${r[0]}|${r[2]}`)) problems.push(`word page ${at} now shows another word`);
+    if (moved[at] ? !works(at) : r[5] || !spellings.has(at)) problems.push(`word page ${at} is gone`);
+  } else if (byAddress.get(at)[2] !== r[2] && (movedTo(r) || respelt(r))) problems.push(`word page ${at} now shows another word`);
 }
+
+// the pages listing words spelt the same
+for (const w of new Set(wordsBefore.filter((r) => r[5]).map((r) => r[0]))) if (!works(w)) problems.push(`page ${w}, which lists words spelt the same, is gone`);
 
 const left = problems.filter((p) => !(p in ALLOWED));
 for (const p of problems) if (p in ALLOWED) console.log(`allowed: ${p} (${ALLOWED[p]})`);

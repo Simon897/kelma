@@ -28,6 +28,7 @@ import { GHERQ_EPOCH, gherqDayIndex } from "../lib/day-index.ts";
 import { MAX_LETTERS, MIN_LETTERS, pointsForTier, type FormKind, type Forms, type GherqPuzzle, type GherqWord, type Lexicon } from "../lib/gherq/game.ts";
 import { MAX_WORDS, MIN_ONE_POINT, MIN_WORDS, ROOT_COOLDOWN, isSimpleRoot, validateGherq } from "../lib/gherq/validate.ts";
 import { EXAMPLE_ROOT_KEY } from "../lib/gherq/example.ts";
+import { sensitive } from "../lib/sensitive-words.ts";
 
 const args = process.argv.slice(2);
 const fromAt = args.indexOf("--from");
@@ -48,12 +49,13 @@ interface Lexeme {
 type WordRow = [string, string, string, string, number, number, unknown?, number?];
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
+const rule = sensitive(read("data/source/sensitive-words.json"));
 const LABEL_POS: Record<string, string> = { "v.": "VERB", "n.": "NOUN", "n.m.": "NOUN", "n.f.": "NOUN", "n.pl.": "NOUN", "aġġ.": "ADJ" };
 const lexemes: Lexeme[] = (read("data/dizzjunarju/words.json") as WordRow[]).map((r) => ({
   word: r[0].toLocaleUpperCase("mt"),
   root: r[3] || null,
   pos: LABEL_POS[r[1]] ?? null,
-  gloss: r[2],
+  gloss: rule.clean(r[0], r[2]),
   tier: r[4],
   flags: r[7] === 1 ? ["archaic"] : [],
 }));
@@ -83,6 +85,13 @@ const addLex = (spelling: string, root: string | null) => {
   lexicon[spelling] = list.length === 1 ? list[0] : list;
 };
 for (const l of lexemes) addLex(l.word, normRoot(l.root)); // archaic words are still words
+// A respelt word's old spelling (QIRDA, now qerda) is still a word a player may type, with the same root.
+// It is never in a puzzle: only the lexicon has it.
+for (const r of read("data/source/dizzjunarju-review.json") as { do?: string; of?: string; to?: string }[])
+  if (r.do === "respell" && r.of && r.to) {
+    const to = r.to.toLocaleUpperCase("mt");
+    if (to in lexicon) for (const root of [lexicon[to]].flat()) addLex(r.of.toLocaleUpperCase("mt"), root);
+  }
 // A word in a frozen day stays a word with that day's root, even if the dictionary has dropped or moved it.
 const kept: string[] = [];
 for (const p of frozen) {
@@ -110,6 +119,7 @@ for (const l of lexemes) {
   const root = normRoot(l.root);
   const pos = mainPos(l.pos);
   if (!root || !pos || !clean(l) || !okSpelling(l.word) || !l.gloss) continue;
+  if (rule.never(l.word)) continue; // still a word a player can type, but not part of a puzzle
   if (NOT_ROOTS.has(root) || WRONG_ROOT.has(`${root} ${l.word}`)) continue;
   const fam = families.get(root) ?? new Map();
   families.set(root, fam);

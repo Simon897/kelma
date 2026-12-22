@@ -7,6 +7,7 @@ export const WARN_BYTES: number;
 export function wordPagesFromManifest(manifest: Manifest, routes?: string[]): string[];
 export function hasRoute(manifest: Manifest, routes?: string[]): boolean;
 export function expectedWordPages(words: unknown[][]): number;
+export function movedPage(to: string, basePath?: string, siteUrl?: string): string;
 export function planTrim(outDir: string, pages: string[]): { remove: Removal[]; missingHtml: string[]; problems: string[] };
 export function navReferences(html: string): string[];
 export function referencedPath(ref: string, basePath?: string): string | null;

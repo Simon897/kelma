@@ -336,6 +336,7 @@ export const mt = {
   wordNext: "Kelma li jmiss", // REVIEW
   wordHandWritten: "Tifsira miktuba bl-idejn minn Kelmtejn", // REVIEW
   wordArchaic: "kelma arkajka", // REVIEW
+  wordFromEnglish: "mill-Ingliż", // REVIEW
   wordPlural: "plural", // REVIEW
   wordFeminine: "femminil", // REVIEW
   wordDate: (day: number, month: string, year: number) => `${day} ta' ${month} ${year}`, // REVIEW

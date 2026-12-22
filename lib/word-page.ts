@@ -11,11 +11,13 @@ import { join } from "node:path";
 import words from "../data/dizzjunarju/words.json";
 import formRows from "../data/dizzjunarju/forms.json";
 import added from "../data/source/dizzjunarju-added.json";
+import sensitiveWords from "../data/source/sensitive-words.json";
 import { attachForms, buildEntries, type Entry, type WordRow } from "./dizzjunarju-book";
 import { nearRows, parseVectors, type Vectors } from "./dizzjunarju-related";
 import { maltaDateParts } from "./day-index";
 import { getEntry } from "./answers";
 import { gameDaysFor, type GameDay } from "./game-days";
+import { sensitive } from "./sensitive-words";
 import { wordSlug } from "./word-href";
 import { posName, spellingTitle, wordTitle } from "./word-seo";
 
@@ -50,6 +52,8 @@ export type WordPageData = {
   archaic: boolean;
   /** the meaning was written by hand (data/source/dizzjunarju-added.json), not taken from Ġabra */
   handWritten: boolean;
+  /** an English loan ("origin": "en" in dizzjunarju-added.json) */
+  fromEnglish: boolean;
   /** Ġabra's pronunciation */
   phonetic: string;
   /** a verbal noun's verb */
@@ -115,6 +119,8 @@ type Index = {
   byRow: Map<number, number>;
   /** Entries (by position) whose meaning Kelmtejn wrote. */
   handWritten: Set<number>;
+  /** Entries (by position) that are English loans. */
+  fromEnglish: Set<number>;
   extras: Record<string, Extra>;
 };
 
@@ -137,6 +143,9 @@ function readExtras(): Record<string, Extra> {
     return {};
   }
 }
+
+/** Sensitive words and senses have no example sentence (lib/sensitive-words.ts). */
+const rule = sensitive(sensitiveWords);
 
 let index: Index | null = null;
 function idx(): Index {
@@ -166,13 +175,17 @@ function idx(): Index {
   const sameSpelling = new Map<string, number[]>();
   ents.forEach((e, i) => push(sameSpelling, e.w, i));
   const handWritten = new Set<number>();
-  for (const { word, from, meaning } of added as { word: string; from: string; meaning?: string }[]) {
+  const fromEnglish = new Set<number>();
+  for (const { word, from, meaning, origin } of added as { word: string; from: string; meaning?: string; origin?: string }[]) {
     if (from === "gabra") continue;
     // spelt like a Ġabra word (mela "so", mela "to fill"): only the one with the written meaning is ours
     const same = sameSpelling.get(word) ?? [];
-    for (const i of same.length > 1 ? same.filter((j) => ents[j].gloss === meaning) : same) handWritten.add(i);
+    for (const i of same.length > 1 ? same.filter((j) => ents[j].gloss === meaning) : same) {
+      handWritten.add(i);
+      if (origin === "en") fromEnglish.add(i);
+    }
   }
-  index = { ents, bySlug, spellings, byRoot, byMeaning, byN, byForm, byRow: new Map(ents.map((e, i) => [e.ri, i])), handWritten, extras: readExtras() };
+  index = { ents, bySlug, spellings, byRoot, byMeaning, byN, byForm, byRow: new Map(ents.map((e, i) => [e.ri, i])), handWritten, fromEnglish, extras: readExtras() };
   return index;
 }
 
@@ -181,6 +194,10 @@ export function bookEntries(): { ents: readonly Entry[]; spellings: ReadonlyMap<
   const { ents, spellings } = idx();
   return { ents, spellings };
 }
+
+let nevers: number[] | null = null;
+/** The entries that are never featured (lib/sensitive-words.ts). */
+const neverRows = () => (nevers ??= idx().ents.flatMap((e, i) => (rule.never(e.w) ? [i] : [])));
 
 let vectors: Vectors | null | undefined;
 /** public/dizzjunarju-search/embeddings.bin, read once; null if it's missing or doesn't match the word list. */
@@ -310,7 +327,7 @@ function kindOf(label = ""): string {
 }
 
 function wordData(i: number, today: string): WordPageData {
-  const { ents, bySlug, byRoot, byMeaning, byN, byForm, byRow, handWritten, extras } = idx();
+  const { ents, bySlug, byRoot, byMeaning, byN, byForm, byRow, handWritten, fromEnglish, extras } = idx();
   const e = ents[i];
   const x = extras[wordSlug(e.w, e.hn)] ?? {};
   const meanings = meaningsOf(e.gloss);
@@ -338,14 +355,17 @@ function wordData(i: number, today: string): WordPageData {
   const inFamily = new Set(family);
   const same = new Set<number>();
   for (const k of meaningKeys(e)) for (const j of byMeaning.get(k) ?? []) if (j !== i && !inFamily.has(j)) same.add(j);
-  const sameMeaning = [...same].sort((a, b) => a - b);
+  // a slur isn't offered beside an ordinary word (omosesswali), only on the pages of such words themselves
+  const hidden = (j: number) => rule.never(ents[j].w) && !rule.never(e.w);
+  const sameMeaning = [...same].filter((j) => !hidden(j)).sort((a, b) => a - b);
 
   // close in meaning: leave out the word, its forms and the words it is a form of (as the book's search
   // does), its family and the words already listed as the same meaning
   let near: number[] = [];
   const v = vecs();
   if (v) {
-    const leave = new Set<number>([i, ...family, ...sameMeaning]);
+    const leave = new Set<number>([i, ...family, ...same]);
+    if (!rule.never(e.w)) for (const j of neverRows()) leave.add(j);
     for (const n of [e.n, ...e.fn]) for (const j of byN.get(n) ?? []) leave.add(j);
     for (const j of byForm.get(e.n) ?? []) leave.add(j);
     const rows = new Set([...leave].map((j) => ents[j].ri));
@@ -361,11 +381,12 @@ function wordData(i: number, today: string): WordPageData {
     pos: e.pos,
     tier: e.tier,
     meanings,
-    examples: (x.ex ?? []).filter(([m, s]) => Number.isInteger(m) && m >= 0 && m < meanings.length && typeof s === "string" && s.trim() !== ""),
+    examples: (x.ex ?? []).filter(([m, s]) => Number.isInteger(m) && m >= 0 && m < meanings.length && typeof s === "string" && s.trim() !== "" && !rule.never(e.w) && !rule.isSensitive(e.w, meanings[m])),
     forms,
     root: e.root,
     archaic: e.archaic,
     handWritten: handWritten.has(i),
+    fromEnglish: fromEnglish.has(i),
     phonetic: typeof x.ph === "string" ? x.ph : "",
     verbOf: verbOf != null ? [ents[verbOf].w, ents[verbOf].hn] : null,
     verb,

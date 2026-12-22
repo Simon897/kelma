@@ -8,8 +8,8 @@ describe("the home page's new words", () => {
     const meanings = new Map<string, string[]>();
     for (const { word, meaning } of added as { word: string; meaning?: string }[])
       if (meaning) meanings.set(word, [...(meanings.get(word) ?? []), meaning.split(";")[0].trim()]);
-    const recent = recentWords(800);
-    expect(recent.length).toBe(800);
+    const recent = recentWords(added.length); // all of them: mela moves back with every batch
+    expect(recent.length).toBeGreaterThan(800);
     expect(recent.find((w) => w.word === "mela")?.meaning).toBe("so");
     const wrong = recent.filter((w) => meanings.has(w.word) && !meanings.get(w.word)!.includes(w.meaning));
     expect(wrong).toEqual([]);

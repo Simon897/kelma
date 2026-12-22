@@ -21,6 +21,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { checkPuzzle, layOut, rng, traceableWords, wordSetsByEase } from "./lib/fil-grid.mjs";
 import { filPuzzleIndex } from "../lib/day-index.ts";
+import { sensitive } from "../lib/sensitive-words.ts";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const OUT = new URL("../data/fil/puzzles.json", import.meta.url);
@@ -72,6 +73,7 @@ for (const th of themes)
     if (!formsOf.get(head)?.has(coll)) throw new Error(`${th.id}: ${coll} isn't a form of ${head} in forms.json`);
   }
 
+const rule = sensitive(read("../data/source/sensitive-words.json"));
 const fromAt = process.argv.indexOf("--from");
 const FROM = fromAt >= 0 ? Number(process.argv[fromAt + 1]) : filPuzzleIndex() + 1;
 if (!Number.isInteger(FROM) || FROM < 0) throw new Error("--from needs a puzzle index (0 or more)");
@@ -112,8 +114,10 @@ const puzzles = themes.map((th, i) => {
     report.push({ number, id: th.id, why: lacks ? [`new words${missing.length ? `, left out: ${missing.join(" ")}` : ""}`] : old ? checkPuzzle(old) : ["new"] });
   }
   for (const w of layout.words) if (!meaning.has(w.word) && !th.collectives?.[w.word]) throw new Error(`${th.id}: ${w.word} isn't a Dizzjunarju headword`);
+  for (const w of layout.words) if (rule.never(w.word)) throw new Error(`${th.id}: ${w.word} is never featured (lib/sensitive-words.ts)`);
+  const shown = (word) => short(rule.clean(word, meaningFor(word, th)));
   // A theme's `firstSense` words show only their first meaning (PASTIZZ's second is vulgar; 2026-12-17).
-  const glossOf = (word) => (th.firstSense?.includes(word) ? short(meaningFor(word, th)).split(";")[0].trim().replace(/\.$/, "") : short(meaningFor(word, th)));
+  const glossOf = (word) => (th.firstSense?.includes(word) ? shown(word).split(";")[0].trim().replace(/\.$/, "") : shown(word));
   const words = layout.words.map(({ word, path }) => ({ word, gloss: glossOf(word), path }));
   const own = new Set(words.map((w) => w.word));
   const bonus = [...traceableWords(layout.grid, valid)].filter((w) => !own.has(w)).sort();

@@ -238,6 +238,7 @@ export function WordPage({ data }: { data: WordPageData }) {
           </>
         )}
         {data.archaic && <span>· {d.wordArchaic}</span>}
+        {data.fromEnglish && <span>· {d.wordFromEnglish}</span>}
         {data.verbOf && (
           <span>
             · {d.wordVerbalNoun[0]}

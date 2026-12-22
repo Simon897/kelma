@@ -31,7 +31,10 @@ spellings are left, or they skip a third or more of a batch.
 - Never commit or push, and never write `dizzjunarju-review.xlsx`.
 - **The user's rulings of 2026-12-22:** pronouns (hija, jien) and joined articles (fil-, tal-) are entries of their own.
   A person word in -ist is masculine, with -ista as its feminine (pjanist, pjanista). English loans go in only when no
-  everyday Maltese word exists, marked "from English", after the user has seen the list.
+  everyday Maltese word exists, marked `"origin": "en"` in `dizzjunarju-added.json`. He left that choice to Claude for the lists of
+  2026-12-22: 81 went in and 122 stayed out, all in the ledger. The tests are in [maltese.md](maltese.md).
+- **Sensitive words** (abuse, sexual violence, suicide) go in with a short, factual meaning, and stay on Google. Add each to
+  `data/source/sensitive-words.json`, which keeps it off the home page and out of the games.
 
 ## Showing a batch and applying the answers
 
@@ -45,7 +48,7 @@ spellings are left, or they skip a third or more of a batch.
   words added, removed or respelt, and stop editing until it says it is done. Tell the main chat what changed.
 - **A word spelt like one already in** gets `"twin": true` in `dizzjunarju-added.json` (ġimgħa "Friday" beside "week").
   The older word's page moves to `-1`, so first tie its forms, level and review records to it with `pos` or `meaning`,
-  then rename its key in `data/dizzjunarju/word-pages.json` and `verbsConfirmed` (`data/source/word-page-examples.json`).
+  then rename its key (and check that each example still sits under its meaning, as they are numbered) in `data/dizzjunarju/word-pages.json` and `verbsConfirmed` (`data/source/word-page-examples.json`).
 
 The evening task `kelmtejn-weekly-words` starts each run by messaging this chat.
 

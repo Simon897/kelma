@@ -1,4 +1,4 @@
-// Runs after `next build` (npm run build). Two jobs:
+// Runs after `next build` (npm run build). Three jobs:
 //  1. Deletes the client-navigation files of the dictionary's word pages (/dizzjunarju/<slug>): each page's
 //     <slug>.txt and <slug>/ folder of __next.* files. Next writes them for every page so next/link can
 //     move between pages without a reload, but word pages are only linked with plain <a> (lib/word-href.ts),
@@ -6,10 +6,12 @@
 //  2. Checks the export: no remaining HTML refers to a deleted file, every word page Next generated has its
 //     own HTML file (two names differing only by capitals overwrite each other on a case-insensitive disk),
 //     a full build has every page words.json asks for, and out/ fits GitHub Pages (1 GB published site).
+//  3. Writes a small page at each old address of a respelt word (data/source/moved-addresses.json) that sends
+//     the reader to the new one: GitHub Pages has no redirects of its own.
 // Word pages are found by their route in Next's own prerender manifest, never by "everything in a folder",
 // so the book page's files (out/dizzjunarju.txt, out/dizzjunarju/__next.*) and other pages are never touched.
 // Fails the build (exit code 1) on a problem; on a local Windows build a case clash only warns.
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +42,12 @@ export const hasRoute = (manifest, routes = WORD_ROUTES) => routes.some((r) => r
  */
 export function expectedWordPages(words) {
   return words.length + new Set(words.filter((e) => e[5] > 0).map((e) => e[0])).size;
+}
+
+/** The page at a word's old address: it opens the new one at once, and search engines read it as a move. */
+export function movedPage(to, basePath = "", siteUrl = "https://kelmtejn.mt") {
+  const path = `/dizzjunarju/${encodeURIComponent(to).replace(/'/g, "%27")}`;
+  return `<!doctype html><html lang="mt"><head><meta charset="utf-8"><title>${to} · Kelmtejn</title><meta name="viewport" content="width=device-width"><link rel="canonical" href="${siteUrl}${path}"><meta http-equiv="refresh" content="0; url=${basePath}${path}"></head><body><p><a href="${basePath}${path}">${to}</a></p></body></html>\n`;
 }
 
 /** Names in a folder, exactly as stored (so on a case-insensitive disk "Ingliż" doesn't find "ingliż"). */
@@ -195,7 +203,20 @@ export function afterBuild({ root = process.cwd(), routes = WORD_ROUTES, env = p
   const notNfc = pages.filter((p) => p !== p.normalize("NFC"));
   if (notNfc.length) errors.push(`${notNfc.length} word page address(es) not in Unicode NFC form (letters typed on a keyboard won't match), e.g. ${notNfc[0]}`);
 
-  // 4. Size: GitHub Pages publishes at most 1 GB
+  // 4. Old addresses of respelt words lead to the new ones
+  const movedPath = join(root, "data", "source", "moved-addresses.json");
+  if (hasRoute(manifest, routes) && existsSync(movedPath)) {
+    const moved = Object.entries(JSON.parse(readFileSync(movedPath, "utf8")));
+    const built = new Set(pages);
+    for (const [from, to] of moved) {
+      if (built.has(`/dizzjunarju/${from}`)) errors.push(`moved-addresses.json: ${from} still has a page of its own`);
+      else if (full && !built.has(`/dizzjunarju/${to}`)) errors.push(`moved-addresses.json: ${from} leads to ${to}, which has no page`);
+      else writeFileSync(join(out, "dizzjunarju", `${from}.html`), movedPage(to, basePath, env.NEXT_PUBLIC_SITE_URL || undefined));
+    }
+    lines.push(`old addresses that lead to a new spelling: ${moved.length}`);
+  }
+
+  // 5. Size: GitHub Pages publishes at most 1 GB
   const total = all.reduce((s, f) => s + f.size, 0);
   const wordHtml = new Set(pages.map((p) => join(out, "." + p + ".html")));
   const wordFiles = htmlFiles.filter((f) => wordHtml.has(f.path));

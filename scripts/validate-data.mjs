@@ -4,6 +4,8 @@ import { validateData, validateInDictionary, validateWordOfDay } from "../lib/va
 import { bookIndex, validateGameLinks } from "../lib/game-link-check.ts";
 import { OWN_SPELLINGS, bookSpelling, bookWord } from "../lib/game-links.ts";
 import { LINK_GAMES, bookRows, gameLinkedWords } from "./lib/game-linked-words.mjs";
+import { sensitive, validateSensitive } from "../lib/sensitive-words.ts";
+import { gherqDayIndex, sellumDayIndex } from "../lib/day-index.ts";
 import { validateSellum } from "../lib/sellum/validate.ts";
 import { validateGherq } from "../lib/gherq/validate.ts";
 import { validateFil } from "./validate-fil.mjs";
@@ -21,6 +23,9 @@ const linkErrors = LINK_GAMES.flatMap((game) => {
   return validateGameLinks(linkWords[game], linkIndex, bookSpelling, OWN_SPELLINGS, number);
 });
 
+// A published puzzle keeps the spelling it had when its word was respelt (QIRDA, now qerda).
+const oldSpellings = read("dizzjunarju-review.json", "source").filter((r) => r.do === "respell").map((r) => r.of);
+
 const errors = [
   ...validateData({ answers: read("answers.json") }, read("valid-guesses.json")),
   ...validateWordOfDay(read("word-of-day.json")),
@@ -35,6 +40,14 @@ const errors = [
       gherq: read("puzzles.json", "gherq").flatMap((p) => p.words.flatMap((w) => [w.word, ...w.alts])),
       "fil bonus": read("puzzles.json", "fil").flatMap((p) => p.bonus),
     },
+    [...read("words.json", "dizzjunarju").map((r) => r[0]), ...oldSpellings],
+  ),
+  // … and only there: a puzzle still to come uses the new one
+  ...validateInDictionary(
+    {
+      sellum: read("puzzles.json", "sellum").filter((p) => p.day > sellumDayIndex() && p.day !== 104).flatMap((p) => [p.start, p.target, ...p.example]), // 104 starts with QIRDA: the user was asked, 2026-12-22
+      gherq: read("puzzles.json", "gherq").filter((p) => p.day > gherqDayIndex()).flatMap((p) => p.words.flatMap((w) => [w.word, ...w.alts])),
+    },
     read("words.json", "dizzjunarju").map((r) => r[0]),
   ),
   // Guesses (Kelma and Sellum) may also be a form the dictionary lists under a headword (KOTBA), and so may
@@ -44,6 +57,13 @@ const errors = [
     [...read("words.json", "dizzjunarju").map((r) => r[0]), ...read("forms.json", "dizzjunarju").flatMap((f) => (f ? f.split(" ") : []))],
   ),
   ...linkErrors,
+  ...validateSensitive(sensitive(read("sensitive-words.json", "source")), {
+    wordOfDay: read("word-of-day.json"),
+    kelma: read("answers.json"),
+    sellum: read("puzzles.json", "sellum"),
+    gherq: read("puzzles.json", "gherq"),
+    kobba: read("puzzles.json", "fil"),
+  }),
 ];
 
 // Typos fixed in Ġabra's meanings must not come back with a rebuild: run node scripts/fix-gloss-typos.mjs.

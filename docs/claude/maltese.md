@@ -138,3 +138,16 @@ has no REVIEW mark and writes iktar where the site writes aktar.
 **Content, not language:** Sellum says "Itla'" (seoDescriptions.sellum) but "Inżel" (sellumTagline);
 10,000 words (homeDictBlurb) or 11,000 (seoDescriptions); dictCatAlt still says "ta' Kelma", not
 Kelmtejn.
+
+## English loans
+
+From the Maltese language council's *Deċiżjonijiet 2* (short report, 2018), read on 2026-12-22. It was meant to take effect on
+11 December 2023; whether it did was not confirmed.
+
+- An established Maltese word comes first. Otherwise the tests are wide use and need.
+- Loans that take Maltese endings (verbs, plurals) are spelt the Maltese way. Compounds keep the English spelling. For other single
+  words, the writer chooses.
+- A word of one syllable with a short vowel doubles its last consonant (blogg, sett, ġell), but not before -er, -ing or -is
+  (skener).
+- onlajn, softwer and ħardwer are in although they could count as compounds, because they are so widely used.
+- A person word in -ist is masculine, with -ista as its feminine (terrorist, terrorista): the user, 2026-12-22.

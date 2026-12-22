@@ -1,0 +1,32 @@
+{
+  "about": "Words the site never features unasked (the user, 2026-12-22): lib/sensitive-words.ts has the rule. never: the whole word. senses: only these senses, exactly as the dictionary has them (a sense is what stands between two semicolons). They all stay in the dictionary, in search and on Google. Not in the rule, by the user's choice: ordinary news words (terroriżmu, abort, kokaina) and ordinary words for the body and orientation.",
+  "never": {
+    "serious": ["femiċidju","immassakra","massakru","molestja","mutilazzjoni","pedofilija","pedopornografija","pornografija","pornografiku","prostituta","prostituzzjoni","qaħħab","qoħob","stupru","suwiċida","suwiċidali","suwiċidju","tortura","tqaħħab","traffikant","traffikar","tratta","ġenoċidju"],
+    "vulgar": ["għoxx","ħarrieq","ħaxxej","kurnuta","liba","mirex","nejjiek","nejjieki","nejk","nejka","niek","pesisa","poxt","pufta","qaħba","qaħbu","taraġ","toqbi","żabbab","żobb"]
+  },
+  "senses": {
+    "bajd": ["male testicles (colloquial)"],
+    "baqqan": ["to have sex (a colloquial usage)"],
+    "bettiħ": ["a donkey's testicles"],
+    "biel": ["to piss (vulgar)"],
+    "debba": ["derogatory term for a woman, suggesting loose morals"],
+    "ġab": ["to have an orgasm","to ejaculate"],
+    "ġerra": ["to masturbate"],
+    "ġie": ["to have an orgasm"],
+    "gawda": ["to have an orgasm"],
+    "ħaddem": ["to force into prostitution"],
+    "ħawħi": ["sodomite"],
+    "ħaxi": ["fornication (vulgar)"],
+    "ħaxwa": ["(vulgar slang) a raw deal: being cheated, or landing in serious trouble"],
+    "ħexa": ["to fornicate (vulgar)","to have sex","to impregnate"],
+    "ixxarrab": ["to be sexually aroused"],
+    "nħexa": ["to have sex (vulgar)"],
+    "pastizz": ["Colloquial expression for female genitalia (vulgar)"],
+    "rada'": ["to be the victim of a prank or a bad situation (colloquial","vulgar)"],
+    "raħli": ["a bumpkin (derogatory)"],
+    "saħħan": ["to arouse sexually"],
+    "saħna": ["sexual arousal"],
+    "vjolazzjoni": ["rape"],
+    "xarrab": ["to arouse sexually"]
+  }
+}

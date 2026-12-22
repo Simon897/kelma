@@ -317,6 +317,7 @@ export const en: Dict = {
   wordNext: "Next word",
   wordHandWritten: "Meaning written by hand by Kelmtejn",
   wordArchaic: "archaic word",
+  wordFromEnglish: "from English",
   wordPlural: "plural",
   wordFeminine: "feminine",
   wordDate: (day: number, month: string, year: number) => `${day} ${month} ${year}`,

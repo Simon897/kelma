@@ -12,6 +12,8 @@ carousel (`lib/carousel.ts`: Għerq, Kelma, Sellum, Kobba), today's progress (`l
 - **Every word is a Dizzjunarju headword**, spelt as the dictionary spells it (ISSAĦĦAN, not SSAĦĦAN). That covers
   answers, the word of the day, Sellum's ladders, every Għerq word, and Kobba's theme and bonus words. Two exceptions:
   Kobba's collectives, and guesses, which may also be any form the dictionary lists.
+- **Sensitive words are never featured** (`lib/sensitive-words.ts`, the list in `data/source/sensitive-words.json`): the builds leave
+  them out and the data check fails on one. A player may still type one as a guess, or find one as a Kobba bonus word.
 - **A tile is one character:** GĦ and IE take two. Maltese has ċ ġ ħ ż, and no c or y.
 - **Every game ends by teaching:** each word with its meaning and a link to its word page.
 - **Only tomorrow's puzzles onwards may change.** A player can be partway through today's, and past days are in
@@ -55,7 +57,8 @@ Done when `npm run check` passes. Then tell the main chat which files changed, a
 
 Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelma answers and Kobba theme words
 (KAMIN, PANIKU, SILENZJU…; VIRUS, RAQDA, SIGUR, GĦATA…). The offer of MATUR, RADAR and the theme words from batches
-`2026-12-21b` and `-c` was never answered. Nothing from any of them was added.
+`2026-12-21b` and `-c` was never answered, nor was the one of 2026-12-22 (PASTA, ALBUM, KUPUN, BLOKK, KURVA, ĦAŻNA,
+ĠERĦA, TIFLA, ĦARQA, LOTTU as Kelma answers). Nothing from any of them was added.
 
 ## Kelma (daily word)
 
@@ -76,6 +79,8 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
   (`lib/rejected-words.ts`), to find missing words.
 - The message for too few letters is "Mhux biżżejjed ittri" (the user's wording).
 - Storage says `kelma:normali:*`, from an old mode: keep it.
+- Cards on days not yet played follow the dictionary's current meanings (updated by hand after lot 2, 2026-12-22).
+- Open, asked 2026-12-22: ROTOT (day 196, now a plural) for ŻMIEN, and ĠEWWA (day 276, now an adverb) for SPEĊI.
 - Open: ISLAM, the months LULJU and MEJJU, ĦAMSA, and KAWŻA beside KAWZA.
 
 ## Sellum (word ladder)
@@ -85,10 +90,12 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
   routes (`NEW_MIN_ROUTES`); nine old ones have 1, which the check allows. A word rests 35 days before it returns.
 - It takes start and target from `data/source/answer-candidates.json`, so changed dictionary levels don't reach it.
 - Help text: no "every word must be Maltese", and "tiħdlok ħajja", not "tieħdok" (the user's edits).
+- Open, asked 2026-12-22: day 104 starts with QIRDA, an old spelling; PINNA-KOSTA was offered.
 - Open: future ladders with rare words, ĦADRA (level 5; days 215, 278) and SEDQA (level 4; 227, 296).
 
 ## Għerq (root words)
 
+- A respelt word's old spelling (TAKSI, now taxi) still counts as a real word when typed, but is never in a new puzzle.
 - One root a day; find the words that grow from it, towards five stars. Built from the dictionary's roots and levels.
 - **Roots:** three letters, J or W allowed, no apostrophe; 5–25 clue words, at least 2 worth one point; a root rests
   120 days. Every scheduled day keeps its root. If a level change makes a future root fail, the build picks another.
@@ -131,7 +138,8 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
   `data/source/fil-themes.json` and run `build-fil.mjs`: it keeps published layouts and lays out only new or failing
   puzzles (`--fresh` redoes future ones). The hardest 18 themes run last, puzzles 97–114.
 - Not headwords, so not usable: STIVALI, SABA. ĦAMIS and SIBT became headwords on 2026-12-22, so a
-  days-of-the-week theme is now possible (not yet approved). Check the
+  days-of-the-week theme is now possible (the seven days, ĠURNATA and LEJLA make 48 tiles); offered that day, the
+  user said "Not now". Check the
   dictionary again before ruling out a word: it keeps growing.
 
 ## Game history (`/storja`, `/en/history`)

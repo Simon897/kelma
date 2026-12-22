@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { afterBuild, expectedWordPages, navReferences, referencedPath, wordPagesFromManifest } from "../scripts/after-build.mjs";
+import { afterBuild, expectedWordPages, movedPage, navReferences, referencedPath, wordPagesFromManifest } from "../scripts/after-build.mjs";
 
 const ROUTE = "/dizzjunarju/[slug]";
 let root = "";
@@ -111,5 +111,21 @@ describe("after-build helpers", () => {
     expect(referencedPath("/kelma/dizzjunarju/g%C4%A7ajn-2.txt", "/kelma")).toBe("dizzjunarju/għajn-2.txt");
     expect(referencedPath("https://kelmtejn.mt/dizzjunarju/kitba.txt")).toBe("dizzjunarju/kitba.txt");
     expect(referencedPath("kitba.txt")).toBeNull();
+  });
+
+  it("writes a page at each old address that leads to the new spelling", () => {
+    fixture(SITE, WORDS);
+    mkdirSync(join(root, "data", "source"), { recursive: true });
+    const moved = (list: Record<string, string>) => writeFileSync(join(root, "data", "source", "moved-addresses.json"), JSON.stringify(list));
+    moved({ "għajn-9": "għajn-2" });
+    expect(afterBuild({ root, env: { NEXT_PUBLIC_BASE_PATH: "/kelma" } }).errors).toEqual([]);
+    const html = readFileSync(join(root, "out", "dizzjunarju/għajn-9.html"), "utf8");
+    expect(html).toContain('content="0; url=/kelma/dizzjunarju/g%C4%A7ajn-2"');
+    expect(html).toContain('<a href="/kelma/dizzjunarju/g%C4%A7ajn-2">għajn-2</a>');
+    // never over a word's own page
+    moved({ kitba: "għajn-2" });
+    expect(afterBuild({ root, env: {} }).errors.join()).toMatch(/kitba still has a page of its own/);
+    expect(readFileSync(join(root, "out", "dizzjunarju/kitba.html"), "utf8")).toBe(SITE["dizzjunarju/kitba.html"]);
+    expect(movedPage("ta'")).toContain("url=/dizzjunarju/ta%27\"");
   });
 });

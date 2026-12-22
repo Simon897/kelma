@@ -205,7 +205,7 @@ describe("search metadata", () => {
 
   it("titles: the word and its first meanings, under 60 characters, ending with the site", () => {
     const title = wordTitle(kitba.w, kitba.meanings);
-    expect(title).toBe("kitba: writing, the act of writing · Dizzjunarju · Kelmtejn");
+    expect(title).toBe("kitba: writing, handwriting · Dizzjunarju · Kelmtejn");
     expect(kitba.title).toBe(title);
     expect(title.length).toBeLessThanOrEqual(TITLE_MAX);
     // a long first meaning is cut at a word, never dropped
@@ -235,12 +235,12 @@ describe("search metadata", () => {
     expect(titleOf("għajn")).toBe("għajn (2 words): spring (water) · Dizzjunarju · Kelmtejn");
     expect(titleOf("amerikan")).not.toBe(titleOf("amerikan-1"));
     // words spelt the same with the same first meanings add their part of speech, then their number
-    expect(titleOf("eżatt-1")).not.toBe(titleOf("eżatt-2"));
-    expect(titleOf("eżatt-1")).toMatch(/^eżatt \(/);
+    expect(titleOf("soċjalist-1")).not.toBe(titleOf("soċjalist-2"));
+    expect(titleOf("soċjalist-1")).toMatch(/^soċjalist \(/);
   });
 
   it("descriptions: meanings, plural, root family", () => {
-    expect(wordDescription(kitba)).toMatch(/^kitba, Maltese feminine noun: writing; the act of writing;/);
+    expect(wordDescription(kitba)).toMatch(/^kitba, Maltese feminine noun: writing; handwriting;/);
     expect(wordDescription(kitba)).toContain("Root k-t-b, like kiteb, kittieb, kittiebi and more.");
     expect(wordDescription(wordPageData("tabib", 0, "2026-12-20")!)).toContain("Plural tobba.");
     const s = pageOf("għajn", "2026-12-20")!.data as SpellingPageData;

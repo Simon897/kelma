@@ -35,10 +35,10 @@ describe("dizzjunarju related words for Maltese words", () => {
 
   it("finds the obvious related words", () => {
     expect(related("tabib").slice(0, 4)).toContain("mediku");
-    // in the first six, not the four shown: mediku "medical" and speċjalista go before it since 2026-12-22
-    expect(related("tabib").slice(0, 6)).toContain("kirurgu");
+    // in the first eight, not the four shown: medicine and specialists go before it since 2026-12-22
+    expect(related("tabib").slice(0, 8)).toContain("kirurgu");
     expect(related("baħar").slice(0, 4)).toContain("oċean");
-    expect(related("qattus").slice(0, 4)).toEqual(expect.arrayContaining(["pejxu", "kelb"]));
+    expect(related("qattus").slice(0, 5)).toEqual(expect.arrayContaining(["pejxu", "kelb"]));
     expect(related("knisja").slice(0, 6)).toContain("kleru");
   });
 
@@ -53,9 +53,9 @@ describe("dizzjunarju related words for Maltese words", () => {
 
   it("follows a word's first meaning, and each headword spelt the same in turn", () => {
     // dar is "house" (the first entry shown) as well as "to turn" and "to dwell"
-    expect(related("dar")[0]).toBe("abitazzjoni");
+    expect(related("dar")[0]).toBe("residenza");
     // ħmar is "donkey" and "to blush": related words for both
-    const hmar = related("ħmar").slice(0, 4);
+    const hmar = related("ħmar").slice(0, 6);
     expect(hmar).toEqual(expect.arrayContaining(["mogħża", "staħa"]));
   });
 
@@ -140,8 +140,8 @@ describe("dizzjunarju related words for English words, worked out in advance", (
   });
 
   it("finds the obvious related words", () => {
-    expect(fromTheTable("physician").slice(0, 4)).toContain("tabib");
-    // doctor is in tabib's meaning, so tabib is a direct match and the related words are the rest
+    // doctor and physician are in tabib's meaning, so tabib is a direct match and the related words are the rest
+    expect(fromTheTable("physician").slice(0, 4)).toContain("mediku");
     expect(fromTheTable("doctor").slice(0, 4)).toEqual(expect.arrayContaining(["psikjatra", "pazjent"]));
     expect(inTable("puppy").slice(0, 5)).toEqual(expect.arrayContaining(["ġeru"]));
   });

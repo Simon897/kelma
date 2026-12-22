@@ -25,7 +25,8 @@ import { pickWordOfDay, type WordOfDay } from "../lib/word-of-day";
 
 const TODAY = "2026-12-20";
 const noon = (date: string) => new Date(`${date}T11:00:00Z`);
-const lower = (w: string) => w.toLocaleLowerCase("mt");
+/** The word page a game word is on: jowgurt was respelt jogurt on 2026-12-22, after its puzzle. */
+const lower = (w: string) => (typeof OWN_SPELLINGS[w] === "string" ? bookSpelling(w)! : w.toLocaleLowerCase("mt"));
 const on = (days: GameDay[], game: GameDay["game"], date: string) => days.find((d) => d.game === game && d.date === date);
 /** The number in a game's own share text ("Kelma #75 3/6" → 75). */
 const shareNumber = (text: string) => Number(/#(\d+)/.exec(text)![1]);
@@ -175,7 +176,7 @@ describe("game word links", () => {
   it("passes the real table and catches a wrong or missing link", () => {
     expect(check("BIDWI", "farmer")).toEqual([]);
     expect(check("ĦUT", "fish")).toEqual([]);
-    const lowerOnly = (w: string) => lower(w);
+    const lowerOnly = (w: string) => w.toLocaleLowerCase("mt");
     expect(check("LHUDI", "a Jewish person", lowerOnly, OWN_SPELLINGS, { LHUDI: 1 })[0]).toMatch(/LHUDI: "Lhudi"/);
     expect(check("ĦUT", "fish", lowerOnly)[0]).toMatch(/ĦUT: "ħuta"/);
     // spelt alike, the meaning can't tell: the table must say which

@@ -16,6 +16,7 @@
 // and every qualifying ladder with one of them is always scheduled, spread over the new days.
 import { readFileSync, writeFileSync } from "node:fs";
 import { LADDER_STEPS, buildGraph, countShortestRoutes, diffCount, distancesFrom, shortestRoutes } from "../lib/sellum/graph.ts";
+import { sensitive } from "../lib/sensitive-words.ts";
 import { validateSellum, type SellumPuzzle } from "../lib/sellum/validate.ts";
 
 const args = process.argv.slice(2);
@@ -42,7 +43,8 @@ const candidates: Candidate[] = read("data/source/answer-candidates.json");
 const graph = buildGraph(valid);
 // Start and target must be Dizzjunarju headwords (every game word is, since 2026-12-08), not just forms.
 const headwords = new Set((read("data/dizzjunarju/words.json") as [string][]).map((r) => r[0].toLocaleUpperCase("mt")));
-const clean = (c: Candidate) => graph.has(c.word) && headwords.has(c.word) && (!c.flags || c.flags.length === 0) && typeof c.tier === "number";
+const rule = sensitive(read("data/source/sensitive-words.json")); // never a start, target or example
+const clean = (c: Candidate) => !rule.never(c.word) && graph.has(c.word) && headwords.has(c.word) && (!c.flags || c.flags.length === 0) && typeof c.tier === "number";
 const approvedWords = new Set<string>((read("data/source/sellum-approved.json") as { word: string }[]).map((a) => a.word));
 for (const w of approvedWords) if (!graph.has(w) || !headwords.has(w)) throw new Error(`sellum-approved: ${w} is not a headword and valid guess`);
 const common = new Set([...candidates.filter((c) => clean(c) && (c.tier as number) <= 3).map((c) => c.word), ...approvedWords]);

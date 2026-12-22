@@ -1,10 +1,12 @@
 "use client";
 
 import { Component, createRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import sensitiveWords from "@/data/source/sensitive-words.json";
 import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
 import { fromTable, loadNear, loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict, Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
+import { sensitive } from "@/lib/sensitive-words";
 import { asset, SITE_NAME } from "@/lib/site";
 import { wordHref } from "@/lib/word-href";
 import { Logo } from "../Logo";
@@ -624,17 +626,23 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   /** A Maltese word or one of its forms goes straight to its entry; anything else (English) shows the choices. */
   private arrive(a: { q?: string; random?: true }) {
     if (!this.ents || !this.layout) return;
-    if (a.random) {
-      const i = Math.floor(Math.random() * this.ents.length);
-      this.setQuery("", false);
-      this.jump(this.viewOf(i), i);
-      this.redraw();
-      return;
-    }
+    if (a.random) return this.openRandom();
     if (this.q !== a.q) return; // the reader has already typed something else
     const found = searchExact(this.ents, a.q!);
     if (found.isMaltese && found.malteseTop && found.hits.length) return this.pickWord(found.hits[0]);
     this.setQuery(a.q!, true);
+    this.redraw();
+  }
+
+  /** The dice: any word but the ones never shown unasked (lib/sensitive-words.ts). */
+  private openRandom() {
+    if (!this.ents || !this.layout) return;
+    const { never } = sensitive(sensitiveWords);
+    let i = 0;
+    do i = Math.floor(Math.random() * this.ents.length);
+    while (never(this.ents[i].w));
+    this.setQuery("", false);
+    this.jump(this.viewOf(i), i);
     this.redraw();
   }
 
@@ -1404,11 +1412,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
           aria-label={d.dictRandom}
           title={d.dictRandom}
           onClick={() => {
-            if (!this.ents || !this.layout) return;
-            const i = Math.floor(Math.random() * this.ents.length);
-            this.setQuery("", false);
-            this.jump(this.viewOf(i), i);
-            this.redraw();
+            this.openRandom();
           }}
           style={{ ...square, border: 0, background: "none" }}
         >

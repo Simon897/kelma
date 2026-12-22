@@ -7,6 +7,7 @@
 // A headword maps to its main entry's meaning (lowest tier; on a tie, the one listed first), a string.
 // A form of another headword (KOTBA) maps to { lemma, gloss } from that headword, shown as "forma ta' X".
 import { readFileSync, writeFileSync } from "node:fs";
+import { sensitive } from "../lib/sensitive-words.ts";
 import { makeFormFirst } from "./lib/form-first.mjs";
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
@@ -40,6 +41,10 @@ forms.forEach((list, i) => {
 // Everyday reading first: ĦADRA is "green (feminine of aħdar); a wedding party" (scripts/lib/form-first.mjs).
 const formFirst = makeFormFirst(read("data/dizzjunarju/form-first.json"), rows);
 for (const [w, g] of out) if (typeof g === "string") out.set(w, formFirst(w, g));
+
+// Without the sensitive sense of a word that has one (lib/sensitive-words.ts).
+const rule = sensitive(read("data/source/sensitive-words.json"));
+for (const [w, g] of out) out.set(w, typeof g === "string" ? rule.clean(w, g) : { ...g, gloss: rule.clean(g.lemma, g.gloss) });
 
 const missing = [...valid].filter((w) => !out.has(w));
 const sorted = Object.fromEntries([...out].sort(([a], [b]) => a.localeCompare(b, "mt")));
