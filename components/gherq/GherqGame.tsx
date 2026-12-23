@@ -34,7 +34,7 @@ import {
   type Forms,
   type Lexicon,
 } from "@/lib/gherq/game";
-import { loadForms, loadLexicon } from "@/lib/gherq/lexicon";
+import { WAIT_MS, loadForms, loadLexicon, loadWordLists } from "@/lib/gherq/lexicon";
 import { getGherqPuzzle } from "@/lib/gherq/puzzles";
 import { loadGherqState, loadGherqStats, saveGherqStars, saveGherqState, trackGherqOnce } from "@/lib/gherq/store";
 import { t, type Lang } from "@/lib/i18n";
@@ -148,8 +148,9 @@ export function GherqGame({ lang }: { lang: Lang }) {
     // First visit: a two-line note above the clues instead of a pop-up over the game.
     if (!readJSON<boolean>(SEEN_HELP)) setIntro(true);
     const id = window.setTimeout(() => {
-      void loadLexicon().then(setLexicon);
-      void loadForms().then(setForms);
+      // a failed download is tried again, and explained, when a typed word needs it
+      loadLexicon().then(setLexicon, () => {});
+      loadForms().then(setForms, () => {});
     }, 0);
     return () => window.clearTimeout(id);
   }, []);
@@ -188,10 +189,15 @@ export function GherqGame({ lang }: { lang: Lang }) {
   const submitWord = useCallback(
     async (word: string) => {
       if (!puzzle || finished) return;
+      // a check that had to wait leaves alone what was typed since
+      const clear = () => setEntry((cur) => (cur.join("") === word ? [] : cur));
       let r = classifyEntry(word, puzzle, found, lexicon, forms);
-      if (r.kind === "pending") {
-        showToast(d.checkingWord);
-        const [lex, fm] = await Promise.all([loadLexicon(), loadForms()]);
+      // without the forms, a plural would be called "not a word"
+      if (r.kind === "pending" || (!forms && (r.kind === "not-word" || r.kind === "wrong-root"))) {
+        showToast(d.checkingWord, undefined, WAIT_MS + 1000);
+        const lists = await loadWordLists();
+        if (!lists) return showToast(d.gherqCheckFailed, undefined, 6000);
+        const [lex, fm] = lists;
         setLexicon(lex);
         setForms(fm);
         r = classifyEntry(word, puzzle, found, lex, fm);
@@ -203,24 +209,24 @@ export function GherqGame({ lang }: { lang: Lang }) {
         case "not-word":
           setShakeKey((k) => k + 1);
           showToast(d.gherqNotAWord);
-          setEntry([]);
+          clear();
           return;
         case "wrong-root":
           showToast(d.notFromRoot);
-          setEntry([]);
+          clear();
           return;
         case "form":
           // a real word, just not the dictionary form: point the way, no shake
           showToast(r.form === "pl" ? d.gherqFormPlural : r.form === "f" ? d.gherqFormFeminine : d.gherqFormVerb, undefined, 2600);
-          setEntry([]);
+          clear();
           return;
         case "excluded":
           showToast(d.gherqNotToday);
-          setEntry([]);
+          clear();
           return;
         case "repeat":
           showToast(d.alreadyFound);
-          setEntry([]);
+          clear();
           return;
       }
       // Accepted: the entry tiles fly up to the tree, a leaf unfolds and the card slides in.

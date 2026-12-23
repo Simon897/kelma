@@ -92,7 +92,7 @@ describe("word page data", () => {
     expect(d.meanings[0]).toBe("writing");
     expect(d.root).toBe("k-t-b");
     expect(d.family.map(([w]) => w)).toEqual(["kitba", "kiteb", "kittieb", "kittiebi", "ktejjeb", "ktib", "ktieb", "nkiteb"]);
-    expect(d.prev?.[0]).toBe("kitarra");
+    expect(d.prev?.[0]).toBe("kitarrist");
     expect(d.next?.[0]).toBe("kiteb");
     expect(d.forms.flatMap(([, fs]) => fs)).toContain("kitbiet");
   });

@@ -171,6 +171,7 @@ export const mt = {
   alreadyFound: "Diġà sibtha", // REVIEW
   notFromRoot: "Mhux minn dan l-għerq", // REVIEW
   checkingWord: "Qed niċċekkja…", // REVIEW
+  gherqCheckFailed: "Ma stajniex niċċekkjaw il-kelma. Aġġorna l-paġna: il-kliem li sibt jibqa' miżmum.", // REVIEW
   pointsOf: (e: number, t: number) => `${e} / ${t} punti`, // REVIEW
   bonusFound: "Kelma bonus! Ħarruba oħra fuq is-siġra", // REVIEW
   bonusTitle: "Kliem bonus", // REVIEW

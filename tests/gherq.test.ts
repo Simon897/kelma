@@ -24,6 +24,7 @@ import {
   type GherqPuzzle,
   type Lexicon,
 } from "../lib/gherq/game";
+import { loadWordLists } from "../lib/gherq/lexicon";
 import { gherqProgressToday, saveGherqState, trackGherqOnce } from "../lib/gherq/store";
 import { isSimpleRoot, validateGherq } from "../lib/gherq/validate";
 
@@ -248,5 +249,15 @@ describe("storage: progress and once-a-day analytics", () => {
     expect(spy).toHaveBeenCalledTimes(2);
     expect(spy).toHaveBeenCalledWith("game_end", { game: "gherq", ...props });
     spy.mockRestore();
+  });
+});
+
+describe("the word lists' download", () => {
+  it("gives the lists when they arrive", async () => {
+    expect(await loadWordLists(1000, async () => [{ DAR: "d-w-r" }, {}])).toEqual([{ DAR: "d-w-r" }, {}]);
+  });
+  it("gives null, never a hanging check, when they fail or take too long", async () => {
+    expect(await loadWordLists(1000, () => Promise.reject(new Error("404")))).toBeNull();
+    expect(await loadWordLists(5, () => new Promise(() => {}))).toBeNull();
   });
 });

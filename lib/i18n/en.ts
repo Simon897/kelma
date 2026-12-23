@@ -157,6 +157,7 @@ export const en: Dict = {
   alreadyFound: "Already found",
   notFromRoot: "Not from this root",
   checkingWord: "Checking…",
+  gherqCheckFailed: "We couldn't check that word. Refresh the page: your words are saved.",
   pointsOf: (e: number, t: number) => `${e} / ${t} points`,
   bonusFound: "Bonus word! Another pod on the tree",
   bonusTitle: "Bonus words",

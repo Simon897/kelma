@@ -87,15 +87,15 @@ worked: `runs/2026-12-21-swarm/BRIEF.md` and `CHECK-BRIEF.md`.
 Keep this short and current: change it when an answer changes the picture.
 
 - **Kept almost every time:** words in real use, and learned Italian-based words (-zzjoni, -ment, -ali). The daily
-  batches of 20, 29 and 28 words, and the 140 of the themed run, were all kept. Nature words were kept even with no use on Wikipedia.
+  batches of 20, 29, 28 and 18 words, and the 140 of the themed run, were all kept. Nature words were kept even with no use on Wikipedia.
 - **Skipped:** rare verified words nobody uses (masjad, sebbiela, siqi), diminutives of a word already in, one-dish or
   narrow terms, some English loans (stjuward), and words already in under the standard spelling (xilokk, ġografija).
 - **Corrected:** loans spelt too close to Italian or English. It is rinoċeront, not rinoċeronte; peniżola, not peninsula.
 - **Valued:** everyday and slang senses that Ġabra lacks (ħaxwa). Ask when a word has one.
-- **Spellings chosen:** sigur, ażil, dimenzja, konverżazzjoni, orfanatrofju, sintendi, karrettun. Other spellings are search forms.
+- **Spellings chosen:** sigur, ażil, dimenzja, konverżazzjoni, orfanatrofju, sintendi, karrettun. kumpilazzjoni, not kompilazzjoni. Other spellings are search forms.
 - **Senses chosen:** għata "cover" is feminine; bavalor is a baby's bib; noli is hide-and-seek, masculine (2026-12-22);
   ġieli means "sometimes" only; kajman is also "calm and composed"; żogħor is an old or dialect variant of żgħar; dada
-  doesn't mention the art movement.
+  doesn't mention the art movement; nittien is an adjective, rvina "to wreck" a verb (the noun is rovina), ifrat the plural of fart.
 - **Levels:** everyday words that writing undercounts go to the user with a suggested level.
 
 ## Where the supply stands
