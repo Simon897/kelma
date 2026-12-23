@@ -67,8 +67,8 @@ function English() {
       <div className="space-y-4">
         <h1 className="display-caps text-4xl">About</h1>
         <p className="leading-relaxed">
-          Kelmtejn is a small, free collection of daily word games in Maltese, built around a Maltese–English
-          dictionary. Its name means &ldquo;a couple of words&rdquo;, as in {w("ngħidu kelmtejn")}: a few words a day.
+          Kelmtejn is a free Maltese–English dictionary of over 14,000 words, with four daily word games in
+          Maltese. Its name means &ldquo;a couple of words&rdquo;, as in {w("ngħidu kelmtejn")}: a few words a day.
           There is nothing to sign up for: your games and streaks are saved in your own browser.
         </p>
       </div>
@@ -234,8 +234,8 @@ function Maltese() {
       <div className="space-y-4">
         <h1 className="display-caps text-4xl">Dwar Kelmtejn</h1>
         <p className="leading-relaxed">
-          Kelmtejn hija ġabra żgħira ta&rsquo; logħob tal-kliem bil-Malti, b&rsquo;xejn, li jintlagħab kuljum, mibnija
-          madwar dizzjunarju Malti–Ingliż. Isimha ġej minn {w("ngħidu kelmtejn")}: ftit kliem kuljum.
+          Kelmtejn huwa dizzjunarju Malti–Ingliż b&rsquo;xejn, b&rsquo;aktar minn 14,000 kelma, flimkien ma&rsquo;
+          erba&rsquo; logħbiet tal-kliem bil-Malti, kuljum. Ismu ġej minn {w("ngħidu kelmtejn")}: ftit kliem kuljum.
           M&rsquo;hemmx għalfejn tirreġistra: il-logħob u r-riżultati tiegħek
           jinżammu fil-browser tiegħek stess.
         </p>

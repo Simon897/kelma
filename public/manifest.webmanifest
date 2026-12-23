@@ -1,7 +1,7 @@
 {
   "name": "Kelmtejn",
   "short_name": "Kelmtejn",
-  "description": "Logħob tal-kliem bil-Malti, kuljum. Daily word games in Maltese.",
+  "description": "Dizzjunarju Malti–Ingliż u logħob tal-kliem bil-Malti, kuljum. Maltese dictionary and daily word games.",
   "lang": "mt",
   "start_url": "./",
   "scope": "./",

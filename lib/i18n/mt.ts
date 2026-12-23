@@ -270,7 +270,7 @@ export const mt = {
   dictRelatedLoading: "Qed infittex kliem relatat…", // REVIEW
   dictDidYouMean: "Forsi ridt:", // REVIEW
   dictLoading: "Qed niftaħ id-dizzjunarju…", // REVIEW
-  dictFrontBlurb: "Il-kliem tal-logħob ta' Kelmtejn, mill-A saż-Z.", // REVIEW
+  dictFrontBlurb: "Aktar minn 14,000 kelma Maltija, mill-A saż-Z.", // agreed with the user, 2026-12-23
   dictHowTitle: "Kif taqra kelma", // REVIEW
   dictSampleWord: "ktieb",
   dictSampleMeaning: "book; ledger",
@@ -358,7 +358,7 @@ export const mt = {
   // The Dizzjunarju's section on the home page
   homeDictBlurb: "Aktar minn 14,000 kelma Maltija, bit-tifsira bl-Ingliż.", // REVIEW
   homeDictGo: "Fittex", // REVIEW
-  homeDictOpen: "Iftaħ id-dizzjunarju", // REVIEW ("Iftaħ" is the user's, 2026-12-10)
+  homeDictOpen: "Aqra d-dizzjunarju sħiħ hawnhekk", // the user, 2026-12-23
   homeFullPage: "Il-paġna sħiħa", // REVIEW
   homeNone: "Ma sibna xejn. Ipprova kelma oħra.", // REVIEW
   homeNoneMore: "Fittex fid-dizzjunarju kollu", // REVIEW

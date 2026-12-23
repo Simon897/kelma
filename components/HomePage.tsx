@@ -56,8 +56,8 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
         <div className={plexSerifBoldLazy.variable}>
           <PopupDictionary lang={lang} built={builtHomeDay(lang)} />
           <p className="mt-1 text-balance px-4 text-center text-base">
-            <span className="block font-medium text-ink-soft sm:mr-3 sm:inline">{d.homeDictBlurb}</span>
-            <Link href={href("dizzjunarju", lang)} className="inline-flex min-h-11 items-center font-bold text-book underline decoration-2 underline-offset-4 hover:text-book-deep">
+            <span className="block font-medium text-ink-soft">{d.homeDictBlurb}</span>
+            <Link href={href("dizzjunarju", lang)} className="inline-flex min-h-12 items-center text-xl font-bold text-book underline decoration-2 underline-offset-4 hover:text-book-deep sm:text-2xl">
               {d.homeDictOpen}
             </Link>
           </p>
