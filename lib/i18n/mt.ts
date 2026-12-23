@@ -358,7 +358,7 @@ export const mt = {
   // The Dizzjunarju's section on the home page
   homeDictBlurb: "Aktar minn 14,000 kelma Maltija, bit-tifsira bl-Ingliż.", // REVIEW
   homeDictGo: "Fittex", // REVIEW
-  homeDictOpen: "Aqra d-dizzjunarju sħiħ hawnhekk", // the user, 2026-12-23
+  homeDictOpen: "Id-dizzjunarju sħiħ", // chosen by the user, 2026-12-23
   homeFullPage: "Il-paġna sħiħa", // REVIEW
   homeNone: "Ma sibna xejn. Ipprova kelma oħra.", // REVIEW
   homeNoneMore: "Fittex fid-dizzjunarju kollu", // REVIEW

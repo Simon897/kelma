@@ -57,8 +57,11 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           <PopupDictionary lang={lang} built={builtHomeDay(lang)} />
           <p className="mt-1 text-balance px-4 text-center text-base">
             <span className="block font-medium text-ink-soft">{d.homeDictBlurb}</span>
-            <Link href={href("dizzjunarju", lang)} className="inline-flex min-h-12 items-center text-xl font-bold text-book underline decoration-2 underline-offset-4 hover:text-book-deep sm:text-2xl">
-              {d.homeDictOpen}
+            <Link href={href("dizzjunarju", lang)} className="inline-flex min-h-11 items-center text-lg font-bold text-book hover:text-book-deep sm:text-xl">
+              <span className="underline decoration-2 underline-offset-4">{d.homeDictOpen}</span>
+              <span aria-hidden className="ml-1.5">
+                →
+              </span>
             </Link>
           </p>
           {/* edge to edge, so the next card peeks in */}

@@ -338,7 +338,7 @@ export const en: Dict = {
   dictCredit: "Most words and meanings from Ġabra, University of Malta; the rest from other Maltese texts, with meanings written by hand.",
   homeDictBlurb: "Over 14,000 Maltese words, with their meanings in English.",
   homeDictGo: "Search",
-  homeDictOpen: "Read the full dictionary here",
+  homeDictOpen: "The full dictionary",
   homeFullPage: "Full page",
   homeNone: "Nothing found. Try another word.",
   homeNoneMore: "Search the full dictionary",
