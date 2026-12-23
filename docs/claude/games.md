@@ -4,7 +4,7 @@ What the user has decided about the games, and what must hold. The README has ea
 options. Full history, with run logs and superseded choices: [history](history/2026-12-22-games.md).
 
 Shared code: the date in Malta (`lib/day-index.ts`), storage (`lib/storage.ts`), strings (`lib/i18n/`), the home
-carousel (`lib/carousel.ts`: Għerq, Kelma, Sellum, Kobba), today's progress (`lib/today.ts`) and the data check
+order (`lib/carousel.ts`: Għerq, Kelma, Sellum, Kobba), today's progress (`lib/today.ts`) and the data check
 (`scripts/validate-data.mjs`).
 
 ## Rules for every game

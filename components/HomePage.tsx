@@ -3,24 +3,23 @@ import Link from "next/link";
 import type { Lang } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import { href } from "@/lib/routes";
-import { builtWordOfDay } from "@/lib/word-of-day-built";
-import { GameCarousel } from "./GameCarousel";
-import { DictionaryInvite } from "./DictionaryInvite";
+import { builtHomeDay } from "@/lib/home-book-built";
 import { DoneForToday } from "./DoneForToday";
+import { GameCarousel } from "./GameCarousel";
 import { HomeLangRedirect } from "./HomeClient";
 import { HomeStreet } from "./HomeStreet";
 import { LangToggle } from "./LangToggle";
 import { ContactEmail } from "./ContactEmail";
 import { AllWordsLink } from "./AllWordsLink";
-import { WordOfDay } from "./WordOfDay";
+import { PopupDictionary } from "./popup/PopupDictionary";
 import { RecentWords } from "./RecentWords";
 import { recentWords } from "@/lib/recent-words";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
 /**
- * The home page opens on the street: the wordmark, then a strip of the street scene with Daisy
- * on her doorstep, and the game cards standing on its pavement edge. The play buttons stay above
- * the fold at 375×667, and the word of the day comes right under the games.
+ * The home page opens on the street: the wordmark, then a strip of the street scene with Daisy on her doorstep.
+ * Under its pavement is the dictionary, the site's main feature (the user, 2026-12-23): a pop-up book lying open on
+ * the word of the day, with its search box on the first screen at 375×667. Then today's games.
  */
 const footerLink =
   "inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-limestone-200 focus-visible:outline-limestone-50";
@@ -53,20 +52,25 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
         <div className="relative mx-auto mt-1 h-[clamp(230px,max(min(38svh,300px),67.6vw),520px)] w-full max-w-[1600px] md:h-[clamp(260px,min(32.4vw,60svh),520px)] min-[1600px]:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
           <HomeStreet />
         </div>
-        {/* One slide per game, edge to edge so the next slide peeks in; the cards stand on the pavement. */}
-        <div className="relative z-10 flex w-full justify-center md:-mt-3">
-          <GameCarousel lang={lang} solid />
-        </div>
-        <div className="flex flex-col items-center px-4 pb-6 text-center">
-          <DoneForToday lang={lang} />
-          <div className="mt-3 w-full max-w-[26rem] border-t-2 border-ink/15 pt-3 sm:mt-4">
-            <WordOfDay lang={lang} built={builtWordOfDay(lang)} />
+        {/* the serif is for the headwords in the book and in the row of new words */}
+        <div className={plexSerifBoldLazy.variable}>
+          <PopupDictionary lang={lang} built={builtHomeDay(lang)} />
+          <p className="mt-1 text-balance px-4 text-center text-base">
+            <span className="block font-medium text-ink-soft sm:mr-3 sm:inline">{d.homeDictBlurb}</span>
+            <Link href={href("dizzjunarju", lang)} className="inline-flex min-h-11 items-center font-bold text-book underline decoration-2 underline-offset-4 hover:text-book-deep">
+              {d.homeDictOpen}
+            </Link>
+          </p>
+          {/* edge to edge, so the next card peeks in */}
+          <div className="mt-6 sm:mt-8">
+            <GameCarousel lang={lang} />
           </div>
-          {/* the way into the Dizzjunarju: Daisy over an open book that searches it */}
-          <DictionaryInvite lang={lang} />
-          {/* the words added to the dictionary most recently (the user, 2026-12-21) */}
-          <div className={`${plexSerifBoldLazy.variable} flex w-full justify-center`}>
-            <RecentWords lang={lang} words={recentWords()} />
+          <div className="flex flex-col items-center px-4 pb-8 text-center">
+            <DoneForToday lang={lang} />
+            {/* the words added to the dictionary most recently (the user, 2026-12-21) */}
+            <div className="mt-5 flex w-full justify-center">
+              <RecentWords lang={lang} words={recentWords()} />
+            </div>
           </div>
         </div>
       </main>

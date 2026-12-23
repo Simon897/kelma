@@ -192,8 +192,8 @@ describe("stats and storage", () => {
   });
 });
 
-describe("home carousel", () => {
-  it("has four games, Kelma second and the weekly Fil last", () => {
+describe("the home page's games", () => {
+  it("are four, Kelma second and Fil last", () => {
     expect(GAMES).toEqual(["gherq", "kelma", "sellum", "fil"]);
   });
   it("opens on Kelma unless it's finished, then the first unfinished game", () => {

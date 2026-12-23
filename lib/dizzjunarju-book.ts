@@ -575,13 +575,19 @@ export function attachForms(ents: Entry[], rows: string[]): void {
 let formsPromise: Promise<void> | null = null;
 /** forms.json (~390 KB) loads after the entries; until then only headwords and meanings are searched. */
 export function loadForms(ents: Entry[]): Promise<void> {
-  formsPromise ??= import("../data/dizzjunarju/forms.json").then((m) => attachForms(ents, (m.default ?? m) as string[]));
+  formsPromise ??= import("../data/dizzjunarju/forms.json").then((m) => attachForms(ents, (m.default ?? m) as string[])).catch((e) => {
+    formsPromise = null; // a lost connection: the next search tries again
+    throw e;
+  });
   return formsPromise;
 }
 
 let promise: Promise<Entry[]> | null = null;
 /** words.json (~600 KB) loads as its own chunk, after first paint. */
 export function loadEntries(): Promise<Entry[]> {
-  promise ??= import("../data/dizzjunarju/words.json").then((m) => buildEntries((m.default ?? m) as WordRow[]));
+  promise ??= import("../data/dizzjunarju/words.json").then((m) => buildEntries((m.default ?? m) as WordRow[])).catch((e) => {
+    promise = null; // a lost connection: the next search tries again
+    throw e;
+  });
   return promise;
 }

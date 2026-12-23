@@ -54,7 +54,7 @@ Words and meanings come from Ġabra (University of Malta, MLRS), CC BY 4.0. Ġab
 
 ## Kelma tal-llum (word of the day)
 
-The home page shows one rare word a day from `data/kelma/word-of-day.json`: Ġabra final tier 5, with a meaning, no flags, any length. To rebuild it from an updated sheet:
+The home page's pop-up book opens on one rare word a day from `data/kelma/word-of-day.json`: Ġabra final tier 5, with a meaning, no flags, any length. To rebuild it from an updated sheet:
 
 ```bash
 node scripts/import-word-of-day.mjs path/to/gabra-word-tiers-general.xlsx
@@ -117,6 +117,10 @@ Answers in `data/source/root-review.json` (word -> root, or null for no root) ar
 
 Għerq has its own epoch, `GHERQ_EPOCH` in `lib/day-index.ts`, and storage keys `kelma:gherq:{state,stats,tracked,visited,seen-help}`.
 
+## The pop-up dictionary on the home page
+
+`components/popup/PopupDictionary.tsx` is the search, the words and the families, as ordinary HTML; `components/popup/popup-scene.ts` is the 3D book around them (Three.js, about 150 KB compressed, loaded after the page). Which letters of a word are its root's is worked out in `lib/root-letters.ts`; what the book shows of a word is in `lib/home-book.ts`, used by the build (`lib/home-book-built.ts`, the word of the day) and by the browser. A search that finds nothing goes on to the dictionary page and is counted like one made there (`lib/missed-searches.ts`). The rules for how it looks and moves are in `docs/claude/design.md`.
+
 ## The street on the home page
 
 `components/StreetScene.tsx` animates a felt-and-paper Maltese street: parallax on desktop (sky, far roofs, street and pavement move at different depths with the mouse), one plate on phones, and over it the sun, clouds, the bell and pigeons, butterflies, the lantern, Daisy walking the pavement (`components/street-walker.ts`) and the neighbour who waters her geraniums. It follows Malta's time of day (`lib/street-time.ts`, sunrise and sunset worked out from the date): a pink dawn, the normal day, an orange dusk with the sun low behind the roofs, and a dusky "blue hour" night with lit windows (cut from the street's own art and warmed, so each pane keeps its bars and paper grain as by day), the lantern on, a moon and stars (chosen over a deep navy night, whose dark band clashed with the sand page and outweighed the play buttons). The colour is a multiply layer over the art, so no new pictures were needed; its top and bottom colours stay close to the page's sand where the street fades into it. `components/street-light.tsx` adds the light of the hour: shadows that turn with the sun, lamplight on the wall and pavement, windows that go out one by one, and the fades between the times of day (tests in `tests/street-light.test.ts`). `/prototip/triq` shows the street at any hour. The art is in `data/source/street-scene/` (made in ChatGPT); `node scripts/build-street-scene.mjs` cuts it into `public/media/scene/` and measures every point the animation uses into `components/street-scene-geometry.json`. Replace a source image and run it again; the street must keep its layout (2000×750, door in the same place), since the window, lantern and bell are measured at fixed spots in the script.
@@ -130,6 +134,7 @@ data/dizzjunarju/words.json          one row per entry: [word, label, meaning, r
 data/dizzjunarju/forms.json          for each row, every other form of the word (for the search; loaded after the entries)
 data/source/dizzjunarju-forms.json   forms added by hand: [{ word, pos?, kind, form, note }]
 public/dizzjunarju-search/embeddings.bin    vectors for the "related words" search (6.9 MB, loaded on demand)
+data/dizzjunarju/related.json        up to five related words for each word with no family (for the home page)
 public/dizzjunarju-search/english.txt       related words worked out in advance for 20,000 English words (about 0.5 MB compressed)
 ```
 
@@ -137,6 +142,7 @@ public/dizzjunarju-search/english.txt       related words worked out in advance 
 node scripts/build-dizzjunarju.mjs path/to/gabra     # the unpacked dump folder
 npm install --no-save @huggingface/transformers       # once, for the next step only
 node scripts/build-dizzjunarju-embeddings.mjs
+node scripts/build-dizzjunarju-home.mjs              # a minute; related words for the home page
 node scripts/build-dizzjunarju-english.mjs           # a few minutes; inputs in ~/.cache/kelma-english/
 ```
 
@@ -150,7 +156,7 @@ Sheet rows whose meaning was corrected by hand (koljatura) are listed in `CORREC
 
 Forms you add by hand in `data/source/dizzjunarju-forms.json` are always printed, under their kind (`sing` one of a collective, `coll`, `f`, `m`, `pl`, `dual`, `comp`): that is how bebbux shows *sing.* bebbuxu, bebbuxa.
 
-Rebuild the vectors and the English table whenever `words.json` changes: both are indexed by row, and the page ignores a file whose counts don't match. Tests check they agree.
+Rebuild the vectors, the home page's related words and the English table whenever `words.json` changes: all are indexed by row, and the page ignores a file whose counts don't match. Tests check they agree.
 
 The search gives direct matches at once (Maltese words, typed with or without ġ ħ ż ċ, and English meanings), then "related words": entries whose meaning is close to the query even with no word in common. That part runs in the browser with the model `all-MiniLM-L6-v2`. The first related search downloads the model (about 25 MB) from Hugging Face and its library from jsDelivr (`lib/dizzjunarju-related.ts`); if either fails, the search just has no related words. It is skipped for queries that are Maltese words. One English word among the 20,000 commonest (FrequencyWords, CC BY-SA 4.0, kept to words in Open English WordNet, CC BY 4.0; credited on the about page) needs no model at all: `english.txt` lists its 12 closest entries, worked out by `scripts/build-dizzjunarju-english.mjs` with the larger bge-base-en-v1.5. Phrases and rarer words still use the model.
 

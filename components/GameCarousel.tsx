@@ -13,7 +13,6 @@ import { NEW_DAY_EVENT, gamesToday, type Progress } from "@/lib/today";
 import { DoneBadge, playButton } from "./HomeClient";
 import { TickIcon } from "./Icons";
 
-const NAMES: Record<GameKey, string> = { gherq: "Għerq", kelma: "Kelma", sellum: "Sellum", fil: "Kobba" };
 /**
  * Each game's painted rail, like the top rail of a gallarija, in a colour the game already uses:
  * Għerq's soil (its root tiles), Kelma's green (a right letter), Sellum's Grotto blue, Fil's luzzu red.
@@ -151,13 +150,13 @@ const Chevron = ({ dir }: { dir: "left" | "right" }) => (
 );
 
 /**
- * One slide per game, Kelma in the middle. Discovery cues: neighbouring slides peek in on both
+ * Today's games on the home page, under the dictionary: one slide per game, Kelma in the middle. Discovery cues: neighbouring slides peek in on both
  * sides, labelled dots with done (and Għerq's started) marks, arrows on desktop, a counter and a
  * one-time nudge on the first visit. Native scroll-snap for swiping; no auto-rotation, ever.
  */
-/** `solid`: opaque cards with a stone-block shadow, for when they stand over the street scene. */
-export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: boolean }) {
+export function GameCarousel({ lang }: { lang: Lang }) {
   const d = t(lang);
+  const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const slides = useRef<(HTMLDivElement | null)[]>([]);
@@ -178,7 +177,7 @@ export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: bool
     el.scrollTo({ left: slide.offsetLeft - (el.clientWidth - slide.offsetWidth) / 2, behavior: instant || reduced.current ? "auto" : "smooth" });
   }, []);
 
-  // After mount: today's progress, the default slide, Għerq's preview and the first-visit nudge.
+  // After mount: today's progress, the default slide and Għerq's preview.
   useEffect(() => {
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gPuzzle = getGherqPuzzle(gherqDayIndex());
@@ -193,21 +192,32 @@ export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: bool
     go(start, true);
     requestAnimationFrame(() => go(start, true));
 
-    // On wide screens all four games show at once: no nudge needed.
+    // The games are below the dictionary, so nothing plays or nudges until they are on screen.
+    // On wide screens all four show at once: no nudge needed.
     allShowing.current = window.matchMedia("(min-width: 1024px)").matches;
-    setReady(true);
-    if (!readJSON<boolean>(KEYS.seenCarousel) && !allShowing.current) {
-      writeJSON(KEYS.seenCarousel, true);
-      if (!reduced.current && start < GAMES.length - 1) {
-        const id = window.setTimeout(() => {
+    let nudge = 0;
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        seen.disconnect();
+        setReady(true);
+        if (readJSON<boolean>(KEYS.seenCarousel) || allShowing.current) return;
+        writeJSON(KEYS.seenCarousel, true);
+        if (reduced.current || start === GAMES.length - 1) return;
+        nudge = window.setTimeout(() => {
           rail.current?.animate(
             [{ transform: "translateX(0)" }, { transform: "translateX(-40px)" }, { transform: "translateX(0)" }],
             { duration: 700, easing: "cubic-bezier(0.45, 0, 0.2, 1)" },
           );
         }, 1500);
-        return () => window.clearTimeout(id);
-      }
-    }
+      },
+      { threshold: 0.5 },
+    );
+    seen.observe(section.current!);
+    return () => {
+      seen.disconnect();
+      window.clearTimeout(nudge);
+    };
   }, [go]);
 
   useEffect(() => {
@@ -313,12 +323,16 @@ export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: bool
 
   return (
     <section
+      ref={section}
       aria-roledescription="carousel"
-      aria-label={d.carouselLabel}
+      aria-labelledby="home-games"
       tabIndex={0}
       onKeyDown={onKeyDown}
-      className="relative w-full max-w-[64rem] outline-offset-4 lg:max-w-[76rem]"
+      className="relative z-10 mx-auto w-full max-w-[64rem] outline-offset-4 lg:max-w-[76rem]"
     >
+      <h2 id="home-games" className="display-caps mb-1 text-center text-lg leading-none sm:mb-2 sm:text-2xl">
+        {d.homeGames}
+      </h2>
       <div className="relative">
         {/* Arrows: tablet widths only (phones swipe; wide screens show every game), hidden at each end. */}
         {active > 0 && (
@@ -359,10 +373,10 @@ export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: bool
                 onFocus={() => play(g)}
                 role="group"
                 aria-roledescription="slide"
-                aria-label={d.gameOf(i + 1, GAMES.length, NAMES[g])}
-                className={`stone relative flex w-[min(76vw,21rem)] shrink-0 snap-center flex-col rounded-tile border-2 border-t-[6px] ${solid ? "border-ink/60 bg-limestone-50 shadow-block" : "border-ink/25 bg-limestone-50/60"} px-3 pb-4 pt-3 sm:px-4 md:w-[26rem] lg:w-auto ${RAIL[g]}`}
+                aria-label={d.gameOf(i + 1, GAMES.length, d.wordGames[g])}
+                className={`stone relative flex w-[min(76vw,21rem)] shrink-0 snap-center flex-col rounded-tile border-2 border-t-[6px] border-ink/60 bg-limestone-50 px-3 shadow-block pb-4 pt-3 sm:px-4 md:w-[26rem] lg:w-auto ${RAIL[g]}`}
               >
-                <h2 className="display-caps mb-1.5 text-center text-lg leading-none text-ink">{NAMES[g]}</h2>
+                <h3 className="display-caps mb-1.5 text-center text-lg leading-none text-ink">{d.wordGames[g]}</h3>
                 {content[g]}
               </div>
             ))}
@@ -378,13 +392,13 @@ export function GameCarousel({ lang, solid = false }: { lang: Lang; solid?: bool
             key={g}
             type="button"
             onClick={() => go(i)}
-            aria-label={`${NAMES[g]}${progress[g] === "done" ? `, ${d.doneToday}` : progress[g] === "partial" ? `, ${d.startedToday}` : ""}`}
+            aria-label={`${d.wordGames[g]}${progress[g] === "done" ? `, ${d.doneToday}` : progress[g] === "partial" ? `, ${d.startedToday}` : ""}`}
             aria-current={i === active ? "true" : undefined}
             className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-tile px-2 text-sm font-semibold text-ink-soft hover:text-ink"
           >
             <span aria-hidden className={`size-3 rounded-full border-2 ${i === active ? DOT[g].on : DOT[g].off}`} />
             <span aria-hidden className={i === active ? "text-ink" : undefined}>
-              {NAMES[g]}
+              {d.wordGames[g]}
             </span>
             {progress[g] === "done" && <TickIcon className="size-4 text-ink" />}
             {progress[g] === "partial" && <HalfMark />}

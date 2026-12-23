@@ -1,7 +1,7 @@
 /** Home-page carousel rules, kept pure so they can be tested. */
 
 export type GameKey = "gherq" | "kelma" | "sellum" | "fil";
-/** Għerq · Kelma · Sellum · Fil: the daily games first, Kelma second, the weekly Fil last. */
+/** Għerq · Kelma · Sellum · Fil: the order of the games on the home page and after a game. */
 export const GAMES: GameKey[] = ["gherq", "kelma", "sellum", "fil"];
 export const HOME_SLIDE = GAMES.indexOf("kelma");
 

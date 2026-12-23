@@ -5,7 +5,7 @@
  *   npm run dictionary                 the unpacked Ġabra dump is found in the word discovery work folder
  *   npm run dictionary -- <folder>     or say where it is
  *
- * About 3 minutes when words or meanings changed (15 if the vectors kept in ~/.cache/kelma-models are gone),
+ * About 4 minutes when words or meanings changed (15 if the vectors kept in ~/.cache/kelma-models are gone),
  * nearly all of it the English table, which is skipped
  * when it already matches. It stops at the first step that fails.
  *
@@ -48,6 +48,7 @@ function englishMatches() {
 step("words and forms", "build-dizzjunarju.mjs", dump);
 step("typos in Ġabra's meanings", "fix-gloss-typos.mjs");
 step("related words: meanings", "build-dizzjunarju-embeddings.mjs");
+step("related words: the home page", "build-dizzjunarju-home.mjs");
 if (englishMatches()) console.log("ok     related words: English (already matches)");
 else step("related words: English", "build-dizzjunarju-english.mjs");
 step("Kobba: meanings, and bonus words from tomorrow on", "build-fil.mjs");

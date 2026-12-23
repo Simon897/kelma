@@ -45,8 +45,8 @@ Six specialists in `.codex/agents/`; `AGENTS.md` says what each is for. Codex pi
   #2e2618 and ink-soft, sea (Sellum), soil (Għerq), tile-correct green (Kelma), luzzu red (Kobba), ochre,
   book green (Dizzjunarju). Use tokens, not new hex values. Fonts: Bricolage Grotesque everywhere, and
   IBM Plex Serif for the dictionary's headwords and pages.
-- **Rules that don't bend:** phone first at 375 px wide; on the home page the play buttons stay above the
-  fold at 375×667 and are the focus (motion never sits near them); WCAG 2.2 AA contrast measured in code;
+- **Rules that don't bend:** phone first at 375 px wide; on the home page the dictionary's search box stays
+  above the fold at 375×667, and the games come straight after the book; WCAG 2.2 AA contrast measured in code;
   `prefers-reduced-motion` respected everywhere; touch targets of 44 px or more.
 
 ## Daisy
@@ -61,8 +61,27 @@ A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-
 
 ## The home page today (live)
 
-The wordmark, then a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the
-four game cards standing on its pavement, the word of the day, and the way into the Dizzjunarju.
+The wordmark, a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the dictionary as
+a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all four side by side
+on a laptop), and the newest words.
+
+- **The pop-up book** (`components/popup/`, Three.js) is the site's main feature. On a phone (under 640 px) it is
+  a flip-over notepad: wire rings along the top, one page, and pages that flip up and over the rings. On anything
+  wider it is an open book: two pages, a fold between them, and pages that turn from right to left. The word stands
+  at the back in thick letters. The flat version, for no 3D or a slow start, has the same two shapes.
+- **The word changes only when the reader taps** (or types). A tap on the standing word brings the next of its family,
+  and a tap on a word in the row brings that one; the root's green letters stay up while the others change. A word with no
+  family has related words instead (`data/dizzjunarju/related.json`). The family of the word of the day is built into
+  the page, so the first taps need no download.
+- **Beige and green only:** the site's beige behind the word, cream letters with a darker cut edge (or they fade into
+  the beige), the root's in the cover's green. No scenery in the book: the street above has it. Its light follows
+  Malta's clock, like the street's.
+- **Paper, not plastic:** thick card with grain and cut edges, felt cover, quick lift, slight overshoot, settle. Nothing
+  loops, typing interrupts any animation, and nothing is drawn while the book is at rest or off screen.
+- **The words are ordinary HTML** laid on the page. Until the 3D has loaded the same page is drawn flat, in the
+  same place; without 3D, or when the reader saves data, it stays that way and the 3D is never downloaded. With reduced
+  motion nothing moves. A device that can't keep up gets fewer pixels, then no shadows.
+- **Letters** come from the site's own font: `node scripts/build-popup-letters.mjs` (only if the font changes).
 
 - **The street** is ChatGPT-made art in `data/source/street-scene/`, cut by
   `node scripts/build-street-scene.mjs` into `public/media/scene/` with every animated point measured into
@@ -76,7 +95,7 @@ four game cards standing on its pavement, the word of the day, and the way into 
   layer; lit windows are cut from the plate's own art and warmed, so panes keep their bars and grain.
 - **Daisy** walks the pavement (`components/street-walker.ts`), frame by frame, and never leaves the screen.
   Tap the pavement to call her; tap her and she purrs. When all of today's games are done she sleeps.
-- **Trying things out:** `/prototip/triq` shows the home page with a slider for the hour, the whole day in 30
+- **Trying things out:** `/prototip/triq` shows the home page, book included, with a slider for the hour, the whole day in 30
   seconds, and Daisy asleep or awake (`components/StreetLab.tsx`).
 
 ## Decisions so far
@@ -101,6 +120,7 @@ four game cards standing on its pavement, the word of the day, and the way into 
 | 2026-12-21 | A › beside a headword's labels in the dictionary book shows on phones that the word opens its page, chosen from six prototypes. |
 | 2026-12-21 | The user approved the light that falls on the street and had it pushed live. The same day the project was tidied: prototypes that had shipped or been rejected were moved out of it, to a "Kelma archive" folder beside it on the user's computer. A path here that no longer exists is there. |
 | 2026-12-22 | Either Codex or Claude can design; the user chooses by asking. |
+| 2026-12-23 | The dictionary becomes the site's main feature, above the games. The street and Daisy stay as they are. Three flat redesigns of the green booklet (a wall, a living page, a word drawer) did not impress; the user asked for an immersive 3D one, approved its written brief and then the prototype: the pop-up book, by Claude. The user then asked for green instead of red, and a minimal beige and green page instead of the prototype's sky and skyline, for the book to lie open for good instead of opening with the scroll (simpler), for its upright half to go, for it to be a flip-over notepad on a phone and an open book on a laptop, and for the word to change only on a tap (its family used to play by itself). It replaces the booklet with Daisy peeking over it. The games moved below it, and stay sideways cards: one row of four small ones was tried and turned down. |
 
 ## Daisy's street: rules that stay
 
@@ -127,7 +147,7 @@ The user passed on the red balcony, harbour and gold binding concepts. Keep the 
 
 ## New in the dictionary
 
-The user approved **01 Index** for the home page beneath the green book. Live. The brief is
+The user approved **01 Index** for the home page, now beneath the games. Live. The brief is
 `docs/design/recent-words.md`. Place green underlined serif headwords
 directly on sand with small gold diamonds between entries and the part of speech and meaning below.
 Keep the rolling row, swipe, keyboard focus and reduced-motion behaviour. **No pause button** (the user had it

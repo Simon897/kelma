@@ -4,15 +4,15 @@
  */
 export const mt = {
   // --- meta ---
-  siteTagline: "Logħob bil-Malti, kuljum", // REVIEW (the user, 2026-12-13)
+  siteTagline: "Dizzjunarju tal-Malti u logħob, kuljum", // REVIEW (until 2026-12-23 the user's "Logħob bil-Malti, kuljum")
   doneForToday: "Lest għal-lum!", // REVIEW
   aboutLink: "Dwar Kelmtejn", // REVIEW
   contactLabel: "Kuntatt:", // REVIEW
   newGamesIn: "Logħob ġdid fi", // REVIEW
-  siteDescription: "Logħob tal-kliem bil-Malti b'xejn, kuljum: Kelma, Sellum, Għerq u Kobba, u dizzjunarju Malti–Ingliż.", // REVIEW
+  siteDescription: "Dizzjunarju Malti–Ingliż b'xejn, u logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.", // REVIEW
   // one search-result description per page (meta description), 110–160 characters
   seoDescriptions: {
-    home: "Logħob tal-kliem bil-Malti b'xejn, kuljum: Kelma, Sellum, Għerq u Kobba, flimkien ma' dizzjunarju Malti–Ingliż ta' aktar minn 14,000 kelma.", // REVIEW
+    home: "Dizzjunarju Malti–Ingliż b'xejn ta' aktar minn 14,000 kelma, flimkien ma' logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.", // REVIEW
     kelma: "Aqta' l-kelma Maltija tal-lum b'ħames ittri f'sitt tentattivi. Kelma ġdida kuljum, bit-tifsira tagħha bl-Ingliż meta tispiċċa.", // REVIEW
     how: "Kif tilgħab Kelma: x'ifissru l-kuluri tal-kaxxi, l-ittri doppji, u l-ittri Maltin GĦ u IE, li jieħdu żewġ kaxxi.", // REVIEW
     sellum: "Itla' minn kelma Maltija għal oħra f'erba' tarġiet, billi tibdel ittra waħda kull darba. Sellum ġdid kuljum, b'tliet ħajjiet.", // REVIEW
@@ -24,7 +24,7 @@ export const mt = {
     about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
   },
   // the home page's title
-  homeTitle: "Kelmtejn · Logħob bil-Malti, kuljum", // REVIEW
+  homeTitle: "Kelmtejn · Dizzjunarju tal-Malti u logħob, kuljum", // REVIEW
   howTitle: "Kif taħdem Kelma", // REVIEW
 
   // --- shared chrome ---
@@ -168,7 +168,6 @@ export const mt = {
   gherqTagline: "Sib il-kliem kollu li jikber mill-għerq", // REVIEW
   gherqTypePrompt: "Ikteb kelma…", // REVIEW
   startedToday: "bdejt illum", // REVIEW
-  gherqTodayRoot: (root: string) => `Illum: ${root}`, // REVIEW
   alreadyFound: "Diġà sibtha", // REVIEW
   notFromRoot: "Mhux minn dan l-għerq", // REVIEW
   checkingWord: "Qed niċċekkja…", // REVIEW
@@ -240,10 +239,6 @@ export const mt = {
   gherqHowFree: "Tweġibiet ħżiena ma jiswewx xejn: m'hemmx ħajjiet u lanqas limitu ta' ħin.", // REVIEW
 
   // --- home carousel ---
-  carouselLabel: "Il-logħob", // REVIEW
-  gameOf: (i: number, n: number, name: string) => `Logħba ${i} minn ${n}: ${name}`, // REVIEW
-  prevGame: "Il-logħba ta' qabel", // REVIEW
-  nextGame: "Il-logħba li jmiss", // REVIEW
 
   // --- 404 ---
   notFoundTitle: "Din il-paġna ma teżistix", // REVIEW
@@ -363,7 +358,18 @@ export const mt = {
   // The Dizzjunarju's section on the home page
   homeDictBlurb: "Aktar minn 14,000 kelma Maltija, bit-tifsira bl-Ingliż.", // REVIEW
   homeDictGo: "Fittex", // REVIEW
-  homeDictOpen: "Iftaħ", // the user, 2026-12-10
+  homeDictOpen: "Iftaħ id-dizzjunarju", // REVIEW ("Iftaħ" is the user's, 2026-12-10)
+  homeFullPage: "Il-paġna sħiħa", // REVIEW
+  homeNone: "Ma sibna xejn. Ipprova kelma oħra.", // REVIEW
+  homeNoneMore: "Fittex fid-dizzjunarju kollu", // REVIEW
+  homeFailed: "Id-dizzjunarju ma nfetaħx. Ara l-konnessjoni u erġa' pprova.", // REVIEW
+  homeSameRoot: "Mill-istess għerq", // REVIEW
+  homeAlso: "Ukoll", // REVIEW
+  homeGames: "Il-logħob tal-lum", // REVIEW
+  gameOf: (i: number, n: number, name: string) => `Logħba ${i} minn ${n}: ${name}`, // REVIEW
+  prevGame: "Il-logħba ta' qabel", // REVIEW
+  nextGame: "Il-logħba li jmiss", // REVIEW
+  gherqTodayRoot: (root: string) => `Illum: ${root}`, // REVIEW
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
   dictEmptySuggest: "Taħseb li għandha tkun fil-ktieb? Issuġġeriha", // REVIEW
   suggestTitle: "Sibt kelma nieqsa?",

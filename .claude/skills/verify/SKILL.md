@@ -18,7 +18,7 @@ checking they want, that wins.
 
 Checked in whatever order suits the change:
 
-1. **Both widths:** 375 × 812 and 1280 × 800. On the home page also 375 × 667: the first game's play button
+1. **Both widths:** 375 × 812 and 1280 × 800. On the home page also 375 × 667: the dictionary's search box
    must be on screen without scrolling. Nothing scrolls sideways.
 2. **Both languages:** `/` and `/en`. A saved language redirects the home page, so use the MT/EN button,
    and put it back afterwards.
@@ -32,6 +32,8 @@ Checked in whatever order suits the change:
 - **Reduced motion:** `node scripts/shoot.mjs <url> <temp folder>` takes both widths with reduced motion on.
   The page must be complete and still.
 - **The street:** look at dawn, day, dusk and night, and with Daisy asleep, at `/prototip/triq` (a slider for the hour, and a button that puts her to sleep).
+- **The home page's pop-up book:** type a word, press Enter, tap the standing word and a word in its row, roll the dice. Then with 3D off
+  (`--disable-3d-apis`) and with reduced motion.
 - It stops when the tab is hidden or it is off screen.
 
 ## If the words changed
