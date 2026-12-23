@@ -25,7 +25,8 @@ describe("dizzjunarju book: the word list", () => {
       expect(w).not.toBe("");
       expect(gloss.trim(), w).not.toBe("");
       expect(labels.has(label), `${w}: ${label}`).toBe(true);
-      expect(root === "" || /^[a-zċġħż'-]+$/.test(root), `${w}: ${root}`).toBe(true);
+      // one letter to a tile, għ being one letter: Ġabra's m-n-tn-j is m-n-t-n-j here
+      expect(root === "" || /^(għ|[a-zċġħż'])(-(għ|[a-zċġħż']))*$/.test(root), `${w}: ${root}`).toBe(true);
       expect([1, 2, 3, 4, 5]).toContain(tier);
       expect(Number.isInteger(hn) && hn >= 0, w).toBe(true);
       expect(letters(w).length, w).toBeGreaterThan(0);

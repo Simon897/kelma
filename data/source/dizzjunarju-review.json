@@ -1252,5 +1252,6 @@
   {"ref":"2026-12-22 perċentwali spelling","word":"perċentwali","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"perċentwali","do":"respell","pos":"NOUN","to":"perċentwal"},
   {"ref":"2026-12-22 qirda spelling","word":"qirda","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"qirda","do":"respell","pos":"NOUN","to":"qerda"},
   {"ref":"2026-12-22 proporzjoni gender","word":"proporzjoni","answer":"yes","note":"masculine in the new spelling","of":"proporzjoni","do":"meaning","pos":"NOUN","label":"n.m.","newPos":"NOUN"},
-  {"ref":"2026-12-22 xpruna gender","word":"xpruna","answer":"yes","note":"masculine in the new spelling","of":"xpruna","do":"meaning","pos":"NOUN","label":"n.m.","newPos":"NOUN"}
+  {"ref":"2026-12-22 xpruna gender","word":"xpruna","answer":"yes","note":"masculine in the new spelling","of":"xpruna","do":"meaning","pos":"NOUN","label":"n.m.","newPos":"NOUN"},
+  {"ref":"2026-12-23 ħaffiefa","word":"ħaffiefa","answer":"yes","note":"Ġabra says \"withered core\"; a nut has a kernel in English. Reworded by hand, approved by the user. The nut sense is only in Ġabra; Diziunariu mill Malti għall Inglis (1900) has ħaffief \"empty\"","of":"ħaffiefa","do":"meaning","pos":"ADJ","was":"having a withered core","replace":"having a withered kernel (of nuts etc.)"}
 ]

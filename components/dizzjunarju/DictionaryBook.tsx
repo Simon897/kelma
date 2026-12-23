@@ -382,7 +382,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     return (s) => (ctx ? ctx.measureText(s).width : s.length * 7.6);
   }
   /** Whether an entry's first line has room for its root on this page size. On a phone a long headword
-   * (komplementarju aġġ. għerq: k-m-pl-j) would push the › and the rarity dots off the page, so the root
+   * (ikkomplementa v. għerq: k-m-p-l-j) would push the › and the rarity dots off the page, so the root
    * gives way: it is the least needed part of the line, and the word's own page shows it. */
   private rootFits(word: string, hn: number, pos: string, root: string): boolean {
     if (!this.headCtx) {

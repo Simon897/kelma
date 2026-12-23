@@ -54,7 +54,8 @@ Word pages' examples and verb tables are separate: `node scripts/build-word-page
 - **One entry per word:** other spellings are search forms (anke → anki, ġieb → ġab, turnavit → tornavit).
   Capitals follow Ġabra (Malti, Ingliż).
 - **Roots** missing in Ġabra are added only when Ġabra confirms them elsewhere or the word follows a pattern of a
-  root other entries have. Never for loanwords that only look Semitic (kitarra).
+  root other entries have. Never for loanwords that only look Semitic (kitarra). **One letter to a tile**, GĦ aside:
+  Ġabra's m-n-tn-j and k-m-pl-j are shown as m-n-t-n-j and k-m-p-l-j (the user, 2026-12-23). The build does it.
 - **Real duals only**, added by hand with kind `dual` and the user's yes (kelmtejn, sentejn, jumejn, sagħtejn,
   għajnejn, mitejn, elfejn, xofftejn, spallejn). Ġabra's duals are mostly built by rule, so they stay out.
 - **Collectives** the games need are forms of kind `coll` (tut, naħal, ħjar). fażol stays out. tuta is the mulberry.

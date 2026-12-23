@@ -346,6 +346,18 @@ for (const { word, root } of ROOTS) {
   rootsGiven += hits.length;
 }
 
+/* ---------- one letter to a place in the root ---------- */
+// Ġabra fits five consonants into a verb pattern of four by writing two of them as one: m-n-tn-j (mantna),
+// k-m-pl-j (kompla). A reader sees TN as a mistake, so each letter gets its own place; għ is one letter
+// (the user, 2026-12-23). Done last, because the steps above compare roots with Ġabra's.
+let rootsSplit = 0;
+for (const r of rows) {
+  if (!r.root) continue;
+  const split = r.root.split("-").map((x) => x.match(/għ|./gu)?.join("-") ?? x).join("-");
+  if (split !== r.root) rootsSplit++;
+  r.root = split;
+}
+
 /* ---------- English capitals ---------- */
 // Month names start with a capital in English, and a small letter in Maltese; the sheet has some
 // English ones in small letters, and Ġabra spells April with a capital (2026-12-09).
@@ -495,5 +507,5 @@ console.log(`From the review sheet: ${fromReview} new entries, ${reviewForms.len
 console.log(`Archaic words, labelled "ark.": ${rows.filter((r) => r.archaic).length}.`);
 console.log(`Spelt with the i in front: ${withI}; ${absorbed.size} of them merged into the entry already spelt that way.`);
 console.log(`Left out by hand: ${excluded.length}. Merged as duplicates: ${merged.size}.`);
-console.log(`Roots given by hand (dizzjunarju-roots.json): ${rootsGiven} entries.`);
+console.log(`Roots given by hand (dizzjunarju-roots.json): ${rootsGiven} entries. Written one letter at a time: ${rootsSplit}.`);
 console.log(`Nouns: ${count("n.m.")} n.m., ${count("n.f.")} n.f., ${count("n.pl.")} n.pl., ${count("n.")} with no gender in Ġabra.`);

@@ -39,10 +39,11 @@ const slugs = allSlugs();
 
 describe("addresses", () => {
   it("every entry has one page, at its own address, and the addresses are unique (capitals count)", () => {
-    expect(new Set(slugs).size).toBe(slugs.length);
+    const all = new Set(slugs); // a set: searching the list for every word took over 5 seconds
+    expect(all.size).toBe(slugs.length);
     for (const [w, , , , , hn] of rows) {
       const slug = wordSlug(w, hn);
-      expect(slugs, slug).toContain(slug);
+      expect(all.has(slug), slug).toBe(true);
       expect(parseWordSlug(slug)).toEqual([w, hn]);
     }
     expect(slugs).toContain("Ingliż-1");
