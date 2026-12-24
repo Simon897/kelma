@@ -1259,5 +1259,7 @@
   {"ref":"2026-12-23 rvina","word":"rvina","answer":"yes","note":"the user agreed on the form of 2026-12-23","of":"rvina","do":"meaning","pos":"NOUN","was":"to wreck","label":"v.","newPos":"VERB"},
   {"ref":"2026-12-23 vjola","word":"vjola","answer":"yes","note":"the user agreed on the form of 2026-12-23","of":"vjola","do":"meaning","pos":"ADJ","add":"viola (the instrument)"},
   {"ref":"2026-12-23 ifrat","word":"ifrat","answer":"yes","note":"the user agreed on the form of 2026-12-23","of":"ifrat","do":"meaning","pos":"NOUN","replace":"cattle; oxen and cows (plural of fart)"},
-  {"ref":"2026-12-23 fart","word":"fart","answer":"yes","note":"the user agreed on the form of 2026-12-23","of":"fart","do":"meaning","pos":"NOUN","replace":"ox or cow"}
+  {"ref":"2026-12-23 fart","word":"fart","answer":"yes","note":"the user agreed on the form of 2026-12-23","of":"fart","do":"meaning","pos":"NOUN","replace":"ox or cow"},
+  {"ref":"2026-12-23 tazza","word":"tazza","answer":"yes","note":"a sense was given twice; the user agreed on the evening form of 2026-12-23","of":"tazza","do":"meaning","pos":"NOUN","replace":"glass; cup; tumbler"},
+  {"ref":"2026-12-23 mistħi","word":"mistħi","answer":"yes","note":"a sense was given twice; the user agreed on the evening form of 2026-12-23","of":"mistħi","do":"meaning","pos":"ADJ","replace":"ashamed; shy; bashful; coy; timid"}
 ]

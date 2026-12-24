@@ -27469,5 +27469,13 @@
   {"word":"RVINA","pos":"VERB","kind":"search","form":"jirvina","note":"a form of the verb, in real text; Ġabra has none"},
   {"word":"RVINA","pos":"VERB","kind":"search","form":"tirvina","note":"a form of the verb, in real text; Ġabra has none"},
   {"word":"RVINA","pos":"VERB","kind":"search","form":"rvinat","note":"a form of the verb, in real text; Ġabra has none"},
-  {"word":"RVINA","pos":"VERB","kind":"search","form":"rvinaw","note":"a form of the verb, in real text; Ġabra has none"}
+  {"word":"RVINA","pos":"VERB","kind":"search","form":"rvinaw","note":"a form of the verb, in real text; Ġabra has none"},
+  {"word":"PREDIKATUR","pos":"NOUN","kind":"pl","form":"predikaturi","note":"daily batch 2026-12-23b: the plural, shown on the form"},
+  {"word":"GLOSSARJU","pos":"NOUN","kind":"pl","form":"glossarji","note":"daily batch 2026-12-23b: the plural, shown on the form"},
+  {"word":"AKRONIMU","pos":"NOUN","kind":"pl","form":"akronimi","note":"daily batch 2026-12-23b: the plural, shown on the form"},
+  {"word":"FOSFAT","pos":"NOUN","kind":"pl","form":"fosfati","note":"daily batch 2026-12-23b: the plural, shown on the form"},
+  {"word":"OSTILITÀ","pos":"NOUN","kind":"pl","form":"ostilitajiet","note":"daily batch 2026-12-23b: the plural, shown on the form"},
+  {"word":"KURVATURA","pos":"NOUN","kind":"pl","form":"kurvaturi","note":"daily batch 2026-12-23b: the plural, shown on the form"},
+  {"word":"EROINA","pos":"NOUN","kind":"search","form":"erojina","note":"a second spelling; the user agreed on the evening form of 2026-12-23"},
+  {"word":"POLLINE","pos":"NOUN","kind":"search","form":"pollen","note":"a missed search; the user agreed on the evening form of 2026-12-23"}
 ]

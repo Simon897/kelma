@@ -54,9 +54,9 @@ describe("dizzjunarju related words for Maltese words", () => {
   it("follows a word's first meaning, and each headword spelt the same in turn", () => {
     // dar is "house" (the first entry shown) as well as "to turn" and "to dwell"
     expect(related("dar")[0]).toBe("residenza");
-    // ħmar is "donkey" and "to blush": related words for both
-    const hmar = related("ħmar").slice(0, 6);
-    expect(hmar).toEqual(expect.arrayContaining(["mogħża", "staħa"]));
+    // ħmar is "donkey" and "to blush": related words for both, among the four shown (mogħża "goat" fell under the cut-off on 2026-12-23)
+    const hmar = related("ħmar").slice(0, 4);
+    expect(hmar).toEqual(expect.arrayContaining(["annimal", "staħa"]));
   });
 
   it("uses a word's own headwords, not the words it is a form of too", () => {
