@@ -14,6 +14,8 @@ import { maltaSun } from "@/lib/street-time";
 import { NEW_DAY_EVENT } from "@/lib/today";
 import { wordHref } from "@/lib/word-href";
 import type { WordOfDay } from "@/lib/word-of-day";
+import { SaveRibbon } from "../mywords/Ribbon";
+import ribbon from "../mywords/ribbon.module.css";
 import { useStreetMood } from "../street-mood";
 import type { PopChange, Popup, PopWord } from "./popup-scene";
 
@@ -481,7 +483,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
             {shown ? (
               <>
                 <p className="mt-0.5 flex items-baseline gap-2.5">
-                  <a href={wordHref(shown.w, shown.hn)} lang="mt" className={`${headword} text-[1.75rem] leading-tight underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-ink sm:text-4xl lg:text-5xl`}>
+                  <a href={wordHref(shown.w, shown.hn)} lang="mt" className={`${headword} ${shown.w.length > 13 ? "text-[1.375rem]" : "text-[1.75rem]"} leading-tight underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-ink sm:text-4xl lg:text-5xl`}>
                     {shown.w}
                     <Num hn={shown.hn} />
                   </a>
@@ -490,6 +492,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
                   </span>
                   {/* on a phone the other forms share the headword's line */}
                   {forms.length > 0 && <Forms forms={forms} className="min-w-0 truncate sm:hidden" />}
+                  <SaveRibbon w={shown.w} hn={shown.hn} pos={shown.pos} gloss={shown.meanings[0] ?? ""} d={d} className={ribbon.headline} />
                 </p>
                 <p className="mt-1 line-clamp-2 text-[1.0625rem] font-medium leading-snug sm:mt-2 sm:text-xl lg:text-2xl">{shown.meanings.join("; ")}</p>
                 {forms.length > 0 && <Forms forms={forms} className="mt-1 truncate max-sm:hidden" />}

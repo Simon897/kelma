@@ -121,6 +121,25 @@ on a laptop), and the newest words.
 | 2026-12-21 | The user approved the light that falls on the street and had it pushed live. The same day the project was tidied: prototypes that had shipped or been rejected were moved out of it, to a "Kelma archive" folder beside it on the user's computer. A path here that no longer exists is there. |
 | 2026-12-22 | Either Codex or Claude can design; the user chooses by asking. |
 | 2026-12-23 | The dictionary becomes the site's main feature, above the games. The street and Daisy stay as they are. Three flat redesigns of the green booklet (a wall, a living page, a word drawer) did not impress; the user asked for an immersive 3D one, approved its written brief and then the prototype: the pop-up book, by Claude. The user then asked for green instead of red, and a minimal beige and green page instead of the prototype's sky and skyline, for the book to lie open for good instead of opening with the scroll (simpler), for its upright half to go, for it to be a flip-over notepad on a phone and an open book on a laptop, and for the word to change only on a tap (its family used to play by itself). It replaces the booklet with Daisy peeking over it. The games moved below it, and stay sideways cards: one row of four small ones was tried and turned down. Under the book, the "over 14,000 words" line and a short link, "Id-dizzjunarju sħiħ →" (the user's choice over a longer sentence, a button and a tab on the book). |
+| 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
+
+## My words (Kliemi) · 24 December 2026
+
+A personal word box, **not a lesson**: the user had the count of what was left and the "I know it / still learning"
+buttons removed, then the word beside the ribbon and a "clear all". Don't bring back scores, piles, streaks or progress.
+
+- **The ribbon:** saving lays a green bookmark ribbon in the green cloth book. An outline, then cloth. No label beside
+  it (its name is for screen readers and the tooltip). It hangs from the header on a word's page, stands in the page's
+  margin in the big book (so no line gives up room, and no page break moves), and ends the headword's line in the home
+  page's book. The code is `components/mywords/Ribbon.tsx`.
+- **The way in:** the same ribbon with a number, beside the language button, on the home page and every dictionary page.
+  Not in the games' headers.
+- **The page** (`/kliemi`, `/en/my-words`, out of search): paper cards to turn, swipe and leaf through, and the list
+  beside or under them. A × removes a word at once; "Erġa' żommha" puts it back in its place.
+- **What is kept:** the spelling, its number, its part of speech and its first meaning, on the reader's device
+  (`lib/my-words.ts`). The number alone isn't enough: when *stampa* "to print" gained a namesake "picture", it became
+  stampa², and only the meaning tells which one the reader saved. What is shown comes from today's dictionary, respelt
+  words are followed, and the list is never rewritten except by the reader's own saving and removing.
 
 ## Daisy's street: rules that stay
 

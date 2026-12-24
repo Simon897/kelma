@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { monthName } from "@/lib/day-index";
 import { FORM_LABEL } from "@/lib/dizzjunarju-book";
 import type { GameKey } from "@/lib/game-days";
+import type { SavedWord } from "@/lib/my-words";
 import { t, type Dict, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { asset, BASE_PATH, SITE_NAME } from "@/lib/site";
@@ -12,6 +13,7 @@ import { azHref } from "@/lib/az-href";
 import { wordHref } from "@/lib/word-href";
 import type { Day, SpellingPageData, WordPageData, WordRef } from "@/lib/word-page";
 import { ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
+import { MyWordsMenu, SaveRibbon } from "../mywords/Ribbon";
 
 /**
  * A Dizzjunarju word's own page (/dizzjunarju/<word>), from Codex's flat design
@@ -60,6 +62,7 @@ export function Frame({
   children,
   ld,
   handWritten = false,
+  save,
 }: {
   lang: Lang;
   setLang: (l: Lang) => void;
@@ -70,6 +73,8 @@ export function Frame({
   children: ReactNode;
   ld: unknown;
   handWritten?: boolean;
+  /** the word this page is about: a ribbon to save it hangs from the header */
+  save?: SavedWord;
 }) {
   const other: Lang = lang === "mt" ? "en" : "mt";
   const w = wide ? "wp-w wp-wide" : "wp-w";
@@ -85,9 +90,12 @@ export function Frame({
             <img src={asset("/icon.svg")} alt="" width={36} height={36} />
             <span className="display-caps logo-caps">{SITE_NAME}</span>
           </a>
-          <button type="button" lang={other} aria-label={d.switchLang} onClick={() => setLang(other)} className="wp-lang">
-            {d.langShort}
-          </button>
+          <span className="wp-tools">
+            <MyWordsMenu lang={lang} />
+            <button type="button" lang={other} aria-label={d.switchLang} onClick={() => setLang(other)} className="wp-lang">
+              {d.langShort}
+            </button>
+          </span>
         </header>
         <div className={`${w} wp-head`}>
           <nav aria-label={d.wordCrumbs} className="wp-crumbs">
@@ -117,6 +125,7 @@ export function Frame({
           </nav>
           {head}
         </div>
+        {save && <SaveRibbon {...save} d={d} large className={wide ? "wp-save wp-save-cols" : "wp-save"} />}
       </div>
       <main>{children}</main>
       <footer className="wp-foot">
@@ -289,7 +298,7 @@ export function WordPage({ data }: { data: WordPageData }) {
   );
 
   return (
-    <Frame lang={lang} setLang={setLang} d={d} crumbs={[{ label: <Word w={data.w} hn={data.hn} /> }]} wide={wide} head={head} ld={wordJsonLd(data)} handWritten={data.handWritten}>
+    <Frame lang={lang} setLang={setLang} d={d} crumbs={[{ label: <Word w={data.w} hn={data.hn} /> }]} wide={wide} head={head} ld={wordJsonLd(data)} handWritten={data.handWritten} save={{ w: data.w, hn: data.hn, pos: data.pos, gloss: data.meanings[0] }}>
       <article className={wide ? "wp-w wp-wide wp-body wp-cols" : "wp-w wp-body"}>
         <div>
           <section>

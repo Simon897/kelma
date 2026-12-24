@@ -422,4 +422,21 @@ export const en: Dict = {
   historyShowAll: (n: number) => `Show all (${n})`,
   historyShowFewer: "Show fewer",
   historyIosTip: "On iPhone, add Kelmtejn to your home screen (Share → Add to Home Screen): Safari clears the history of sites you don't open for a week.",
+
+  // --- My words (/en/my-words) ---
+  myTitle: "My words",
+  myKeep: (w: string) => `Save ${w} to My words`,
+  myDrop: (w: string) => `Remove ${w} from My words`,
+  myRemoved: "Removed",
+  myUndo: "Undo",
+  myTurn: "Tap the card to turn it",
+  myPrev: "Previous word",
+  myNext: "Next word",
+  myFirst: ["Maltese first", "English first"],
+  myList: "Words you've saved",
+  myEmpty: "Nothing here yet",
+  myEmptyBody: "Tap the ribbon beside a word in the dictionary, and you'll find it here.",
+  myGone: "This word is no longer in the dictionary.",
+  myDevice: "Your words are kept on this phone or computer only.",
+  myIosTip: "On iPhone, add Kelmtejn to your home screen (Share → Add to Home Screen): Safari clears the words you save on sites you don't open for a week.",
 };

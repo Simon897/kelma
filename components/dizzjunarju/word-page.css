@@ -35,6 +35,7 @@
 /* ---------- the sand header ---------- */
 
 .wp-band {
+  position: relative;
   border-bottom: 1px solid var(--color-limestone-400);
   background: var(--color-bg);
 }
@@ -58,6 +59,21 @@
 .wp-logo img {
   width: 36px;
   height: 36px;
+}
+.wp-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* the ribbon that saves the word (mywords/Ribbon.tsx), hanging from the header into the page: at the end of the
+   text, or, from 900 px on a page with two columns, at the end of the first one */
+.wp-save {
+  position: absolute;
+  top: 100%;
+  right: max(8px, calc(50% - 372px));
+  z-index: 2;
+  width: 48px;
+  height: 62px;
 }
 .wp-lang {
   display: inline-flex;
@@ -570,6 +586,9 @@
 @media (min-width: 900px) {
   .wp-bar {
     height: 72px;
+  }
+  .wp-save-cols {
+    right: calc(50% + min(60px, 5.5vw) - 12px);
   }
   .wp-head {
     padding-bottom: 32px;

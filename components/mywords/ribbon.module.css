@@ -1,0 +1,152 @@
+/* The bookmark ribbon (Ribbon.tsx), its button, and the way to the saved words. Colours: app/globals.css. */
+
+.ribbon {
+  --cut: 7px;
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 28px;
+  overflow: hidden;
+  forced-color-adjust: none;
+}
+/* on a word's own page it hangs from the sand header */
+.large {
+  --cut: 10px;
+  width: 24px;
+  height: 60px;
+}
+.ribbon svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 26px;
+  fill: none;
+  stroke: var(--color-book);
+  stroke-width: 2;
+}
+.ribbon path {
+  vector-effect: non-scaling-stroke;
+}
+.large svg {
+  height: 34px;
+}
+/* the cloth: a woven green band with a cut end, up in the book until the word is saved */
+.ribbon i {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgb(46 38 24 / 0.28), transparent 18%, transparent 82%, rgb(46 38 24 / 0.28)),
+    linear-gradient(to bottom, rgb(46 38 24 / 0.4), transparent 9px),
+    repeating-linear-gradient(to bottom, rgb(248 242 226 / 0.09) 0 1px, transparent 1px 3px),
+    var(--color-book);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--cut)), 0 100%);
+  transform: translateY(-101%);
+  transition: transform 180ms cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+.ribbon[data-on] i {
+  transform: none;
+  transition: transform 340ms cubic-bezier(0.16, 0.84, 0.3, 1);
+}
+.ribbon[data-on] svg {
+  opacity: 0;
+}
+
+/* the button round it is the size of a thumb wherever it stands; the ribbon hangs from its top edge */
+.save {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  /* the cloth's end shows before it is pulled out */
+  .save:hover .ribbon:not([data-on]) i {
+    transform: translateY(-72%);
+  }
+}
+
+.menu {
+  display: inline-flex;
+  height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-inline: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.menu:hover {
+  background: var(--color-limestone-200);
+}
+.menu b {
+  animation: count 260ms steps(3);
+}
+@keyframes count {
+  from {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}
+
+/* in the big book: in the page's margin (--margin, from the row), so no line of the page gives up room */
+.margin {
+  position: absolute;
+  top: -5px;
+  right: calc(-1 * var(--margin));
+  width: 44px;
+  padding: 5px calc((var(--margin) - 16px) / 2) 0 0;
+  justify-content: flex-end;
+}
+/* narrower in a phone's margin, clear of the word's dots; a finer line, since every row has one */
+.margin .ribbon {
+  width: min(16px, var(--margin) - 9px);
+}
+.margin svg {
+  stroke-width: 1.5;
+}
+.save.margin.margin:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -3px;
+}
+/* in the home page's book: at the end of the headword's line, which it doesn't make taller */
+.headline {
+  position: relative;
+  width: 16px;
+  min-width: 0;
+  margin: 0 0 -12px auto;
+  flex-shrink: 0;
+  align-self: flex-start;
+  padding-top: 7px;
+}
+/* a thumb's width, but the line gives up only the ribbon's */
+.headline::before {
+  content: "";
+  position: absolute;
+  inset: 0 -14px;
+}
+@media (min-width: 640px) {
+  .headline {
+    width: 22px;
+  }
+  .headline .ribbon {
+    width: 22px;
+    height: 44px;
+  }
+  .headline svg {
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon i,
+  .ribbon[data-on] i {
+    transition: none;
+  }
+  .menu b {
+    animation: none;
+  }
+}

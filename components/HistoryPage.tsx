@@ -21,6 +21,7 @@ import { href } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { ArrowIcon } from "./Icons";
+import { IosTip } from "./IosTip";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
 import { GAME_NAME } from "./PlayNext";
@@ -253,18 +254,6 @@ function GameDay({ lang, game, date, h, today }: { lang: Lang; game: HistoryGame
   );
 }
 
-/** Safari on iPhone/iPad clears a site's storage after 7 days unused, unless it's on the home screen. */
-function IosTip({ lang }: { lang: Lang }) {
-  const [ios, setIos] = useState(false);
-  useEffect(() => {
-    const nav = window.navigator as Navigator & { standalone?: boolean };
-    const iOS = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
-    setIos(iOS && !nav.standalone && !window.matchMedia("(display-mode: standalone)").matches);
-  }, []);
-  if (!ios) return null;
-  return <p className="mt-8 max-w-prose border-t-2 border-ink/15 pt-4 text-[15px] text-ink-soft">{t(lang).historyIosTip}</p>;
-}
-
 function HistoryView({ lang }: { lang: Lang }) {
   const d = t(lang);
   const today = useMemo(() => todayDate(), []);
@@ -365,7 +354,7 @@ function HistoryView({ lang }: { lang: Lang }) {
         </section>
       </div>
 
-      <IosTip lang={lang} />
+      <IosTip text={d.historyIosTip} />
     </main>
   );
 }

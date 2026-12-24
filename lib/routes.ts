@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about" | "history";
+export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about" | "history" | "myWords";
 
 const PATHS: Record<PageKey, Record<Lang, string>> = {
   home: { mt: "/", en: "/en" },
@@ -14,6 +14,7 @@ const PATHS: Record<PageKey, Record<Lang, string>> = {
   dizzjunarju: { mt: "/dizzjunarju", en: "/en/dizzjunarju" },
   about: { mt: "/about", en: "/en/about" },
   history: { mt: "/storja", en: "/en/history" }, // the game history (personal, so not in INDEXED)
+  myWords: { mt: "/kliemi", en: "/en/my-words" }, // the reader's saved words (personal too)
 };
 
 export function href(page: PageKey, lang: Lang): string {

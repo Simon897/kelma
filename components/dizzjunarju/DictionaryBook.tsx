@@ -6,10 +6,13 @@ import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loa
 import { fromTable, loadNear, loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict, Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
+import { firstMeaning } from "@/lib/my-words";
 import { sensitive } from "@/lib/sensitive-words";
 import { asset, SITE_NAME } from "@/lib/site";
 import { wordHref } from "@/lib/word-href";
 import { Logo } from "../Logo";
+import { SaveRibbon } from "../mywords/Ribbon";
+import ribbon from "../mywords/ribbon.module.css";
 import { openSuggestBox } from "./SuggestBox";
 
 /**
@@ -677,6 +680,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       return;
     }
     if (this.o < 1 || this.reducedMotion) return;
+    // a word or its ribbon near a corner: that's a tap on it, not a hand on the page
+    if ((e.target as Element).closest("a, button")) return;
     const h = this.zone(e);
     if (!h.z) return;
     const dir = h.z[1] === "r" ? 1 : -1;
@@ -1061,8 +1066,9 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       mark = { width: `calc((100% + 6px) * ${w.toFixed(3)})`, background: `color-mix(in srgb, var(--color-tile-present) ${(a * 100).toFixed(1)}%, transparent)` };
     }
     return (
-      <div key={r.i} style={{ height: r.h, marginBottom: ROW_GAP }}>
+      <div key={r.i} style={{ position: "relative", height: r.h, marginBottom: ROW_GAP, "--margin": `${this.geo.pad}px` } as CSSProperties}>
         {this.entryHead(e.w, e.hn, e.pos, e.group ? "" : e.root, e.tier, mark, e.archaic, true)}
+        <SaveRibbon w={e.w} hn={e.hn} pos={e.pos} gloss={firstMeaning(e.gloss)} d={this.props.d} className={ribbon.margin} />
         {e.forms.length > 0 && (
           <div lang="mt" style={{ height: FORMS_H, fontSize: 14, lineHeight: `${FORMS_H}px`, color: SOFT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {e.forms.map(([kind, forms], k) => (

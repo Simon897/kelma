@@ -28,6 +28,8 @@ export const KEYS = {
   history: "kelma:history",
   /** Dictionary searches that found nothing, already reported by this device (lib/missed-searches.ts). */
   missedSent: "kelma:missed-sent",
+  /** The dictionary words the reader has saved (lib/my-words.ts). Added 2026-12-24. */
+  myWords: "kelma:my-words",
 } as const;
 
 export function readJSON<T>(key: string): T | null {

@@ -442,4 +442,21 @@ export const mt = {
   historyShowAll: (n: number) => `Uri kollha (${n})`, // REVIEW
   historyShowFewer: "Uri inqas", // REVIEW
   historyIosTip: "Fuq l-iPhone, żid Kelmtejn mal-iskrin ewlieni (Share → Add to Home Screen): Safari jħassar l-istorja ta' siti li ma tiftaħx għal ġimgħa.", // REVIEW
+
+  // --- My words (/kliemi): the words a reader has saved, added 2026-12-24 ---
+  myTitle: "Kliemi", // REVIEW
+  myKeep: (w: string) => `Żomm ${w} fi Kliemi`, // REVIEW
+  myDrop: (w: string) => `Neħħi ${w} minn Kliemi`, // REVIEW
+  myRemoved: "Neħħejt", // REVIEW: "Neħħejt qalb"
+  myUndo: "Erġa' żommha", // REVIEW
+  myTurn: "Agħfas il-karta biex iddawwarha", // REVIEW
+  myPrev: "Il-kelma ta' qabel", // REVIEW
+  myNext: "Il-kelma li jmiss", // REVIEW
+  myFirst: ["Malti l-ewwel", "Ingliż l-ewwel"], // REVIEW: which side of the card is up
+  myList: "Il-kliem li żammejt", // REVIEW
+  myEmpty: "Għad m'hawn xejn", // REVIEW
+  myEmptyBody: "Agħfas iż-żigarella ħdejn kelma fid-Dizzjunarju, u ssibha hawn.", // REVIEW
+  myGone: "Din il-kelma m'għadhiex fid-Dizzjunarju.", // REVIEW
+  myDevice: "Kliemek jinżammu fuq dan il-mowbajl jew kompjuter biss.", // REVIEW (the last words as in historyEmpty)
+  myIosTip: "Fuq l-iPhone, żid Kelmtejn mal-iskrin ewlieni (Share → Add to Home Screen): Safari jħassar il-kliem li żżomm f'siti li ma tiftaħx għal ġimgħa.", // REVIEW
 };

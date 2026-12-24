@@ -11,6 +11,7 @@ import { HomeStreet } from "./HomeStreet";
 import { LangToggle } from "./LangToggle";
 import { ContactEmail } from "./ContactEmail";
 import { AllWordsLink } from "./AllWordsLink";
+import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
 import { RecentWords } from "./RecentWords";
 import { recentWords } from "@/lib/recent-words";
@@ -37,6 +38,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
       {/* spare height (tall or ultrawide screens) goes above and below, so the page sits in the middle */}
       <main className="relative flex flex-1 flex-col justify-center">
         <div className="absolute right-4 top-4 z-20 flex items-center gap-2">
+          <MyWordsMenu lang={lang} />
           <LangToggle lang={lang} page="home" className="bg-limestone-50" />
         </div>
         {/* phones: the top padding clears the buttons in the corner, which are as wide as the wordmark */}

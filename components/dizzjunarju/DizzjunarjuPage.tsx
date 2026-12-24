@@ -10,6 +10,7 @@ import { GABRA_URL, SITE_NAME } from "@/lib/site";
 import { Logo } from "../Logo";
 import { ArrowIcon } from "../Icons";
 import { LangToggle } from "../LangToggle";
+import { MyWordsMenu } from "../mywords/Ribbon";
 import { useEffect, useState } from "react";
 import oldThemes from "@/data/dizzjunarju/themes.json";
 import themes from "@/data/dizzjunarju/themes-wordnet.json";
@@ -51,7 +52,10 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
           <Logo className="size-9" />
           <span className="display-caps logo-caps text-xl">{SITE_NAME}</span>
         </Link>
-        <LangToggle lang={lang} page="dizzjunarju" />
+        <span className="flex items-center gap-1">
+          <MyWordsMenu lang={lang} />
+          <LangToggle lang={lang} page="dizzjunarju" />
+        </span>
       </header>
 
       <main className="mx-auto max-w-[1320px] pb-10 pt-1 min-[900px]:pt-4">
