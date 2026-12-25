@@ -54,4 +54,5 @@ else step("related words: English", "build-dizzjunarju-english.mjs");
 step("Kobba: meanings, and bonus words from tomorrow on", "build-fil.mjs");
 step("Sellum: meanings", "build-sellum-glosses.mjs");
 step("links from the games to word pages", "build-game-links.mjs");
+step("words that have no sound yet", "build-sounds.mjs");
 step("all checks", "check.mjs");

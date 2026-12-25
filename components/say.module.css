@@ -1,0 +1,121 @@
+/* The listen button (SayButton.tsx). Colours: app/globals.css. */
+
+.say {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.say button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.say svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: square;
+}
+.say path:first-child {
+  fill: currentColor;
+  stroke-linejoin: miter;
+  stroke-width: 1.5;
+}
+
+/* a word's own page */
+.tile button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-tile);
+  background: var(--color-book);
+  color: var(--color-limestone-50);
+}
+.tile button:hover {
+  background: var(--color-book-deep);
+}
+.tile svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* beside a word: the size of its letters, with a thumb's room round it */
+.plain button {
+  position: relative;
+  color: var(--color-book);
+}
+.plain button::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.plain svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* the sound leaves the speaker one wave at a time; while the file is on its way there are none */
+.say[data-state="wait"] path:not(:first-child) {
+  opacity: 0.25;
+}
+.say[data-state="on"] path:not(:first-child) {
+  animation: wave 480ms steps(1) infinite;
+}
+.say[data-state="on"] path:last-child {
+  animation-delay: 160ms;
+}
+@keyframes wave {
+  0% {
+    opacity: 0;
+  }
+  34% {
+    opacity: 1;
+  }
+}
+
+/* the paper label: only when the sound couldn't be fetched */
+.label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 270px;
+  padding: 3px 8px;
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-limestone-50);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: left;
+  pointer-events: none;
+}
+.start,
+.end {
+  top: auto;
+  bottom: calc(100% + 3px);
+}
+.end {
+  right: 0;
+  left: auto;
+}
+/* kept in the page while empty, so that a screen reader hears it fill */
+.label:empty {
+  padding: 0;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .say[data-state="on"] path:not(:first-child) {
+    animation: none;
+  }
+}

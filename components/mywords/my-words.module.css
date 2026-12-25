@@ -111,6 +111,12 @@
   justify-content: center;
   color: var(--color-ink-soft);
 }
+.listen {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  z-index: 1;
+}
 .cross:hover,
 .rowCross:hover {
   color: var(--color-ink);

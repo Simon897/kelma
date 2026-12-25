@@ -258,6 +258,8 @@ async function main() {
    * only by the i the book adds (issemmi for ssemmi): "verbsConfirmed" in data/source/word-page-examples.json, as book slugs.
    */
   const VERBS_CONFIRMED = new Set(existsSync(data(RULINGS_FILE)) ? readJson(RULINGS_FILE).verbsConfirmed ?? [] : []);
+  /** Wiktionary's tables, for verbs where Ġabra's is wrong or incomplete (the user, 2026-12-24): used as they are. */
+  const VERB_TABLES = readJson("source/verb-tables.json").tables;
   /** One Ġabra verb's table for an entry, or why there is none. */
   function tableFor(e, t) {
     const out = {};
@@ -276,6 +278,10 @@ async function main() {
   const shown = (t) => Object.values(t).map((m) => [...m].map(([k, f]) => `${k}=${[...f].join("/")}`).join(" ")).join(" | ");
   for (const e of book) {
     if (e.label !== "v.") continue;
+    if (VERB_TABLES[e.slug]) {
+      count("verb tables from Wiktionary"), vbOf.set(e, VERB_TABLES[e.slug].vb);
+      continue;
+    }
     const verbs = e.lexemes.filter((l) => tables.has(l.id));
     if (!verbs.length) continue;
     // Ġabra sometimes has the same verb twice (ipprova and pprova, both "to try"): one table only if all agree.
@@ -295,10 +301,13 @@ async function main() {
   // the one verified Ġabra verb of the same root (or the headword it names), and it must have a table here.
   const entryOfLexeme = (l) => owner.get(l.id);
   const vnOf = new Map();
+  /** Verbal nouns whose real verb is another of the root: tismir "darkening" is from sammar, not smar "to get dark";
+   *  newħ is the simple verb's, not newwaħ's (tinwiħ is). */
+  const OTHER_VERB = new Set(["tismir-1", "newħ"]);
   for (const e of book) {
     if (e.label === "v.") continue;
     const vns = e.lexemes.filter((l) => l.vn);
-    if (!vns.length) continue;
+    if (!vns.length || OTHER_VERB.has(e.slug)) continue;
     const verbs = new Set();
     const seen = [];
     for (const l of vns) {

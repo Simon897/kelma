@@ -160,6 +160,10 @@
   margin-top: 6px;
   column-gap: 12px;
 }
+/* the row with the listen button (SayButton.tsx) */
+.wp-say {
+  margin-top: 12px;
+}
 /* the words spelt the same, under the heading: the one shown is plain text */
 .wp-homs [aria-current] {
   display: inline;

@@ -141,6 +141,25 @@ buttons removed, then the word beside the ribbon and a "clear all". Don't bring 
   stampa², and only the meaning tells which one the reader saved. What is shown comes from today's dictionary, respelt
   words are followed, and the list is never rewritten except by the reader's own saving and removing.
 
+## The listen button · 25 December 2026
+
+Every word can be heard, in Microsoft's Maltese voice Grace. The user chose it after judging it, and after their own
+recordings, cut into pieces to build the other words, came out badly.
+
+- **Where:** a green tile under the word on its own page, a bare speaker beside the word in the home page's book, and in
+  the corner of a Kliemi card, only on the side with the Maltese word. Not in the big book, where every row would need
+  one. The code is `components/SayButton.tsx` and `lib/say.ts`.
+- **Say that it is a computer's voice.** Microsoft requires it. The button's name and the about page say it. **No label
+  while a word plays** (the user had it removed, 25 December 2026); a label shows only if the sound can't be fetched.
+- **The user's ear decides.** The voice breathes a *q* at the end of a word, so those 340 endings were repaired, and a
+  measurement often passed what they heard as wrong. A word they mark wrong goes in `wrong` in
+  `data/dizzjunarju/no-sound.json` and has no button until it is made again and they say it is right.
+- **A word she keeps saying wrong:** another spelling often fixes it (*formola* for *formula*, *nidà* for *nida*). If not, the user
+  records it, and her own sound is stretched and shifted to follow the recording (`shape.py`, kept with the other sound tools on
+  the user's computer). Seven words were done so on 25 December 2026. The recordings never go on the site.
+- **The sounds** are in `public/sounds`, a dozen words to a file, packed by `scripts/build-sounds.mjs`. A new word has no
+  button until its sound is made; `scripts/rebuild-dictionary.mjs` renews the list of those.
+
 ## Daisy's street: rules that stay
 
 - An event about every 20 seconds, calm, and quiet for the first seconds. Frame-by-frame drawings.

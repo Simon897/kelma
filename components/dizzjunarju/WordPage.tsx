@@ -8,12 +8,14 @@ import type { SavedWord } from "@/lib/my-words";
 import { t, type Dict, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { asset, BASE_PATH, SITE_NAME } from "@/lib/site";
+import { canSay } from "@/lib/say";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { azHref } from "@/lib/az-href";
 import { wordHref } from "@/lib/word-href";
 import type { Day, SpellingPageData, WordPageData, WordRef } from "@/lib/word-page";
 import { ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
 import { MyWordsMenu, SaveRibbon } from "../mywords/Ribbon";
+import { SayButton } from "../SayButton";
 
 /**
  * A Dizzjunarju word's own page (/dizzjunarju/<word>), from Codex's flat design
@@ -258,8 +260,9 @@ export function WordPage({ data }: { data: WordPageData }) {
           </span>
         )}
       </p>
-      {(data.phonetic || data.tier > 0) && (
-        <p className="wp-meta">
+      {(data.phonetic || data.tier > 0 || canSay(data.w)) && (
+        <p className="wp-meta wp-say">
+          <SayButton w={data.w} d={d} />
           {data.phonetic && (
             <span>
               <span className="sr-only">{d.wordSay}: </span>

@@ -37,6 +37,8 @@ export const LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/";
 export const FREQUENCY_WORDS_URL = "https://github.com/hermitdave/FrequencyWords";
 export const BY_SA_URL = "https://creativecommons.org/licenses/by-sa/4.0/";
 export const WORDNET_URL = "https://en-word.net/";
+// Verb tables Ġabra has wrong or incomplete (data/source/verb-tables.json) are Wiktionary's, CC BY-SA 4.0.
+export const WIKTIONARY_URL = "https://en.wiktionary.org/wiki/Category:Maltese_verbs";
 
 /**
  * The suggestion box's Google Apps Script web app (scripts/suggestion-box.gs explains the setup).

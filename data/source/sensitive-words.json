@@ -1,8 +1,8 @@
 {
   "about": "Words the site never features unasked (the user, 2026-12-22): lib/sensitive-words.ts has the rule. never: the whole word. senses: only these senses, exactly as the dictionary has them (a sense is what stands between two semicolons). They all stay in the dictionary, in search and on Google. Not in the rule, by the user's choice: ordinary news words (terroriżmu, abort, kokaina) and ordinary words for the body and orientation.",
   "never": {
-    "serious": ["femiċidju","immassakra","massakru","molestja","mutilazzjoni","pedofilija","pedopornografija","pornografija","pornografiku","prostituta","prostituzzjoni","qaħħab","qoħob","stupru","suwiċida","suwiċidali","suwiċidju","tortura","tqaħħab","traffikant","traffikar","tratta","ġenoċidju"],
-    "vulgar": ["għoxx","ħarrieq","ħaxxej","kurnuta","liba","mirex","nejjiek","nejjieki","nejk","nejka","niek","pesisa","poxt","pufta","qaħba","qaħbu","taraġ","toqbi","żabbab","żobb"]
+    "serious": ["ewtanasja","femiċidju","ġenoċidju","giljottina","iġġustizzja","immassakra","immolesta","inċest","ittortura","kannibal","kannibaliżmu","kortiġjana","maltrattament","maltrattat","mandant","massakru","molestja","mutilazzjoni","olokawst","pedofelu","pedofilija","pedopornografija","pigmew","pornografija","pornografiku","prostituta","prostituzzjoni","qaħħab","qoħob","sadist","sadistiku","straġi","stupra","stupru","suwiċida","suwiċidali","suwiċidju","tgħalliq","tortura","tqaħħab","traffikant","traffikar","tratta"],
+    "vulgar": ["bastard","eġakulazzjoni","erettili","erotiżmu","fetiċiżmu","għoxx","ħarrieq","ħaxxej","immasturba","kopulazzjoni","kurnuta","liba","masturbazzjoni","mirex","nejjiek","nejjieki","nejk","nejka","niek","pesisa","poxt","pufta","qaħba","qaħbu","taraġ","toqbi","vibratur","żabbab","żobb"]
   },
   "senses": {
     "bajd": ["male testicles (colloquial)"],

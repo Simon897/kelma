@@ -371,7 +371,11 @@ describe("dizzjunarju book: other forms of a word", () => {
 
   it("gives an entry with forms an extra line on the page", () => {
     const layout = paginate(ents, { lineWidth: 440, rowsHeight: 660, perView: 2 }, measure);
-    const row = (w: string) => layout.pages.flatMap((p) => p.rows).find((r) => r.kind === "entry" && ents[r.i] === entry(w))!;
+    const rows = layout.pages.flatMap((p) => p.rows);
+    const row = (w: string) => {
+      const e = entry(w); // once, not for every row: 18,000 entries
+      return rows.find((r) => r.kind === "entry" && ents[r.i] === e)!;
+    };
     const a = row("ktieb");
     const b = row("kiteb");
     expect(a.kind === "entry" && b.kind === "entry" && a.lines.length === 1 && b.lines.length === 1).toBe(true);

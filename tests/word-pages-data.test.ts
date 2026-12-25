@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import words from "../data/dizzjunarju/words.json";
 import file from "../data/dizzjunarju/word-pages.json";
+import verbTables from "../data/source/verb-tables.json";
 import rulings from "../data/source/word-page-examples.json";
 import { buildEntries, type WordRow } from "../lib/dizzjunarju-book";
 import { wordSlug } from "../lib/word-href";
@@ -84,11 +85,18 @@ describe("word-pages.json", () => {
       }
   });
 
-  it("has complete verb tables, on verbs, headed by the headword, only where Wiktionary confirmed them", () => {
+  it("has complete verb tables, on verbs, headed by the headword, only where Wiktionary confirmed or gave them", () => {
     const confirmed = new Set(rulings.verbsConfirmed as string[]);
+    const given = verbTables.tables as Record<string, { vb: unknown }>;
+    for (const [reason, slugs] of Object.entries(rulings.verbsHeld))
+      for (const slug of slugs) expect(data.words[slug]?.vb, `${slug}: held back, ${reason}`).toBeUndefined();
+    for (const slug of Object.keys(given)) {
+      expect(confirmed.has(slug), `${slug}: in both lists`).toBe(false);
+      expect(data.words[slug]?.vb, slug).toEqual(given[slug].vb);
+    }
     for (const [slug, x] of all) {
       if (!x.vb) continue;
-      expect(confirmed.has(slug), `${slug}: table not confirmed`).toBe(true);
+      expect(confirmed.has(slug) || slug in given, `${slug}: table not confirmed`).toBe(true);
       const e = bySlug.get(slug)!;
       expect(e.pos, slug).toBe("v.");
       expect(x.vb.perf.map(([w]) => w), slug).toEqual(PERSONS);

@@ -9,7 +9,7 @@ export const en: Dict = {
   newGamesIn: "New games in",
   siteDescription: "A free Maltese–English dictionary, and daily word games in Maltese: Kelma, Sellum, Għerq and Kobba.",
   seoDescriptions: {
-    home: "A free Maltese–English dictionary of over 14,000 words, with daily word games in Maltese: Kelma, Sellum, Għerq and Kobba.",
+    home: "A free Maltese–English dictionary of over 18,000 words, with daily word games in Maltese: Kelma, Sellum, Għerq and Kobba.",
     kelma: "Guess today's five-letter Maltese word in six tries. A new word every day, with its English meaning when you finish.",
     how: "How to play Kelma: what the tile colours mean, double letters, and the Maltese letters GĦ and IE, which take two tiles.",
     sellum: "Climb from one Maltese word to another in four steps, changing one letter at a time. A new ladder every day, with three lives.",
@@ -17,7 +17,7 @@ export const en: Dict = {
     gherq: "Find the Maltese words that grow from a three-consonant root, like K-T-B: kiteb, ktieb, kittieb. A new root every day, with points and stars.",
     gherqHow: "How Għerq works: what a root is, which words count, how points and stars add up, and how hints work.",
     fil: "Find the Maltese words hidden in the grid on today's theme, where every letter belongs to a word. A new Kobba every day.",
-    dizzjunarju: "A Maltese–English dictionary of over 14,000 words, most of them from Ġabra. Search in Maltese or English, and see each word's root and forms.",
+    dizzjunarju: "A Maltese–English dictionary of over 18,000 words, most of them from Ġabra. Search in Maltese or English, and see each word's root and forms.",
     about: "How Kelmtejn's dictionary was made and where it comes from, the idea behind each game, and who is behind the site.",
   },
   homeTitle: "Kelmtejn · Maltese dictionary and daily word games",
@@ -253,7 +253,7 @@ export const en: Dict = {
   dictRelatedLoading: "Looking for related words…",
   dictDidYouMean: "Did you mean:",
   dictLoading: "Opening the dictionary…",
-  dictFrontBlurb: "Over 14,000 Maltese words, from A to Z.",
+  dictFrontBlurb: "Over 18,000 Maltese words, from A to Z.",
   dictHowTitle: "How to read an entry",
   dictSampleWord: "ktieb",
   dictSampleMeaning: "book; ledger",
@@ -337,7 +337,7 @@ export const en: Dict = {
   wordGames: { kelma: "Kelma", sellum: "Sellum", gherq: "Għerq", fil: "Kobba" },
   dictEndAlt: "The cat asleep on a pile of books, with inky paw prints across the page.",
   dictCredit: "Most words and meanings from Ġabra, University of Malta; the rest from other Maltese texts, with meanings written by hand.",
-  homeDictBlurb: "Over 14,000 Maltese words, with their meanings in English.",
+  homeDictBlurb: "Over 18,000 Maltese words, with their meanings in English.",
   homeDictGo: "Search",
   homeDictOpen: "The full dictionary",
   homeFullPage: "Full page",
@@ -422,6 +422,10 @@ export const en: Dict = {
   historyShowAll: (n: number) => `Show all (${n})`,
   historyShowFewer: "Show fewer",
   historyIosTip: "On iPhone, add Kelmtejn to your home screen (Share → Add to Home Screen): Safari clears the history of sites you don't open for a week.",
+
+  // --- The listen button (SayButton) ---
+  say: (w: string) => `Listen to “${w}” (computer voice)`,
+  sayFailed: "The sound didn't load. Try again.",
 
   // --- My words (/en/my-words) ---
   myTitle: "My words",

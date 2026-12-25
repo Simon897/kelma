@@ -34,12 +34,14 @@ describe("dizzjunarju related words for Maltese words", () => {
   });
 
   it("finds the obvious related words", () => {
+    // wider since 2026-12-25: closer new words come first (pet and felin at qattus; matriċi, kolleġġjata and ekkleżjali at knisja;
+    // dermatologu and dentist at doctor)
     expect(related("tabib").slice(0, 4)).toContain("mediku");
-    // in the first eight, not the four shown: medicine and specialists go before it since 2026-12-22
-    expect(related("tabib").slice(0, 8)).toContain("kirurgu");
+    // in the first ten, not the four shown: medicine and specialists go before it (2026-12-22, and more since 2026-12-25)
+    expect(related("tabib").slice(0, 10)).toContain("kirurgu");
     expect(related("baħar").slice(0, 4)).toContain("oċean");
-    expect(related("qattus").slice(0, 5)).toEqual(expect.arrayContaining(["pejxu", "kelb"]));
-    expect(related("knisja").slice(0, 6)).toContain("kleru");
+    expect(related("qattus").slice(0, 8)).toEqual(expect.arrayContaining(["pejxu", "kelb"]));
+    expect(related("knisja").slice(0, 8)).toContain("kleru");
   });
 
   it("leaves out the word itself and its forms", () => {
@@ -142,7 +144,7 @@ describe("dizzjunarju related words for English words, worked out in advance", (
   it("finds the obvious related words", () => {
     // doctor and physician are in tabib's meaning, so tabib is a direct match and the related words are the rest
     expect(fromTheTable("physician").slice(0, 4)).toContain("mediku");
-    expect(fromTheTable("doctor").slice(0, 4)).toEqual(expect.arrayContaining(["psikjatra", "pazjent"]));
+    expect(fromTheTable("doctor").slice(0, 5)).toEqual(expect.arrayContaining(["psikjatra", "pazjent"]));
     expect(inTable("puppy").slice(0, 5)).toEqual(expect.arrayContaining(["ġeru"]));
   });
 

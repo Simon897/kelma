@@ -14,6 +14,7 @@ import { CloseIcon } from "../Icons";
 import { IosTip } from "../IosTip";
 import { LangToggle } from "../LangToggle";
 import { Logo } from "../Logo";
+import { SayButton } from "../SayButton";
 import s from "./my-words.module.css";
 import { Ribbon, useMyWords } from "./Ribbon";
 
@@ -271,6 +272,8 @@ function Cards({ list, d, lang }: { list: MyWord[]; d: Dict; lang: Lang }) {
                 <button key={String(back)} type="button" aria-label={d.myDrop(now.w)} onClick={() => remove(now, "card")} className={turned ? `${s.cross} ${s.late}` : s.cross}>
                   <CloseIcon />
                 </button>
+                {/* on the side with the Maltese word, so it doesn't give the answer away */}
+                {back === english && <SayButton key={`say${back}`} w={now.w} d={d} look="plain" className={turned ? `${s.listen} ${s.late}` : s.listen} />}
               </div>
               {moving.map((m) => (
                 <span key={m.key} aria-hidden className={`${s.moving} ${s[m.kind]}`} style={{ "--from": `${m.from}px` } as CSSProperties} onAnimationEnd={(e) => e.target === e.currentTarget && setMoving((all) => all.filter((o) => o.key !== m.key))}>

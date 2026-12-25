@@ -16,6 +16,7 @@ import { wordHref } from "@/lib/word-href";
 import type { WordOfDay } from "@/lib/word-of-day";
 import { SaveRibbon } from "../mywords/Ribbon";
 import ribbon from "../mywords/ribbon.module.css";
+import { SayButton } from "../SayButton";
 import { useStreetMood } from "../street-mood";
 import type { PopChange, Popup, PopWord } from "./popup-scene";
 
@@ -483,10 +484,11 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
             {shown ? (
               <>
                 <p className="mt-0.5 flex items-baseline gap-2.5">
-                  <a href={wordHref(shown.w, shown.hn)} lang="mt" className={`${headword} ${shown.w.length > 13 ? "text-[1.375rem]" : "text-[1.75rem]"} leading-tight underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-ink sm:text-4xl lg:text-5xl`}>
+                  <a href={wordHref(shown.w, shown.hn)} lang="mt" className={`${headword} ${shown.w.length > 17 ? "text-[1.1875rem]" : shown.w.length > 13 ? "text-[1.375rem]" : "text-[1.75rem]"} leading-tight underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-ink sm:text-4xl lg:text-5xl`}>
                     {shown.w}
                     <Num hn={shown.hn} />
                   </a>
+                  <SayButton w={shown.w} d={d} look="plain" above={shown.w.length > 9 ? "end" : "start"} className="self-center" />
                   <span lang="mt" className="text-base font-semibold italic text-ink-soft">
                     {shown.pos}
                   </span>

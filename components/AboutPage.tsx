@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { href, type PageKey } from "@/lib/routes";
-import { BY_SA_URL, FREQUENCY_WORDS_URL, GABRA_URL, LICENCE_URL, SITE_NAME, WORDNET_URL } from "@/lib/site";
+import { BY_SA_URL, FREQUENCY_WORDS_URL, GABRA_URL, LICENCE_URL, SITE_NAME, WIKTIONARY_URL, WORDNET_URL } from "@/lib/site";
 import { ContactEmail } from "./ContactEmail";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
@@ -67,7 +67,7 @@ function English() {
       <div className="space-y-4">
         <h1 className="display-caps text-4xl">About</h1>
         <p className="leading-relaxed">
-          Kelmtejn is a free Maltese–English dictionary of over 14,000 words, with four daily word games in
+          Kelmtejn is a free Maltese–English dictionary of over 18,000 words, with four daily word games in
           Maltese. Its name means &ldquo;a couple of words&rdquo;, as in {w("ngħidu kelmtejn")}: a few words a day.
           There is nothing to sign up for: your games and streaks are saved in your own browser.
         </p>
@@ -101,6 +101,18 @@ function English() {
           meanings were also corrected by hand, where they were wrong, unclear or mistyped.
         </p>
         <p>
+          Some verbs have a wrong or missing form in Ġabra. For many of them, the table comes from{" "}
+          <a href={WIKTIONARY_URL} className={linkClass}>
+            Wiktionary
+          </a>{" "}
+          instead, with one change: an <i>i</i> before a doubled first letter, as Maltese writes it ({w("issegwi")}, not{" "}
+          {w("ssegwi")}). Those tables are shared under Wiktionary&rsquo;s licence,{" "}
+          <a href={BY_SA_URL} className={linkClass}>
+            CC BY-SA 4.0
+          </a>
+          .
+        </p>
+        <p>
           Search tries to meet you where you are: it finds a word as you&rsquo;d meet it in a text, so{" "}
           {w("il-kelb")} finds {w("kelb")} and {w("wiċċu")} finds {w("wiċċ")}.
         </p>
@@ -123,7 +135,11 @@ function English() {
           (CC BY 4.0); the table built from it is shared under CC BY-SA 4.0 too.
         </p>
         <p>
-          The Dizzjunarju has over 14,000 entries today, and it is still not a complete dictionary of Maltese. If a
+          Tap the speaker beside a word to hear it. The voice is a computer&rsquo;s, not a person&rsquo;s, so if a
+          word sounds wrong, please tell me: <Email />
+        </p>
+        <p>
+          The Dizzjunarju has over 18,000 entries today, and it is still not a complete dictionary of Maltese. If a
           word is missing, the box under the book sends it to me.
         </p>
         <p>
@@ -234,7 +250,7 @@ function Maltese() {
       <div className="space-y-4">
         <h1 className="display-caps text-4xl">Dwar Kelmtejn</h1>
         <p className="leading-relaxed">
-          Kelmtejn huwa dizzjunarju Malti–Ingliż b&rsquo;xejn, b&rsquo;aktar minn 14,000 kelma, flimkien ma&rsquo;
+          Kelmtejn huwa dizzjunarju Malti–Ingliż b&rsquo;xejn, b&rsquo;aktar minn 18,000 kelma, flimkien ma&rsquo;
           erba&rsquo; logħbiet tal-kliem bil-Malti, kuljum. Ismu ġej minn {w("ngħidu kelmtejn")}: ftit kliem kuljum.
           M&rsquo;hemmx għalfejn tirreġistra: il-logħob u r-riżultati tiegħek
           jinżammu fil-browser tiegħek stess.
@@ -270,6 +286,19 @@ function Maltese() {
           miktuba ħażin.
         </p>
         <p>
+          {/* REVIEW: this paragraph, for a native speaker */}
+          Xi verbi f&rsquo;Ġabra għandhom forma żbaljata jew nieqsa. Għal ħafna minnhom, it-tabella ġejja mill-
+          <a href={WIKTIONARY_URL} className={linkClass}>
+            Wiktionary
+          </a>{" "}
+          bl-Ingliż, b&rsquo;bidla waħda: <i>i</i> qabel konsonanti doppja fil-bidu, kif tinkiteb bil-Malti ({w("issegwi")},
+          mhux {w("ssegwi")}). Dawk it-tabelli huma maqsuma taħt l-istess liċenzja,{" "}
+          <a href={BY_SA_URL} className={linkClass}>
+            CC BY-SA 4.0
+          </a>
+          .
+        </p>
+        <p>
           It-tfittxija tagħraf il-kliem kif jidher f&rsquo;test: {w("il-kelb")} isib {w("kelb")}, u {w("wiċċu")}{" "}
           isib {w("wiċċ")}.
         </p>
@@ -294,7 +323,12 @@ function Maltese() {
           (CC BY 4.0); it-tabella mibnija minnha hija maqsuma wkoll taħt CC BY-SA 4.0.
         </p>
         <p>
-          Illum id-Dizzjunarju fih aktar minn 14,000 kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna
+          {/* REVIEW: this paragraph, added 2026-12-25 */}
+          Agħfas l-ikona tal-ħoss ħdejn kelma biex tismagħha. Il-leħen huwa ta&rsquo; kompjuter, mhux ta&rsquo;
+          persuna. Jekk kelma tinstema&rsquo; ħażin, jekk jogħġbok għidli: <Email />
+        </p>
+        <p>
+          Illum id-Dizzjunarju fih aktar minn 18,000 kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna
           li xi kelma nieqsa, il-kaxxa taħt il-ktieb tibgħathieli.
         </p>
         <p>

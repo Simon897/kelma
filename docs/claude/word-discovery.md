@@ -32,7 +32,7 @@ spellings are left, or they skip a third or more of a batch.
 - **The user's rulings of 2026-12-22:** pronouns (hija, jien) and joined articles (fil-, tal-) are entries of their own.
   A person word in -ist is masculine, with -ista as its feminine (pjanist, pjanista). English loans go in only when no
   everyday Maltese word exists, marked `"origin": "en"` in `dizzjunarju-added.json`. He left that choice to Claude for the lists of
-  2026-12-22: 81 went in and 122 stayed out, all in the ledger. The tests are in [maltese.md](maltese.md).
+  2026-12-22 (81 in, 122 out) and 2026-12-25 (87 in, 92 out), all in the ledger. The tests are in [maltese.md](maltese.md).
 - **Sensitive words** (abuse, sexual violence, suicide) go in with a short, factual meaning, and stay on Google. Add each to
   `data/source/sensitive-words.json`, which keeps it off the home page and out of the games.
 
@@ -93,9 +93,14 @@ Keep this short and current: change it when an answer changes the picture.
 - **Corrected:** loans spelt too close to Italian or English. It is rinoċeront, not rinoċeronte; peniżola, not peninsula.
 - **Valued:** everyday and slang senses that Ġabra lacks (ħaxwa). Ask when a word has one.
 - **Spellings chosen:** sigur, ażil, dimenzja, konverżazzjoni, orfanatrofju, sintendi, karrettun. kumpilazzjoni, not kompilazzjoni. Other spellings are search forms.
+  On 2026-12-25: skumdità and kumdità, not skomfort and komfort; akkwadott; trapeżju; misinformazzjoni, and so mis- in misinterpretazzjoni and
+  misrappreżentazzjoni; ivvelena; ħeliport; enżima; tuberkolożi; testosteron; miniex, brunġiel, paranojja, eżiġa and falzità stay as they are.
 - **Senses chosen:** għata "cover" is feminine; bavalor is a baby's bib; noli is hide-and-seek, masculine (2026-12-22);
   ġieli means "sometimes" only; kajman is also "calm and composed"; żogħor is an old or dialect variant of żgħar; dada
   doesn't mention the art movement; nittien is an adjective, rvina "to wreck" a verb (the noun is rovina), ifrat the plural of fart.
+  On 2026-12-25: ħam is an archaic word for father-in-law; menqa (a small basin or inlet for boats) and menqgħa (a washing pool; enclosed land)
+  are two words; mirtilla is one blueberry, mirtill the collective; għaxja is an evening meal, not evening; immaljat is knitted or plaited;
+  effettwa is to carry out, affettwa to affect.
 - **Levels:** everyday words that writing undercounts go to the user with a suggested level.
 
 ## Where the supply stands
@@ -104,11 +109,13 @@ Keep this short and current: change it when an answer changes the picture.
   nouns of action, science, church, sport and medicine.
 - **Paid off:** news and web text; themed searches with a second check; everyday topics listed by hand.
 - **Paid off most (2026-12-22):** every spelling in a large text count, commonest first, searched in the site's own search.
-  It found about 770 common words the themes had missed. The rest are on the user's review page.
+  It found about 770 common words the themes had missed. The rest, with more themes, were the review of 2026-12-25:
+  3,843 words in, about 96 in 100 of those shown.
 - **Didn't:** Falzon's 1845 dictionary for archaic words (nobody can verify them); Ġabra's duals (built by rule);
   Wikidata (almost no Maltese). Not tried: IATE's official EU terms, and the kaikki.org Maltese word list.
 
 ## Waiting for the user
 
-- Maltese words for corkscrew, toothpick, teapot, sugar bowl and tin opener.
+- Maltese words for teapot, sugar bowl and tin opener (tirabuxù and stikkadent are in).
+- Left out of the review of 2026-12-25 for want of a clear answer: ent, statist, ħanġra, imbottit.
 - The doubtful words in `joined.json` (siċċa, trill, terran, iżmalt, formola, villeġġjatura…).

@@ -86,7 +86,7 @@ const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.
  *   respell  the entry `of` is spelt `to` from now on; the old spelling stays searchable
  *   remove   the entry `of` goes, for the reason in `note`
  *            (meaning, respell and remove: was? is the start of the entry's meaning until then, to pick one of
- *            two spelt the same)
+ *            two spelt the same; exact: was is the whole meaning, for ħruq "burn" beside "burning; …")
  *   skip, held   nothing (held rows wait for an answer to `question`)
  */
 // Roots for Semitic words Ġabra gives none (participles, nouns of one act, words Ġabra files under another
@@ -304,7 +304,7 @@ rows = rows.filter((r) => !absorbed.has(r));
 let reviewMeanings = 0;
 /** The one entry a review record is about. */
 function theEntry(rec, fail) {
-  const hits = rows.filter((r) => r.lemma.toLocaleLowerCase("mt") === rec.of.toLocaleLowerCase("mt") && (!rec.pos || r.pos === rec.pos) && (!rec.was || tidy(r.gloss).startsWith(rec.was)));
+  const hits = rows.filter((r) => r.lemma.toLocaleLowerCase("mt") === rec.of.toLocaleLowerCase("mt") && (!rec.pos || r.pos === rec.pos) && (!rec.was || (rec.exact ? tidy(r.gloss) === rec.was : tidy(r.gloss).startsWith(rec.was))));
   if (hits.length !== 1) fail(`${hits.length} entries are spelt ${rec.of}; give a pos, or was`);
   return hits[0];
 }

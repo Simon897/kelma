@@ -18,6 +18,7 @@ The user wants **"no mistakes"**: a word goes in only when it is verified, and a
 **To rebuild after any change to a source: `npm run dictionary`** (about 4 minutes, or 15 if the vectors kept in `~/.cache/kelma-models` are gone; run it in the background). It
 does every step in order and ends with the checks. If words were added, removed or respelt, tell the Games chat after it.
 Word pages' examples and verb tables are separate: `node scripts/build-word-pages.mjs <dump>`, about 3 minutes.
+A full run on 2026-12-24 would also have dropped or moved 43 older examples and forms, so compare its result before keeping it.
 `npm run build` in this folder makes only sample word pages; `WORD_PAGES=all` or CI makes them all.
 
 ## What goes in
@@ -121,13 +122,20 @@ Word pages' examples and verb tables are separate: `node scripts/build-word-page
   passes the Maltese check, is a whole sentence of 5–25 words that shows the meaning, and has been read and found natural.
   Leave out violence, crime, accidents, deaths, politics, contentious religion, real people or organisations, sex,
   drugs, drink, gambling, and anything doubtful. At most 2 per meaning and 3 per word. They take the site's spellings (anki, months in small letters).
-- **Verb tables** appear only where every form agrees with Wiktionary: 203 so far, about 2,300 verbs unchecked.
+- **Verb tables:** 1,060 of 3,704 verbs (2026-12-25). 742 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
+  `data/source/word-page-examples.json`). 318 are wholly Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
+  `data/source/verb-tables.json`; CC BY-SA 4.0, credited on the About page).
+  A new one needs the same meaning in Wiktionary (a same-spelled verb's table can match: għażel "to spin" and "to choose"),
+  different forms found in real texts (four, or six if Wiktionary is the only source), and no rival spelling in use: vowels,
+  o/u, single or double letters, -ixxejt or -ejt. Verbs that failed are in `verbsHeld`, by reason.
+  A fresh review on 2026-12-25 found no wrong form in 60 tables picked at random, and took off five older ones that were another verb's
+  (dar³, ħażen², tewa², bera, ħaba).
 - The **A–Z index** (`/dizzjunarju/a-z`) is linked as "Il-kliem kollu" in every footer; the full-screen games have none.
 
 ## Crediting Ġabra
 
 Credits say only "from Ġabra". The licence, CC BY 4.0, is named **once**, at the end of the About page's dictionary
-section, and must stay there. The other word lists used are credited on the About page too.
+section, and must stay there. The other word lists used, and Wiktionary for its verb tables, are credited there too.
 
 ## The review sheet
 
@@ -148,7 +156,9 @@ Unverified words the user reviews are in the Google Sheet "dizzjunarju-review" (
 - The 195 "your call" rows of the levels check, `data/discovery/levels-review-2026-12-19.csv`.
 - maħruq "burnt" is a participle of ħaraq: an entry (as now), or a search form?
 - ċagħak and ċagħaq: two entries for one word? And blokka's drug meaning, on a family site.
-- The "unsure" duals in `data/discovery/duals-2026-12-11.csv`; demonyms; checking the remaining 2,300 verbs.
+- The "unsure" duals in `data/discovery/duals-2026-12-11.csv`; demonyms.
+- Verbs with two spellings in use have no table until the user picks one: għedt/għidt, urejt/wrejt, isostni/jsostni, jbigħ/jbiegħ,
+  stabbilejt/stabbilixxejt and the rest of `twoSpellingsInUse` in `verbsHeld`.
 - The rare verified words from the missing-words search, and about 4,400 verified Ġabra entries not in the sheet
   (the user said "not now").
 - New labels marked `// REVIEW`: the list is in [maltese.md](maltese.md) and `docs/maltese-labels-review-2026-12-21.md`.

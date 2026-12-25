@@ -55,6 +55,15 @@ export const OWN_SPELLINGS: Readonly<Record<string, string | null | readonly (re
   PAWSA: "pawża",
   TAKSI: "taxi",
   JOWGURT: "jogurt",
+  // respelt on 2026-12-25
+  ŻEJTI: "żejtni",
+  NXERED: "nxtered",
+  NXEGĦEL: "nxtegħel",
+  TWETTIJA: "twittija",
+  LENBUBA: "lembuba",
+  STGĦANA: "stagħna",
+  QURDIENA: "qurdien",
+  BRAGJOLI: "braġoli",
 };
 
 /** The book spelling a game word stands for, given the meaning the game shows with it; null when not linked. */
