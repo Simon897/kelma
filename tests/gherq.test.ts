@@ -240,14 +240,21 @@ describe("storage: progress and once-a-day analytics", () => {
     expect(gherqProgressToday(1, core)).toBe("none");
   });
 
-  it("sends game_end exactly once per day", () => {
+  it("sends game_end once per day, and once more on finishing after that", () => {
     const spy = vi.spyOn(analytics, "track");
     const props = { day: 3, stars: 2, found: 4, total: 9, hints: 1, revealed: false };
-    expect(trackGherqOnce(props)).toBe(true);
+    expect(trackGherqOnce(props)).toBe(true); // left with progress
+    expect(trackGherqOnce(props)).toBe(false);
+    expect(trackGherqOnce({ ...props, stars: 5 })).toBe(true); // came back and finished
     expect(trackGherqOnce({ ...props, stars: 5 })).toBe(false);
-    expect(trackGherqOnce({ ...props, day: 4 })).toBe(true);
-    expect(spy).toHaveBeenCalledTimes(2);
-    expect(spy).toHaveBeenCalledWith("game_end", { game: "gherq", ...props });
+    expect(trackGherqOnce({ ...props, stars: 5, revealed: true })).toBe(false);
+    expect(trackGherqOnce({ ...props, day: 4, revealed: true })).toBe(true); // gave up at once
+    expect(trackGherqOnce({ ...props, day: 4, revealed: true })).toBe(false);
+    expect(spy.mock.calls.map(([, p]) => p)).toEqual([
+      { game: "gherq", ...props, first: true, finished: false },
+      { game: "gherq", ...props, stars: 5, first: false, finished: true },
+      { game: "gherq", ...props, day: 4, revealed: true, first: true, finished: true },
+    ]);
     spy.mockRestore();
   });
 });

@@ -17,6 +17,8 @@ export const KEYS = {
   gherqStats: "kelma:gherq:stats",
   /** Day whose game_end analytics event has been sent (once per day). */
   gherqTracked: "kelma:gherq:tracked",
+  /** Day whose finish (five stars or gave up) has been sent. */
+  gherqFinishSent: "kelma:gherq:finish-sent",
   /** Set on the first visit to Għerq: the home slide then previews today's root. */
   gherqVisited: "kelma:gherq:visited",
   /** One Kobba puzzle's progress, by puzzle number. The key says "week" because Kobba began weekly (permanent). */

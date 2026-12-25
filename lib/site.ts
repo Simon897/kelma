@@ -50,4 +50,4 @@ export const SUGGEST_URL = "https://script.google.com/macros/s/AKfycbzxSlwO4DHT5
  * This is the "token" in the snippet Cloudflare shows under Web Analytics → Manage site. It isn't a secret:
  * every page carries it. While it's empty, no page loads anything from Cloudflare.
  */
-export const CLOUDFLARE_ANALYTICS_TOKEN = "";
+export const CLOUDFLARE_ANALYTICS_TOKEN = "baa5c877d5a84d97ba5919ad93f909f5";

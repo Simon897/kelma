@@ -115,7 +115,7 @@ node scripts/build-gherq.ts           # rebuilds the puzzles
 
 Answers in `data/source/root-review.json` (word -> root, or null for no root) are kept: a re-import of the sheet applies them again, and answered words aren't asked again.
 
-Għerq has its own epoch, `GHERQ_EPOCH` in `lib/day-index.ts`, and storage keys `kelma:gherq:{state,stats,tracked,visited,seen-help}`.
+Għerq has its own epoch, `GHERQ_EPOCH` in `lib/day-index.ts`, and storage keys `kelma:gherq:{state,stats,tracked,finish-sent,visited,seen-help}`.
 
 ## The pop-up dictionary on the home page
 
@@ -203,8 +203,8 @@ Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kep
 - **Search engines:** open to them since 2026-12-25, before the site is announced (the user's decision). `LAUNCHED` in `lib/site.ts` is the switch: `false` puts `noindex` on every page and empties the sitemap (`tests/launch.test.ts`). The sitemap, `https://kelmtejn.mt/sitemap.xml`, is for Google Search Console.
 - **Maltese copy:** every string in `lib/i18n/mt.ts` is marked `// REVIEW` for a native speaker, as are the day and month names in `lib/day-index.ts`.
 - **Real content:** the placeholder answers (7 days per mode) get replaced by the monthly pipeline, which writes the same files. The `SBULA` note is a placeholder.
-- **Visitors:** Cloudflare Web Analytics (the user's choice, 2026-12-25; no cookies). `components/VisitorCount.tsx` puts its snippet on every page once `CLOUDFLARE_ANALYTICS_TOKEN` in `lib/site.ts` is filled in. The site isn't proxied by Cloudflare ("DNS only"), so Cloudflare can't add the snippet itself.
-- **Finished games:** `lib/analytics.ts` `track()` is still a no-op stub. Cloudflare Web Analytics has no custom events, so these need another place.
+- **Visitors:** Cloudflare Web Analytics (the user's choice, 2026-12-25; no cookies). `components/VisitorCount.tsx` puts its snippet on every page, with `CLOUDFLARE_ANALYTICS_TOKEN` from `lib/site.ts`; an empty token turns it off. The site isn't proxied by Cloudflare ("DNS only"), so Cloudflare can't add the snippet itself.
+- **Finished games:** `lib/analytics.ts` sends each result to the suggestion box's script, which adds it to the "Game totals" tab, one row per game per day (the user, 2026-12-26: Cloudflare Web Analytics has no custom events). Only kelmtejn.mt sends, and the address is public, so the totals are a guide.
 - **Suggestion box:** deploy `scripts/suggestion-box.gs` and set `SUGGEST_URL`; until then the form shows an error.
 
 ## The domain
@@ -217,7 +217,7 @@ The site is at **https://kelmtejn.mt** (since 2026-12-19). The domain is registe
 
 ## About page
 
-`/about` (Maltese) and `/en/about` (English), both `components/AboutPage.tsx`, have three parts, in this order (the user's plan, 2026-12-10): the dictionary (where it comes from, what was left out and why, how gaps were found), a short note on the idea behind each game, and "About me", written by the user (2026-12-11; the Maltese is Claude's translation, for his proofread). The napping cat that used to sit beside the text was removed. When a game or the dictionary's sources change, check this page still says the right thing.
+`/about` (Maltese) and `/en/about` (English), both `components/AboutPage.tsx`, have four parts, in this order (the user's plan, 2026-12-10; privacy added 2026-12-26): the dictionary (where it comes from, what was left out and why, how gaps were found), a short note on the idea behind each game, what is counted and sent (keep it true when that changes), and "About me", written by the user (2026-12-11; the Maltese is Claude's translation, for his proofread). The napping cat that used to sit beside the text was removed. When a game or the dictionary's sources change, check this page still says the right thing.
 
 ## Search (SEO)
 
