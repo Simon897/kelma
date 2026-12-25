@@ -20,6 +20,7 @@
  * The same web app also counts guesses Kelma and Sellum refused, on the "Rejected guesses" tab
  * (requests with kind=rejected; see rejected() below), to find words missing from the list, and
  * dictionary searches that found nothing, on the "Missed searches" tab (kind=search; see missed()).
+ * It also adds up finished games, on the "Game totals" tab (kind=game; see gameEnd()).
  */
 
 const SHEET_NAME = "Suggestions";
@@ -39,10 +40,23 @@ const MISSED_HEADERS = ["Word", "Times searched", "First", "Last", "Status"];
 /** All readers together: at most this many missed searches per 10 minutes. */
 const MAX_MISSED_PER_10_MIN = 200;
 
+const TOTALS_SHEET = "Game totals";
+const TOTALS_HEADERS = ["Date", "Game", "Finished", "Won", "Played (Għerq only)", "Average", "Average of", "Total behind the average"];
+/** What each game's average is of. Kelma's is over won games, the others' over finished games. */
+const TOTALS_GAMES = {
+  kelma: { name: "Kelma", of: "guesses, when won", max: 6 },
+  sellum: { name: "Sellum", of: "lives left", max: 3 },
+  gherq: { name: "Għerq", of: "stars", max: 5 },
+  fil: { name: "Kobba", of: "hints", max: 50 },
+};
+/** All players together: at most this many game results per 10 minutes. */
+const MAX_GAMES_PER_10_MIN = 600;
+
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.kind === "rejected") return rejected(p);
   if (p.kind === "search") return missed(p);
+  if (p.kind === "game") return gameEnd(p);
   // A hidden field people never see; bots that fill in every field give themselves away.
   if (p.website) return reply({ ok: true });
 
@@ -51,10 +65,7 @@ function doPost(e) {
   const lang = p.lang === "en" ? "en" : "mt";
   if (!word) return reply({ ok: false, error: "empty" });
 
-  const cache = CacheService.getScriptCache();
-  const count = Number(cache.get("count") || 0);
-  if (count >= MAX_PER_10_MIN) return reply({ ok: false, error: "busy" });
-  cache.put("count", String(count + 1), 600);
+  if (tooMany("count", MAX_PER_10_MIN)) return reply({ ok: false, error: "busy" });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -75,6 +86,8 @@ function doPost(e) {
       const nextDesc = description && !descs.includes(description) ? (descs ? `${descs} | ${description}` : description) : descs;
       cells.setValues([[safe(nextDesc), Number(times || 1) + 1, first, now]]);
     }
+    // written before the next request may read
+    SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
   }
@@ -92,10 +105,7 @@ function rejected(p) {
   if (!/^[ABCDEFGHIJKLMNOPQRSTUVWXYZĊĠĦŻ]{5}$/.test(word)) return reply({ ok: false, error: "word" });
   const game = ["kelma", "sellum"].indexOf(p.game) >= 0 ? p.game : "?";
 
-  const cache = CacheService.getScriptCache();
-  const count = Number(cache.get("rejected") || 0);
-  if (count >= MAX_REJECTED_PER_10_MIN) return reply({ ok: false, error: "busy" });
-  cache.put("rejected", String(count + 1), 600);
+  if (tooMany("rejected", MAX_REJECTED_PER_10_MIN)) return reply({ ok: false, error: "busy" });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -114,6 +124,8 @@ function rejected(p) {
       if (list.indexOf(game) === -1) list.push(game);
       cells.setValues([[Number(times || 1) + 1, list.join(", "), first, now]]);
     }
+    // written before the next request may read
+    SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
   }
@@ -144,10 +156,7 @@ function missed(p) {
     return reply({ ok: false, error: "word" });
   }
 
-  const cache = CacheService.getScriptCache();
-  const count = Number(cache.get("missed") || 0);
-  if (count >= MAX_MISSED_PER_10_MIN) return reply({ ok: false, error: "busy" });
-  cache.put("missed", String(count + 1), 600);
+  if (tooMany("missed", MAX_MISSED_PER_10_MIN)) return reply({ ok: false, error: "busy" });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -164,6 +173,8 @@ function missed(p) {
       const [times, first] = cells.getValues()[0];
       cells.setValues([[Number(times || 1) + 1, first, now]]);
     }
+    // written before the next request may read
+    SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
   }
@@ -178,6 +189,72 @@ function getMissedSheet() {
     sheet.appendRow(MISSED_HEADERS);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, MISSED_HEADERS.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+/**
+ * A finished game (lib/analytics.ts): one row per game per day in Malta, and each result adds to it. Only the
+ * totals are kept, never a single game. Għerq has no single end, so its "Played" counts players who found a
+ * word or gave up, and "Finished" those who reached five stars (also "Won") or gave up. Kobba can't be lost,
+ * so its "Won" stays empty.
+ */
+function gameEnd(p) {
+  const id = String(p.game || "");
+  const game = Object.prototype.hasOwnProperty.call(TOTALS_GAMES, id) ? TOTALS_GAMES[id] : null;
+  const hasScore = p.score !== undefined && p.score !== "";
+  const score = hasScore ? Number(p.score) : 0;
+  if (!game || (hasScore && !/^\d{1,2}$/.test(String(p.score))) || score > game.max) return reply({ ok: false, error: "game" });
+  const one = (v) => (v === "1" ? 1 : 0);
+
+  if (tooMany("games", MAX_GAMES_PER_10_MIN)) return reply({ ok: false, error: "busy" });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getTotalsSheet();
+    const today = Utilities.formatDate(new Date(), "Europe/Malta", "yyyy-MM-dd");
+    const last = sheet.getLastRow();
+    const rows = last > 1 ? sheet.getRange(2, 1, last - 1, 2).getValues() : [];
+    const at = rows.findIndex((r) => dayText(r[0]) === today && r[1] === game.name);
+    const old = at === -1 ? [0, 0, 0, 0, "", 0] : sheet.getRange(at + 2, 3, 1, 6).getValues()[0];
+    const finished = Number(old[0] || 0) + one(p.finished);
+    const won = Number(old[1] || 0) + one(p.won);
+    const played = Number(old[2] || 0) + one(p.played);
+    const total = Number(old[5] || 0) + score;
+    const outOf = id === "kelma" ? won : finished;
+    const values = [
+      finished,
+      id === "fil" ? "" : won,
+      id === "gherq" ? played : "",
+      outOf ? Math.round((total / outOf) * 100) / 100 : "",
+      game.of,
+      total,
+    ];
+    if (at === -1) sheet.appendRow([today, game.name].concat(values));
+    else sheet.getRange(at + 2, 3, 1, 6).setValues([values]);
+    // written before the next request may read
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  return reply({ ok: true });
+}
+
+/** A date cell as yyyy-MM-dd: Sheets turns the text into a date of its own, at midnight in the sheet's time zone. */
+function dayText(value) {
+  if (Object.prototype.toString.call(value) !== "[object Date]") return String(value);
+  return Utilities.formatDate(value, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), "yyyy-MM-dd");
+}
+
+function getTotalsSheet() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = book.getSheetByName(TOTALS_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(TOTALS_SHEET);
+    sheet.appendRow(TOTALS_HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, TOTALS_HEADERS.length).setFontWeight("bold");
   }
   return sheet;
 }
@@ -199,6 +276,16 @@ function getSheet() {
     sheet.setColumnWidth(2, 420);
   }
   return sheet;
+}
+
+/** Whether this kind of request has reached its limit in the current 10 minutes (counted by the clock, so it always clears). */
+function tooMany(kind, max) {
+  const cache = CacheService.getScriptCache();
+  const key = `${kind}:${Math.floor(Date.now() / 600000)}`;
+  const count = Number(cache.get(key) || 0);
+  if (count >= max) return true;
+  cache.put(key, String(count + 1), 600);
+  return false;
 }
 
 /** One line, no control characters, trimmed to a length. */
