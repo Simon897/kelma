@@ -34,8 +34,8 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - **A headword is one word.** "Ski tal-baħar", "kull meta" and "kull fejn" are phrases, so they stay out.
 - **Inflected forms are search forms, not entries:** verb forms, plurals, words with a pronoun ending, and participles
   of a verb already in. A form gets its own entry only if its main word isn't in the dictionary.
-  Exception: active participles used as adjectives that the user approved, such as nieżel, tiela', ħiereġ and riesaq
-  (2026-12-25), like dieħel. Give each its verb's root in `data/source/dizzjunarju-roots.json`.
+  Exception: everyday participles used as adjectives that the user approved, such as nieżel, tiela', maqful, miksur and
+  misruq (2026-12-25), like dieħel. Give each its verb's root in `data/source/dizzjunarju-roots.json`.
 - **Archaic words (`ark.`, level 5) only when a reliable source verifies them:** today, a verified archaic Ġabra
   entry. The user can't judge words they have never heard, so lists built on Claude's judgement (Falzon 1845) stay as
   research. Growing the archaic list is **shelved** until there is a source. Aquilina's dictionary could confirm one:

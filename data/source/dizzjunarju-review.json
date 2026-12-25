@@ -2004,5 +2004,20 @@
   {"ref":"2026-12-25 ipprietka spelling","word":"ipprietka","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ipprietka","pos":"VERB","do":"respell","to":"ippriedka"},
   {"ref":"2026-12-25 liżbjana spelling","word":"liżbjana","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"liżbjana","pos":"NOUN","do":"respell","to":"leżbjana"},
   {"ref":"2026-12-25 akwedott spelling","word":"akwedott","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"akwedott","pos":"NOUN","do":"respell","to":"akkwadott"},
-  {"ref":"2026-12-25 effetwat spelling","word":"effetwat","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"effetwat","pos":"ADJ","do":"respell","to":"effettwat"}
+  {"ref":"2026-12-25 effetwat spelling","word":"effetwat","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"effetwat","pos":"ADJ","do":"respell","to":"effettwat"},
+  {"ref":"2026-12-25 ixxalar entry (best)","word":"ixxalar","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ixxalar","pos":"NOUN","do":"meaning","replace":"merrymaking; having a great time"},
+  {"ref":"2026-12-25 ċief entry (best)","word":"ċief","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ċief","pos":"NOUN","do":"meaning","label":"n.f.","newPos":"NOUN"},
+  {"ref":"2026-12-25 barnuż entry (best)","word":"barnuż","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"barnuż","pos":"NOUN","do":"meaning","label":"n.f.","newPos":"NOUN"},
+  {"ref":"2026-12-25 kattiverija entry (best)","word":"kattiverija","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"kattiverija","pos":"NOUN","do":"meaning","label":"n.f.","newPos":"NOUN"},
+  {"ref":"2026-12-25 mħara entry (best)","word":"mħara","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"mħara","pos":"NOUN","do":"meaning","replace":"limpet"},
+  {"ref":"2026-12-25 paletta entry (best)","word":"paletta","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"paletta","pos":"NOUN","do":"meaning","replace":"spoonbill (bird); palette; a paddle-shaped tool; dustpan"},
+  {"ref":"2026-12-25 radda' entry (best)","word":"radda'","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"radda'","pos":"VERB","do":"meaning","replace":"to breastfeed; to suckle"},
+  {"ref":"2026-12-25 spiżjar entry (best)","word":"spiżjar","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"spiżjar","pos":"NOUN","do":"meaning","replace":"pharmacist; chemist"},
+  {"ref":"2026-12-25 ħandaq entry (best)","word":"ħandaq","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ħandaq","pos":"NOUN","do":"meaning","replace":"ditch; trench; moat"},
+  {"ref":"2026-12-25 kosksu spelling (best)","word":"kosksu","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"kosksu","pos":"NOUN","do":"respell","to":"kusksu"},
+  {"ref":"2026-12-25 ħanaq spelling (best)","word":"ħanaq","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ħanaq","pos":"VERB","do":"respell","to":"ħonoq"},
+  {"ref":"2026-12-25 ixxalar spelling (best)","word":"ixxalar","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ixxalar","pos":"NOUN","do":"respell","to":"xalar"},
+  {"ref":"2026-12-25 ċief spelling (best)","word":"ċief","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ċief","pos":"NOUN","do":"respell","to":"ċiefa"},
+  {"ref":"2026-12-25 barnuż spelling (best)","word":"barnuż","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"barnuż","pos":"NOUN","do":"respell","to":"barnuża"},
+  {"ref":"2026-12-25 kattiverija spelling (best)","word":"kattiverija","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"kattiverija","pos":"NOUN","do":"respell","to":"kattiverja"}
 ]
