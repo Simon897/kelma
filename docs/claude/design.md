@@ -159,7 +159,7 @@ recordings, cut into pieces to build the other words, came out badly.
   the user's computer). Seven words were done so on 25 December 2026. The recordings never go on the site.
 - **A word that loses its last vowel** (*akne* heard as "akn"): the voice drops an unstressed final *e*, mostly after n, m or ċ, and
   sometimes a stressed à or ò. An apostrophe after the vowel (*akne'*) or an h with its breath cut off (*akneh*) usually brings it back.
-  The user heard and approved 13 such words on 25 December 2026.
+  The user heard and approved 14 such words on 25 December 2026.
 - **The sounds** are in `public/sounds`, a dozen words to a file, packed by `scripts/build-sounds.mjs`. A new word has no
   button until its sound is made; `scripts/rebuild-dictionary.mjs` renews the list of those.
 
