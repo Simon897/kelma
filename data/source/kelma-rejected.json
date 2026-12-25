@@ -19,5 +19,8 @@
   { "word": "LHUDI", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
   { "word": "ARMEN", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
   { "word": "ĊILEN", "note": "rejected 2026-12-08: a nationality, people or language (the user, 2026-12-08: exclude country-related words)" },
-  { "word": "MIXLI", "note": "rejected 2026-12-08: a past participle (a form of xela)" }
+  { "word": "MIXLI", "note": "rejected 2026-12-08: a past participle (a form of xela)" },
+  { "word": "ĦAMSA", "note": "rejected 2026-12-25: a number (the user)" },
+  { "word": "ISLAM", "note": "rejected 2026-12-25: a proper noun (the user)" },
+  { "word": "KAWZA", "note": "rejected 2026-12-25: the same word as KAWŻA, which is an answer (the user)" }
 ]

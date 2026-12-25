@@ -56,9 +56,10 @@ How a picked word goes in:
 Done when `npm run check` passes. Say in the pull request which files changed.
 
 Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelma answers and Kobba theme words
-(KAMIN, PANIKU, SILENZJU…; VIRUS, RAQDA, SIGUR, GĦATA…). The offer of MATUR, RADAR and the theme words from batches
-`2026-12-21b` and `-c` was never answered, nor was the one of 2026-12-22 (PASTA, ALBUM, KUPUN, BLOKK, KURVA, ĦAŻNA,
-ĠERĦA, TIFLA, ĦARQA, LOTTU as Kelma answers). Nothing from any of them was added.
+(KAMIN, PANIKU, SILENZJU…; VIRUS, RAQDA, SIGUR, GĦATA…). On 2026-12-25 they
+said yes to ten Kelma answers. Nine were added: ALBUM, KUPUN, BLOKK, KURVA, ĠERĦA, TIFLA, LOTTU, MATUR and RADAR. ĦARQA was not,
+because the solver needs 8 guesses. PASTA and ĦAŻNA, from the same
+offers, qualify but weren't put to the user that day. The theme words of batches `2026-12-21b` and `-c` were never answered.
 
 ## Kelma (daily word)
 
@@ -83,7 +84,8 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
 - Cards on days not yet played follow the dictionary's current meanings (updated by hand after lot 2, 2026-12-22).
 - When the dictionary changes a future answer into a plural or an adverb, it is swapped, with the user's yes: ŻMIEN
   replaced ROTOT (day 196) and SPEĊI replaced ĠEWWA (day 276), 2026-12-22. The user kept GĦADA (day 239, an adverb) on 2026-12-25.
-- Open: ISLAM, the months LULJU and MEJJU, ĦAMSA, and KAWŻA beside KAWZA.
+- ĦAMSA (a number), ISLAM (a proper noun) and KAWZA (the same word as KAWŻA) were taken out, and the months LULJU and MEJJU stay
+  (the user, 2026-12-25). A few answers are swapped by hand in `answers.json`, so that the other days keep their word.
 
 ## Sellum (word ladder)
 
@@ -94,7 +96,8 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
 - Help text: no "every word must be Maltese", and "tiħdlok ħajja", not "tieħdok" (the user's edits).
 - A future ladder whose start or target is respelt gets another ladder, with the user's yes: PINNA-KOSTA replaced
   QIRDA-FAXXA on day 104, 2026-12-22.
-- Open: future ladders with rare words, ĦADRA (level 5; days 215, 278) and SEDQA (level 4; 227, 296).
+- ĦADRA stays in ladders, because its card says "green" first. SEDQA ("righteousness") is too rare: ĦEJJA-RABTA replaced it on
+  day 227 and FIRMA-KAXXA on day 296 (the user, 2026-12-25). Don't schedule it again: `build-sellum.ts` could still pick it, so check after a rebuild.
 
 ## Għerq (root words)
 
