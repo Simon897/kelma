@@ -1,6 +1,7 @@
 /**
- * Analytics seam. The provider is still to be chosen (cookieless, EU-friendly).
- * Until then this is a no-op. `game_end` must fire exactly once per finished
+ * Finished games. Where they are counted is still to be chosen, so this is a no-op. (Visits are
+ * Cloudflare Web Analytics, components/VisitorCount.tsx, which can't take events like these.)
+ * `game_end` must fire exactly once per finished
  * game: the caller only fires it when stats.recordGame() actually records.
  */
 export type AnalyticsEvent = {

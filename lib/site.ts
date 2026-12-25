@@ -44,3 +44,10 @@ export const WIKTIONARY_URL = "https://en.wiktionary.org/wiki/Category:Maltese_v
  * If it's empty the form shows an error instead of sending.
  */
 export const SUGGEST_URL = "https://script.google.com/macros/s/AKfycbzxSlwO4DHT5U4Qiy2jZPl9gPsg9fGwWdBzxRxtv5IAJE0Irv8bwFjaafSZXApKC3o/exec";
+
+/**
+ * Cloudflare Web Analytics (the user's choice, 2026-12-25): counts page views and visits, without cookies.
+ * This is the "token" in the snippet Cloudflare shows under Web Analytics → Manage site. It isn't a secret:
+ * every page carries it. While it's empty, no page loads anything from Cloudflare.
+ */
+export const CLOUDFLARE_ANALYTICS_TOKEN = "";

@@ -203,7 +203,8 @@ Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kep
 - **Search engines:** open to them since 2026-12-25, before the site is announced (the user's decision). `LAUNCHED` in `lib/site.ts` is the switch: `false` puts `noindex` on every page and empties the sitemap (`tests/launch.test.ts`). The sitemap, `https://kelmtejn.mt/sitemap.xml`, is for Google Search Console.
 - **Maltese copy:** every string in `lib/i18n/mt.ts` is marked `// REVIEW` for a native speaker, as are the day and month names in `lib/day-index.ts`.
 - **Real content:** the placeholder answers (7 days per mode) get replaced by the monthly pipeline, which writes the same files. The `SBULA` note is a placeholder.
-- **Analytics:** `lib/analytics.ts` `track()` is a no-op stub. Pick a cookieless provider.
+- **Visitors:** Cloudflare Web Analytics (the user's choice, 2026-12-25; no cookies). `components/VisitorCount.tsx` puts its snippet on every page once `CLOUDFLARE_ANALYTICS_TOKEN` in `lib/site.ts` is filled in. The site isn't proxied by Cloudflare ("DNS only"), so Cloudflare can't add the snippet itself.
+- **Finished games:** `lib/analytics.ts` `track()` is still a no-op stub. Cloudflare Web Analytics has no custom events, so these need another place.
 - **Suggestion box:** deploy `scripts/suggestion-box.gs` and set `SUGGEST_URL`; until then the form shows an error.
 
 ## The domain
