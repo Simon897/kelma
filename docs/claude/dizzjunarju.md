@@ -153,14 +153,27 @@ Unverified words the user reviews are in the Google Sheet "dizzjunarju-review" (
   a question. Decide each by hand. Words still pending there are left to the review, not added another way.
 - Rows from Ġabra's public suggestion form (`UserFeedback`) are often junk. Academic lists are more reliable.
 
+## Decided on 2026-12-25, still to build
+
+These need the Ġabra dump, which is only on the user's computer. Move each to its section when it is built.
+
+- **ċagħaq** is the one entry for "pebbles"; ċagħak becomes a search form, and its address leads to ċagħaq.
+- **kawza** becomes a search form of kawża, and its address leads there.
+- **More duals**, searchable: irkopptejn, biċċtejn, passejn, subgħajn, ħaddejn, daqqtejn, minkbejn. The other "unsure" ones
+  (ġenbejn, ħuġbejn, xufftejn, ġimgħatejn, griżmejn) are already found.
+- **Words for people from a place** (Qormi, Munxari, belti) go in, all of them: "either everything or nothing". This is an exception
+  to the rule on proper nouns; place names themselves stay out.
+- **Verb tables** use għedt, urejt, isostni, jbigħ and stabbilixxejt.
+
+## Settled on 2026-12-25
+
+- maħruq "burnt" stays an entry. blokka keeps its drug meaning, which is never featured (`sensitive-words.json`).
+- The 195 "your call" rows of the levels check stay as they are for now. The user isn't convinced the levels are accurate and wants
+  to review them one day.
+
 ## Waiting for the user
 
-- The 195 "your call" rows of the levels check, `data/discovery/levels-review-2026-12-19.csv`.
-- maħruq "burnt" is a participle of ħaraq: an entry (as now), or a search form?
-- ċagħak and ċagħaq: two entries for one word? And blokka's drug meaning, on a family site.
-- The "unsure" duals in `data/discovery/duals-2026-12-11.csv`; demonyms.
-- Verbs with two spellings in use have no table until the user picks one: għedt/għidt, urejt/wrejt, isostni/jsostni, jbigħ/jbiegħ,
-  stabbilejt/stabbilixxejt and the rest of `twoSpellingsInUse` in `verbsHeld`.
+- The rest of the verbs with two spellings in use: `twoSpellingsInUse` in `verbsHeld`. They have no table until the user picks one.
 - The rare verified words from the missing-words search, and about 4,400 verified Ġabra entries not in the sheet
   (the user said "not now").
-- New labels marked `// REVIEW`: the list is in [maltese.md](maltese.md) and `docs/maltese-labels-review-2026-12-21.md`.
+- New labels marked `// REVIEW`: the list is in [maltese.md](maltese.md).
