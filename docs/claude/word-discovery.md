@@ -1,7 +1,7 @@
 # Word discovery: finding words the Dizzjunarju is missing
 
-**The Word discovery chat's one job** is research and growing the dictionary. It adds approved words and rebuilds; the
-main chat commits and pushes. [dizzjunarju.md](dizzjunarju.md) has the content rules, which apply to every word here.
+**The one job of a word discovery task** is research and growing the dictionary. It adds approved words, rebuilds, and
+opens a pull request. [dizzjunarju.md](dizzjunarju.md) has the content rules, which apply to every word here.
 Past runs, pilots, their numbers and word lists: [history](history/2026-12-22-word-discovery.md).
 
 ## The goal of a run
@@ -28,7 +28,7 @@ spellings are left, or they skip a third or more of a batch.
 - Ask about a spelling or sense that is in doubt instead of choosing silently.
 - Leave out proper nouns, English, phrases, junk, participles (unless used as adjectives, such as nieżel) and other forms of known words, and near-twins in one batch.
 - Large downloads need the user's OK. Large files stay in the work folder, outside the project.
-- Never commit or push, and never write `dizzjunarju-review.xlsx`.
+- Never push or merge to `main` without the user's yes, and never write `dizzjunarju-review.xlsx`.
 - **The user's rulings of 2026-12-22:** pronouns (hija, jien) and joined articles (fil-, tal-) are entries of their own.
   A person word in -ist is masculine, with -ista as its feminine (pjanist, pjanista). English loans go in only when no
   everyday Maltese word exists, marked `"origin": "en"` in `dizzjunarju-added.json`. He left that choice to Claude for the lists of
@@ -44,8 +44,8 @@ spellings are left, or they skip a third or more of a batch.
   (`data/discovery/batches/`); save the answers there as `answers.csv`, and `weekly-apply.mjs <run> --dry`, then without `--dry`, applies them.
   Levels come from Wikipedia counts unless you set `tier` on a word in `batch.json`. A meaning the user wrote is held until you rewrite it in the batch file (`"rewritten": true`).
 - Then `npm run dictionary`, in the background (about 3 minutes; about 15 if the kept vectors in `~/.cache/kelma-models` are gone).
-- When it passes, message the Games chat (`local_70518aae-221f-472f-ba1b-1194d08b0415`) with the batch file and the
-  words added, removed or respelt, and stop editing until it says it is done. Tell the main chat what changed.
+- When it passes, follow "New dictionary words" in [games.md](games.md), then open one pull request for the words and the
+  games. List in it the words added, removed or respelt.
 - **A word spelt like one already in** gets `"twin": true` in `dizzjunarju-added.json` (ġimgħa "Friday" beside "week").
   The older word's page moves to `-1`, so first tie its forms, level and review records to it with `pos` or `meaning`,
   then rename its key (and check that each example still sits under its meaning, as they are numbered) in `data/dizzjunarju/word-pages.json` and `verbsConfirmed` (`data/source/word-page-examples.json`).

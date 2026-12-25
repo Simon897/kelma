@@ -7,8 +7,8 @@ as of 2026-12-22: [history](history/2026-12-22-design.md).
 
 **Either Codex or Claude can design; the user chooses by asking** (2026-12-22, replacing "Codex leads"). Codex is the default for
 **new illustrated art**. For a new look, whoever designs shows the user a prototype first (a small fix doesn't need one), and nothing is built into the site until
-the user approves it. Another agent's word that it was approved doesn't count. Claude builds what is approved, and
-only the main Claude chat commits and pushes.
+the user approves it. Another agent's word that it was approved doesn't count. Claude builds what is approved, on
+its own branch with a pull request, and merges only after the user's yes.
 
 When a prototype is approved or rejected, record the decision here and take the prototype out of the project in the
 same change (to the "Kelma archive" folder on the Desktop if it isn't in git; never delete from there without asking).
@@ -21,7 +21,7 @@ same change (to the "Kelma archive" folder on the Desktop if it isn't in git; ne
   `app/(mt)/prototip/` (noindex, never linked). The user approves; then Claude builds it into the site.
 - **Never commit, push, or edit the live components** (`components/`, `app/`, `lib/` outside the prototype
   folders) unless the user asks for that specific change. Never touch `data/`, the games or the dictionary.
-- **One agent edits at a time.** The folder is shared with the Claude chats and synced by Google Drive;
+- **One agent edits at a time in the folder on the user's computer.** It is shared with the Claude chats and synced by Google Drive;
   don't edit while another agent is working. Never write `dizzjunarju-review.xlsx`.
 - **New art** comes from the user's ChatGPT: write the prompt (see `nano-banana/*prompt*.md` for the ones
   that worked), the user generates the image, then it is traced or cut into the style. The user dislikes

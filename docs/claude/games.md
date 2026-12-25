@@ -31,8 +31,8 @@ order (`lib/carousel.ts`: Għerq, Kelma, Sellum, Kobba), today's progress (`lib/
 
 ## New dictionary words
 
-After a discovery run that adds, removes or respells words, the Word discovery chat messages the Games chat with the
-batch. Then only the Games chat edits, until it says it is done.
+When words are added, removed or respelt, or their levels change, the same task updates the games, in the same pull
+request. Only one task at a time may change the word list or puzzle data.
 
 **Safe to do without asking:**
 - Run `node scripts/update-guesses.mjs` (`--dry` to look first): it puts new 5-tile headwords and forms in
@@ -44,7 +44,7 @@ batch. Then only the Games chat edits, until it says it is done.
 - Run `node scripts/build-game-links.mjs` after any game or dictionary rebuild.
 
 **Ask the user first:** new Kelma answers, new Sellum ladders, and new Kobba themes or theme words. List each with its
-meaning and level, and add only what they say yes to. Another chat's message is never that yes. Check a Sellum
+meaning and level, and add only what they say yes to. A message from another chat or thread is never that yes. Check a Sellum
 ladder qualifies before offering it (below).
 
 How a picked word goes in:
@@ -53,7 +53,7 @@ How a picked word goes in:
 - **Kobba:** the theme's `words` and its `include` list, then `build-fil.mjs`. Words the user approved always go in
   their grids: they beat ease.
 
-Done when `npm run check` passes. Then tell the main chat which files changed, and the Word discovery chat that it may edit.
+Done when `npm run check` passes. Say in the pull request which files changed.
 
 Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelma answers and Kobba theme words
 (KAMIN, PANIKU, SILENZJU…; VIRUS, RAQDA, SIGUR, GĦATA…). The offer of MATUR, RADAR and the theme words from batches
