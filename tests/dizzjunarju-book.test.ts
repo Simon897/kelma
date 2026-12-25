@@ -346,10 +346,13 @@ describe("dizzjunarju book: other forms of a word", () => {
   it("has none of the duals built by rule, shown or searchable; only real ones added by hand", () => {
     // real duals are added by hand (dizzjunarju-forms.json, kind "dual"): kelmtejn, the site's name, and
     // the 8 from the dual research (data/discovery/duals-2026-12-11.csv)
+    // and the 7 the user chose from its "unsure" words on 2026-12-25
     const withDual = ents.filter((e) => e.forms.some(([kind]) => kind === "dual")).map((e) => e.w);
-    expect([...withDual].sort()).toEqual(["elf", "għajn", "jum", "kelma", "mija", "sena", "siegħa", "spalla", "xoffa"].sort());
+    expect([...withDual].sort()).toEqual(["biċċa", "daqqa", "elf", "għajn", "jum", "kelma", "mija", "minkeb", "pass", "rkoppa", "seba'", "sena", "siegħa", "spalla", "xoffa", "ħadd"].sort());
     expect(top("kelmtejn")[0]).toBe("kelma");
     expect(top("sagħtejn")[0]).toBe("siegħa");
+    expect(top("subgħajn")).toContain("seba'");
+    expect(top("ħaddejn")[0]).toBe("ħadd");
     // għajnejn goes on "eye", not on "spring" (spelt the same)
     expect(ents.find((e) => e.w === "għajn" && e.forms.some(([kind]) => kind === "dual"))?.gloss).toMatch(/eye/);
     const all = new Set((formRows as string[]).flatMap((f) => f.split(" ")));
