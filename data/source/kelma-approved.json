@@ -105,5 +105,6 @@
   { "word": "LUZZU", "tier": 3, "gloss": "luzzu, the traditional Maltese fishing boat, brightly painted, with an eye on each side of the bow", "must": true, "note": "approved by the user 2026-12-13 (new in the Dizzjunarju, discovery batches 2026-12-13-extended and -extended2); must: always an answer" },
   { "word": "XELIN", "tier": 3, "gloss": "shilling (old money)", "must": true, "note": "approved by the user 2026-12-13 (new in the Dizzjunarju, discovery batches 2026-12-13-extended and -extended2); must: always an answer" },
   { "word": "ORRUR", "tier": 3, "gloss": "horror", "must": true, "note": "approved by the user 2026-12-13 (new in the Dizzjunarju, discovery batches 2026-12-13-extended and -extended2); must: always an answer" },
-  { "word": "BARUN", "tier": 3, "gloss": "baron (a title of nobility)", "must": true, "note": "approved by the user 2026-12-13 (new in the Dizzjunarju, discovery batches 2026-12-13-extended and -extended2); must: always an answer" }
+  { "word": "BARUN", "tier": 3, "gloss": "baron (a title of nobility)", "must": true, "note": "approved by the user 2026-12-13 (new in the Dizzjunarju, discovery batches 2026-12-13-extended and -extended2); must: always an answer" },
+  { "word": "GĦADA", "tier": 2, "gloss": "tomorrow", "must": true, "note": "kept by the user 2026-12-25, though the dictionary now lists it as an adverb (day 239); must: always an answer" }
 ]

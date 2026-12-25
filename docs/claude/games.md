@@ -37,7 +37,7 @@ batch. Then only the Games chat edits, until it says it is done.
 **Safe to do without asking:**
 - Run `node scripts/update-guesses.mjs` (`--dry` to look first): it puts new 5-tile headwords and forms in
   `valid-guesses.json`, drops words that left the dictionary, recounts Sellum's `routes`, and reports any ladder a new
-  word shortens. TARMA is held out there, because it would cut the played Sellum day 9 to 3 steps.
+  word shortens. TARMA and MARRA are held out there, because they would cut the played Sellum days 9 and 15 to 3 steps.
 - Rebuild Għerq's word lists and Kobba's bonus lists (`build-gherq.ts` and `build-fil.mjs` start from tomorrow by default).
 - Then run `build-sellum-glosses.mjs`. No future ladder may drop below 4
   steps: if a new word causes that, tell the user and offer a replacement ladder. Don't use `build-sellum.ts --from N` for this: it reschedules every later day.
@@ -82,7 +82,7 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
 - Storage says `kelma:normali:*`, from an old mode: keep it.
 - Cards on days not yet played follow the dictionary's current meanings (updated by hand after lot 2, 2026-12-22).
 - When the dictionary changes a future answer into a plural or an adverb, it is swapped, with the user's yes: ŻMIEN
-  replaced ROTOT (day 196) and SPEĊI replaced ĠEWWA (day 276), 2026-12-22.
+  replaced ROTOT (day 196) and SPEĊI replaced ĠEWWA (day 276), 2026-12-22. The user kept GĦADA (day 239, an adverb) on 2026-12-25.
 - Open: ISLAM, the months LULJU and MEJJU, ĦAMSA, and KAWŻA beside KAWZA.
 
 ## Sellum (word ladder)

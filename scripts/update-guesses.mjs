@@ -24,6 +24,8 @@ const HELD_OUT = {
   // 2026-12-22: "she arms", a form of arma. It cuts Sellum's day 9, KARMA-TERRA, to 3 steps, and a played ladder
   // can't be replaced. Let it in once that day has another ladder.
   TARMA: "Sellum day 9",
+  // 2026-12-25: a mattock, added to the dictionary. MARKA-MARRA-SARRA-SAKRA would cut the played day 15 to 3 steps.
+  MARRA: "Sellum day 15",
 };
 
 const OK = /^[abdefgħhijklmnopqrstuvwxzċġż]{5}$/;

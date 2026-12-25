@@ -35,13 +35,13 @@ describe("dizzjunarju related words for Maltese words", () => {
 
   it("finds the obvious related words", () => {
     // wider since 2026-12-25: closer new words come first (pet and felin at qattus; matriċi, kolleġġjata and ekkleżjali at knisja;
-    // dermatologu and dentist at doctor)
+    // dermatologu and dentist at doctor), and by one place more after that day's 751 words (vespri at knisja, kardjologu at doctor)
     expect(related("tabib").slice(0, 4)).toContain("mediku");
     // in the first ten, not the four shown: medicine and specialists go before it (2026-12-22, and more since 2026-12-25)
     expect(related("tabib").slice(0, 10)).toContain("kirurgu");
     expect(related("baħar").slice(0, 4)).toContain("oċean");
     expect(related("qattus").slice(0, 8)).toEqual(expect.arrayContaining(["pejxu", "kelb"]));
-    expect(related("knisja").slice(0, 8)).toContain("kleru");
+    expect(related("knisja").slice(0, 9)).toContain("kleru");
   });
 
   it("leaves out the word itself and its forms", () => {
@@ -91,7 +91,8 @@ describe("dizzjunarju related words for Maltese words", () => {
 
   it("finds related words for most of the test set's Maltese words", () => {
     const maltese = testSet.queries.filter((t) => t.kind === "maltese");
-    const hit = maltese.filter((t) => related(t.q).slice(0, 5).some((w) => t.expect.includes(w.toLocaleLowerCase("mt"))));
+    // the first six since 2026-12-25 (five before): xatt "shore" went from fifth to sixth at baħar
+    const hit = maltese.filter((t) => related(t.q).slice(0, 6).some((w) => t.expect.includes(w.toLocaleLowerCase("mt"))));
     expect(hit.length / maltese.length).toBeGreaterThanOrEqual(0.7);
   });
 });
@@ -144,7 +145,7 @@ describe("dizzjunarju related words for English words, worked out in advance", (
   it("finds the obvious related words", () => {
     // doctor and physician are in tabib's meaning, so tabib is a direct match and the related words are the rest
     expect(fromTheTable("physician").slice(0, 4)).toContain("mediku");
-    expect(fromTheTable("doctor").slice(0, 5)).toEqual(expect.arrayContaining(["psikjatra", "pazjent"]));
+    expect(fromTheTable("doctor").slice(0, 6)).toEqual(expect.arrayContaining(["psikjatra", "pazjent"]));
     expect(inTable("puppy").slice(0, 5)).toEqual(expect.arrayContaining(["ġeru"]));
   });
 

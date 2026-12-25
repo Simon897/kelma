@@ -6,14 +6,14 @@ Past runs, pilots, their numbers and word lists: [history](history/2026-12-22-wo
 
 ## The goal of a run
 
-Every day, show the user **about 15 useful, verified words** they will want to keep, each with evidence that it is
+Runs happen when the user asks (they stopped the daily run on 2026-12-25). Show **useful, verified words** they will want to keep, each with evidence that it is
 real Maltese and a draft meaning. **Fewer if fewer are good: never fill up with weak words.**
 
 A good word is one people use or look for, spelt the standard way, not already in under any spelling, and not a form
 of a word that is in. How you find them is up to you. **You may try one new source or method per run:** note below
 whether it paid off, so the next run knows.
 
-**Tell the user plainly when words get hard to find:** clearly fewer than 15 pass, only narrow technical terms or doubtful
+**Tell the user plainly when words get hard to find:** few pass, only narrow technical terms or doubtful
 spellings are left, or they skip a third or more of a batch.
 
 ## What must hold
@@ -32,7 +32,7 @@ spellings are left, or they skip a third or more of a batch.
 - **The user's rulings of 2026-12-22:** pronouns (hija, jien) and joined articles (fil-, tal-) are entries of their own.
   A person word in -ist is masculine, with -ista as its feminine (pjanist, pjanista). English loans go in only when no
   everyday Maltese word exists, marked `"origin": "en"` in `dizzjunarju-added.json`. He left that choice to Claude for the lists of
-  2026-12-22 (81 in, 122 out) and 2026-12-25 (87 in, 92 out), all in the ledger. The tests are in [maltese.md](maltese.md).
+  2026-12-22 (81 in, 122 out) and 2026-12-25 (87 in, 92 out, then 36 in, 15 out), all in the ledger. The tests are in [maltese.md](maltese.md).
 - **Sensitive words** (abuse, sexual violence, suicide) go in with a short, factual meaning, and stay on Google. Add each to
   `data/source/sensitive-words.json`, which keeps it off the home page and out of the games.
 
@@ -50,7 +50,7 @@ spellings are left, or they skip a third or more of a batch.
   The older word's page moves to `-1`, so first tie its forms, level and review records to it with `pos` or `meaning`,
   then rename its key (and check that each example still sits under its meaning, as they are numbered) in `data/dizzjunarju/word-pages.json` and `verbsConfirmed` (`data/source/word-page-examples.json`).
 
-The evening task `kelmtejn-weekly-words` starts each run by messaging this chat.
+The evening task `kelmtejn-weekly-words` is paused, not deleted.
 
 ## Where to look
 
@@ -98,12 +98,13 @@ Keep this short and current: change it when an answer changes the picture.
 - **Spellings chosen:** sigur, ażil, dimenzja, konverżazzjoni, orfanatrofju, sintendi, karrettun. kumpilazzjoni, not kompilazzjoni. Other spellings are search forms.
   On 2026-12-25: skumdità and kumdità, not skomfort and komfort; akkwadott; trapeżju; misinformazzjoni, and so mis- in misinterpretazzjoni and
   misrappreżentazzjoni; ivvelena; ħeliport; enżima; tuberkolożi; testosteron; miniex, brunġiel, paranojja, eżiġa and falzità stay as they are.
+  Then kusksu, ħonoq, xalar, ċiefa, barnuża and kattiverja replaced kosksu, ħanaq, ixxalar, ċief, barnuż and kattiverija.
 - **Senses chosen:** għata "cover" is feminine; bavalor is a baby's bib; noli is hide-and-seek, masculine (2026-12-22);
   ġieli means "sometimes" only; kajman is also "calm and composed"; żogħor is an old or dialect variant of żgħar; dada
   doesn't mention the art movement; nittien is an adjective, rvina "to wreck" a verb (the noun is rovina), ifrat the plural of fart.
   On 2026-12-25: ħam is an archaic word for father-in-law; menqa (a small basin or inlet for boats) and menqgħa (a washing pool; enclosed land)
   are two words; mirtilla is one blueberry, mirtill the collective; għaxja is an evening meal, not evening; immaljat is knitted or plaited;
-  effettwa is to carry out, affettwa to affect.
+  effettwa is to carry out, affettwa to affect. mħara is a limpet, not a clam; boll is also the stingray; xalar is merrymaking.
 - **Levels:** everyday words that writing undercounts go to the user with a suggested level.
 
 ## Where the supply stands
@@ -114,11 +115,14 @@ Keep this short and current: change it when an answer changes the picture.
 - **Paid off most (2026-12-22):** every spelling in a large text count, commonest first, searched in the site's own search.
   It found about 770 common words the themes had missed. The rest, with more themes, were the review of 2026-12-25:
   3,843 words in, about 96 in 100 of those shown.
+- **The best-words run (2026-12-25):** only words an ordinary adult would recognise, scored 5 to 1, 3 and up shown. 714 of 716 kept, and 36 loans added.
+  Best source: Wiktionary's Maltese words, read by gloss. Of 2,900 everyday spoken words looked up, only 61 were missing, so the next runs will
+  find mostly rarer words. Left for later as bookish: `runs/2026-12-25-best/later.txt`.
 - **Didn't:** Falzon's 1845 dictionary for archaic words (nobody can verify them); Ġabra's duals (built by rule);
   Wikidata (almost no Maltese). Not tried: IATE's official EU terms, and the kaikki.org Maltese word list.
 
 ## Waiting for the user
 
-- Maltese words for teapot, sugar bowl and tin opener (tirabuxù and stikkadent are in).
+- Maltese words for teapot and tin opener (zukkariera is in).
 - Left out of the review of 2026-12-25 for want of a clear answer: ent, statist, ħanġra, imbottit.
 - The doubtful words in `joined.json` (siċċa, trill, terran, iżmalt, formola, villeġġjatura…).
