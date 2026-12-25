@@ -187,6 +187,14 @@ function English() {
         </Game>
       </Section>
 
+      <Section title="Privacy">
+        <p>
+          I count visits (through Cloudflare) and finished games, to see what people use. Game results, guesses a
+          game refuses, searches that find nothing and anything you send in the suggestion box go to a Google Sheet
+          of mine, so I can add what&rsquo;s missing. I don&rsquo;t see who you are, and the site uses no cookies.
+        </p>
+      </Section>
+
       <Section title="About me">
         {/* Written by the user (2026-12-11); only typos and grammar were touched. */}
         <p>
@@ -375,6 +383,16 @@ function Maltese() {
             Logħba aktar kalma biex titgħallem il-kliem fi gruppi: fil-kċina, l-irjieħ, il-festa.
           </p>
         </Game>
+      </Section>
+
+      {/* REVIEW: this section, added 2026-12-26 */}
+      <Section title="Privatezza">
+        <p>
+          Ngħodd iż-żjarat (permezz ta&rsquo; Cloudflare) u l-logħob li jintemm, biex nara x&rsquo;jintuża.
+          Ir-riżultati tal-logħob, it-tentattivi li logħba ma taċċettax, it-tfittxijiet li ma jsibu xejn u dak li
+          tibgħat fil-kaxxa tas-suġġerimenti jmorru f&rsquo;Google Sheet tiegħi, biex inżid il-kliem nieqes. Ma narax
+          min int, u s-sit ma jużax cookies.
+        </p>
       </Section>
 
       <Section title="Dwari">

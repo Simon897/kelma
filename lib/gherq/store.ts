@@ -39,11 +39,17 @@ export function saveGherqStars(day: number, stars: number): GherqStats {
   return after;
 }
 
-/** Sends the day's game_end event, at most once per day (give up, five stars, or leaving with progress). */
+/**
+ * Sends the day's game_end event: once when the day is first counted (give up, five stars, or leaving with
+ * progress), and once more if the player finishes (five stars or gave up) after that. True if it was sent.
+ */
 export function trackGherqOnce(props: { day: number; stars: number; found: number; total: number; hints: number; revealed: boolean }): boolean {
-  if (readJSON<number>(KEYS.gherqTracked) === props.day) return false;
-  writeJSON(KEYS.gherqTracked, props.day);
-  track("game_end", { game: "gherq", ...props });
+  const first = readJSON<number>(KEYS.gherqTracked) !== props.day;
+  const finished = (props.revealed || props.stars === 5) && readJSON<number>(KEYS.gherqFinishSent) !== props.day;
+  if (!first && !finished) return false;
+  if (first) writeJSON(KEYS.gherqTracked, props.day);
+  if (finished) writeJSON(KEYS.gherqFinishSent, props.day);
+  track("game_end", { game: "gherq", ...props, first, finished });
   return true;
 }
 
