@@ -30,11 +30,14 @@ For saved games, epochs, puzzles, dictionary data or the deployment, a fresh age
 
 ## Limits
 
-- **A push to `main` goes live**, so only the main chat commits and pushes, and only when the user says so.
+- **A push or merge to `main` goes live**, so do neither without the user's yes. Each task gets its own branch and
+  pull request, and `npm run check` passes before the pull request is opened.
   The user alone decides to launch (announce the site). It has been open to search engines since 2026-12-25 (`LAUNCHED` in `lib/site.ts`).
 - **Commit only the task's own files.** The user keeps unrelated work here, and the repository is public.
-- **One chat edits at a time**, because all chats and Codex share this folder and Google Drive syncs it: an
-  old copy can overwrite newer work. If a file is locked, retry.
+- **Two tasks never change the same files at once**, and only one task at a time may change the word list or puzzle data.
+- **In the folder on the user's computer, one chat edits at a time.** The older local chats and Codex share it and
+  Google Drive syncs it, so an old copy can overwrite newer work. If a file is locked, retry. It may hold work that
+  isn't on GitHub yet: look before you pull or switch branches there.
 - **Never write `dizzjunarju-review.xlsx`.** The user edits it online, and a synced copy once lost a day of answers.
 - **Epochs and storage keys are permanent**, because changing one moves every player's saved games.
 - **Words and meanings come from Ġabra** (CC BY 4.0, named once on the About page). No proper nouns, place
