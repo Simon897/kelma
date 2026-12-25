@@ -2,7 +2,7 @@ import { counted } from "../counted";
 
 /**
  * Maltese UI copy. The user proofread the doubtful lines on 2026-12-25; a string still marked REVIEW
- * hasn't been confirmed by a native speaker.
+ * hasn't been read by a native speaker, and is assumed correct for now (docs/claude/maltese.md).
  * Game words and glosses are never translated and never live here.
  */
 export const mt = {
