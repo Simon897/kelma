@@ -2,7 +2,7 @@
 
 What the user has decided about the dictionary, and what must hold. The README's "Dizzjunarju" section has the build
 details. Full history, with test results and superseded plans: [history](history/2026-12-22-dizzjunarju.md).
-Growing the word list belongs to the Word discovery chat: [word-discovery.md](word-discovery.md).
+Growing the word list has its own guide: [word-discovery.md](word-discovery.md).
 
 The user wants **"no mistakes"**: a word goes in only when it is verified, and a meaning is never guessed.
 
@@ -16,7 +16,7 @@ The user wants **"no mistakes"**: a word goes in only when it is verified, and a
   `-roots.json`, `-levels.json`, `-review.json` (the user's sheet answers) and `gloss-typos.json`.
 
 **To rebuild after any change to a source: `npm run dictionary`** (about 4 minutes, or 15 if the vectors kept in `~/.cache/kelma-models` are gone; run it in the background). It
-does every step in order and ends with the checks. If words were added, removed or respelt, tell the Games chat after it.
+does every step in order and ends with the checks. If words were added, removed or respelt, follow "New dictionary words" in [games.md](games.md) after it.
 Word pages' examples and verb tables are separate: `node scripts/build-word-pages.mjs <dump>`, about 3 minutes.
 A full run on 2026-12-24 would also have dropped or moved 43 older examples and forms, so compare its result before keeping it.
 `npm run build` in this folder makes only sample word pages; `WORD_PAGES=all` or CI makes them all.
@@ -73,7 +73,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - From use in real text: Wikipedia articles 150+ → 1, 20+ → 2, 4+ → 3, else 4, weighed against news and web text.
   Count **all of a word's forms**. Written text can't judge spoken everyday words, so ask the user about those.
 - Levels the user set or checked say so in the entry's note: never recalculate them. Corrections go in
-  `dizzjunarju-levels.json`. Levels feed Kelma and Għerq, so tell the Games chat. Where a change would renumber words spelt the same,
+  `dizzjunarju-levels.json`. Levels feed Kelma and Għerq, so follow "New dictionary words" in [games.md](games.md). Where a change would renumber words spelt the same,
   add `"keepNumber": true`, so each address (`/ħalla-1`) keeps its word.
 
 ## Search

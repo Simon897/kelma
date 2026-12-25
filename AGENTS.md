@@ -18,9 +18,9 @@ illustrated art. Claude builds what the user approves. Read, in this order:
   noindex page under `app/(mt)/prototip/`. Don't edit the live site's code (`components/`, `app/`, `lib/`
   outside the prototype folders), `data/`, the games or the dictionary unless the user asks for that
   specific change.
-- **Never commit or push.** A push deploys the live site; only the user's main Claude chat does that,
-  after the user's OK.
-- **One agent edits at a time.** The folder is shared with Claude and synced by Google Drive. Never write
+- **Never commit or push.** A push to `main` deploys the live site. Claude puts your work on its own branch with a
+  pull request, and merges it only after the user's yes.
+- **One agent edits at a time in this folder.** It is shared with Claude and synced by Google Drive. Never write
   `dizzjunarju-review.xlsx`.
 - **When the user decides something about the look**, record it in `docs/claude/design.md` in the same
   change, so Claude sees it too.
