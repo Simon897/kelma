@@ -171,15 +171,23 @@ export function GherqGame({ lang }: { lang: Lang }) {
   const ended = coreDone || state.revealed;
   const toNext = nextStarIn(forStars, total, found.size);
 
-  // Leave with progress -> that day's game_end is sent (once).
+  // Leave with progress -> that day's game_end is sent (once). Leaving is closing the page, a hidden tab (a
+  // phone often closes a page without saying so), or a link to another page of the site, which only unmounts.
+  const leave = useRef(() => {});
+  leave.current = () => {
+    if (puzzle && found.size > 0) trackGherqOnce({ day, stars, found: coreFound(puzzle, found), total: coreCount, hints: state.hints, revealed: state.revealed });
+  };
   useEffect(() => {
-    if (!puzzle) return;
-    const onHide = () => {
-      if (found.size > 0) trackGherqOnce({ day, stars, found: coreFound(puzzle, found), total: coreCount, hints: state.hints, revealed: state.revealed });
+    const onLeave = () => leave.current();
+    const onHidden = () => document.hidden && onLeave();
+    window.addEventListener("pagehide", onLeave);
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      window.removeEventListener("pagehide", onLeave);
+      document.removeEventListener("visibilitychange", onHidden);
+      onLeave();
     };
-    window.addEventListener("pagehide", onHide);
-    return () => window.removeEventListener("pagehide", onHide);
-  }, [coreCount, day, found, puzzle, stars, state.hints, state.revealed]);
+  }, []);
 
   const commit = useCallback((next: GherqState) => {
     setState(next);
