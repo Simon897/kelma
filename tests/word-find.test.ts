@@ -39,5 +39,5 @@ describe("the word pages' search box", () => {
       expect(pageOf(slug), `${e.w} -> ${slug}`).toBeTruthy();
       expect(parseWordSlug(slug)).toBeTruthy();
     }
-  });
+  }, 30_000); // some 35 whole searches: 2 seconds, but over the usual 5 on a busy computer
 });

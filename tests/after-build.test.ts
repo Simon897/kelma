@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { afterBuild, expectedWordPages, movedPage, navReferences, referencedPath, wordPagesFromManifest } from "../scripts/after-build.mjs";
+import { afterBuild, expectedWordPages, movedPage, navReferences, referencedPath, splitSitemap, wordPagesFromManifest } from "../scripts/after-build.mjs";
 
 const ROUTE = "/dizzjunarju/[slug]";
 let root = "";
@@ -95,6 +95,15 @@ describe("after-build", () => {
 });
 
 describe("after-build helpers", () => {
+  it("splits the sitemap by type, keeping every address once", () => {
+    const at = ["", "en/dizzjunarju", "dizzjunarju", "dizzjunarju/a-z", "dizzjunarju/a-z/g%C4%A7", "dizzjunarju/aba", "dizzjunarju/kelb", "dizzjunarju/ta&apos;"];
+    const loc = (t: string) => [...t.matchAll(/<loc>https:\/\/kelmtejn\.mt\/(.*?)</g)].map((m) => m[1]);
+    const s = splitSitemap(`<urlset>${at.map((a) => `<url>\n<loc>https://kelmtejn.mt/${a}</loc>\n</url>`).join("\n")}</urlset>`, "https://kelmtejn.mt", 2)!;
+    expect(s.parts.map((p) => [p.name, loc(p.xml)])).toEqual([["pages", at.slice(0, 3)], ["a-z", at.slice(3, 5)], ["words-1", at.slice(5, 7)], ["words-2", at.slice(7)]]);
+    expect(loc(s.index)).toEqual(["pages", "a-z", "words-1", "words-2"].map((n) => `sitemaps/${n}.xml`));
+    expect(splitSitemap("<urlset></urlset>")).toBeNull();
+  });
+
   it("counts the pages words.json asks for: entries, and the spellings of numbered entries", () => {
     const rows = [["kitba", "", "", "", 1, 0], ["għajn", "", "", "", 1, 1], ["għajn", "", "", "", 1, 2], ["Ingliż", "", "", "", 1, 1], ["ingliż", "", "", "", 1, 2]];
     expect(expectedWordPages(rows)).toBe(5 + 3);

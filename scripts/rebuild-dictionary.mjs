@@ -17,6 +17,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { filPuzzleIndex } from "../lib/day-index.ts";
 import { fnv1a } from "./build-dizzjunarju-english.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -51,7 +52,8 @@ step("related words: meanings", "build-dizzjunarju-embeddings.mjs");
 step("related words: the home page", "build-dizzjunarju-home.mjs");
 if (englishMatches()) console.log("ok     related words: English (already matches)");
 else step("related words: English", "build-dizzjunarju-english.mjs");
-step("Kobba: meanings, and bonus words from tomorrow on", "build-fil.mjs");
+// Tomorrow's puzzle stays too: the change may be published after midnight, when people are playing it.
+step("Kobba: meanings, and bonus words from the day after tomorrow", "build-fil.mjs", "--from", String(filPuzzleIndex() + 2));
 step("Sellum: meanings", "build-sellum-glosses.mjs");
 step("links from the games to word pages", "build-game-links.mjs");
 step("words that have no sound yet", "build-sounds.mjs");

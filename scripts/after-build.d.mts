@@ -16,3 +16,5 @@ export function afterBuild(opts?: { root?: string; routes?: string[]; env?: Reco
   warnings: string[];
   lines: string[];
 };
+export const SITEMAP_PART: number;
+export function splitSitemap(xml: string, siteUrl?: string, size?: number): { index: string; parts: { name: string; count: number; xml: string }[]; count: number } | null;

@@ -34,6 +34,8 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - **A headword is one word.** "Ski tal-baħar", "kull meta" and "kull fejn" are phrases, so they stay out.
 - **Inflected forms are search forms, not entries:** verb forms, plurals, words with a pronoun ending, and participles
   of a verb already in. A form gets its own entry only if its main word isn't in the dictionary.
+  Exception: active participles used as adjectives that the user approved, such as nieżel, tiela', ħiereġ and riesaq
+  (2026-12-25), like dieħel. Give each its verb's root in `data/source/dizzjunarju-roots.json`.
 - **Archaic words (`ark.`, level 5) only when a reliable source verifies them:** today, a verified archaic Ġabra
   entry. The user can't judge words they have never heard, so lists built on Claude's judgement (Falzon 1845) stay as
   research. Growing the archaic list is **shelved** until there is a source. Aquilina's dictionary could confirm one:
@@ -112,7 +114,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   are not on it. The rule and its check are in `lib/sensitive-words.ts`.
 - One page serves both languages. Links to word pages are plain `<a>` with `wordHref`. Titles are unique.
 - **Every page is indexed** and in the sitemap, thin ones too. After launch, watch Search Console's "Crawled –
-  currently not indexed" and reconsider if Google skips many. Until launch the whole site is hidden from search.
+  currently not indexed" and reconsider if Google skips many. The site has been open to search engines since 2026-12-25.
 - **On the page:** meanings, level, word family, forms, same meaning, "Kliem relatati" / "Related words" (with no
   note that a computer picked them), examples, a verb table where confirmed, and "On Kelmtejn", past days only (a nightly rebuild
   adds yesterday). Breadcrumbs: Kelmtejn → Dizzjunarju → word.

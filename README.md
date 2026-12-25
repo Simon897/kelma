@@ -200,7 +200,7 @@ Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kep
 
 ## Open items before launch
 
-- **Hidden until launch:** the site is live at kelmtejn.mt but not to be found yet (the user, 2026-12-19). `LAUNCHED` in `lib/site.ts` is `false`, so every page says `noindex`, `robots.txt` names no sitemap and the sitemap is empty (`tests/launch.test.ts`). To launch: set it to `true`, push, and submit `https://kelmtejn.mt/sitemap.xml` in Google Search Console.
+- **Search engines:** open to them since 2026-12-25, before the site is announced (the user's decision). `LAUNCHED` in `lib/site.ts` is the switch: `false` puts `noindex` on every page and empties the sitemap (`tests/launch.test.ts`). The sitemap, `https://kelmtejn.mt/sitemap.xml`, is for Google Search Console.
 - **Maltese copy:** every string in `lib/i18n/mt.ts` is marked `// REVIEW` for a native speaker, as are the day and month names in `lib/day-index.ts`.
 - **Real content:** the placeholder answers (7 days per mode) get replaced by the monthly pipeline, which writes the same files. The `SBULA` note is a placeholder.
 - **Analytics:** `lib/analytics.ts` `track()` is a no-op stub. Pick a cookieless provider.
@@ -208,7 +208,7 @@ Progress is saved per puzzle (`kelma:fil:week:N`, N = puzzle number; the key kep
 
 ## The domain
 
-The site is at **https://kelmtejn.mt** (since 2026-12-19). The domain is registered at the .mt registry (registry.mt) under the user's Handle, renewed yearly (next: 18 Dec 2027). Its nameservers are Cloudflare's (free plan; journey and razvan.ns.cloudflare.com), where the DNS records live: four A records for the root to GitHub Pages (185.199.108.153, .109, .110, .111) and `www` as a CNAME to simon897.github.io, all "DNS only" (grey cloud) so GitHub issues the HTTPS certificate. GitHub Pages has the custom domain set in the repo's settings, with Enforce HTTPS on. The deploy workflow gets the base path ("") and the URL from `actions/configure-pages`, so no code names the domain except the fallback in `lib/site.ts`. The old address, simon897.github.io/kelma, redirects page by page. Saved games and streaks are kept per address, so anything played at the old address stays there.
+The site is at **https://kelmtejn.mt** (since 2026-12-19). The domain is registered at the .mt registry (registry.mt) under the user's Handle, renewed yearly (next: 18 Dec 2027). Its nameservers are Cloudflare's (free plan; journey and razvan.ns.cloudflare.com), where the DNS records live: four A records for the root to GitHub Pages (185.199.108.153, .109, .110, .111) and `www` as a CNAME to simon897.github.io, all "DNS only" (grey cloud) so GitHub issues the HTTPS certificate. A TXT record (`google-site-verification`) keeps the domain verified in Google Search Console: never remove it. GitHub Pages has the custom domain set in the repo's settings, with Enforce HTTPS on. The deploy workflow gets the base path ("") and the URL from `actions/configure-pages`, so no code names the domain except the fallback in `lib/site.ts`. The old address, simon897.github.io/kelma, redirects page by page. Saved games and streaks are kept per address, so anything played at the old address stays there.
 
 ## Checking contrast
 

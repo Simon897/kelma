@@ -26,7 +26,7 @@ spellings are left, or they skip a third or more of a batch.
   both hold junk.
 - **Meanings** are Ġabra's when verified, otherwise in our own words. If the user writes one, rewrite it.
 - Ask about a spelling or sense that is in doubt instead of choosing silently.
-- Leave out proper nouns, English, phrases, junk, participles and other forms of known words, and near-twins in one batch.
+- Leave out proper nouns, English, phrases, junk, participles (unless used as adjectives, such as nieżel) and other forms of known words, and near-twins in one batch.
 - Large downloads need the user's OK. Large files stay in the work folder, outside the project.
 - Never commit or push, and never write `dizzjunarju-review.xlsx`.
 - **The user's rulings of 2026-12-22:** pronouns (hija, jien) and joined articles (fil-, tal-) are entries of their own.
@@ -58,8 +58,11 @@ The evening task `kelmtejn-weekly-words` starts each run by messaging this chat.
   the Suggestions, Rejected guesses and Missed searches tabs. Read them with Claude in Chrome by fetching
   `/gviz/tq?tqx=out:csv&sheet=<tab>` from inside the open sheet; a tab name that doesn't exist returns the first tab,
   and `weekly-signals.mjs` catches that. The user hasn't yet said yes to writing a Status there, so only read it.
-- **Words waiting:** `leads.tsv` in the work folder (150 words, 56 of them checked twice), `leads-later.tsv` in extended run 2, and the
-  doubtful ones with their questions in `joined.json` of `2026-12-21-swarm`.
+- **Wiktionary** (new on 2026-12-25, and the best source now): its Maltese extract is `verbs-2026-12-24/wikt/mt.jsonl` in the work folder;
+  `runs/2026-12-25/wikt.mjs` lists its words that are not in the dictionary, most used first (about 2,600). Many are rare, dated or
+  other spellings of words already in, so check each one in real text.
+- **Used up on 2026-12-25:** the players' signals so far, `leads.tsv` and Ġabra's entries with a meaning. Held for a doubt:
+  `runs/2026-12-25/notes.md`, and the questions in `joined.json` of `2026-12-21-swarm`.
 - **Text:** Maltese Wikipedia, and news, web and subtitle texts, which are less formal.
 - **Themes and English gaps:** Ġabra's entries near a theme, or common English meanings with no Maltese word.
 

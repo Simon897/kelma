@@ -1,4 +1,4 @@
-// Runs after `next build` (npm run build). Three jobs:
+// Runs after `next build` (npm run build). Four jobs:
 //  1. Deletes the client-navigation files of the dictionary's word pages (/dizzjunarju/<slug>): each page's
 //     <slug>.txt and <slug>/ folder of __next.* files. Next writes them for every page so next/link can
 //     move between pages without a reload, but word pages are only linked with plain <a> (lib/word-href.ts),
@@ -8,10 +8,13 @@
 //     a full build has every page words.json asks for, and out/ fits GitHub Pages (1 GB published site).
 //  3. Writes a small page at each old address of a respelt word (data/source/moved-addresses.json) that sends
 //     the reader to the new one: GitHub Pages has no redirects of its own.
+//  4. Splits the sitemap by type (out/sitemaps/pages.xml, a-z.xml, words-1.xml … of 1,000 each), with sitemap.xml
+//     as their index, so Search Console reports on each type and a browser can open them:
+//     one nearly froze showing all 18,864 in one file (the user, 2026-12-25).
 // Word pages are found by their route in Next's own prerender manifest, never by "everything in a folder",
 // so the book page's files (out/dizzjunarju.txt, out/dizzjunarju/__next.*) and other pages are never touched.
 // Fails the build (exit code 1) on a problem; on a local Windows build a case clash only warns.
-import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,6 +51,27 @@ export function expectedWordPages(words) {
 export function movedPage(to, basePath = "", siteUrl = "https://kelmtejn.mt") {
   const path = `/dizzjunarju/${encodeURIComponent(to).replace(/'/g, "%27")}`;
   return `<!doctype html><html lang="mt"><head><meta charset="utf-8"><title>${to} · Kelmtejn</title><meta name="viewport" content="width=device-width"><link rel="canonical" href="${siteUrl}${path}"><meta http-equiv="refresh" content="0; url=${basePath}${path}"></head><body><p><a href="${basePath}${path}">${to}</a></p></body></html>\n`;
+}
+
+/** How many words each sitemap file holds. */
+export const SITEMAP_PART = 1000;
+
+/** One sitemap as an index and its files by type, every <url> kept as written; null if it lists nothing. */
+export function splitSitemap(xml, siteUrl = "https://kelmtejn.mt", size = SITEMAP_PART) {
+  const urls = xml.match(/<url>[\s\S]*?<\/url>/g) ?? [];
+  if (!urls.length) return null;
+  const head = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  const ns = `xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"`;
+  const isAz = (u) => /\/dizzjunarju\/a-z[/<]/.test(u);
+  const isWord = (u) => !isAz(u) && /\/dizzjunarju\/[^<]/.test(u);
+  const words = urls.filter(isWord);
+  const groups = [["pages", urls.filter((u) => !isAz(u) && !isWord(u))], ["a-z", urls.filter(isAz)]];
+  for (let i = 0; i < words.length; i += size) groups.push([`words-${i / size + 1}`, words.slice(i, i + size)]);
+  const parts = groups
+    .filter(([, list]) => list.length)
+    .map(([name, list]) => ({ name, count: list.length, xml: `${head}<urlset ${ns}>\n${list.join("\n")}\n</urlset>\n` }));
+  const index = `${head}<sitemapindex ${ns}>\n${parts.map((p) => `<sitemap>\n<loc>${siteUrl}/sitemaps/${p.name}.xml</loc>\n</sitemap>`).join("\n")}\n</sitemapindex>\n`;
+  return { index, parts, count: urls.length };
 }
 
 /** Names in a folder, exactly as stored (so on a case-insensitive disk "Ingliż" doesn't find "ingliż"). */
@@ -216,7 +240,17 @@ export function afterBuild({ root = process.cwd(), routes = WORD_ROUTES, env = p
     lines.push(`old addresses that lead to a new spelling: ${moved.length}`);
   }
 
-  // 5. Size: GitHub Pages publishes at most 1 GB
+  // 5. The sitemap in small files
+  const sitemapPath = join(out, "sitemap.xml");
+  const split = existsSync(sitemapPath) ? splitSitemap(readFileSync(sitemapPath, "utf8"), env.NEXT_PUBLIC_SITE_URL || undefined) : null;
+  if (split) {
+    mkdirSync(join(out, "sitemaps"), { recursive: true });
+    for (const p of split.parts) writeFileSync(join(out, "sitemaps", `${p.name}.xml`), p.xml);
+    writeFileSync(sitemapPath, split.index);
+    lines.push(`sitemap: ${split.count} addresses in ${split.parts.length} files`);
+  }
+
+  // 6. Size: GitHub Pages publishes at most 1 GB
   const total = all.reduce((s, f) => s + f.size, 0);
   const wordHtml = new Set(pages.map((p) => join(out, "." + p + ".html")));
   const wordFiles = htmlFiles.filter((f) => wordHtml.has(f.path));

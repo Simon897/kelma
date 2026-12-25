@@ -302,7 +302,9 @@ describe("sitemap", () => {
     expect(urls).toContain(`${SITE_URL}/dizzjunarju/ta&apos;`);
     expect(urls).not.toContain(`${SITE_URL}/dizzjunarju/Ingli%C5%BC`);
     for (const u of urls) expect(u).toMatch(/^https:\/\/[^\s<>"]+$/);
-    expect(all.find((e) => e.url.endsWith("/kitba"))).toEqual({ url: `${SITE_URL}/dizzjunarju/kitba` });
+    expect(all.find((e) => e.url.endsWith("/kitba"))).toEqual({ url: `${SITE_URL}/dizzjunarju/kitba`, changeFrequency: "monthly", priority: 0.5 });
+    // the language links are in the pages: here they would stop a browser showing the file as a tree
+    expect(all.some((e) => e.alternates)).toBe(false);
   });
 });
 

@@ -144,7 +144,7 @@ A week on, after the word pages, the A–Z index and the vowel-forgiving search 
 | Related words (by meaning) | Yes, English and Maltese | No | No |
 | How common a word is | Yes (5 levels) | No | No |
 | Links to word games | **Yes, both ways** | No | No |
-| Found by search engines | **Not yet: hidden until launch** | Yes | Yes |
+| Found by search engines | Open to them since 2026-12-25 | Yes | Yes |
 | Size | 11,665 entries | 171 | Large, uneven |
 
 **Where it stands now**
@@ -152,8 +152,8 @@ A week on, after the word pages, the A–Z index and the vowel-forgiving search 
   pages; it added about 40 entries.
 - **The depth gap narrowed:** examples, verb tables and word families now have pages. Still missing:
   pronunciation, Maltese definitions, idioms and word history, where Dizzjunarju.mt stays ahead.
-- **The biggest gap now is being found.** Dizzjunarju.mt's pages and Glosbe's are in Google; ours are hidden
-  until launch (`LAUNCHED = false`). Every other advantage counts only once people can find the pages.
+- **The biggest gap now is being found.** Dizzjunarju.mt's pages and Glosbe's are in Google; ours have
+  only been open to it since 2026-12-25. Every other advantage counts only once people can find the pages.
 - **Next targets:** physician and the description found directly (target 2); examples for more of the
   commonest words (about 1,000 now); launch, then measure search traffic in Search Console.
 

@@ -74,7 +74,8 @@ Latest answers: on 2026-12-21 the user said "None for now" to two offers of Kelm
 - Words the user approved by hand (`kelma-approved.json`, such as the verb form STMAT) skip the class, level and usage
   rules, but not the 6-guess limit.
 - Guesses are dictionary-only: every 5-tile headword and listed form, archaic ones included. This list also drives Sellum.
-- The word of the day is never a Kelma answer.
+- The word of the day is never a Kelma answer. Future cards follow the dictionary's spelling and meaning, corrected by
+  hand when it changes (16 on 2026-12-25).
 - Refused guesses in Kelma and Sellum are logged anonymously, once per word per device, on the suggestion sheet
   (`lib/rejected-words.ts`), to find missing words.
 - The message for too few letters is "Mhux biżżejjed ittri" (the user's wording).
