@@ -312,10 +312,10 @@ function Maltese() {
         </p>
         <p>
           Tista&rsquo; tfittex ukoll bl-Ingliż, u t-tfittxija tifhem x&rsquo;għandek f&rsquo;moħħok, mhux biss
-          il-kliem eżatt: barra mir-riżultati diretti, turik ukoll kliem relatat b&rsquo;tifsira simili. Allura jekk
+          il-kliem eżatt: barra mir-riżultati diretti, turik ukoll kliem relatati b&rsquo;tifsira simili. Allura jekk
           ma tiftakarx il-kelma eżatta, iddeskrivi l-idea u ara x&rsquo;joħroġ.{" "}
           {/* REVIEW: the sentences below, for a native speaker */}
-          Għall-20,000 kelma Ingliża l-aktar komuni, il-kliem relatat huwa maħdum minn qabel, u għalhekk jidher
+          Għall-20,000 kelma Ingliża l-aktar komuni, il-kliem relatati huma maħduma minn qabel, u għalhekk jidhru
           minnufih. Dik il-lista ta&rsquo; kliem ġejja minn{" "}
           <a href={FREQUENCY_WORDS_URL} className={linkClass}>
             FrequencyWords
@@ -364,14 +364,14 @@ function Maltese() {
         </Game>
         <Game name="Sellum" page="sellum" lang={lang}>
           <p>
-            Itla&rsquo; minn kelma għal oħra, ittra waħda kull darba, f&rsquo;erba&rsquo; tarġiet eżatt, u kull tarġa
+            Inżel minn kelma għal oħra, ittra waħda kull darba, f&rsquo;erba&rsquo; tarġiet eżatt, u kull tarġa
             trid tkun kelma vera. Turi kemm il-kliem Malti huwa qrib xulxin: ibdel ittra waħda u ssib ruħek
             x&rsquo;imkien ieħor għal kollox.
           </p>
         </Game>
         <Game name="Għerq" page="gherq" lang={lang}>
           <p>
-            Il-Malti huwa lingwa Semitika: ħafna mill-kliem nattiv tiegħu jikber minn għerq ta&rsquo; tliet
+            Il-Malti huwa lingwa semitika: ħafna mill-kliem nattiv tiegħu jikber minn għerq ta&rsquo; tliet
             konsonanti. Minn K-T-B ġejjin {w("kiteb")}, {w("ktieb")}, {w("kittieb")} u {w("kitba")}. Kuljum ikollok
             għerq wieħed u trid issib il-familja tiegħu, b&rsquo;punti żejda għall-kliem rari. Hija l-logħba dwar
             dak li jagħmel il-Malti, Malti.

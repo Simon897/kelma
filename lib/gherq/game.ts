@@ -1,7 +1,9 @@
 /**
  * Għerq: find every dictionary word that grows from today's root.
- * Pure and dependency-free, so the browser, the build-time validator and the generator share it.
+ * Pure, so the browser, the build-time validator and the generator share it.
  */
+
+import { counted } from "../counted.ts";
 
 export interface GherqWord {
   word: string;
@@ -165,7 +167,7 @@ export function gherqShareText(opts: { day: number; root: string[]; stars: numbe
   const bonus = opts.bonus ? ` +${opts.bonus} bonus` : "";
   const lines = [`Għerq #${opts.day + 1} · ${rootLabel(opts.root)}`, `${stars} ${opts.found}/${opts.total} ${words}${bonus}`];
   if (opts.hints > 0) {
-    lines.push(opts.lang === "mt" ? `${opts.hints} ${opts.hints === 1 ? "ħjiel" : "ħjiliet"}` : `${opts.hints} ${opts.hints === 1 ? "hint" : "hints"}`);
+    lines.push(opts.lang === "mt" ? opts.hints === 1 ? "1 ħjiel" : counted(opts.hints, "ħjilijiet", "ħjiel") : `${opts.hints} ${opts.hints === 1 ? "hint" : "hints"}`);
   }
   return lines.join("\n");
 }
