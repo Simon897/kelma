@@ -96,6 +96,19 @@ learn from it.
 
 | Date | Was | Is | Pattern |
 |---|---|---|---|
+| 2026-12-25 | 12 punti, 14 rotot | 12-il punt, 14-il rotta, 25 punt | The noun is plural from 2 to 10, then singular, with -il from 11 to 19. Use `counted` in `lib/counted.ts`. |
+| 2026-12-25 | Tbiddel l-ebda ittra | Ma tbiddel l-ebda ittra | l-ebda needs ma. |
+| 2026-12-25 | ma sibtiex, ma qtajtiex | ma sibthiex, ma qtajthiex | The h of -ha stays in the negative (sibtha, qtajtha). |
+| 2026-12-25 | tinsabhom, tiħdlok | issibhom, teħodlok | Build a verb with endings from the right verb: issib, tieħu. |
+| 2026-12-25 | ħjiliet, ippruvajt, nirriveduhom | ħjilijiet, ipprovajt, nirreveduhom | Follow the headword: ħjiel, ipprova, irreveda. |
+| 2026-12-25 | Il-O, Il-M | L-O, L-M | A letter takes l- when its name starts with a vowel sound (M is "emme"). |
+| 2026-12-25 | Il-bqija nstab … tiegħu | Il-bqija nstabu … tagħhom | "The rest" of several things takes the plural. The user wrote nstabu; tagħhom follows from it. |
+| 2026-12-25 | nom femminil, Kompli ilgħab, għal-lum, Semitika | nom femminili, Kompli lgħab, għall-lum, semitika | femminili is the adjective, femminil the noun. |
+| 2026-12-25 | Kelma tal-llum | Kelma tal-lum | One spelling everywhere. |
+| 2026-12-25 | kull wieħed iżid (of a word), Mhux fil-lista | kull waħda żżid, Mhix fil-lista | Agree with kelma, feminine. |
+| 2026-12-25 | kemm qrib inti, dan il-jum, tentattiv ħadt, naraw rotta | kemm int qrib, dakinhar, tentattiv għamilt, nuruk rotta | Don't copy the English order or verb. |
+| 2026-12-25 | ma jiswewx xejn (cost nothing), titħawwad (shakes), Neħħejt (removed), ma nfetaħx (a sound) | ma titlef xejn, titheżżeż, Tneħħiet, ma ħadimx | Check the word means what the English means. |
+| 2026-12-25 | Issettjar, Spelling, Kebbeb (drag), kliem relatat | Preferenzi, Kitba, Għaddi subgħajk, kliem relatati | The user's choice of word. |
 | 2026-12-20 | anke, F'Mejju in Ġabra's example sentences on word pages | anki, F'mejju | Quoted sentences take the site's spellings too (the 2026-12-09 ones and small-letter months): `siteSpelling` in `scripts/build-word-pages.mjs`. |
 | 2026-12-13 | karretun | karrettun | Doubled consonants matter; the user's own search found it. |
 | 2026-12-13 | rinoċeronte | rinoċeront (f. rinoċeronta, pl. rinoċeronti) | Loans drop the Italian ending. |
@@ -112,31 +125,18 @@ learn from it.
 
 Raised by the check or the `malti` agent, waiting for an answer. When answered, move each to the log.
 
-From the `malti` agent's first review of `lib/i18n/mt.ts` (2026-12-19; string keys in brackets).
+The user proofread the doubtful lines on 2026-12-25 (the log above). The lines in `lib/i18n/mt.ts` still marked
+`// REVIEW`, and most of the About page, were shown that day but not yet confirmed.
 
-**Likely fixes** (Ġabra's verified spelling differs; waiting for the user's OK):
-- ħjiliet → **ħjilijiet**, plural of ħjiel "hint" (gherqHow, hintNone, gherqHowHintsTitle, gherqHowHints).
-- ippruvajt → **ipprovajt** (historyKeyTried); the rest of the site already writes ipprova.
-- tistax → **tista'x** (sellumHowLivesDead).
+**Settled that day:** tistax is right (not tista'x). It appears 1,463 times in the Maltese texts behind the dictionary.
 
-**Forms Ġabra spells differently: keep the site's?** tibda, jibdew, timla, jimlew, jiswa, jiswewx (Ġabra:
-tibdi, jimli, jiswi …); tintbagħat, ntbagħtitx (Ġabra: tinbagħat, nbagħtitx); nstab (Ġabra: nsab);
-kaxxi (Ġabra: kaxex); testi (Ġabra: testijiet); Issuġġerixxi with ġġ (Ġabra: issuġerixxa); ma qtajtiex,
-ma sibtiex (Ġabra: qtajthiex, sibthiex); iktibha (Ġabra: iktebha, unverified); tiħdlok (sellumHelpLives:
-not in Ġabra; reword as "titlef ħajja"?).
+**Forms Ġabra spells differently: keep the site's?** tibda, jibdew, timla, jimlew, jiswa (Ġabra: tibdi, jimli,
+jiswi …); tintbagħat, ntbagħtitx (Ġabra: tinbagħat, nbagħtitx); nstab (Ġabra: nsab); kaxxi (Ġabra: kaxex); testi
+(Ġabra: testijiet); Issuġġerixxi with ġġ (Ġabra: issuġerixxa); iktibha (Ġabra: iktebha, unverified).
 
-**Words not in Ġabra: keep?** tentattiv(i), grilja, dijagonali, kopji, doppji, frekwenti, obbligatorju,
-anonimi, passat, arkajka, pronom, konġunzjoni, interjezzjoni, komparattiv; iċċekkja and its forms;
-nirriveduhom; Issettjar. English: bonus, puzzle, Spelling, layout, iOS's "Share → Add to Home Screen".
-
-**Grammar to confirm** (the agent's reading, no source): a singular noun after numbers above 10 in
-"${n} punti", "${total} kelmiet", "${n} rotot"; "${n} kliem bonus"; tinsabhom → issibhom
-(howLettersKeys); Kompli ilgħab → lgħab?; Il-M, Il-O → L-M, L-O?; għal-lum → għall-lum (doneForToday);
-kull wieħed iżid → kull waħda tżid (gherqHowPoints3); nom femminil → femminili (dictLegend); dictIntro
-has no REVIEW mark and writes iktar where the site writes aktar.
-
-**Content, not language:** Sellum says "Itla'" (seoDescriptions.sellum) but "Inżel" (sellumTagline); dictCatAlt still says "ta' Kelma", not
-Kelmtejn.
+**Words not in Ġabra: keep?** tentattiv(i), grilja, dijagonali, kopji, doppji, frekwenti, obbligatorju, anonimi,
+passat, arkajka, pronom, konġunzjoni, interjezzjoni, komparattiv; iċċekkja and its forms. English: bonus, puzzle,
+layout, iOS's "Share → Add to Home Screen".
 
 ## English loans
 
