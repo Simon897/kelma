@@ -16,6 +16,7 @@ import type { Day, SpellingPageData, WordPageData, WordRef } from "@/lib/word-pa
 import { ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
 import { MyWordsMenu, SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
+import { WordSearch } from "./WordSearch";
 
 /**
  * A Dizzjunarju word's own page (/dizzjunarju/<word>), from Codex's flat design
@@ -50,7 +51,7 @@ const page = (key: "home" | "dizzjunarju", lang: Lang) => BASE_PATH + href(key, 
 export type Crumb = { label: ReactNode; href?: string };
 
 /**
- * The header, the breadcrumb trail and the page's heading block, then the page, then the footer: the
+ * The header with its search box, the breadcrumb trail and the page's heading block, then the page, then the footer: the
  * link to every word (the A–Z index, in every page's footer) and the source line. Word, spelling and
  * A–Z pages share it.
  */
@@ -92,6 +93,7 @@ export function Frame({
             <img src={asset("/icon.svg")} alt="" width={36} height={36} />
             <span className="display-caps logo-caps">{SITE_NAME}</span>
           </a>
+          <WordSearch lang={lang} d={d} />
           <span className="wp-tools">
             <MyWordsMenu lang={lang} />
             <button type="button" lang={other} aria-label={d.switchLang} onClick={() => setLang(other)} className="wp-lang">

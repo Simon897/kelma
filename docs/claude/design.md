@@ -179,6 +179,11 @@ of dawn, day, dusk and night fade into one another over half an hour. No new art
 
 The user prefers the flat layout for word pages (Codex's `kitba-flat.html`, now in the archive). Keep the sand header, the meanings and family list, and the link into the dictionary book. They asked whether Codex could illustrate every word in the style of the fountain pen on *kiteb*. **No pictures on word pages for now** (the user, 2026-12-19). The pages are live.
 
+**A search box at the top of every word page** (the user, 2026-12-25), so nobody goes back to the dictionary to look up
+the next word: under the logo on a phone, between the logo and the buttons from 760 px. Suggestions and Enter go straight
+to a word's page; only a search that finds nothing goes to the dictionary. The word list loads when the box is
+first used (`components/dizzjunarju/WordSearch.tsx`, `lib/word-find.ts`). The A–Z pages have it too.
+
 ## Dizzjunarju cover direction
 
 The user passed on the red balcony, harbour and gold binding concepts. Keep the existing book green (`#275430`) and Kelmtejn's typography and paper-cut style when exploring alternatives. No replacement has been chosen.
