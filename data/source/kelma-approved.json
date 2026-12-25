@@ -106,5 +106,14 @@
   { "word": "XELIN", "tier": 3, "gloss": "shilling (old money)", "must": true, "note": "approved by the user 2026-12-13 (new in the Dizzjunarju, discovery batches 2026-12-13-extended and -extended2); must: always an answer" },
   { "word": "ORRUR", "tier": 3, "gloss": "horror", "must": true, "note": "approved by the user 2026-12-13 (new in the Dizzjunarju, discovery batches 2026-12-13-extended and -extended2); must: always an answer" },
   { "word": "BARUN", "tier": 3, "gloss": "baron (a title of nobility)", "must": true, "note": "approved by the user 2026-12-13 (new in the Dizzjunarju, discovery batches 2026-12-13-extended and -extended2); must: always an answer" },
-  { "word": "GĦADA", "tier": 2, "gloss": "tomorrow", "must": true, "note": "kept by the user 2026-12-25, though the dictionary now lists it as an adverb (day 239); must: always an answer" }
+  { "word": "GĦADA", "tier": 2, "gloss": "tomorrow", "must": true, "note": "kept by the user 2026-12-25, though the dictionary now lists it as an adverb (day 239); must: always an answer" },
+  { "word": "ALBUM", "tier": 2, "gloss": "album", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" },
+  { "word": "KUPUN", "tier": 2, "gloss": "coupon; voucher", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" },
+  { "word": "BLOKK", "tier": 2, "gloss": "block (of flats, of streets); bloc", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" },
+  { "word": "KURVA", "tier": 2, "gloss": "curve; bend", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" },
+  { "word": "ĠERĦA", "tier": 2, "gloss": "wound; sore", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" },
+  { "word": "TIFLA", "tier": 1, "gloss": "girl; daughter", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" },
+  { "word": "LOTTU", "tier": 2, "gloss": "lotto (lottery game)", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" },
+  { "word": "MATUR", "tier": 2, "gloss": "mature; ripe", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" },
+  { "word": "RADAR", "tier": 2, "gloss": "radar", "must": true, "note": "approved by the user 2026-12-25; must: always an answer" }
 ]
