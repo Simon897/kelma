@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { VisitorCount } from "@/components/VisitorCount";
 import { bricolage } from "@/lib/fonts";
 import { t } from "@/lib/i18n";
 import { asset } from "@/lib/site";
@@ -43,6 +44,7 @@ export default function GlobalNotFound() {
             </Link>
           </div>
         </main>
+        <VisitorCount />
       </body>
     </html>
   );
