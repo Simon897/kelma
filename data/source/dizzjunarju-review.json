@@ -2019,5 +2019,10 @@
   {"ref":"2026-12-25 ixxalar spelling (best)","word":"ixxalar","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ixxalar","pos":"NOUN","do":"respell","to":"xalar"},
   {"ref":"2026-12-25 ċief spelling (best)","word":"ċief","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"ċief","pos":"NOUN","do":"respell","to":"ċiefa"},
   {"ref":"2026-12-25 barnuż spelling (best)","word":"barnuż","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"barnuż","pos":"NOUN","do":"respell","to":"barnuża"},
-  {"ref":"2026-12-25 kattiverija spelling (best)","word":"kattiverija","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"kattiverija","pos":"NOUN","do":"respell","to":"kattiverja"}
+  {"ref":"2026-12-25 kattiverija spelling (best)","word":"kattiverija","answer":"yes","note":"review page of 2026-12-25, approved by the user","of":"kattiverija","pos":"NOUN","do":"respell","to":"kattiverja"},
+  {"ref":"2026-12-25 ċagħak remove","word":"ċagħak","answer":"yes","note":"the user, 2026-12-25: one entry for pebbles, spelt ċagħaq","of":"ċagħak","pos":"NOUN","do":"remove"},
+  {"ref":"2026-12-25 kawza remove","word":"kawza","answer":"yes","note":"the user, 2026-12-25: the same word as kawża","of":"kawza","pos":"NOUN","do":"remove"},
+  {"ref":"2026-12-25 ċagħak form","word":"ċagħak","answer":"yes","note":"the user, 2026-12-25","of":"ċagħaq","pos":"NOUN","do":"form","kind":"search","form":"ċagħak"},
+  {"ref":"2026-12-25 ċagħka form","word":"ċagħka","answer":"yes","note":"the user, 2026-12-25: spelt with q, as ċagħaq","of":"ċagħqa","pos":"NOUN","do":"form","kind":"search","form":"ċagħka","also":["ċagħkiet"]},
+  {"ref":"2026-12-25 kawza form","word":"kawza","answer":"yes","note":"the user, 2026-12-25","of":"kawża","pos":"NOUN","do":"form","kind":"search","form":"kawza","also":["kawzi"]}
 ]

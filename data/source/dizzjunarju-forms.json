@@ -37298,5 +37298,56 @@
   {"word":"WILD","pos":"NOUN","kind":"search","form":"uliedi","note":"Best-words review of 2026-12-25: my children, found in real text"},
   {"word":"ĦANAQ","pos":"VERB","kind":"search","form":"ħonqu","note":"Best-words review of 2026-12-25: in the new spelling, found in real text"},
   {"word":"ĦANAQ","pos":"VERB","kind":"search","form":"ħonqot","note":"Best-words review of 2026-12-25: in the new spelling, found in real text"},
-  {"word":"RAJ","pos":"NOUN","kind":"search","form":"rajh","note":"The user, 2026-12-25: rajh is raj with \"his\", so the two entries are one"}
+  {"word":"RAJ","pos":"NOUN","kind":"search","form":"rajh","note":"The user, 2026-12-25: rajh is raj with \"his\", so the two entries are one"},
+  {
+    "word": "RKOPPA",
+    "pos": "NOUN",
+    "kind": "dual",
+    "form": "irkopptejn",
+    "note": "approved by the user 2026-12-25 from the \"unsure\" list of the dual research (data/discovery/duals-2026-12-11.csv): knees"
+  },
+  {
+    "word": "BIĊĊA",
+    "pos": "NOUN",
+    "kind": "dual",
+    "form": "biċċtejn",
+    "note": "approved by the user 2026-12-25 from the \"unsure\" list of the dual research (data/discovery/duals-2026-12-11.csv): two pieces"
+  },
+  {
+    "word": "PASS",
+    "pos": "NOUN",
+    "kind": "dual",
+    "form": "passejn",
+    "note": "approved by the user 2026-12-25 from the \"unsure\" list of the dual research (data/discovery/duals-2026-12-11.csv): two steps"
+  },
+  {
+    "word": "SEBA'",
+    "pos": "NOUN",
+    "meaning": "finger",
+    "kind": "dual",
+    "form": "subgħajn",
+    "note": "approved by the user 2026-12-25 from the \"unsure\" list of the dual research (data/discovery/duals-2026-12-11.csv): two fingers"
+  },
+  {
+    "word": "ĦADD",
+    "pos": "NOUN",
+    "meaning": "cheek",
+    "kind": "dual",
+    "form": "ħaddejn",
+    "note": "approved by the user 2026-12-25 from the \"unsure\" list of the dual research (data/discovery/duals-2026-12-11.csv): cheeks"
+  },
+  {
+    "word": "DAQQA",
+    "pos": "NOUN",
+    "kind": "dual",
+    "form": "daqqtejn",
+    "note": "approved by the user 2026-12-25 from the \"unsure\" list of the dual research (data/discovery/duals-2026-12-11.csv): two blows"
+  },
+  {
+    "word": "MINKEB",
+    "pos": "NOUN",
+    "kind": "dual",
+    "form": "minkbejn",
+    "note": "approved by the user 2026-12-25 from the \"unsure\" list of the dual research (data/discovery/duals-2026-12-11.csv): elbows"
+  }
 ]

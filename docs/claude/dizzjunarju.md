@@ -27,6 +27,8 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - **No proper nouns, place names, surnames or English-only words**, even when the user approves the row. If the word
   also has an ordinary meaning (qlejgħa "small fortress"), only that goes in. Exclusions the sheet doesn't flag are in
   `EXCLUDE` in `build-dizzjunarju.mjs`, with the reason.
+- **Words for people from a place** (Qormi, Munxari, belti) go in, all of them (the user, 2026-12-25: "either everything or nothing"),
+  though place names stay out. The missing ones are still to be collected and shown to the user in a batch.
 - **Loans:** Italian and Sicilian ones are everyday Maltese and go in. English loans go in only when widely used and needed,
   with no everyday Maltese word for them, marked `"origin": "en"` (the user, 2026-12-22; the spelling rules are in
   [maltese.md](maltese.md)). Ones already in, such as klabb and sport, stay.
@@ -54,13 +56,13 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - **Gender** comes from Ġabra, or from the user. Otherwise the label is plain "n.". Never guessed.
 - **The i in front:** a word starting with a doubled consonant is spelt with it (issikka). Two different consonants
   (lsien, mnieħer) follow Ġabra, until the user confirms the official rule. Search treats that i as optional.
-- **One entry per word:** other spellings are search forms (anke → anki, ġieb → ġab, turnavit → tornavit).
+- **One entry per word:** other spellings are search forms (anke → anki, ġieb → ġab, turnavit → tornavit, ċagħak → ċagħaq, kawza → kawża).
   Capitals follow Ġabra (Malti, Ingliż).
 - **Roots** missing in Ġabra are added only when Ġabra confirms them elsewhere or the word follows a pattern of a
   root other entries have. Never for loanwords that only look Semitic (kitarra). **One letter to a tile**, GĦ aside:
   Ġabra's m-n-tn-j and k-m-pl-j are shown as m-n-t-n-j and k-m-p-l-j (the user, 2026-12-23). The build does it.
 - **Real duals only**, added by hand with kind `dual` and the user's yes (kelmtejn, sentejn, jumejn, sagħtejn,
-  għajnejn, mitejn, elfejn, xofftejn, spallejn). Ġabra's duals are mostly built by rule, so they stay out.
+  għajnejn, mitejn, elfejn, xofftejn, spallejn; since 2026-12-25 irkopptejn, biċċtejn, passejn, subgħajn, ħaddejn, daqqtejn, minkbejn). Ġabra's duals are mostly built by rule, so they stay out.
 - **Collectives** the games need are forms of kind `coll` (tut, naħal, ħjar). fażol stays out. tuta is the mulberry.
 - **Wrong meanings:** a typo goes in `gloss-typos.json`; a wrong meaning gets a `meaning` record in
   `dizzjunarju-review.json`. Unsure ones are left as they are.
@@ -124,8 +126,8 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   passes the Maltese check, is a whole sentence of 5–25 words that shows the meaning, and has been read and found natural.
   Leave out violence, crime, accidents, deaths, politics, contentious religion, real people or organisations, sex,
   drugs, drink, gambling, and anything doubtful. At most 2 per meaning and 3 per word. They take the site's spellings (anki, months in small letters).
-- **Verb tables:** 1,060 of 3,704 verbs (2026-12-25). 742 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
-  `data/source/word-page-examples.json`). 318 are wholly Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
+- **Verb tables:** 1,065 of 3,844 verbs (2026-12-25). 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
+  `data/source/word-page-examples.json`). 320 are Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
   `data/source/verb-tables.json`; CC BY-SA 4.0, credited on the About page).
   A new one needs the same meaning in Wiktionary (a same-spelled verb's table can match: għażel "to spin" and "to choose"),
   different forms found in real texts (four, or six if Wiktionary is the only source), and no rival spelling in use: vowels,
@@ -153,18 +155,6 @@ Unverified words the user reviews are in the Google Sheet "dizzjunarju-review" (
   a question. Decide each by hand. Words still pending there are left to the review, not added another way.
 - Rows from Ġabra's public suggestion form (`UserFeedback`) are often junk. Academic lists are more reliable.
 
-## Decided on 2026-12-25, still to build
-
-These need the Ġabra dump, which is only on the user's computer. Move each to its section when it is built.
-
-- **ċagħaq** is the one entry for "pebbles"; ċagħak becomes a search form, and its address leads to ċagħaq.
-- **kawza** becomes a search form of kawża, and its address leads there.
-- **More duals**, searchable: irkopptejn, biċċtejn, passejn, subgħajn, ħaddejn, daqqtejn, minkbejn. The other "unsure" ones
-  (ġenbejn, ħuġbejn, xufftejn, ġimgħatejn, griżmejn) are already found.
-- **Words for people from a place** (Qormi, Munxari, belti) go in, all of them: "either everything or nothing". This is an exception
-  to the rule on proper nouns; place names themselves stay out.
-- **Verb tables** use għedt, urejt, isostni, jbigħ and stabbilixxejt.
-
 ## Settled on 2026-12-25
 
 - maħruq "burnt" stays an entry. blokka keeps its drug meaning, which is never featured (`sensitive-words.json`).
@@ -174,6 +164,7 @@ These need the Ġabra dump, which is only on the user's computer. Move each to i
 ## Waiting for the user
 
 - The rest of the verbs with two spellings in use: `twoSpellingsInUse` in `verbsHeld`. They have no table until the user picks one.
+  Chosen on 2026-12-25: għedt, urejt, isostni, jbigħ, stabbilixxejt. stabilixxa "to establish" is still an entry beside stabbilixxa.
 - The rare verified words from the missing-words search, and about 4,400 verified Ġabra entries not in the sheet
   (the user said "not now").
 - New labels marked `// REVIEW`: the list is in [maltese.md](maltese.md).
