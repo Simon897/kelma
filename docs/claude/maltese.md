@@ -128,6 +128,7 @@ Raised by the check or the `malti` agent, waiting for an answer. When answered, 
 The user proofread the doubtful lines on 2026-12-25 (the log above). The other lines, those still marked `// REVIEW`
 in `lib/i18n/mt.ts` and most of the About page, haven't been read. On the same day the user said to **assume they are
 correct for now**. So use them as they are and don't ask again, but keep the marks: they are not proofread.
+This covers only the lines on the site that day. Maltese added later still needs the user's eye.
 
 **Settled that day:** tistax is right (not tista'x). It appears 1,463 times in the Maltese texts behind the dictionary.
 
