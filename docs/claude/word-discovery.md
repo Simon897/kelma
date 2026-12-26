@@ -34,7 +34,7 @@ spellings are left, or they skip a third or more of a batch.
   everyday Maltese word exists, marked `"origin": "en"` in `dizzjunarju-added.json`. He left that choice to Claude for the lists of
   2026-12-22 (81 in, 122 out) and 2026-12-25 (87 in, 92 out, then 36 in, 15 out), all in the ledger. The tests are in [maltese.md](maltese.md).
 - **Sensitive words** (abuse, sexual violence, suicide) go in with a short, factual meaning, and stay on Google. Add each to
-  `data/source/sensitive-words.json`, which keeps it off the home page and out of the games.
+  `data/source/sensitive-words.json`, which keeps it out of the new words, the word test and the games.
 
 ## Showing a batch and applying the answers
 

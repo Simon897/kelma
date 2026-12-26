@@ -62,8 +62,8 @@ A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-
 ## The home page today (live)
 
 The wordmark, a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the dictionary as
-a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all four side by side
-on a laptop), and the newest words.
+a pop-up book, today's four games all in view (`GameTiles.tsx`: small tiles on phones and tablets; `GameCards.tsx`: cards side by side on a
+laptop), and one quiet line that opens the word test.
 
 - **The pop-up book** (`components/popup/`, Three.js) is the site's main feature. On a phone (under 640 px) it is
   a flip-over notepad: wire rings along the top, one page, and pages that flip up and over the rings. On anything
@@ -120,8 +120,21 @@ on a laptop), and the newest words.
 | 2026-12-21 | A › beside a headword's labels in the dictionary book shows on phones that the word opens its page, chosen from six prototypes. |
 | 2026-12-21 | The user approved the light that falls on the street and had it pushed live. The same day the project was tidied: prototypes that had shipped or been rejected were moved out of it, to a "Kelma archive" folder beside it on the user's computer. A path here that no longer exists is there. |
 | 2026-12-22 | Either Codex or Claude can design; the user chooses by asking. |
-| 2026-12-23 | The dictionary becomes the site's main feature, above the games. The street and Daisy stay as they are. Three flat redesigns of the green booklet (a wall, a living page, a word drawer) did not impress; the user asked for an immersive 3D one, approved its written brief and then the prototype: the pop-up book, by Claude. The user then asked for green instead of red, and a minimal beige and green page instead of the prototype's sky and skyline, for the book to lie open for good instead of opening with the scroll (simpler), for its upright half to go, for it to be a flip-over notepad on a phone and an open book on a laptop, and for the word to change only on a tap (its family used to play by itself). It replaces the booklet with Daisy peeking over it. The games moved below it, and stay sideways cards: one row of four small ones was tried and turned down. Under the book, the "over 14,000 words" line and a short link, "Id-dizzjunarju sħiħ →" (the user's choice over a longer sentence, a button and a tab on the book). |
+| 2026-12-23 | The dictionary becomes the site's main feature, above the games. The street and Daisy stay as they are. Three flat redesigns of the green booklet (a wall, a living page, a word drawer) did not impress; the user asked for an immersive 3D one, approved its written brief and then the prototype: the pop-up book, by Claude. The user then asked for green instead of red, and a minimal beige and green page instead of the prototype's sky and skyline, for the book to lie open for good instead of opening with the scroll (simpler), for its upright half to go, for it to be a flip-over notepad on a phone and an open book on a laptop, and for the word to change only on a tap (its family used to play by itself). It replaces the booklet with Daisy peeking over it. The games moved below it. Under the book, the "over 14,000 words" line and a short link, "Id-dizzjunarju sħiħ →" (the user's choice over a longer sentence, a button and a tab on the book). |
 | 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
+| 2026-12-26 | The home page has too many things on it: **something new comes in only if something goes out.** Featured cards for the word test were all turned down. One quiet line under the games opens it, in place of the newest words, which moved to the dictionary page. Phones show the four games as small tiles instead of sideways cards. |
+
+## The word test · 26 December 2026
+
+"Kemm-il kelma Maltija taf?" (`/kemm-taf`, `/en/how-many-words`; `components/wordtest/`, rules in `lib/word-test.ts`): a permanent feature,
+not a daily game and not in the games' row.
+
+- The first test has **50 words** (the user: 80 is too many), 12 of them invented. Then short rounds of 24, in which missed words come back.
+- **The invented words** are in `data/source/word-test-invented.json`. The user's rule: leave out any with a doubt, after a search online.
+- **The end, in this order:** the number, the invented words that fooled the reader (large, with the words), the real words they didn't
+  know, a short round, and one small share button. No "Challenge someone" and no picture to share, for now.
+- The book is the home page's own (`popup-scene.ts` with `counter`), always a notepad, and gets thicker with the number.
+- Kliemi's "no scores" stands: the number stays in the word test.
 
 ## My words (Kliemi) · 24 December 2026
 
@@ -195,7 +208,7 @@ The user passed on the red balcony, harbour and gold binding concepts. Keep the 
 
 ## New in the dictionary
 
-The user approved **01 Index** for the home page, now beneath the games. Live. The brief is
+The user approved **01 Index** for the home page. Since 2026-12-26 it is on the dictionary page, under the book. The brief is
 `docs/design/recent-words.md`. Place green underlined serif headwords
 directly on sand with small gold diamonds between entries and the part of speech and meaning below.
 Keep the rolling row, swipe, keyboard focus and reduced-motion behaviour. **No pause button** (the user had it

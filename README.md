@@ -231,6 +231,10 @@ Every page's metadata comes from `pageMetadata` in `lib/metadata.ts`: a title of
 
 **Add to home screen.** `public/manifest.webmanifest` lets players install the site on a phone: it opens full screen with the tile icon (`icon-192.png`, `icon-512.png`, and `icon-maskable-512.png` for Android's shaped icons). Its paths are relative, so it works under `/kelma` and on the custom domain alike.
 
+### The word test
+
+`/kemm-taf` (`/en/how-many-words`) asks which of 50 words the reader knows, some of them invented, and estimates how many of the dictionary's words they know. The rules are in `lib/word-test.ts`, the invented words in `data/source/word-test-invented.json`, and the reader's rounds in localStorage under `kelma:word-test`.
+
 ### Game history
 
 `/storja` (`/en/history`) shows a calendar of what this device played each day, with that day's words linked to the Dizzjunarju. Results are stored in localStorage under `kelma:history` (`lib/history.ts`), and the words are looked up by date (`lib/history-days.ts`). There are no accounts.

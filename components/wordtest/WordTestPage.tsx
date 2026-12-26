@@ -22,6 +22,25 @@ import { useCounterBook } from "./useCounterBook";
 import s from "./word-test.module.css";
 
 const rule = sensitive(sensitiveWords);
+/** Copies text, also where the browser has no clipboard of its own. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const was = document.activeElement as HTMLElement | null;
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    was?.focus({ preventScroll: true });
+    return ok;
+  }
+}
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How many missed words show before "+ n". */
 const SHOWN = 8;
@@ -33,7 +52,7 @@ const SHOWN = 8;
  */
 export function WordTestPage({ lang }: { lang: Lang }) {
   const d = t(lang);
-  const { canvas, page, flat, stand, fill, flip, moves } = useCounterBook();
+  const { canvas, page, flat, waiting, stand, fill, flip, moves } = useCounterBook();
   const [view, setView] = useState<"start" | "ask" | "done">("start");
   const [book, setBook] = useState<WordBook>(EMPTY);
   const [pool, setPool] = useState<Pool | null>(null);
@@ -43,7 +62,7 @@ export function WordTestPage({ lang }: { lang: Lang }) {
   const [result, setResult] = useState<Result | null>(null);
   const [counting, setCounting] = useState(false);
   const [all, setAll] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<boolean>();
   const title = useRef<HTMLHeadingElement>(null);
   /** counts what the reader starts, so that a number still growing stops when they move on */
   const turn = useRef(0);
@@ -74,6 +93,8 @@ export function WordTestPage({ lang }: { lang: Lang }) {
     turn.current++;
     setView(to);
     window.scrollTo(0, 0);
+    // the button that was pressed goes away, so the keyboard and screen readers carry on from the heading
+    title.current?.focus({ preventScroll: true });
   };
   const start = () => {
     if (!pool) return load();
@@ -85,14 +106,13 @@ export function WordTestPage({ lang }: { lang: Lang }) {
   };
 
   const end = async (given: boolean[]) => {
-    // read again: another tab may have finished a round
+    // read again: another tab may have finished a round. Where nothing can be saved, this page's own book goes on.
     const saved = cleanBook(readJSON(KEYS.wordTest));
-    const r = finish(cards, given, saved, pool!.sizes);
+    const r = finish(cards, given, saved.rounds.length < book.rounds.length ? book : saved, pool!.sizes);
     setResult(r);
     setAll(false);
-    setCopied(false);
+    setCopied(undefined);
     go("done");
-    title.current?.focus({ preventScroll: true });
     if (!r.number) return stand("?", true);
     setBook(r.book);
     writeJSON(KEYS.wordTest, r.book);
@@ -150,12 +170,7 @@ export function WordTestPage({ lang }: { lang: Lang }) {
   }, []);
 
   const share = async () => {
-    try {
-      await navigator.clipboard.writeText(`${d.wtMessage(commas(result!.number!.n), result!.fooled.length)}\n${SITE_URL}${href("wordTest", lang)}`);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+    setCopied(await copyText(`${d.wtMessage(commas(result!.number!.n), result!.fooled.length)}\n${SITE_URL}${href("wordTest", lang)}`));
   };
 
   const number = view === "done" ? result?.number : null;
@@ -194,7 +209,7 @@ export function WordTestPage({ lang }: { lang: Lang }) {
   const missed = result?.missed ?? [];
   const fooledLine = d.wtFooled(result?.fooled.length ?? 0);
   return (
-    <div className={`${s.root} ${plexSerif.variable}`} data-view={view} data-flat={flat || undefined}>
+    <div className={`${s.root} ${plexSerif.variable}`} data-view={view} data-flat={flat || undefined} data-waiting={waiting || undefined}>
       <header className={s.header}>
         <Link href={href("home", lang)} aria-label={d.homeAria} className="mr-auto inline-flex min-h-11 items-center gap-2">
           <Logo className="size-9" />
@@ -310,9 +325,12 @@ export function WordTestPage({ lang }: { lang: Lang }) {
               </button>
               {number && (
                 <button type="button" className={s.share} onClick={share}>
-                  {copied ? d.copied : d.wtShare}
+                  {d.wtShare}
                 </button>
               )}
+              <p role="status" className={s.said}>
+                {copied === undefined ? "" : copied ? d.copied : d.copyFailed}
+              </p>
             </section>
           </div>
         )}

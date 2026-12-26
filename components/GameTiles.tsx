@@ -6,7 +6,7 @@ import { GAMES, type GameKey } from "@/lib/carousel";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { NEW_DAY_EVENT, gamesToday, type Progress } from "@/lib/today";
-import { HalfMark, MiniBoard, MiniFamily, MiniLadder, MiniThread, RAIL } from "./GameCarousel";
+import { HalfMark, MiniBoard, MiniFamily, MiniLadder, MiniThread, RAIL } from "./GameCards";
 import { TickIcon } from "./Icons";
 
 const MARK: Record<GameKey, ReactNode> = { gherq: <MiniFamily />, kelma: <MiniBoard />, sellum: <MiniLadder />, fil: <MiniThread /> };

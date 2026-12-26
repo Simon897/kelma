@@ -10,8 +10,8 @@ import type { Entry } from "./dizzjunarju-book";
 /** How many real words of each level (1 is the commonest), and how many invented ones. */
 export const FIRST = { real: [3, 6, 14, 10, 5], invented: 12 };
 export const SHORT = { real: [1, 2, 5, 4, 2], invented: 5, back: 5 };
-/** The number rests on this many of the latest rounds, so it follows what the reader learns. */
-const LATEST = 8;
+/** The number rests on the latest rounds with this many real words between them, so it follows what the reader learns. */
+const LATEST = 200;
 /** Say yes to more than this share of the invented words, and there is no fair number. */
 const TOO_MANY = 0.5;
 const LEVELS = [1, 2, 3, 4, 5];
@@ -71,22 +71,35 @@ export function deal(pool: Pool, book: WordBook, random = Math.random): Card[] {
 export type Estimate = { n: number; low: number; high: number; total: number };
 /**
  * The share known of each level, times the words that level has. Saying yes to invented words shows how often the
- * reader says yes without knowing, and that share is taken off. The range holds about 8 times in 10.
+ * reader says yes without knowing, and that share is taken off. The range holds about 8 times in 10, and is wider for a
+ * reader who was fooled, because a few invented words say only roughly how often that happens.
  */
 export function estimate(rounds: readonly Round[], sizes: readonly number[]): Estimate {
-  const sum = (what: "asked" | "yes", level: number) => rounds.slice(-LATEST).reduce((n, r) => n + r[what][level], 0);
-  const wrong = sum("yes", 0) / sum("asked", 0);
+  let real = 0;
+  let from = rounds.length;
+  while (from > 0 && real < LATEST) real += rounds[--from].asked.slice(1).reduce((a, b) => a + b, 0);
+  const sum = (what: "asked" | "yes", level: number) => rounds.slice(from).reduce((n, r) => n + r[what][level], 0);
+  const fakes = sum("asked", 0);
+  const wrong = sum("yes", 0) / fakes;
+  const honest = 1 - wrong || 1;
   const total = sizes.reduce((a, b) => a + b, 0);
   let known = 0;
   let variance = 0;
+  /** how far the number moves when `wrong` does */
+  let lean = 0;
   for (const level of LEVELS) {
     const size = sizes[level - 1];
     const n = sum("asked", level);
     const yes = sum("yes", level);
-    known += size * Math.max(0, (yes / n - wrong) / (1 - wrong || 1));
+    const share = Math.max(0, (yes / n - wrong) / honest);
+    known += size * share;
+    lean += (size * (1 - share)) / honest;
     const p = (yes + 0.5) / (n + 1); // never quite certain
-    variance += (size * size * p * (1 - p)) / n;
+    variance += (size * size * p * (1 - p)) / n / honest ** 2;
   }
+  // someone fooled by none is taken at their word
+  const q = wrong && (sum("yes", 0) + 0.5) / (fakes + 1);
+  variance += (lean * lean * q * (1 - q)) / fakes;
   const off = 1.28 * Math.sqrt(variance);
   const round = (v: number) => Math.round(Math.min(total, Math.max(0, v)) / 100) * 100;
   return { n: round(known), low: round(known - off), high: round(known + off), total };

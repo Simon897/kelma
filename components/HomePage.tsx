@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { builtHomeDay } from "@/lib/home-book-built";
 import { DoneForToday } from "./DoneForToday";
-import { GameCarousel } from "./GameCarousel";
+import { GameCards } from "./GameCards";
 import { HomeLangRedirect } from "./HomeClient";
 import { HomeStreet } from "./HomeStreet";
 import { LangToggle } from "./LangToggle";
@@ -69,9 +69,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           {/* all four at once: tiles on phones and tablets, cards on laptops (the user, 2026-12-26) */}
           <div className="mt-6 sm:mt-8">
             <GameTiles lang={lang} />
-            <div className="hidden lg:block">
-              <GameCarousel lang={lang} />
-            </div>
+            <GameCards lang={lang} />
           </div>
           <div className="flex flex-col items-center px-4 pb-8 text-center">
             <DoneForToday lang={lang} />

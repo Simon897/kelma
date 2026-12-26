@@ -51,6 +51,26 @@ describe("the word test", () => {
     expect(all.number).toBeNull();
     expect(all.book).toBe(EMPTY);
   });
+  it("gives a range that holds about 8 times in 10, fooled or not", () => {
+    // a small fixed random series, so that the test never changes
+    let seed = 7;
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (const know of [[0.9, 0.6, 0.3, 0.1, 0.02], [1, 0.95, 0.7, 0.4, 0.15], [1, 1, 0.95, 0.8, 0.45]])
+      for (const guess of [0, 0.1, 0.25, 0.4]) {
+        const truth = pool.sizes.reduce((sum, size, i) => sum + size * know[i], 0);
+        let held = 0;
+        let rounds = 0;
+        for (let i = 0; i < 1500; i++) {
+          const asked = [FIRST.invented, ...FIRST.real];
+          const yes = asked.map((n, level) => Array.from({ length: n }, () => random() < (level ? know[level - 1] + (1 - know[level - 1]) * guess : guess)).filter(Boolean).length);
+          if (yes[0] > 6) continue; // no number then
+          const e = estimate([{ n: 0, asked, yes }], pool.sizes);
+          rounds++;
+          if (e.low <= truth && truth <= e.high) held++;
+        }
+        expect(held / rounds, `${know} guessing ${guess}`).toBeGreaterThan(0.7);
+      }
+  });
   it("takes guessing off the number", () => {
     const round = (fooled: number) => [{ n: 0, asked: [12, 3, 6, 14, 10, 5], yes: [fooled, 3, 6, 10, 5, 1] }];
     expect(estimate(round(3), pool.sizes).n).toBeLessThan(estimate(round(0), pool.sizes).n);

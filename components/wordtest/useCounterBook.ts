@@ -10,6 +10,8 @@ export function useCounterBook() {
   const page = useRef<HTMLDivElement>(null);
   const popup = useRef<Popup | null>(null);
   const [flat, setFlat] = useState(false);
+  /** until the book has loaded, the word stands in the middle of its place */
+  const [waiting, setWaiting] = useState(true);
   /** what stands and how full it is, for the book to pick up when it has loaded */
   const now = useRef<{ word: PopWord; full: number }>({ word: { letters: [], rootKey: "" }, full: 0.3 });
   const still = useRef(false);
@@ -21,6 +23,7 @@ export function useCounterBook() {
       popup.current?.dispose();
       popup.current = null;
       page.current?.removeAttribute("style");
+      setWaiting(false);
       setFlat(true);
     };
     const start = async () => {
@@ -37,6 +40,7 @@ export function useCounterBook() {
         p.setWord(now.current.word, "type");
         p.resize();
         popup.current = p;
+        setWaiting(false);
       } catch {
         if (!gone) flatten();
       }
@@ -74,5 +78,5 @@ export function useCounterBook() {
   }, []);
   const flip = useCallback((seconds: number) => popup.current?.flip(seconds), []);
   const moves = useCallback(() => !!popup.current && !still.current, []);
-  return { canvas, page, flat, stand, fill, flip, moves };
+  return { canvas, page, flat, waiting, stand, fill, flip, moves };
 }

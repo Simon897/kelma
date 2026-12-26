@@ -17,6 +17,7 @@
 .lead { font-size: 1.375rem; font-weight: 700; }
 .small { margin-top: 0.25rem; color: var(--color-ink-soft); font-size: 1rem; font-weight: 500; text-wrap: balance; }
 .figure { display: block; color: var(--color-book); font-size: 4rem; font-weight: 800; line-height: 1; }
+.root[data-waiting] .page { inset: 0; }
 /* without 3D: the same page as a plain sheet in the cover's green */
 .root[data-flat] .page { inset: 1rem 5.5%; padding: 1rem; background: var(--color-limestone-50); border: 6px solid var(--color-book); border-radius: 0 0 1.5rem 1.5rem; }
 .root[data-flat] .word { font-size: 2.75rem; }
@@ -56,6 +57,7 @@
 .next p { max-width: 34em; text-wrap: pretty; }
 .next .big { max-width: 22.5rem; }
 .share { min-height: 2.75rem; margin-top: 1rem; padding: 0.375rem 1rem; border: 2px solid var(--color-ink); font-weight: 600; }
+.next .said { min-height: 1.5rem; font-weight: 600; }
 .share:hover { background: var(--color-limestone-200); }
 @media (min-width: 40rem) {
   .word { font-size: 2.75rem; }
