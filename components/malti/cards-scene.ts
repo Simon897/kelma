@@ -77,7 +77,7 @@ export function createCards(options: StageOptions): PaperScene {
     // a pile stops growing: its lowest card is taken away
     const pile = piles[yes ? "yes" : "no"];
     if (pile.length > 8) {
-      st.scene.remove(pile.shift()!);
+      st.drop(pile.shift()!);
       pile.forEach((m) => (m.position.y -= 0.085));
     }
     st.wake();

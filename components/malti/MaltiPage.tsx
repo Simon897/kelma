@@ -55,10 +55,12 @@ export function MaltiPage({ lang }: { lang: Lang }) {
   useEffect(() => {
     // an address copied while reading has no text with it
     if (window.location.hash === READING) window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    const onBack = () => window.location.hash !== READING && setReading(false);
-    window.addEventListener("popstate", onBack);
-    return () => window.removeEventListener("popstate", onBack);
   }, []);
+  useEffect(() => {
+    const onMove = () => setReading(window.location.hash === READING && !!reader && !!text.trim());
+    window.addEventListener("popstate", onMove);
+    return () => window.removeEventListener("popstate", onMove);
+  }, [reader, text]);
   useEffect(() => {
     // back from reading, the text is selected: typing or pasting replaces it, a tap puts the cursor in it
     if (wasReading.current && !reading) field.current?.select();

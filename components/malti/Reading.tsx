@@ -181,10 +181,10 @@ function Card({ word, reader, d, at, last, open, close }: { word: Word; reader: 
     <>
       <div className={s.top}>
         <h2 lang="mt">{(word.small?.t ?? "") + word.t}</h2>
-        <button type="button" aria-label={d.rdPrev} disabled={at === 0} onClick={() => open(at - 1)}>
+        <button type="button" aria-label={d.rdPrev} aria-disabled={at === 0} onClick={() => open(at - 1)}>
           <Mark path="M15 5l-7 7 7 7" />
         </button>
-        <button type="button" aria-label={d.rdNext} disabled={at === last} onClick={() => open(at + 1)}>
+        <button type="button" aria-label={d.rdNext} aria-disabled={at === last} onClick={() => open(at + 1)}>
           <Mark path="M9 5l7 7-7 7" />
         </button>
         <button type="button" aria-label={d.close} onClick={close}>

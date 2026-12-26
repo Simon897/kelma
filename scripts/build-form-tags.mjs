@@ -70,6 +70,17 @@ words.forEach((w, i) => {
       for (const form of list.split(/[ /,]+/)) if (own[i].has(form)) add(i, form, ASPECT[a] + who.replace(/[p ]/g, "").replace("sg", "s").replace("l", "p"));
   for (const [tag, list] of w[6] ?? []) for (const form of list.split(/[ ,]+/)) if (own[i].has(form)) add(i, form, tag);
 });
+// loan verbs whose forms were worked out, for the search only: the 16 forms in the order of verb-tables-built.json, each written once
+const SIXTEEN = ["P1s", "P2s", "P3sm", "P3sf", "P1p", "P2p", "P3p", "I1s", "I2s", "I3sm", "I3sf", "I1p", "I2p", "I3p", "M2s", "M2p"];
+const { search } = JSON.parse(readFileSync(new URL("../data/source/verb-tables-built.json", import.meta.url), "utf8"));
+for (const [w, list] of Object.entries(search)) {
+  const i = words.findIndex((x) => (x[5] ? `${x[0]}-${x[5]}` : x[0]) === w && x[1] === "v.");
+  const f = list.split(" ");
+  // past: jien and int are the same; present: int and hi are the same; an order is the present without its t
+  const all = [f[0], ...f.slice(0, 9), f[7], ...f.slice(9, 12), f[7]?.slice(1), f[10]?.slice(1)];
+  if (i < 0 || !f[6].startsWith("n") || !f[7].startsWith("t") || !f[8].startsWith("j")) throw new Error(`${w}: not the forms expected`);
+  SIXTEEN.forEach((tag, n) => own[i].has(all[n]) && add(i, all[n], tag));
+}
 
 const rows = own.map((list, i) => {
   const row = [...list].map((f) => [...(tags.get(`${i} ${f}`) ?? "-")].slice(0, 6).join("."));

@@ -51,7 +51,7 @@ const ITSELF = /^(mar|sar|lil|għax|minn|miss|mitt|miżż|għadd|għass|għaxx|g
 /** These can be either: għad "still" or "for the" (għad-dar). */
 const EITHER = /^għad$/;
 /** Joined short words typed without their apostrophe: b mod, f dan, x inhu, m għandux. */
-const ALONE: Record<string, string> = { b: "bi", f: "fi", x: "xi", m: "ma" };
+const ALONE = new Map(Object.entries({ b: "bi", f: "fi", x: "xi", m: "ma" }));
 
 /** Text as pieces: { t } for what is between words, { t, w: true } for a word, { t, art } for an article before one. */
 export function tokens(text: string): Token[] {
@@ -108,7 +108,7 @@ function starts(w: string): string[] {
 }
 
 /** ma' "with" changes its shape before a pronoun, and the dictionary doesn't list the forms. */
-const WITH_MA: Record<string, string> = { miegħi: "me", miegħek: "you", miegħu: "him, it", magħha: "her, it", magħna: "us", magħkom: "you", magħhom: "them" };
+const WITH_MA = new Map(Object.entries({ miegħi: "me", miegħek: "you", miegħu: "him, it", magħha: "her, it", magħna: "us", magħkom: "you", magħhom: "them" }));
 const NEG = "x";
 const TO = [["lhom", "to them"], ["lkom", "to you"], ["lha", "to her"], ["lna", "to us"], ["lek", "to you"], ["lok", "to you"], ["li", "to me"], ["lu", "to him"]];
 const OBJ = [["hom", "them"], ["kom", "you"], ["ha", "her, it"], ["na", "us"], ["ni", "me"], ["ek", "you"], ["ok", "you"], ["ik", "you"], ["ak", "you"], ["k", "you"], ["h", "him, it"], ["u", "him, it"]];
@@ -141,7 +141,7 @@ function nounStems(b: string, ending: string): string[] {
 }
 
 /** Everyday words that lose a letter so often that the word they become is hardly ever meant: kolla "glue", for kollha. */
-const OFTEN: Record<string, string> = { ed: "qed", ija: "hija", uwa: "huwa", kolla: "kollha", att: "qatt", ħal: "għal", ilum: "illum" };
+const OFTEN = new Map(Object.entries({ ed: "qed", ija: "hija", uwa: "huwa", kolla: "kollha", att: "qatt", ħal: "għal", ilum: "illum" }));
 
 /** Prepositions that take a pronoun on the end: minnu "from him", dwarhom "about them". */
 const PREPS = new Set(["minn", "lil", "dwar", "fost", "kontra", "bejn", "fuq", "taħt", "qabel", "wara", "quddiem", "ħdejn", "bħal", "għand", "lejn", "madwar"]);
@@ -180,7 +180,7 @@ export class Reader {
     this.first.set("hi", "hija");
     // mitt darba: the dictionary doesn't list it with mija
     if (this.at.has("mija") && !this.map.get("mitt")?.some((x) => x.i === this.at.get("mija"))) put("mitt", this.at.get("mija")!, [], false);
-    for (const [f, who] of Object.entries(WITH_MA)) this.extra.set(f, [{ i: this.at.get("ma'")!, tags: [], head: true, parts: [who] }]);
+    for (const [f, who] of WITH_MA) this.extra.set(f, [{ i: this.at.get("ma'")!, tags: [], head: true, parts: [who] }]);
   }
   /** Spellings the dictionary doesn't list, there only to be found when they are misspelt: maghhom, mieghi. */
   private extra = new Map<string, Found[]>();
@@ -239,11 +239,13 @@ export class Reader {
    */
   look(raw: string, ctx: Context = {}): Look {
     const w = raw.replace(/[’‘`´]/g, "'").toLowerCase();
+    if (w.length > 40) return { kind: "none", hits: [] }; // no word is so long, and looking for one like it would take seconds
     const cap = /^[A-ZÀ-ÞĊĠĦŻ]/.test(raw) && !(raw.length > 4 && raw === raw.toUpperCase());
     let hits = this.exact(w);
     let direct = hits.length > 0;
     if (!direct && w.endsWith("'")) { hits = this.exact(w.slice(0, -1)); direct = hits.length > 0; }
-    if (WITH_MA[w]) return { kind: "sure", hits: [{ i: this.at.get("ma'")!, tags: [], head: true, form: "ma'", parts: [WITH_MA[w]] }] };
+    const withMa = WITH_MA.get(w);
+    if (withMa) return { kind: "sure", hits: [{ i: this.at.get("ma'")!, tags: [], head: true, form: "ma'", parts: [withMa] }] };
     // ħuti, ħutha "my, her brothers and sisters", far more often than "fish"
     const hut = w.match(/^ħut(i|ek|u|ha|na|kom|hom)$/);
     if (hut) return { kind: "sure", hits: [{ i: this.at.get("ħu")!, tags: ["pl"], head: false, form: w, parts: [HAVE.find((x) => x[0] === hut[1])![1]] }] };
@@ -269,7 +271,7 @@ export class Reader {
       }
       hits.push(...other);
       // an everyday word with one letter missing that happens to be another word
-      const often = OFTEN[w];
+      const often = OFTEN.get(w);
       if (often && !ctx.art && !(cap && !ctx.start)) {
         hits = hits.filter((h) => !often.includes(h.form) || !h.near);
         const best = Math.max(...hits.map((h) => h.score!));
@@ -284,7 +286,7 @@ export class Reader {
       hits = fits.slice(0, 5);
       return { kind: hits.length > 1 ? "many" : "sure", hits };
     }
-    if (OFTEN[w]) return { kind: "guess", hits: this.often(w) };
+    if (OFTEN.has(w)) return { kind: "guess", hits: this.often(w) };
     const near = this.near(raw, w.replace(/[áéíóú]/g, (c) => "àèìòù"["áéíóú".indexOf(c)]), ctx);
     if (near[0]?.written) return { kind: "sure", hits: near.slice(0, 1) };
     // Marija at the start of a sentence: a name, not a slip for "marida"
@@ -316,7 +318,7 @@ export class Reader {
   }
 
   private often(w: string): Hit[] {
-    const all = this.exact(OFTEN[w]);
+    const all = this.exact(OFTEN.get(w)!);
     return [{ ...(all.find((h) => h.head) ?? all[0]), near: true, far: 0.5 }];
   }
 
@@ -383,7 +385,7 @@ export class Reader {
     for (let n = 1; n <= 5 && n < w.length - 1; n++) {
       const [a, rest] = [w.slice(0, n), w.slice(n)];
       const art = n > 1 ? articleOf(a) : null;
-      const small = n === 1 && ALONE[a];
+      const small = n === 1 && ALONE.has(a);
       const el = a === "l" && /^[aeiouàħ]|^għ/.test(rest); // liskola
       if (!el && !(art && (a.endsWith("l") || a.at(-1) === rest[0])) && !small) continue;
       for (const h of this.exact(rest)) if (rest.length > 2 && (small || !this.verb(h.i))) hits.push({ ...h, far: small ? 0.55 : 0.4, written: a + (small ? "'" : "-") + rest });
@@ -422,7 +424,8 @@ export class Reader {
       if (EITHER.test(s)) return thing() ? found(art, s + "-", true, false) : null;
       return found(art, s + "-", true);
     }
-    if (ALONE[w]) return found(ALONE[w], w + "'", false);
+    const alone = ALONE.get(w);
+    if (alone) return found(alone, w + "'", false);
     if (w === "ma" && thing()) return found("ma'", "ma'", false);
     // ta "gave" is right too, but not before a name
     if (w === "ta" && !/^(il|lil|l)$/.test(after)) return found("ta'", "ta'", false, after !== next);
@@ -431,7 +434,8 @@ export class Reader {
 
   /** The whole text, each word looked up with the words around it. */
   read(text: string): Token[] {
-    const ts = tokens(text);
+    // some programs copy ż as a z and a dot
+    const ts = tokens(text.normalize("NFC"));
     let prev: string | null = null;
     let art = false;
     let start = true;

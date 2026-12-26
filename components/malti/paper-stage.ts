@@ -75,6 +75,16 @@ export function createStage({ canvas, still }: StageOptions, view: View, step: (
     return m;
   };
 
+  /** Takes away a card for good. */
+  const drop = (m: Mesh) => {
+    scene.remove(m);
+    m.geometry.dispose();
+    for (const x of m.material as MeshLambertMaterial[]) {
+      if (x.map !== paper) x.map?.dispose();
+      x.dispose();
+    }
+  };
+
   let w = 0;
   let h = 0;
   let frame = 0;
@@ -101,7 +111,7 @@ export function createStage({ canvas, still }: StageOptions, view: View, step: (
   const ray = new Raycaster();
 
   return {
-    scene, fonts, mat, add, cut, picture, card, wake,
+    scene, fonts, mat, add, cut, picture, card, drop, wake,
     group: (to: Object3D = scene) => {
       const g = new Group();
       to.add(g);
@@ -145,6 +155,7 @@ export function createStage({ canvas, still }: StageOptions, view: View, step: (
         for (const m of [o.material].flat() as Material[]) m.dispose();
       });
       renderer.dispose();
+      renderer.forceContextLoss(); // a browser keeps only a few 3D pictures alive at once
     },
   };
 }

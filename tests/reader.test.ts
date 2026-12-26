@@ -60,4 +60,13 @@ describe("the text reader", () => {
     expect(formNotes(hit.tags)).toEqual([{ kind: "present", who: ["3p"] }]);
     expect(formNotes(["P1s", "P2s", "pl"])).toEqual([{ kind: "pl" }, { kind: "past", who: ["1s", "2s"] }]);
   });
+  it("copes with odd text", () => {
+    expect(reader.read("The constructor is here.").some((t) => t.t === "constructor")).toBe(true);
+    expect(read("żmien ċar".normalize("NFD"))).toEqual(["żmien", "ċar"]); // letters copied as a letter and a dot
+    expect(reader.read("qwrtzx".repeat(3000))[0].look!.kind).toBe("none");
+  });
+  it("says what a worked-out loan verb form is", () => {
+    const hit = reader.read("nabolixxi")[0].look!.hits[0];
+    expect(formNotes(hit.tags)).toEqual([{ kind: "present", who: ["1s"] }]);
+  });
 });
