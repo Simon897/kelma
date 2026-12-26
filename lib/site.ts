@@ -14,6 +14,13 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://kelmtejn.mt
 export const SITE_NAME = "Kelmtejn";
 
 /**
+ * "Over 20,000 words": the dictionary's size, rounded down to a whole thousand, for every text that mentions it
+ * (the user, 2026-12-26: update it whenever words are added). tests/word-total.test.ts fails when it is out of date;
+ * after changing it, redraw the Dizzjunarju's share picture: node scripts/share-images/render.mjs dizzjunarju
+ */
+export const WORD_TOTAL = "20,000";
+
+/**
  * Whether search engines may list the site: yes since 2026-12-25 (the user, ahead of announcing it, because
  * indexing takes time). When false, every page asks search engines not to index it, robots.txt names no
  * sitemap, and the sitemap is empty. Crawling stays allowed either way, on purpose: a crawler that may not

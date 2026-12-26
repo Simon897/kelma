@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { WORD_TOTAL } from "../../lib/site.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(here, "../../public/og");
@@ -53,7 +54,7 @@ try {
   mkdirSync(out, { recursive: true });
   await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
   for (const k of IMAGES) {
-    await send("Page.navigate", { url: `${template}?k=${k}` });
+    await send("Page.navigate", { url: `${template}?k=${k}&words=${encodeURIComponent(WORD_TOTAL)}` });
     await sleep(500);
     // wait for the font and the pictures
     await send("Runtime.evaluate", { expression: "Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))])", awaitPromise: true });
@@ -62,6 +63,8 @@ try {
     await sleep(300);
     const { result } = await send("Page.captureScreenshot", { format: "png" });
     writeFileSync(join(out, `${k}.png`), Buffer.from(result.data, "base64"));
+    // the test compares this with the site's number, as it can't read the picture
+    if (k === "dizzjunarju") writeFileSync(join(here, "drawn.json"), JSON.stringify({ words: WORD_TOTAL }) + "\n");
     console.log(`public/og/${k}.png`);
   }
   ws.close();
