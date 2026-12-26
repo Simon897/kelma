@@ -76,6 +76,13 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
             <div className="mt-5 flex w-full justify-center">
               <RecentWords lang={lang} words={recentWords()} />
             </div>
+            {/* the way to the word test and the reader (the user, 2026-12-26: at the bottom, in these words) */}
+            <p className="mt-6 text-base">
+              <span className="block font-medium text-ink-soft">{d.homeMaltiAsk}</span>
+              <Link href={href("malti", lang)} className="inline-flex min-h-11 items-center text-lg font-bold text-book underline decoration-2 underline-offset-4 hover:text-book-deep">
+                {d.homeMaltiLink}
+              </Link>
+            </p>
           </div>
         </div>
       </main>

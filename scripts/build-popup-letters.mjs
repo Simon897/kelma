@@ -12,7 +12,7 @@ import { createRequire } from "node:module";
 
 const fontkit = createRequire(import.meta.url)("next/dist/compiled/@next/font/dist/fontkit");
 const open = (fontkit.default ?? fontkit).create ?? fontkit.default ?? fontkit;
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZĊĠĦŻÀÈÌÒÙÉ0123456789'-.?!";
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZĊĠĦŻÀÈÌÒÙÉ0123456789'-.,?!";
 const AXES = [96, 800, 75]; // optical size, weight, width
 const dir = ".next/dev/static/media/";
 const fonts = readdirSync(dir)

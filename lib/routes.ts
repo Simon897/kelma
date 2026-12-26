@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about" | "privacy" | "history" | "myWords";
+export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about" | "privacy" | "history" | "myWords" | "malti" | "wordTest";
 
 const PATHS: Record<PageKey, Record<Lang, string>> = {
   home: { mt: "/", en: "/en" },
@@ -15,6 +15,8 @@ const PATHS: Record<PageKey, Record<Lang, string>> = {
   about: { mt: "/about", en: "/en/about" },
   privacy: { mt: "/privatezza", en: "/en/privacy" },
   history: { mt: "/storja", en: "/en/history" }, // the game history (personal, so not in INDEXED)
+  malti: { mt: "/malti", en: "/en/maltese" }, // the word test and the reader
+  wordTest: { mt: "/kemm-taf", en: "/en/how-many-words" }, // "How many Maltese words do you know?"
   myWords: { mt: "/kliemi", en: "/en/my-words" }, // the reader's saved words (personal too)
 };
 
@@ -31,4 +33,4 @@ export function alternates(page: PageKey, lang: Lang) {
 }
 
 /** The pages search engines should find, in sitemap order (both languages of each). */
-export const INDEXED: PageKey[] = ["home", "kelma", "sellum", "gherq", "fil", "dizzjunarju", "how", "sellumHow", "gherqHow", "about", "privacy"];
+export const INDEXED: PageKey[] = ["home", "kelma", "sellum", "gherq", "fil", "malti", "wordTest", "dizzjunarju", "how", "sellumHow", "gherqHow", "about", "privacy"];

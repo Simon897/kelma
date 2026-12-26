@@ -1,0 +1,72 @@
+/* "Your Maltese" (MaltiPage.tsx): the word test on the sand, the reader on the sea; then a text to read (Reading.tsx). */
+.root { min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; }
+.header { display: flex; align-items: center; gap: 0.5rem; width: 100%; max-width: 76rem; height: 3.5rem; margin-inline: auto; padding-inline: 1rem; }
+.title { padding: 0.5rem 1rem 0.75rem; text-align: center; font-size: clamp(2.25rem, 10vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.halves { flex: 1; display: grid; }
+.halves > section { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.stage { width: 100%; max-width: 34rem; height: min(18.5rem, 79vw); }
+.canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; }
+.flat { display: block; width: 100%; height: 100%; padding: 0.75rem 1rem; object-fit: contain; }
+.words { display: grid; gap: 0.75rem; width: 100%; max-width: 30rem; padding: 0.5rem 1rem 2.25rem; }
+.words h2 { font-size: clamp(1.75rem, 7.4vw, 2.25rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
+.words p { font-size: 1.0625rem; font-weight: 500; text-wrap: balance; }
+.button { display: grid; place-items: center; min-height: 3.5rem; padding: 0.5rem 1rem; border: 2px solid var(--color-ink); background: var(--color-limestone-50); color: var(--color-ink); font-size: 1.1875rem; font-weight: 700; }
+.green { background: var(--color-book); color: var(--color-limestone-50); }
+.read { background: var(--color-sea-deep); color: var(--color-limestone-50); }
+.read :focus-visible { outline-color: var(--color-limestone-50); }
+.field { width: 100%; padding: 0.75rem 0.875rem; border: 2px solid var(--color-ink); background: var(--color-field); color: var(--color-ink); font: 500 1.125rem/1.5 var(--font-plex-serif), serif; resize: vertical; }
+.field::placeholder { color: var(--color-ink-soft); opacity: 1; }
+.words .note { font-weight: 700; }
+.note:empty { display: none; }
+.words .small { font-size: 0.9375rem; }
+
+/* a text to read */
+.reading { width: 100%; max-width: 68rem; margin-inline: auto; padding: 0.25rem 1rem 3rem; }
+.reading[data-open] { padding-bottom: 56svh; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-bottom: 0.375rem; }
+.link { min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.paper { padding: 1.25rem 1.125rem 0.75rem; background: var(--color-limestone-50); box-shadow: var(--shadow-block); font: 500 1.25rem/1.95 var(--font-plex-serif), serif; font-weight: 400; overflow-wrap: anywhere; }
+.paper p { margin-bottom: 0.55em; }
+.w { margin-inline: -1px; padding: 0.25rem 1px; border-radius: 3px; cursor: pointer; text-decoration-thickness: 2px; text-underline-offset: 5px; -webkit-tap-highlight-color: transparent; }
+.text [data-kind="many"] { text-decoration: underline dotted 2px var(--color-star); text-underline-offset: 5px; }
+.text [data-kind="guess"] { text-decoration: underline dashed 2px var(--color-luzzu); text-underline-offset: 5px; }
+.text [data-kind="none"] { text-decoration: underline wavy 1.5px var(--color-luzzu); text-underline-offset: 5px; }
+@media (hover: hover) {
+  .w:hover { background: var(--color-limestone-200); }
+}
+.text .w[aria-pressed="true"] { background: var(--color-book); color: var(--color-limestone-50); text-decoration-color: currentColor; }
+.text { min-width: 0; }
+.key { margin-top: 1rem; }
+.key ul { display: flex; flex-wrap: wrap; gap: 0.125rem 1.25rem; margin-top: 0.25rem; font-weight: 500; }
+.pressed { margin-top: 1.75rem; }
+.pressed h2 { font-size: 1.375rem; font-weight: 800; }
+.pressed li { border-top: 2px solid var(--color-limestone-300); }
+.pressed li:first-child { margin-top: 0.5rem; }
+
+/* the card: a sheet at the foot of a phone, a column beside the text on anything wide */
+.card { position: fixed; z-index: 30; inset: auto 0 0; max-height: 52svh; overflow-y: auto; overscroll-behavior: contain; padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); background: var(--color-field); border-top: 6px solid var(--color-book); box-shadow: 0 -4px 14px rgb(46 38 24 / 0.22); }
+.card[data-empty] { display: none; }
+.top { display: flex; align-items: flex-start; margin-bottom: 0.375rem; }
+.top h2 { flex: 1; padding-top: 0.25rem; font: 700 1.625rem/1.2 var(--font-plex-serif), serif; overflow-wrap: anywhere; }
+.top button { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; }
+.top button[aria-disabled="true"] { opacity: 0.3; }
+.top svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.how { color: var(--color-ink-soft); font-size: 1rem; font-weight: 500; line-height: 1.4; }
+.how b { color: var(--color-ink); }
+.warn { color: var(--color-luzzu-deep); font-weight: 600; line-height: 1.4; }
+.card details { border-top: 2px solid var(--color-limestone-300); }
+.card summary { display: list-item; padding-block: 0.625rem; font-weight: 600; cursor: pointer; }
+.entry { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.5rem; padding-block: 0.5rem; }
+.entry a { display: inline-block; color: var(--color-book); font: 700 1.3125rem/1.3 var(--font-plex-serif), serif; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.entry i { color: var(--color-ink-soft); font-size: 0.9375rem; font-weight: 600; }
+.entry p { font-weight: 500; line-height: 1.35; }
+
+@media (min-width: 60rem) {
+  .title { padding-bottom: 0.5rem; }
+  .halves > section { flex-direction: row; justify-content: center; gap: 3.5rem; padding-inline: 2rem; text-align: left; }
+  .stage { flex: 0 1 34rem; height: 22rem; }
+  .words { flex: 0 1 26rem; padding: 1.5rem 0; }
+  .reading, .reading[data-open] { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem; align-items: start; padding-block: 0.75rem 3rem; }
+  .card, .card[data-empty] { display: block; position: sticky; top: 1rem; max-height: calc(100svh - 2rem); padding: 0.875rem 1.125rem 1.125rem; box-shadow: var(--shadow-block); }
+  .card[data-empty] { background: none; border: 2px dashed var(--color-limestone-400); box-shadow: none; padding-block: 2.25rem; text-align: center; font-weight: 500; }
+}
