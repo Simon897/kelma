@@ -48,6 +48,15 @@ For saved games, epochs, puzzles, dictionary data or the deployment, a fresh age
 - **Ġabra no longer serves its dump.** Keep `~/Downloads/gabra_data_2026-06-01.tar.gz`, and unpack it only into a
   temporary folder.
 
+## Learning from mistakes
+
+Whenever the user catches a mistake (the user's rule, 2026-12-26): reflect on why it happened, generalise it so that it covers similar
+cases, and add one concise rule to the list below, in the task's pull request. Start with why, then NEVER or ALWAYS.
+If a rule here already covers it, sharpen that rule instead of adding another.
+
+- Copies of the same data drift apart unnoticed (the search couldn't find "ninsa", though its verb table had it): when two
+  features use the same facts, ALWAYS build one from the other, with a test that nothing is missing.
+
 ## Guides
 
 Read the one for your area: [games](docs/claude/games.md), [dictionary](docs/claude/dizzjunarju.md),
