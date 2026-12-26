@@ -86,7 +86,12 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
             {d.howSourceLink}
             <ArrowIcon className="size-4" />
           </a>
-          <AllWordsLink lang={lang} className="inline-flex min-h-11 items-center font-bold text-sea-deep underline underline-offset-2" />
+          <span className="flex flex-wrap justify-center gap-x-5">
+            <AllWordsLink lang={lang} className="inline-flex min-h-11 items-center font-bold text-sea-deep underline underline-offset-2" />
+            <Link href={href("privacy", lang)} className="inline-flex min-h-11 items-center font-bold text-sea-deep underline underline-offset-2">
+              {d.privacyLink}
+            </Link>
+          </span>
         </footer>
       </main>
     </div>

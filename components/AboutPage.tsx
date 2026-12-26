@@ -1,20 +1,18 @@
 "use client";
 
-import { AllWordsFooter } from "@/components/AllWordsLink";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { href, type PageKey } from "@/lib/routes";
-import { BY_SA_URL, FREQUENCY_WORDS_URL, GABRA_URL, LICENCE_URL, SITE_NAME, WIKTIONARY_URL, WORD_TOTAL, WORDNET_URL } from "@/lib/site";
+import { BY_SA_URL, FREQUENCY_WORDS_URL, GABRA_URL, LICENCE_URL, WIKTIONARY_URL, WORD_TOTAL, WORDNET_URL } from "@/lib/site";
 import { ContactEmail } from "./ContactEmail";
-import { LangToggle } from "./LangToggle";
-import { Logo } from "./Logo";
+import { TextPage } from "./TextPage";
 
 /**
- * The about page, in Maltese (/about) and English (/en/about). The dictionary first (how it was made and
- * why), then a short note on the idea behind each game, then "About me", written by the user. The text is
- * prose with links in it, so it lives here rather than in lib/i18n; the Maltese is Claude's translation,
- * waiting for the user's proofread (2026-12-11). The email is the shared ContactEmail.
+ * The about page, in Maltese (/about) and English (/en/about): where the dictionary comes from, what it can't
+ * do, a line on each game, "About me", written by the user, and the credits. The user approved the text in both
+ * languages on 2026-12-26, and asked for nothing that needn't be said and no detail of the methods. The text is
+ * prose with links in it, so it lives here rather than in lib/i18n. Privacy has its own page (PrivacyPage.tsx).
  */
 
 const linkClass = "font-bold text-sea-deep underline underline-offset-2 hover:text-ink";
@@ -32,18 +30,25 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** One game: its name (a link to it), in English what the name means, and the idea behind it. */
-function Game({ name, page, lang, gloss, children }: { name: string; page: PageKey; lang: Lang; gloss?: string; children: ReactNode }) {
+/** One game: its name (a link to it) and what you do in it, in a line; each game has its own help page. */
+function Game({ name, page, lang, children }: { name: string; page: PageKey; lang: Lang; children: ReactNode }) {
   return (
-    <div className="space-y-2">
-      <h3 className="text-lg">
-        <Link href={href(page, lang)} lang="mt" className="display-caps text-sea-deep hover:text-ink">
-          {name}
-        </Link>
-        {gloss && <span className="text-base italic"> ({gloss})</span>}
-      </h3>
+    <li>
+      <Link href={href(page, lang)} lang="mt" className={linkClass}>
+        {name}
+      </Link>
+      : {children}
+    </li>
+  );
+}
+
+/** The credits the licences ask for, as small print: name, link, licence, and that changes were made. */
+function Credits({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2 border-t-2 border-ink/80 pt-6 text-base leading-relaxed text-ink-soft">
+      <h2 className="font-bold text-ink">{title}</h2>
       {children}
-    </div>
+    </section>
   );
 }
 
@@ -68,131 +73,70 @@ function English() {
         <h1 className="display-caps text-4xl">About</h1>
         <p className="leading-relaxed">
           Kelmtejn is a free Maltese–English dictionary of over {WORD_TOTAL} words, with four daily word games in
-          Maltese. Its name means &ldquo;a couple of words&rdquo;, as in {w("ngħidu kelmtejn")}: a few words a day.
-          There is nothing to sign up for: your games and streaks are saved in your own browser.
+          Maltese. Its name means &ldquo;a couple of words&rdquo;, as in {w("ngħidu kelmtejn")}. There is
+          nothing to sign up for.
         </p>
       </div>
 
       <Section title="The dictionary">
         <p>
-          Every game draws on the{" "}
+          The{" "}
           <Link href={href("dizzjunarju", lang)} lang="mt" className={linkClass}>
             Dizzjunarju
-          </Link>
-          , so it came first. It starts from{" "}
+          </Link>{" "}
+          is based on{" "}
           <a href={GABRA_URL} className={linkClass}>
             Ġabra
           </a>
-          , the University of Malta&rsquo;s open lexicon of Maltese. Ġabra gives most of the words, their meanings in English, their roots and their forms.
+          , the University of Malta&rsquo;s open lexicon of Maltese. About half of the meanings come from Ġabra, and
+          some of those have been corrected or reworded. The rest were written for Kelmtejn with the help of AI and
+          may contain mistakes. If you spot one, please tell me.
         </p>
         <p>
-          Ġabra is large and not all of it is meant for readers: it also holds suggestions sent in by the public
-          that nobody has checked yet, forms built by rule that nobody actually uses, and names of people and
-          places. So the Dizzjunarju takes only entries Ġabra has verified, ranks each word by how common it is,
-          from everyday to rare, and leaves out proper nouns and English words. Nothing is guessed: a word called
-          archaic is one Ġabra itself marks as archaic.
+          Words are marked from everyday to rare, mostly by how often they appear in written Maltese. So a word you
+          hear at home may be marked as rare.
         </p>
+      </Section>
+
+      <Section title="What to keep in mind">
+        <ul className="list-disc space-y-3 pl-5">
+          <li>
+            <strong>It isn&rsquo;t complete.</strong> Words are still missing, mostly rare and old ones. Names of people and places are left out on purpose.
+          </li>
+          <li>
+            <strong>It isn&rsquo;t an official source.</strong> Kelmtejn is the work of one person, not an institution, so it can contain mistakes. For anything important, check a published dictionary.
+          </li>
+          <li>
+            <strong>Not every verb has a table,</strong> and some forms are worked out from similar verbs.
+          </li>
+          <li>
+            <strong>Related words are suggestions,</strong> not exact synonyms.
+          </li>
+          <li>
+            <strong>The voice is a computer&rsquo;s,</strong> and it sometimes says a word wrong.
+          </li>
+        </ul>
         <p>
-          That left gaps, some of them surprising: everyday words like {w("li")}, {w("biex")} and {w("diġà")}{" "}
-          were missing. To find them, I counted the words used in Maltese Wikipedia and in the Maltese texts of
-          the Leipzig Corpora Collection, and looked for a Maltese word for each of the 10,000 commonest English
-          ones. Words that weren&rsquo;t already verified were reviewed by hand before going in, and their
-          meanings were written for Kelmtejn, never copied from another dictionary. A few of Ġabra&rsquo;s own
-          meanings were also corrected by hand, where they were wrong, unclear or mistyped.
-        </p>
-        <p>
-          Some verbs have a wrong or missing form in Ġabra. For many of them, the table comes from{" "}
-          <a href={WIKTIONARY_URL} className={linkClass}>
-            Wiktionary
-          </a>{" "}
-          instead, with one change: an <i>i</i> before a doubled first letter, as Maltese writes it ({w("issegwi")}, not{" "}
-          {w("ssegwi")}). Those tables are shared under Wiktionary&rsquo;s licence,{" "}
-          <a href={BY_SA_URL} className={linkClass}>
-            CC BY-SA 4.0
-          </a>
-          .
-        </p>
-        <p>
-          Search tries to meet you where you are: it finds a word as you&rsquo;d meet it in a text, so{" "}
-          {w("il-kelb")} finds {w("kelb")} and {w("wiċċu")} finds {w("wiċċ")}.
-        </p>
-        <p>
-          You can also search in English, and it understands what you mean, not just the exact words: besides the
-          direct matches, it shows related words with a similar meaning. So if you can&rsquo;t remember the exact
-          word, describe the idea and look through what comes up. For the 20,000 commonest English words the
-          related words are worked out in advance, so they show at once. That list of words comes from{" "}
-          <a href={FREQUENCY_WORDS_URL} className={linkClass}>
-            FrequencyWords
-          </a>{" "}
-          by Hermit Dave (
-          <a href={BY_SA_URL} className={linkClass}>
-            CC BY-SA 4.0
-          </a>
-          ), kept to the words in{" "}
-          <a href={WORDNET_URL} className={linkClass}>
-            Open English WordNet
-          </a>{" "}
-          (CC BY 4.0); the table built from it is shared under CC BY-SA 4.0 too.
-        </p>
-        <p>
-          Tap the speaker beside a word to hear it. The voice is a computer&rsquo;s, not a person&rsquo;s, so if a
-          word sounds wrong, please tell me: <Email />
-        </p>
-        <p>
-          The Dizzjunarju has over {WORD_TOTAL} entries today, and it is still not a complete dictionary of Maltese. If a
-          word is missing, the box under the book sends it to me.
-        </p>
-        <p>
-          Ġabra&rsquo;s words and meanings are used under the{" "}
-          <a href={LICENCE_URL} className={linkClass} rel="license">
-            CC BY 4.0
-          </a>{" "}
-          licence.
+          Found a mistake or a missing word? Tell me in the box under the book, or by email: <Email />
         </p>
       </Section>
 
       <Section title="The games">
-        <p>
-          Maltese has letters of its own, and the games keep them whole: {w("għ")} and {w("ie")} are written with
-          two letters, so they take two tiles. Every word a game shows or accepts is in the dictionary, and you can
-          see its meaning when you finish.
-        </p>
-        <Game name="Kelma" page="kelma" lang={lang} gloss="word">
-          <p>
-            The daily five-letter word, in six guesses. The answers are everyday words, picked by how often they
-            turn up in real Maltese, so the puzzle is about the language you use rather than the words you&rsquo;ve
-            never seen.
-          </p>
-        </Game>
-        <Game name="Sellum" page="sellum" lang={lang} gloss="ladder">
-          <p>
-            Climb from one word to another, one letter at a time, in exactly four steps, and every step has to be a
-            real word. It shows how close Maltese words sit to each other: change one letter and you are somewhere
-            else entirely.
-          </p>
-        </Game>
-        <Game name="Għerq" page="gherq" lang={lang} gloss="root">
-          <p>
-            Maltese is a Semitic language: most of its native words grow from a root of three consonants. From
-            K-T-B come {w("kiteb")} (to write), {w("ktieb")} (book), {w("kittieb")} (writer) and {w("kitba")}{" "}
-            (writing). Each day gives one root and you find its family, with bonus points for the rare ones. It is
-            the game about what makes Maltese, Maltese.
-          </p>
-        </Game>
-        <Game name="Kobba" page="fil" lang={lang} gloss="a ball of wool or thread">
-          <p>
-            A daily word search on a theme, where every letter in the grid belongs to a word. A gentler game for
-            learning words in groups: in the kitchen, the winds, the village feast.
-          </p>
-        </Game>
-      </Section>
-
-      <Section title="Privacy">
-        <p>
-          I count visits (through Cloudflare) and finished games, to see what people use. Game results, guesses a
-          game refuses, searches that find nothing and anything you send in the suggestion box go to a Google Sheet
-          of mine, so I can add what&rsquo;s missing. I don&rsquo;t see who you are, and the site uses no cookies.
-        </p>
+        <p>Every word in the games is in the dictionary.</p>
+        <ul className="space-y-2">
+          <Game name="Kelma" page="kelma" lang={lang}>
+            Find the five-letter word in six guesses.
+          </Game>
+          <Game name="Sellum" page="sellum" lang={lang}>
+            Go from one word to another in four steps, one letter at a time.
+          </Game>
+          <Game name="Għerq" page="gherq" lang={lang}>
+            Find the family of words that grows from one root.
+          </Game>
+          <Game name="Kobba" page="fil" lang={lang}>
+            A word search on a theme, where every letter belongs to a word.
+          </Game>
+        </ul>
       </Section>
 
       <Section title="About me">
@@ -246,11 +190,55 @@ function English() {
           Grazzi!
         </p>
       </Section>
+
+      <Credits title="Credits">
+        <p>
+          Words and meanings from{" "}
+          <a href={GABRA_URL} className={linkClass}>
+            Ġabra
+          </a>
+          , University of Malta (
+          <a href={LICENCE_URL} className={linkClass} rel="license">
+            CC BY 4.0
+          </a>
+          ), with changes.
+        </p>
+        <p>
+          Some verb tables from{" "}
+          <a href={WIKTIONARY_URL} className={linkClass}>
+            Wiktionary
+          </a>
+          , with changes, shared under{" "}
+          <a href={BY_SA_URL} className={linkClass} rel="license">
+            CC BY-SA 4.0
+          </a>
+          .
+        </p>
+        <p>
+          Related words for English searches use{" "}
+          <a href={FREQUENCY_WORDS_URL} className={linkClass}>
+            FrequencyWords
+          </a>{" "}
+          by Hermit Dave (
+          <a href={BY_SA_URL} className={linkClass} rel="license">
+            CC BY-SA 4.0
+          </a>
+          ) and{" "}
+          <a href={WORDNET_URL} className={linkClass}>
+            Open English WordNet
+          </a>{" "}
+          (
+          <a href={LICENCE_URL} className={linkClass} rel="license">
+            CC BY 4.0
+          </a>
+          ). The resulting table is shared under CC BY-SA 4.0.
+        </p>
+      </Credits>
     </>
   );
 }
 
-/* Claude's translation of English() above, for the user to proofread. */
+/* English() above, in Maltese. "Dwari" is Claude's translation of the user's own text, not proofread. */
 function Maltese() {
   const lang = "mt";
   return (
@@ -259,140 +247,70 @@ function Maltese() {
         <h1 className="display-caps text-4xl">Dwar Kelmtejn</h1>
         <p className="leading-relaxed">
           Kelmtejn huwa dizzjunarju Malti–Ingliż b&rsquo;xejn, b&rsquo;aktar minn {WORD_TOTAL} kelma, flimkien ma&rsquo;
-          erba&rsquo; logħbiet tal-kliem bil-Malti, kuljum. Ismu ġej minn {w("ngħidu kelmtejn")}: ftit kliem kuljum.
-          M&rsquo;hemmx għalfejn tirreġistra: il-logħob u r-riżultati tiegħek
-          jinżammu fil-browser tiegħek stess.
+          erba&rsquo; logħbiet tal-kliem bil-Malti, kuljum. Ismu ġej minn {w("ngħidu kelmtejn")}. M&rsquo;hemmx għalfejn
+          tirreġistra.
         </p>
       </div>
 
       <Section title="Id-dizzjunarju">
         <p>
-          Kull logħba tistrieħ fuq id-
+          Id-
           <Link href={href("dizzjunarju", lang)} className={linkClass}>
             Dizzjunarju
-          </Link>
-          , u għalhekk sar l-ewwel. Huwa bbażat fuq{" "}
+          </Link>{" "}
+          huwa bbażat fuq{" "}
           <a href={GABRA_URL} className={linkClass}>
             Ġabra
           </a>
-          , il-lessiku miftuħ tal-Malti tal-Università ta&rsquo; Malta. Minn Ġabra ġejjin il-biċċa l-kbira tal-kliem, it-tifsiriet tiegħu bl-Ingliż, l-għeruq u l-forom.
+          , il-lessiku miftuħ tal-Malti tal-Università ta&rsquo; Malta. Madwar nofs it-tifsiriet ġejjin minn Ġabra, u xi
+          wħud minnhom ġew ikkoreġuti jew miktuba mill-ġdid. Il-bqija nkitbu għal Kelmtejn bl-għajnuna tal-AI u jista&rsquo;
+          jkun fihom xi żbalji. Jekk tinnota xi wieħed, jekk jogħġbok għidli.
         </p>
         <p>
-          Ġabra hija kbira, u mhux kollha saret għall-qarrej: fiha wkoll suġġerimenti mibgħuta mill-pubbliku li
-          għadhom ma ġewx iċċekkjati, forom mibnija bir-regola li ħadd ma juża, u ismijiet ta&rsquo; nies u
-          ta&rsquo; postijiet. Għalhekk id-Dizzjunarju jieħu biss il-kliem li Ġabra vverifikat, jikklassifika kull
-          kelma skont kemm hi komuni, minn ta&rsquo; kuljum sa rari, u jħalli barra l-ismijiet proprji u l-kliem
-          Ingliż. Xejn ma ddaħħal bl-addoċċ: kelma titqies arkajka biss meta Ġabra stess timmarkaha hekk.
+          Il-kliem huwa mmarkat minn ta&rsquo; kuljum sa rari, l-aktar skont kemm jidher f&rsquo;testi bil-Malti.
+          Għalhekk kelma li tisma&rsquo; d-dar tista&rsquo; tkun immarkata bħala rari.
         </p>
+      </Section>
+
+      <Section title="X&rsquo;għandek iżżomm f&rsquo;moħħok">
+        <ul className="list-disc space-y-3 pl-5">
+          <li>
+            <strong>Mhux komplut.</strong> Għad hemm kliem nieqes, l-aktar kliem rari u antik. L-ismijiet ta&rsquo; nies u ta&rsquo; postijiet tħallew barra apposta.
+          </li>
+          <li>
+            <strong>Mhux sors uffiċjali.</strong> Kelmtejn huwa xogħol ta&rsquo; persuna waħda, mhux ta&rsquo; istituzzjoni, u għalhekk jista&rsquo; jkun fih l-iżbalji. Għal xi ħaġa importanti, iċċekkja f&rsquo;dizzjunarju ppubblikat.
+          </li>
+          <li>
+            <strong>Mhux kull verb għandu tabella,</strong> u xi forom huma maħduma fuq il-mudell ta&rsquo; verbi simili.
+          </li>
+          <li>
+            <strong>Il-kliem relatati huma suġġerimenti,</strong> mhux sinonimi eżatti.
+          </li>
+          <li>
+            <strong>Il-leħen huwa ta&rsquo; kompjuter,</strong> u xi drabi jista&rsquo; jgħid kelma ħażin.
+          </li>
+        </ul>
         <p>
-          Hekk feġġew xi nuqqasijiet, uħud minnhom sorprendenti: kliem ta&rsquo; kuljum bħal {w("li")},{" "}
-          {w("biex")} u {w("diġà")} ma kienx hemm. Biex insibhom, għoddejt il-kliem użat fil-Wikipedija bil-Malti u
-          fit-testi Maltin tal-Leipzig Corpora Collection, u fittixt kelma Maltija għal kull waħda mill-10,000 kelma
-          Ingliża l-aktar komuni. Il-kliem li ma kienx diġà vverifikat ġie rivedut b&rsquo;idejja qabel daħal, u
-          t-tifsiriet tiegħu nkitbu apposta għal Kelmtejn, qatt ma ġew ikkupjati minn dizzjunarju ieħor. Xi
-          tifsiriet ta&rsquo; Ġabra stess ġew ikkoreġuti b&rsquo;idejja wkoll, fejn kienu żbaljati, mhux ċari jew
-          miktuba ħażin.
-        </p>
-        <p>
-          {/* REVIEW: this paragraph, for a native speaker */}
-          Xi verbi f&rsquo;Ġabra għandhom forma żbaljata jew nieqsa. Għal ħafna minnhom, it-tabella ġejja mill-
-          <a href={WIKTIONARY_URL} className={linkClass}>
-            Wiktionary
-          </a>{" "}
-          bl-Ingliż, b&rsquo;bidla waħda: <i>i</i> qabel konsonanti doppja fil-bidu, kif tinkiteb bil-Malti ({w("issegwi")},
-          mhux {w("ssegwi")}). Dawk it-tabelli huma maqsuma taħt l-istess liċenzja,{" "}
-          <a href={BY_SA_URL} className={linkClass}>
-            CC BY-SA 4.0
-          </a>
-          .
-        </p>
-        <p>
-          It-tfittxija tagħraf il-kliem kif jidher f&rsquo;test: {w("il-kelb")} isib {w("kelb")}, u {w("wiċċu")}{" "}
-          isib {w("wiċċ")}.
-        </p>
-        <p>
-          Tista&rsquo; tfittex ukoll bl-Ingliż, u t-tfittxija tifhem x&rsquo;għandek f&rsquo;moħħok, mhux biss
-          il-kliem eżatt: barra mir-riżultati diretti, turik ukoll kliem relatati b&rsquo;tifsira simili. Allura jekk
-          ma tiftakarx il-kelma eżatta, iddeskrivi l-idea u ara x&rsquo;joħroġ.{" "}
-          {/* REVIEW: the sentences below, for a native speaker */}
-          Għall-20,000 kelma Ingliża l-aktar komuni, il-kliem relatati huma maħduma minn qabel, u għalhekk jidhru
-          minnufih. Dik il-lista ta&rsquo; kliem ġejja minn{" "}
-          <a href={FREQUENCY_WORDS_URL} className={linkClass}>
-            FrequencyWords
-          </a>{" "}
-          ta&rsquo; Hermit Dave (
-          <a href={BY_SA_URL} className={linkClass}>
-            CC BY-SA 4.0
-          </a>
-          ), b&rsquo;dawk il-kliem biss li hemm f&rsquo;
-          <a href={WORDNET_URL} className={linkClass}>
-            Open English WordNet
-          </a>{" "}
-          (CC BY 4.0); it-tabella mibnija minnha hija maqsuma wkoll taħt CC BY-SA 4.0.
-        </p>
-        <p>
-          {/* REVIEW: this paragraph, added 2026-12-25 */}
-          Agħfas l-ikona tal-ħoss ħdejn kelma biex tismagħha. Il-leħen huwa ta&rsquo; kompjuter, mhux ta&rsquo;
-          persuna. Jekk kelma tinstema&rsquo; ħażin, jekk jogħġbok għidli: <Email />
-        </p>
-        <p>
-          Illum id-Dizzjunarju fih aktar minn {WORD_TOTAL} kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna
-          li xi kelma nieqsa, il-kaxxa taħt il-ktieb tibgħathieli.
-        </p>
-        <p>
-          {/* REVIEW */}
-          Il-kliem u t-tifsiriet ta&rsquo; Ġabra huma użati taħt il-liċenzja{" "}
-          <a href={LICENCE_URL} className={linkClass} rel="license">
-            CC BY 4.0
-          </a>
-          .
+          Sibt żball jew kelma nieqsa? Għidli fil-kaxxa taħt il-ktieb, jew ibgħatli email: <Email />
         </p>
       </Section>
 
       <Section title="Il-logħob">
-        <p>
-          Il-Malti għandu l-ittri tiegħu, u l-logħob iżommhom sħaħ: {w("għ")} u {w("ie")} jinkitbu b&rsquo;żewġ
-          ittri, u għalhekk jieħdu żewġ kaxxi. Kull kelma li turi jew taċċetta logħba tinsab fid-dizzjunarju, u
-          tista&rsquo; tara t-tifsira tagħha meta tispiċċa.
-        </p>
-        <Game name="Kelma" page="kelma" lang={lang}>
-          <p>
-            Il-kelma ta&rsquo; kuljum b&rsquo;ħames ittri, f&rsquo;sitt tentattivi. It-tweġibiet huma kliem
-            ta&rsquo; kuljum, magħżul skont kemm jintuża fil-Malti ta&rsquo; veru, biex il-puzzle ikun dwar il-lingwa
-            li tuża int u mhux dwar kliem li qatt ma rajt.
-          </p>
-        </Game>
-        <Game name="Sellum" page="sellum" lang={lang}>
-          <p>
-            Inżel minn kelma għal oħra, ittra waħda kull darba, f&rsquo;erba&rsquo; tarġiet eżatt, u kull tarġa
-            trid tkun kelma vera. Turi kemm il-kliem Malti huwa qrib xulxin: ibdel ittra waħda u ssib ruħek
-            x&rsquo;imkien ieħor għal kollox.
-          </p>
-        </Game>
-        <Game name="Għerq" page="gherq" lang={lang}>
-          <p>
-            Il-Malti huwa lingwa semitika: ħafna mill-kliem nattiv tiegħu jikber minn għerq ta&rsquo; tliet
-            konsonanti. Minn K-T-B ġejjin {w("kiteb")}, {w("ktieb")}, {w("kittieb")} u {w("kitba")}. Kuljum ikollok
-            għerq wieħed u trid issib il-familja tiegħu, b&rsquo;punti żejda għall-kliem rari. Hija l-logħba dwar
-            dak li jagħmel il-Malti, Malti.
-          </p>
-        </Game>
-        <Game name="Kobba" page="fil" lang={lang}>
-          <p>
-            Tfittxija tal-kliem ta&rsquo; kuljum fuq tema, fejn kull ittra fil-grilja tagħmel parti minn kelma.
-            Logħba aktar kalma biex titgħallem il-kliem fi gruppi: fil-kċina, l-irjieħ, il-festa.
-          </p>
-        </Game>
-      </Section>
-
-      {/* REVIEW: this section, added 2026-12-26 */}
-      <Section title="Privatezza">
-        <p>
-          Ngħodd iż-żjarat (permezz ta&rsquo; Cloudflare) u l-logħob li jintemm, biex nara x&rsquo;jintuża.
-          Ir-riżultati tal-logħob, it-tentattivi li logħba ma taċċettax, it-tfittxijiet li ma jsibu xejn u dak li
-          tibgħat fil-kaxxa tas-suġġerimenti jmorru f&rsquo;Google Sheet tiegħi, biex inżid il-kliem nieqes. Ma narax
-          min int, u s-sit ma jużax cookies.
-        </p>
+        <p>Kull kelma fil-logħob tinsab fid-dizzjunarju.</p>
+        <ul className="space-y-2">
+          <Game name="Kelma" page="kelma" lang={lang}>
+            Sib il-kelma ta&rsquo; ħames ittri f&rsquo;sitt tentattivi.
+          </Game>
+          <Game name="Sellum" page="sellum" lang={lang}>
+            Inżel minn kelma għal oħra f&rsquo;erba&rsquo; tarġiet, ittra waħda kull darba.
+          </Game>
+          <Game name="Għerq" page="gherq" lang={lang}>
+            Sib il-familja ta&rsquo; kliem li tikber minn għerq wieħed.
+          </Game>
+          <Game name="Kobba" page="fil" lang={lang}>
+            Tfittxija tal-kliem fuq tema, fejn kull ittra tagħmel parti minn kelma.
+          </Game>
+        </ul>
       </Section>
 
       <Section title="Dwari">
@@ -445,28 +363,58 @@ function Maltese() {
         </p>
         <p className="display-caps pt-2 text-2xl">Grazzi!</p>
       </Section>
+
+      <Credits title="Krediti">
+        <p>
+          Kliem u tifsiriet minn{" "}
+          <a href={GABRA_URL} className={linkClass}>
+            Ġabra
+          </a>
+          , Università ta&rsquo; Malta (
+          <a href={LICENCE_URL} className={linkClass} rel="license">
+            CC BY 4.0
+          </a>
+          ), b&rsquo;xi tibdil.
+        </p>
+        <p>
+          Xi tabelli tal-verbi minn{" "}
+          <a href={WIKTIONARY_URL} className={linkClass}>
+            Wiktionary
+          </a>
+          , b&rsquo;xi tibdil, maqsuma taħt{" "}
+          <a href={BY_SA_URL} className={linkClass} rel="license">
+            CC BY-SA 4.0
+          </a>
+          .
+        </p>
+        <p>
+          Il-kliem relatati għat-tfittxijiet bl-Ingliż jużaw{" "}
+          <a href={FREQUENCY_WORDS_URL} className={linkClass}>
+            FrequencyWords
+          </a>{" "}
+          ta&rsquo; Hermit Dave (
+          <a href={BY_SA_URL} className={linkClass} rel="license">
+            CC BY-SA 4.0
+          </a>
+          ) u{" "}
+          <a href={WORDNET_URL} className={linkClass}>
+            Open English WordNet
+          </a>{" "}
+          (
+          <a href={LICENCE_URL} className={linkClass} rel="license">
+            CC BY 4.0
+          </a>
+          ). It-tabella li ħarġet minnhom hija maqsuma taħt CC BY-SA 4.0.
+        </p>
+      </Credits>
     </>
   );
 }
 
 export function AboutPage({ lang }: { lang: Lang }) {
   return (
-    <div className="min-h-svh" lang={lang}>
-      <header className="mx-auto flex h-16 max-w-[40rem] items-center justify-between px-4">
-        <Link
-          href={href("home", lang)}
-          aria-label={lang === "mt" ? "Lura għal Kelmtejn" : "Back to Kelmtejn"}
-          className="inline-flex min-h-11 items-center gap-2"
-        >
-          <Logo className="size-9" />
-          <span className="display-caps logo-caps text-lg">{SITE_NAME}</span>
-        </Link>
-        <LangToggle lang={lang} page="about" />
-      </header>
-      <main className="mx-auto max-w-[40rem] space-y-8 px-4 pb-16 pt-4 text-lg">
-        {lang === "mt" ? <Maltese /> : <English />}
-      </main>
-      <AllWordsFooter lang={lang} />
-    </div>
+    <TextPage lang={lang} page="about">
+      {lang === "mt" ? <Maltese /> : <English />}
+    </TextPage>
   );
 }

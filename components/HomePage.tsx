@@ -84,6 +84,9 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           {d.aboutLink}
         </Link>
         <AllWordsLink lang={lang} className={footerLink} />
+        <Link href={href("privacy", lang)} className={footerLink}>
+          {d.privacyLink}
+        </Link>
         {/* the contact, in full: easier to find than on the about page alone (the user, 2026-12-12) */}
         <span className="inline-flex min-h-11 items-center gap-1.5">
           {d.contactLabel}

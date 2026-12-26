@@ -217,7 +217,7 @@ The site is at **https://kelmtejn.mt** (since 2026-12-19). The domain is registe
 
 ## About page
 
-`/about` (Maltese) and `/en/about` (English), both `components/AboutPage.tsx`, have four parts, in this order (the user's plan, 2026-12-10; privacy added 2026-12-26): the dictionary (where it comes from, what was left out and why, how gaps were found), a short note on the idea behind each game, what is counted and sent (keep it true when that changes), and "About me", written by the user (2026-12-11; the Maltese is Claude's translation, for his proofread). The napping cat that used to sit beside the text was removed. When a game or the dictionary's sources change, check this page still says the right thing.
+`/about` (Maltese) and `/en/about` (English), both `components/AboutPage.tsx`, have, in this order (the user, 2026-12-26): where the dictionary comes from, what it can't do, a line on each game, "About me", written by the user (2026-12-11; the Maltese is Claude's translation), and the credits the licences ask for. It says nothing that needn't be said, and doesn't explain how the work is done. What is counted and kept is on `/privatezza` and `/en/privacy` (`components/PrivacyPage.tsx`), linked in every footer: keep it true when that changes. When the dictionary's sources change, check that both still say the right thing.
 
 ## Search (SEO)
 

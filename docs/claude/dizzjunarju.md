@@ -150,8 +150,12 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 
 ## Crediting Ġabra
 
-Credits say only "from Ġabra". The licence, CC BY 4.0, is named **once**, at the end of the About page's dictionary
-section, and must stay there. The other word lists used, and Wiktionary for its verb tables, are credited there too.
+The licences are named only in the small-print credits at the end of the About page, and must stay there with their links and
+"with changes": Ġabra (CC BY 4.0), Wiktionary's verb tables and FrequencyWords (CC BY-SA 4.0), Open English WordNet (CC BY 4.0).
+
+**Where the meanings come from** is said one way everywhere (the user, 2026-12-26): about half from Ġabra, the rest written with the
+help of AI and may contain mistakes. Never "by hand" or "reviewed". The text is `SOURCES` in `lib/i18n`, and `tests/sources.test.ts` fails when "about half" stops being true.
+The About page gives the sources and the limits, but not the methods (the user: "not expose my methods too much").
 
 ## The review sheet
 
