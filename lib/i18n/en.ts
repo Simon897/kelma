@@ -359,7 +359,7 @@ export const en: Dict = {
   homeMaltiLink: "Find more tools here",
   mlTitle: "Your Maltese",
   rdTitle: "Read in Maltese",
-  rdInfo: "Paste a Maltese text, then tap any word you don't know to see what it means.",
+  rdInfo: "Paste a Maltese text. Tap a word to see what it means.",
   rdField: "Paste your text here",
   rdGo: "Read it",
   rdPrivate: "Your text stays on this device.",

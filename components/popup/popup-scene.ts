@@ -60,17 +60,17 @@ const UP = 113 * DEG;
 /** How steeply the reader looks down on it. */
 const LEAN = 28 * DEG;
 
-const token = (name: string) => new Color(getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim() || "#888");
-const mix = (a: Color, b: Color, t: number) => a.clone().lerp(b, t);
-const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (v: number, lo: number, hi: number) => {
+export const token = (name: string) => new Color(getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim() || "#888");
+export const mix = (a: Color, b: Color, t: number) => a.clone().lerp(b, t);
+export const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const smooth = (v: number, lo: number, hi: number) => {
   const t = clamp((v - lo) / (hi - lo));
   return t * t * (3 - 2 * t);
 };
 
 /** A value that moves like something with weight. */
-class Spring {
+export class Spring {
   v = 0;
   target: number;
   constructor(
@@ -193,7 +193,7 @@ const chance = (seed: number) => () => {
 
 /* ---------- paper ---------- */
 
-function drawn(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): CanvasTexture {
+export function drawn(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): CanvasTexture {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -205,7 +205,7 @@ function drawn(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void
 }
 
 /** Fibres and specks, light enough to multiply into a colour. */
-function grain(strength: number, fibres: number) {
+export function grain(strength: number, fibres: number) {
   return drawn(256, 256, (g) => {
     const rand = chance(7);
     const img = g.createImageData(256, 256);

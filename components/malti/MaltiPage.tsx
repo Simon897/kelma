@@ -13,7 +13,7 @@ import { cleanBook, commas } from "@/lib/word-test";
 import { LangToggle } from "../LangToggle";
 import { Logo } from "../Logo";
 import { MyWordsMenu } from "../mywords/Ribbon";
-import { useCounterBook } from "../wordtest/useCounterBook";
+import { PaperStage } from "./PaperStage";
 import { Reading } from "./Reading";
 import s from "./malti.module.css";
 
@@ -86,7 +86,9 @@ export function MaltiPage({ lang }: { lang: Lang }) {
           <main className={s.halves}>
             <TestHalf lang={lang} />
             <section className={s.read} aria-labelledby="aqra">
-              <Sample />
+              <PaperStage scene="text">
+                <Sample />
+              </PaperStage>
               <form
                 className={s.words}
                 onSubmit={(e: FormEvent) => {
@@ -104,7 +106,7 @@ export function MaltiPage({ lang }: { lang: Lang }) {
                   aria-label={d.rdField}
                   aria-describedby="aqra-info aqra-private"
                   placeholder={d.rdField}
-                  rows={4}
+                  rows={2}
                   maxLength={20000}
                   lang="mt"
                   spellCheck={false}
@@ -129,10 +131,9 @@ export function MaltiPage({ lang }: { lang: Lang }) {
   );
 }
 
-/** The word test's half: its notepad, standing on the question or on the reader's own number. */
+/** The word test's half, with the reader's own number once there is one. */
 function TestHalf({ lang }: { lang: Lang }) {
   const d = t(lang);
-  const { canvas, page, flat, stand, fill } = useCounterBook();
   const [n, setN] = useState<number>();
   useEffect(() => {
     const read = () => setN(cleanBook(readJSON(KEYS.wordTest)).rounds.at(-1)?.n);
@@ -140,22 +141,14 @@ function TestHalf({ lang }: { lang: Lang }) {
     window.addEventListener("pageshow", read);
     return () => window.removeEventListener("pageshow", read);
   }, []);
-  const word = n === undefined ? "Kemm?" : commas(n);
-  useEffect(() => {
-    fill(0.3);
-    stand(word, true);
-  }, [word, fill, stand]);
   return (
     <section className={s.test} aria-labelledby="kemm">
-      <div className={s.stage} data-flat={flat || undefined} aria-hidden>
-        {!flat && <canvas ref={canvas} className={s.canvas} />}
-        <div ref={page} className={s.page}>
-          {flat && word}
-        </div>
-      </div>
+      <PaperStage scene="cards">
+        <div className={s.sheet} />
+      </PaperStage>
       <div className={s.words}>
         <h2 id="kemm">{n === undefined ? d.wtTitle : d.wtKnown(commas(n))}</h2>
-        <p>{n === undefined ? d.wtIntro : d.wtRoundInfo}</p>
+        <p>{d.wtTag}</p>
         <Link href={`${href("wordTest", lang)}?ibda`} className={`btn-block ${s.button} ${s.green}`}>
           {n === undefined ? d.wtStart : d.wtRound}
         </Link>

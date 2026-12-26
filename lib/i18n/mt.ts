@@ -383,7 +383,7 @@ export const mt = {
   homeMaltiLink: "Sib aktar għodod hawn", // REVIEW
   mlTitle: "Il-Malti tiegħek", // REVIEW: Claude's pick; the user hasn't chosen the page's name yet
   rdTitle: "Aqra bil-Malti", // REVIEW
-  rdInfo: "Waħħal test bil-Malti, u agħfas kull kelma li ma tafx biex tara xi tfisser.", // REVIEW
+  rdInfo: "Waħħal test bil-Malti. Agħfas kelma biex tara xi tfisser.", // REVIEW
   rdField: "Waħħal it-test hawn", // REVIEW
   rdGo: "Aqra", // REVIEW
   rdPrivate: "It-test tiegħek jibqa' fuq dan l-apparat.", // REVIEW
