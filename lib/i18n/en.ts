@@ -1,11 +1,15 @@
 import { WORD_TOTAL } from "../site";
 import type { Dict } from "./index";
 
+/** Where the meanings come from, said the same way everywhere (tests/sources.test.ts checks "about half"). */
+const SOURCES = "About half of the meanings come from Ġabra, the University of Malta's open Maltese lexicon. The rest were written with the help of AI and may contain mistakes. If you spot one, please tell me.";
+
 /** English UI copy. Keys must match mt.ts exactly — TypeScript enforces it. */
 export const en: Dict = {
   siteTagline: "Maltese dictionary and daily word games",
   doneForToday: "All done today!",
   aboutLink: "About Kelmtejn",
+  privacyLink: "Privacy",
   contactLabel: "Contact:",
   newGamesIn: "New games in",
   siteDescription: "A free Maltese–English dictionary, and daily word games in Maltese: Kelma, Sellum, Għerq and Kobba.",
@@ -18,8 +22,9 @@ export const en: Dict = {
     gherq: "Find the Maltese words that grow from a three-consonant root, like K-T-B: kiteb, ktieb, kittieb. A new root every day, with points and stars.",
     gherqHow: "How Għerq works: what a root is, which words count, how points and stars add up, and how hints work.",
     fil: "Find the Maltese words hidden in the grid on today's theme, where every letter belongs to a word. A new Kobba every day.",
-    dizzjunarju: `A Maltese–English dictionary of over ${WORD_TOTAL} words, most of them from Ġabra. Search in Maltese or English, and see each word's root and forms.`,
+    dizzjunarju: `A Maltese–English dictionary of over ${WORD_TOTAL} words. Search in Maltese or English, and see each word's meaning, root and forms.`,
     about: "How Kelmtejn's dictionary was made and where it comes from, the idea behind each game, and who is behind the site.",
+    privacy: "Privacy on Kelmtejn: the site uses no cookies, and visits and game results are counted without recording who you are.",
     malti: "Two tools for your Maltese: find out how many Maltese words you know, and write in Maltese to see what each word means.",
     wordTest: "How many Maltese words do you know? See 50 words, some of them invented, and in about two minutes find out roughly how many you know.",
   },
@@ -112,7 +117,7 @@ export const en: Dict = {
   howDailyTitle: "A new word every day",
   howDailyBody: "The word changes at midnight, Malta time, and it's the same for everyone.",
   howSourceTitle: "The dictionary",
-  howSourceBody: "Most words and meanings come from Ġabra, the University of Malta's open Maltese lexicon. The rest were found in other Maltese texts, with meanings written by hand.",
+  howSourceBody: SOURCES,
   howSourceLink: "Ġabra on GitHub",
 
   sellumTagline: "Climb down the ladder, one letter at a time",
@@ -239,7 +244,7 @@ export const en: Dict = {
   ],
   dictCategory: { "herbs-spices": "Herbs & spices", "fruit-vegetables": "Fruit & vegetables", "around-the-house": "Around the house", "animals-birds": "Animals & birds", "fish-seafood": "Fish & seafood" },
   dictCarousel: (name: string) => `${name}: all the words`,
-  dictSourceBody: "Most of the words and meanings come from Ġabra, the University of Malta's open Maltese lexicon. The rest were found in other Maltese texts and checked by hand, with meanings written by hand.",
+  dictSourceBody: SOURCES,
 
   dictSubtitle: "Turn the pages or search for a word.",
   dictSearch: "Search in Maltese or English",
@@ -281,7 +286,7 @@ export const en: Dict = {
     ["root", "the letters the word grows from."],
     ["Dots", "from 1 (an everyday word) to 5 (a rare word)."],
   ],
-  dictLegendSource: "Meanings are in English, mostly from Ġabra; some are written by hand.",
+  dictLegendSource: "Meanings are in English: about half from Ġabra, the rest written with the help of AI.",
   dictCatAlt: "The Kelma cat",
   dictEnd: "The end",
   // Themes, and the bookshelf of special books (prototype)
@@ -314,7 +319,7 @@ export const en: Dict = {
   wordOpenBook: "Open in the book",
   wordPrev: "Previous word",
   wordNext: "Next word",
-  wordHandWritten: "Meaning written by hand by Kelmtejn",
+  wordHandWritten: "Meaning written for Kelmtejn with the help of AI",
   wordArchaic: "archaic word",
   wordFromEnglish: "from English",
   wordPlural: "plural",
@@ -339,7 +344,7 @@ export const en: Dict = {
   allWords: "All words",
   wordGames: { kelma: "Kelma", sellum: "Sellum", gherq: "Għerq", fil: "Kobba" },
   dictEndAlt: "The cat asleep on a pile of books, with inky paw prints across the page.",
-  dictCredit: "Most words and meanings from Ġabra, University of Malta; the rest from other Maltese texts, with meanings written by hand.",
+  dictCredit: SOURCES,
   homeDictBlurb: `Over ${WORD_TOTAL} Maltese words, with their meanings in English.`,
   homeDictGo: "Search",
   homeDictOpen: "The full dictionary",

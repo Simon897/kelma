@@ -25,7 +25,7 @@ export function sitemapEntries(launched: boolean, slugs: string[] = pageSlugs())
     (["mt", "en"] as const).map((lang) => ({
       url: url(href(page, lang)),
       changeFrequency: page === "home" || ["kelma", "sellum", "gherq", "fil"].includes(page) ? ("daily" as const) : ("monthly" as const),
-      priority: page === "home" ? 1 : ["how", "sellumHow", "gherqHow", "about"].includes(page) ? 0.5 : 0.8,
+      priority: page === "home" ? 1 : ["how", "sellumHow", "gherqHow", "about", "privacy"].includes(page) ? 0.5 : 0.8,
     })),
   );
   const monthly = { changeFrequency: "monthly" as const, priority: 0.5 };

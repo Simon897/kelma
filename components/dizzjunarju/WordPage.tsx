@@ -45,7 +45,7 @@ export function useLang(): [Lang, (l: Lang) => void] {
   ];
 }
 
-const page = (key: "home" | "dizzjunarju", lang: Lang) => BASE_PATH + href(key, lang);
+const page = (key: "home" | "dizzjunarju" | "privacy", lang: Lang) => BASE_PATH + href(key, lang);
 
 /** A breadcrumb after Kelmtejn → Dizzjunarju: a link, or, last, the page itself. Its text is Maltese. */
 export type Crumb = { label: ReactNode; href?: string };
@@ -136,6 +136,10 @@ export function Frame({
         <p>
           <a href={azHref()} className="wp-a">
             {d.allWords}
+          </a>
+          {" · "}
+          <a href={page("privacy", lang)} className="wp-a">
+            {d.privacyLink}
           </a>
         </p>
         {handWritten && <p>{d.wordHandWritten}</p>}
