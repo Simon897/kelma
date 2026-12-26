@@ -56,8 +56,9 @@ Whenever the user catches a mistake (the user's rule, 2026-12-26): reflect on wh
 cases, and add one concise rule to the list below, in the task's pull request. Start with why, then NEVER or ALWAYS.
 If a rule here already covers it, sharpen that rule instead of adding another.
 
-- Copies of the same data drift apart unnoticed (the search couldn't find "ninsa", though its verb table had it): when two
-  features use the same facts, ALWAYS build one from the other, with a test that nothing is missing.
+- Copies of the same data drift apart unnoticed (the search couldn't find "ninsa", though its verb table had it; the share picture still said
+  14,000 words at 20,000): when two places use the same facts, numbers in texts and pictures included, ALWAYS build one from the other,
+  with a test that fails when they differ.
 - A fault the user already described comes back when their old answers aren't read (kannula was tried as "kannola", after they had said of
   spekula that the u then sounds like an o): ALWAYS read their past answers on the same kind of item before making new versions.
 

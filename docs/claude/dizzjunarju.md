@@ -17,6 +17,8 @@ The user wants **"no mistakes"**: a word goes in only when it is verified, and a
 
 **To rebuild after any change to a source: `npm run dictionary`** (about 4 minutes, or 15 if the vectors kept in `~/.cache/kelma-models` are gone; run it in the background). It
 does every step in order and ends with the checks. If words were added, removed or respelt, follow "New dictionary words" in [games.md](games.md) after it.
+**Every time words are added, update the total the site shows** (the user, 2026-12-26), in the same pull request: `WORD_TOTAL` in `lib/site.ts`, a whole
+thousand rounded down, feeds every text and the descriptions for Google. Then redraw the share picture as the note there says. A test fails when either is old.
 Word pages' examples and verb tables are separate: `node scripts/build-word-pages.mjs <dump>`, about 3 minutes.
 A full run on 2026-12-24 would also have dropped or moved 43 older examples and forms, so compare its result before keeping it.
 `npm run build` in this folder makes only sample word pages; `WORD_PAGES=all` or CI makes them all.

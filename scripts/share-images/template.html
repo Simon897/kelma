@@ -100,6 +100,7 @@
     gherq: { name: "Għerq", rail: "var(--soil)", art: gherq, mt: "Sib il-kliem kollu li jikber mill-għerq", en: "Find every word that grows from the root" },
     kobba: { name: "Kobba", rail: "var(--luzzu)", art: kobba, mt: "Sib il-kliem moħbi tat-tema", en: "Find the theme's hidden words" },
   };
+  const WORDS = new URLSearchParams(location.search).get("words"); // from lib/site.ts, by render.mjs
   const brand = `<div class="brand caps"><img src="${A("/icon.svg")}" alt="">Kelmtejn</div>`;
 
   let html;
@@ -124,8 +125,8 @@
     html = `<div class="split">
       <div class="cover" style="background-image:url('${A("/media/dizzjunarju-cover.webp")}')"></div>
       <div class="words">${brand}<p class="name caps" style="font-size:92px">Dizzjunarju</p>
-        <p class="mt">Aktar minn 14,000 kelma Maltija, bit-tifsira bl-Ingliż.</p>
-        <p class="en">Over 14,000 Maltese words, with their meanings in English.</p></div>
+        <p class="mt">Aktar minn ${WORDS} kelma Maltija, bit-tifsira bl-Ingliż.</p>
+        <p class="en">Over ${WORDS} Maltese words, with their meanings in English.</p></div>
     </div>`;
   } else {
     const g = GAMES[k];
