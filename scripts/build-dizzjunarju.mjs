@@ -3,7 +3,8 @@
 //   node scripts/build-dizzjunarju.mjs path/to/gabra    (the folder with lexemes.bson and wordforms.bson)
 //
 // Writes data/dizzjunarju/words.json: one row per entry, [word, label, meaning, root, tier, number, forms?],
-// and data/dizzjunarju/forms.json: for each row, every other form of the word, for the search.
+// and data/dizzjunarju/forms.json: for each row, every other form of the word, for the search (with the forms of its
+// verb table, read from word-pages.json; after build-word-pages.mjs changes a table, run this again).
 // - Only clean sheet rows go in: no flags (pending, hypothetical, proper noun) and a meaning.
 // - A row whose only flag is "archaic" goes in too, marked archaic (the entry is labelled "ark.") and
 //   given tier 5: the sheet's tier counts how often the spelling turns up, and an old word often
@@ -447,6 +448,22 @@ const kindOf = (f, lex, pos) => {
   }
   return pos === "NOUN" && !f.kind && f.number === "pl" && !lex.formNumbers.has("coll") ? "pl" : null;
 };
+/** The verb tables on the word pages, by address: every form shown there must also be found by the search. Some are
+ *  Wiktionary's, because Ġabra has a wrong form (għaraf: jagħraf, nesa: ninsa), so Ġabra's forms alone miss them. */
+const PAGES = new URL("../data/dizzjunarju/word-pages.json", import.meta.url);
+const pages = existsSync(PAGES) ? JSON.parse(readFileSync(PAGES, "utf8")).words : {};
+/** Loan verbs' forms for the search only: they have no table on their page (the user, 2026-12-26). */
+const LOAN_FORMS = JSON.parse(readFileSync(new URL("../data/source/verb-tables-built.json", import.meta.url), "utf8")).search;
+function tableForms(r) {
+  if (r.pos !== "VERB") return [];
+  const slug = r.number ? `${r.lemma}-${r.number}` : r.lemma;
+  const vb = pages[slug]?.vb;
+  if (!vb) return LOAN_FORMS[slug]?.split(" ") ?? [];
+  const he = vb.perf.find(([who]) => who === "p3 sg m")?.[1];
+  // the pages are built separately: a table left at an address that is now another verb's is not used
+  if (he !== r.lemma.toLocaleLowerCase("mt")) return [];
+  return [...vb.perf, ...vb.impf, ...vb.imp].flatMap(([, form]) => form.split(/[ /,]+/));
+}
 let withShown = 0;
 let searchable = 0;
 for (const r of rows) {
@@ -475,6 +492,7 @@ for (const r of rows) {
   for (const x of r.absorbed ?? []) for (const f of x.lex.forms) if (f.form !== own) put(null, f.form);
   for (const b of [r.bare, ...(r.absorbed ?? []).map((x) => x.bare)]) if (b && b !== own) put(null, b);
   if (r.oldSpelling) put(null, r.oldSpelling);
+  for (const f of tableForms(r)) if (f && f !== own) put(null, f);
   for (const h of byHand) if (isWord(r, h.word) && (!h.pos || h.pos === r.pos) && (!h.meaning || r.gloss.includes(h.meaning)) && h.kind !== "not" && h.form.toLocaleLowerCase("mt") !== own) put(h.kind === "search" ? null : h.kind, h.form.toLocaleLowerCase("mt"), true);
   for (const h of byHand) {
     if (h.kind !== "not" || !isWord(r, h.word) || (h.pos && h.pos !== r.pos) || (h.meaning && !r.gloss.includes(h.meaning))) continue;

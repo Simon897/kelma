@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { href, type PageKey } from "@/lib/routes";
-import { BY_SA_URL, FREQUENCY_WORDS_URL, GABRA_URL, LICENCE_URL, SITE_NAME, WIKTIONARY_URL, WORDNET_URL } from "@/lib/site";
+import { BY_SA_URL, FREQUENCY_WORDS_URL, GABRA_URL, LICENCE_URL, SITE_NAME, WIKTIONARY_URL, WORD_TOTAL, WORDNET_URL } from "@/lib/site";
 import { ContactEmail } from "./ContactEmail";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
@@ -67,7 +67,7 @@ function English() {
       <div className="space-y-4">
         <h1 className="display-caps text-4xl">About</h1>
         <p className="leading-relaxed">
-          Kelmtejn is a free Maltese–English dictionary of over 18,000 words, with four daily word games in
+          Kelmtejn is a free Maltese–English dictionary of over {WORD_TOTAL} words, with four daily word games in
           Maltese. Its name means &ldquo;a couple of words&rdquo;, as in {w("ngħidu kelmtejn")}: a few words a day.
           There is nothing to sign up for: your games and streaks are saved in your own browser.
         </p>
@@ -139,7 +139,7 @@ function English() {
           word sounds wrong, please tell me: <Email />
         </p>
         <p>
-          The Dizzjunarju has over 18,000 entries today, and it is still not a complete dictionary of Maltese. If a
+          The Dizzjunarju has over {WORD_TOTAL} entries today, and it is still not a complete dictionary of Maltese. If a
           word is missing, the box under the book sends it to me.
         </p>
         <p>
@@ -258,7 +258,7 @@ function Maltese() {
       <div className="space-y-4">
         <h1 className="display-caps text-4xl">Dwar Kelmtejn</h1>
         <p className="leading-relaxed">
-          Kelmtejn huwa dizzjunarju Malti–Ingliż b&rsquo;xejn, b&rsquo;aktar minn 18,000 kelma, flimkien ma&rsquo;
+          Kelmtejn huwa dizzjunarju Malti–Ingliż b&rsquo;xejn, b&rsquo;aktar minn {WORD_TOTAL} kelma, flimkien ma&rsquo;
           erba&rsquo; logħbiet tal-kliem bil-Malti, kuljum. Ismu ġej minn {w("ngħidu kelmtejn")}: ftit kliem kuljum.
           M&rsquo;hemmx għalfejn tirreġistra: il-logħob u r-riżultati tiegħek
           jinżammu fil-browser tiegħek stess.
@@ -336,7 +336,7 @@ function Maltese() {
           persuna. Jekk kelma tinstema&rsquo; ħażin, jekk jogħġbok għidli: <Email />
         </p>
         <p>
-          Illum id-Dizzjunarju fih aktar minn 18,000 kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna
+          Illum id-Dizzjunarju fih aktar minn {WORD_TOTAL} kelma, u għadu mhux dizzjunarju komplut tal-Malti. Jekk tinduna
           li xi kelma nieqsa, il-kaxxa taħt il-ktieb tibgħathieli.
         </p>
         <p>

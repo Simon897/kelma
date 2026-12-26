@@ -1,4 +1,5 @@
 import { counted } from "../counted";
+import { WORD_TOTAL } from "../site";
 
 /**
  * Maltese UI copy. The user proofread the doubtful lines on 2026-12-25; a string still marked REVIEW
@@ -15,7 +16,7 @@ export const mt = {
   siteDescription: "Dizzjunarju Malti–Ingliż b'xejn, u logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.", // REVIEW
   // one search-result description per page (meta description), 110–160 characters
   seoDescriptions: {
-    home: "Dizzjunarju Malti–Ingliż b'xejn ta' aktar minn 18,000 kelma, flimkien ma' logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.", // REVIEW
+    home: `Dizzjunarju Malti–Ingliż b'xejn ta' aktar minn ${WORD_TOTAL} kelma, flimkien ma' logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.`, // REVIEW
     kelma: "Aqta' l-kelma Maltija tal-lum b'ħames ittri f'sitt tentattivi. Kelma ġdida kuljum, bit-tifsira tagħha bl-Ingliż meta tispiċċa.", // REVIEW
     how: "Kif tilgħab Kelma: x'ifissru l-kuluri tal-kaxxi, l-ittri doppji, u l-ittri Maltin GĦ u IE, li jieħdu żewġ kaxxi.", // REVIEW
     sellum: "Inżel minn kelma Maltija għal oħra f'erba' tarġiet, billi tibdel ittra waħda kull darba. Sellum ġdid kuljum, b'tliet ħajjiet.",
@@ -23,7 +24,7 @@ export const mt = {
     gherq: "Sib il-kliem Malti li jikber minn għerq ta' tliet konsonanti, bħal K-T-B: kiteb, ktieb, kittieb. Għerq ġdid kuljum, b'punti u stilel.", // REVIEW
     gherqHow: "Kif taħdem Għerq: x'inhu għerq, liema kliem jgħodd, kif tiġbor il-punti u l-istilel, u kif jaħdmu l-ħjilijiet.", // REVIEW
     fil: "Sib il-kliem Malti moħbi fil-grilja fuq it-tema tal-lum, fejn kull ittra tagħmel parti minn kelma. Kobba ġdida kuljum.", // REVIEW
-    dizzjunarju: "Dizzjunarju Malti–Ingliż b'aktar minn 18,000 kelma, il-biċċa l-kbira minn Ġabra. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.", // REVIEW
+    dizzjunarju: `Dizzjunarju Malti–Ingliż b'aktar minn ${WORD_TOTAL} kelma, il-biċċa l-kbira minn Ġabra. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.`, // REVIEW
     about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
     malti: "Żewġ għodod għall-Malti tiegħek: ara kemm-il kelma Maltija taf, u ikteb bil-Malti biex tara xi tfisser kull kelma.", // REVIEW
     wordTest: "Kemm-il kelma Maltija taf? Se tara 50 kelma, uħud minnhom ivvintati. F'madwar żewġ minuti tkun taf bejn wieħed u ieħor kemm-il kelma taf.", // REVIEW
@@ -276,7 +277,7 @@ export const mt = {
   dictRelatedLoading: "Qed infittex kliem relatati…",
   dictDidYouMean: "Forsi ridt:", // REVIEW
   dictLoading: "Qed niftaħ id-dizzjunarju…", // REVIEW
-  dictFrontBlurb: "Aktar minn 18,000 kelma Maltija, mill-A saż-Z.", // agreed with the user, 2026-12-23
+  dictFrontBlurb: `Aktar minn ${WORD_TOTAL} kelma Maltija, mill-A saż-Z.`, // agreed with the user, 2026-12-23
   dictHowTitle: "Kif taqra kelma", // REVIEW
   dictSampleWord: "ktieb",
   dictSampleMeaning: "book; ledger",
@@ -362,7 +363,7 @@ export const mt = {
   dictEndAlt: "Il-qattus rieqed fuq munzell kotba, b'marki ta' saqajh bil-linka mal-paġna.", // REVIEW
   dictCredit: "Il-biċċa l-kbira tal-kliem u t-tifsiriet minn Ġabra, Università ta' Malta; il-bqija minn testi Maltin oħra, bit-tifsiriet miktuba bl-idejn.", // REVIEW
   // The Dizzjunarju's section on the home page
-  homeDictBlurb: "Aktar minn 18,000 kelma Maltija, bit-tifsira bl-Ingliż.", // REVIEW
+  homeDictBlurb: `Aktar minn ${WORD_TOTAL} kelma Maltija, bit-tifsira bl-Ingliż.`, // REVIEW
   homeDictGo: "Fittex", // REVIEW
   homeDictOpen: "Id-dizzjunarju sħiħ", // chosen by the user, 2026-12-23
   homeFullPage: "Il-paġna sħiħa", // REVIEW

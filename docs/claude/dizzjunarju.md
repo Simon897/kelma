@@ -17,6 +17,8 @@ The user wants **"no mistakes"**: a word goes in only when it is verified, and a
 
 **To rebuild after any change to a source: `npm run dictionary`** (about 4 minutes, or 15 if the vectors kept in `~/.cache/kelma-models` are gone; run it in the background). It
 does every step in order and ends with the checks. If words were added, removed or respelt, follow "New dictionary words" in [games.md](games.md) after it.
+**Every time words are added, update the total the site shows** (the user, 2026-12-26), in the same pull request: `WORD_TOTAL` in `lib/site.ts`, a whole
+thousand rounded down, feeds every text and the descriptions for Google. Then redraw the share picture as the note there says. A test fails when either is old.
 Word pages' examples and verb tables are separate: `node scripts/build-word-pages.mjs <dump>`, about 3 minutes.
 A full run on 2026-12-24 would also have dropped or moved 43 older examples and forms, so compare its result before keeping it.
 `npm run build` in this folder makes only sample word pages; `WORD_PAGES=all` or CI makes them all.
@@ -91,6 +93,9 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - Related words for English and Maltese words come from tables built in advance; only phrases and rarer English
   words load a language model. The tables must match `words.json`, or the tests fail.
 - Suggestions and searches that find nothing go anonymously to the suggestion sheet.
+- **Every form in a verb table is a search form**, and so are the forms of 386 loan verbs in -a that have no table (`search` in
+  `verb-tables-built.json`: by rule, after the user approved 10 samples on 2026-12-26; never shown on a page). After a table
+  changes, run `build-word-pages.mjs`, then `build-dizzjunarju.mjs`. A test fails if a form is missing.
 - After a big change, rerun the [benchmark](../dictionary-benchmark.md) and add a row to its history.
 
 ## The book page
@@ -126,14 +131,21 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   passes the Maltese check, is a whole sentence of 5–25 words that shows the meaning, and has been read and found natural.
   Leave out violence, crime, accidents, deaths, politics, contentious religion, real people or organisations, sex,
   drugs, drink, gambling, and anything doubtful. At most 2 per meaning and 3 per word. They take the site's spellings (anki, months in small letters).
-- **Verb tables:** 1,065 of 3,844 verbs (2026-12-25). 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
+- **Verb tables:** 1,736 of 3,883 verbs (2026-12-26), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
   `data/source/word-page-examples.json`). 320 are Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
   `data/source/verb-tables.json`; CC BY-SA 4.0, credited on the About page).
-  A new one needs the same meaning in Wiktionary (a same-spelled verb's table can match: għażel "to spin" and "to choose"),
+  671 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
+  `data/source/verb-tables-built.json`): no match in Wiktionary is needed, but at least four different forms are found in real
+  texts, a verb with a Maltese root agrees with Ġabra in every form, and no rival spelling is in use. Tested on tables already
+  known, 706 of 716 came out fully right. xtaq is corrected by hand from the texts (nixtieq, xtieq).
+  A new one from Wiktionary needs the same meaning in Wiktionary (a same-spelled verb's table can match: għażel "to spin" and "to choose"),
   different forms found in real texts (four, or six if Wiktionary is the only source), and no rival spelling in use: vowels,
   o/u, single or double letters, -ixxejt or -ejt. Verbs that failed are in `verbsHeld`, by reason.
   A fresh review on 2026-12-25 found no wrong form in 60 tables picked at random, and took off five older ones that were another verb's
   (dar³, ħażen², tewa², bera, ħaba).
+- **Verbs still without a table** stay so until each is settled. The user chose between two forms for 20 of the least certain
+  (2026-12-26): Claude's form was right for 7 of 16, so never publish a low-confidence table unasked. Where the two
+  disagreed, Ġabra's form was usually right. To check a doubtful form, ask the user to choose between two, never to approve one.
 - The **A–Z index** (`/dizzjunarju/a-z`) is linked as "Il-kliem kollu" in every footer; the full-screen games have none.
 
 ## Crediting Ġabra
@@ -164,6 +176,7 @@ Unverified words the user reviews are in the Google Sheet "dizzjunarju-review" (
 ## Waiting for the user
 
 - The rest of the verbs with two spellings in use: `twoSpellingsInUse` in `verbsHeld`. They have no table until the user picks one.
+  In many, o turns to u when the stress moves (jinformaw and jinfurmaw, jiffokaw and jiffukaw): ask once, for the whole group.
   Chosen on 2026-12-25: għedt, urejt, isostni, jbigħ, stabbilixxejt. stabilixxa "to establish" is still an entry beside stabbilixxa.
 - The rare verified words from the missing-words search, and about 4,400 verified Ġabra entries not in the sheet
   (the user said "not now").
