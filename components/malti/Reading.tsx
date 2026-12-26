@@ -19,7 +19,7 @@ type Word = Token & { small?: Token };
  * anything wide. A word that may be wrong says so: dots under it when several words fit, dashes for a similar spelling only,
  * a wavy line when it isn't in the dictionary.
  */
-export function Reading({ text, reader, lang, onBack }: { text: string; reader: Reader; lang: Lang; onBack: (clear: boolean) => void }) {
+export function Reading({ text, reader, lang, onBack }: { text: string; reader: Reader; lang: Lang; onBack: () => void }) {
   const d = t(lang);
   const [at, setAt] = useState<number | null>(null);
   const [pressed, setPressed] = useState<number[]>([]);
@@ -97,10 +97,7 @@ export function Reading({ text, reader, lang, onBack }: { text: string; reader: 
           {d.rdYours}
         </h1>
         <div className={s.row}>
-          <button type="button" className={s.link} onClick={() => onBack(true)}>
-            {d.rdAgain}
-          </button>
-          <button type="button" className={s.link} onClick={() => onBack(false)}>
+          <button type="button" className={s.link} onClick={onBack}>
             {d.rdEdit}
           </button>
         </div>
@@ -227,6 +224,8 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
   const [w, pos, gloss, , , hn] = reader.rows[hit.i];
   const all = rule.clean(w, gloss) || gloss;
   const meaning = w === "il-" ? "the" : all; // its entry goes on to explain the article
+  // "it-" is the article il- before a t: it is shown as the text needs it, over the entry of il-
+  const name = w === "il-" && hit.written ? hit.written : w;
   const notes = formNotes(hit.tags).map((n) => ("who" in n ? d.rdTimes[n.kind](n.who.map((p) => d.rdWho[p]).join(d.rdOr)) : d.rdKinds[n.kind]));
   const how: string[] = [];
   if (hit.near && !hit.head && !notes.length) how.push(hit.form);
@@ -238,7 +237,7 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
       <SayButton w={w} d={d} look="plain" />
       <div>
         <a href={wordHref(w, hn)} lang="mt">
-          {w}
+          {name}
         </a>{" "}
         <i>{short ? pos : (d.dictLegend.find(([k]) => k === pos)?.[1] ?? pos)}</i>
         <p lang="en">{short ? meaning.split(";").slice(0, 2).join(";") : meaning}</p>

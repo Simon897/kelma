@@ -127,7 +127,7 @@ on a laptop), the newest words, and one line at the bottom that opens "Your Malt
 ## Your Maltese · 26 December 2026
 
 `/malti`, `/en/maltese` (`components/malti/`): the word test on the sand, then the text reader on a sea-blue band; side by side on a laptop.
-The user asked for one page for both. The name "Il-Malti tiegħek" is Claude's, until the user chooses one.
+The user asked for one page for both, and agreed to the name "Il-Malti tiegħek" and to both paper scenes (2026-12-26).
 
 - **The reader takes pasted text only** (the user, for now): no ready-made texts. The text opens in the same page, and is never sent or saved.
 - Press a word for its card: a sheet at the foot of a phone, a column on a laptop. What it isn't sure of says so: dots (several words fit),
@@ -137,6 +137,8 @@ The user asked for one page for both. The name "Il-Malti tiegħek" is Claude's, 
 - **It must cope with learners' mistakes** (the user): a usual spelling mistake still finds the word, with dashes under it and "Spelt a little
   differently in the dictionary". A word written correctly always stays first. The tests (26 kinds of mistake, 227 learner sentences) are in the
   project files, word-test/reader-test/, and the mistakes are weighed in `lib/reader-spelling.ts`.
+- **One link above a text being read**, "Ibdel din il-kitba" (the user; there were two): the text comes back selected, ready to change or replace.
+- Without 3D, or when the reader saves data, the scenes are pictures of themselves (`public/media/malti-*.webp`): take them again if a scene changes.
 - The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
   `scripts/build-form-tags.mjs` whenever `forms.json` changes.
 

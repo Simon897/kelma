@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PaperScene } from "./paper-stage";
 import s from "./malti.module.css";
 
-/** One of the page's two paper scenes. A tap plays it again. `children`: the flat picture for a device without 3D. */
-export function PaperStage({ scene, children }: { scene: "cards" | "text"; children: ReactNode }) {
+/** One of the page's two paper scenes. A tap plays it again. A device without 3D gets a picture of it (public/media/malti-*.webp). */
+export function PaperStage({ scene }: { scene: "cards" | "text" }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const now = useRef<PaperScene | null>(null);
   const [flat, setFlat] = useState(false);
@@ -50,7 +50,8 @@ export function PaperStage({ scene, children }: { scene: "cards" | "text"; child
   return (
     <div className={s.stage} aria-hidden>
       {flat ? (
-        children
+        // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser
+        <img src={`/media/malti-${scene}.webp`} alt="" className={s.flat} />
       ) : (
         <canvas
           ref={canvas}

@@ -60,13 +60,11 @@ export function MaltiPage({ lang }: { lang: Lang }) {
     return () => window.removeEventListener("popstate", onBack);
   }, []);
   useEffect(() => {
-    if (wasReading.current && !reading) field.current?.focus();
+    // back from reading, the text is selected: typing or pasting replaces it, a tap puts the cursor in it
+    if (wasReading.current && !reading) field.current?.select();
     wasReading.current = reading;
   }, [reading]);
-  const back = useCallback((clear: boolean) => {
-    if (clear) setText("");
-    window.history.back();
-  }, []);
+  const back = useCallback(() => window.history.back(), []);
 
   return (
     <div className={`${s.root} ${plexSerif.variable}`}>
@@ -86,9 +84,7 @@ export function MaltiPage({ lang }: { lang: Lang }) {
           <main className={s.halves}>
             <TestHalf lang={lang} />
             <section className={s.read} aria-labelledby="aqra">
-              <PaperStage scene="text">
-                <Sample />
-              </PaperStage>
+              <PaperStage scene="text" />
               <form
                 className={s.words}
                 onSubmit={(e: FormEvent) => {
@@ -143,9 +139,7 @@ function TestHalf({ lang }: { lang: Lang }) {
   }, []);
   return (
     <section className={s.test} aria-labelledby="kemm">
-      <PaperStage scene="cards">
-        <div className={s.sheet} />
-      </PaperStage>
+      <PaperStage scene="cards" />
       <div className={s.words}>
         <h2 id="kemm">{n === undefined ? d.wtTitle : d.wtKnown(commas(n))}</h2>
         <p>{d.wtTag}</p>
@@ -156,17 +150,3 @@ function TestHalf({ lang }: { lang: Lang }) {
     </section>
   );
 }
-
-/** What the reader does, shown: a line of Maltese with one word pressed. REVIEW: the sentence is Claude's. */
-const Sample = () => (
-  <div className={s.sheet} aria-hidden>
-    <p lang="mt">
-      Id-dar tan-nanna hija ħdejn il-<mark>baħar</mark>.
-    </p>
-    <span className={s.slip}>
-      <b>baħar</b> <i>n.m.</i>
-      <br />
-      sea
-    </span>
-  </div>
-);

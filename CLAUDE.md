@@ -60,6 +60,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   features use the same facts, ALWAYS build one from the other, with a test that nothing is missing.
 - A fault the user already described comes back when their old answers aren't read (kannula was tried as "kannola", after they had said of
   spekula that the u then sounds like an o): ALWAYS read their past answers on the same kind of item before making new versions.
+- A learner takes what is on the screen as the right form (someone who typed "it" was shown "il-"): ALWAYS show a word in the form its
+  sentence needs, and the dictionary's headword only as the way to its page.
 
 ## Guides
 
