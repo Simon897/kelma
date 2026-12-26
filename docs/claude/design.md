@@ -132,6 +132,8 @@ The user asked for one page for both. The name "Il-Malti tiegħek" is Claude's, 
 - **The reader takes pasted text only** (the user, for now): no ready-made texts. The text opens in the same page, and is never sent or saved.
 - Press a word for its card: a sheet at the foot of a phone, a column on a laptop. What it isn't sure of says so: dots (several words fit),
   dashes (a similar spelling only), a wavy line (not in the dictionary).
+- **Articles and prepositions typed without their hyphen are found** (the user, after trying "it tiegiega ma kelliex bajd illum"): it, fit, tal, b
+  or f before a word gives its entry and "Usually written “it-”". Correctly written text reads as before.
 - The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
   `scripts/build-form-tags.mjs` whenever `forms.json` changes.
 

@@ -225,11 +225,13 @@ function Card({ word, reader, d, at, last, open, close }: { word: Word; reader: 
 /** A dictionary word: its page, meaning, sound and ribbon, and how the text's form of it is made. */
 function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; reader: Reader; d: Dict; short?: boolean }) {
   const [w, pos, gloss, , , hn] = reader.rows[hit.i];
-  const meaning = rule.clean(w, gloss) || gloss;
+  const all = rule.clean(w, gloss) || gloss;
+  const meaning = w === "il-" ? "the" : all; // its entry goes on to explain the article
   const notes = formNotes(hit.tags).map((n) => ("who" in n ? d.rdTimes[n.kind](n.who.map((p) => d.rdWho[p]).join(d.rdOr)) : d.rdKinds[n.kind]));
   const how: string[] = [];
   if (hit.near && !hit.head) how.push(hit.form);
   if (notes.length && !hit.head) how.push(`${hit.parts || hit.near ? hit.form : word}: ${notes.join("; ")}`);
+  if (hit.written) how.push(d.rdWritten(hit.written));
   if (hit.parts?.length) how.push(d.rdEnds(hit.parts.join("” + “")));
   return (
     <div className={s.entry}>

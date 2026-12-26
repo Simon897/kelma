@@ -7,7 +7,7 @@ import type { WordRow } from "./dizzjunarju-book";
 
 type Found = { /** row in words.json */ i: number; tags: string[]; /** the headword itself, not a form of it */ head: boolean };
 /** `parts`: what the endings add, in English; `near`: only a similar spelling. */
-export type Hit = Found & { form: string; parts?: string[]; near?: boolean; cost?: number; score?: number };
+export type Hit = Found & { form: string; parts?: string[]; near?: boolean; /** how it is usually written, when the text left out its hyphen or apostrophe */ written?: string; cost?: number; score?: number };
 /** "sure" one word, "many" several with the likeliest first, "guess" a similar spelling only, "name" probably a name, "none" not in the dictionary. */
 export type Look = { kind: "sure" | "many" | "guess" | "name" | "none"; hits: Hit[] };
 /** A piece of the text: a word (`w`, with what it was found to be), an article or a joined short word before one, or what is between. */
@@ -21,8 +21,8 @@ const cons = (c?: string) => !!c && !V.includes(c);
 
 /** The article and the prepositions joined to it, with the dictionary's entry for each. */
 const SUN = "ċdnrstxżz";
-const PRE: Record<string, string> = { "": "il-", ta: "tal-", fi: "fil-", bi: "bil-", ma: "mal-", mi: "mill-", għa: "għall-", li: "lill-", sa: "sal-", "ġo": "ġol-", ka: "", f: "fil-", b: "bil-" };
-const MEAN: Record<string, [string, string]> = { "sal-": ["sal-", "until the; up to the (sa + the article)"], "ġol-": ["ġol-", "inside the (ġo + the article)"] };
+const PRE: Record<string, string> = { "": "il-", ta: "tal-", fi: "fil-", bi: "bil-", ma: "mal-", mi: "mill-", għa: "għall-", li: "lill-", sa: "sal-", "ġo": "ġol-", ka: "", da: "dal-", di: "dil-", bħa: "bħall-", f: "fil-", b: "bil-" };
+const MEAN: Record<string, [string, string]> = { "sal-": ["sal-", "until the; up to the (sa + the article)"], "ġol-": ["ġol-", "inside the (ġo + the article)"], "dil-": ["dil-", "this (din + the article)"] };
 const JOIN: Record<string, [string, string]> = { b: ["bi", "with; by; in"], f: ["fi", "in; at"], x: ["xi", "what"], m: ["ma", "not (the negative particle)"], t: ["ta'", "of"], s: ["sa", "until; as far as"], l: ["li", "that; who; which"], k: ["", ""] };
 
 export function articleOf(a: string): string | null {
@@ -32,14 +32,24 @@ export function articleOf(a: string): string | null {
   if (w === "xil" || w === "għal") return null;
   if (w.length === 1 && SUN.includes(w)) return "il-";
   if (w.length === 2 && w[0] === "i" && SUN.includes(w[1])) return "il-";
-  const m = w.match(/^(ta|fi|bi|ma|mi|għa|li|sa|ġo|ka)(.+)$/);
+  const m = w.match(/^(ta|fi|bi|ma|mi|għa|li|sa|ġo|ka|da|di|bħa)(.+)$/);
   if (!m) return null;
   const e = m[2];
-  const long = m[1] === "mi" || m[1] === "għa" || m[1] === "li";
+  const long = /^(mi|għa|li|bħa)$/.test(m[1]);
   if (e === "l" || (e.length === 1 && SUN.includes(e))) return PRE[m[1]];
   if (long && e.length === 2 && e[0] === e[1] && ("l" + SUN).includes(e[0])) return PRE[m[1]];
   return null;
 }
+
+/**
+ * Typed without its hyphen ("it tiġieġa"), a short word like these is nearly always itself: mar "went", sar "became", għax "because".
+ * dan, dar and the rest of da-, di- and bħal are words too.
+ */
+const ITSELF = /^(mar|sar|lil|għax|minn|miss|mitt|miżż|għadd|għass|għaxx|għażż|lixx|liżż|d[ai].+|bħa.+)$/;
+/** These can be either: min "who" or "from the" (min-nies), għad "still" or "for the" (għad-dar). */
+const EITHER = /^(min|għad)$/;
+/** Joined short words typed without their apostrophe: b mod, f dan, x inhu, m għandux. */
+const ALONE: Record<string, string> = { b: "bi", f: "fi", x: "xi", m: "ma" };
 
 /** Text as pieces: { t } for what is between words, { t, w: true } for a word, { t, art } for an article before one. */
 export function tokens(text: string): Token[] {
@@ -194,7 +204,7 @@ export class Reader {
       for (const [e, m] of OBJ) if (b.endsWith(e) && b.length - e.length >= 2) take(verbStems(b.slice(0, -e.length), e), (h) => isVerb(h) && !(e === "u" && h.tags.some((t) => /p/.test(t))), [m, ...x], 1.4);
       if (neg) return;
       for (const [e, m] of HAVE) if (b.endsWith(e) && b.length - e.length >= 2) take(nounStems(b.slice(0, -e.length), e), isNoun, [m], e === "i" || e === "u" ? 1.6 : 1.3);
-      for (const [e, m] of HAVE) if (b.endsWith(e) && b.length - e.length >= 2) take(nounStems(b.slice(0, -e.length), e).slice(0, 1).flatMap((x) => [x, x + "t", x.replace(/n$/, ""), x.replace(/^(kontri|dwar|fost)$/, "$1"), x === "kontri" ? "kontra" : x]), isPrep, [WITH[m]], 0.6);
+      for (const [e, m] of HAVE) if (b.endsWith(e) && b.length - e.length >= 2) take(nounStems(b.slice(0, -e.length), e).slice(0, 1).flatMap((x) => [x, x + "t", x.replace(/n$/, ""), x.replace(/^qabl$/, "qabel"), x === "kontri" ? "kontra" : x]), isPrep, [WITH[m]], 0.6);
     };
     if (w.endsWith(NEG) && w.length > 3) {
       const b = w.slice(0, -1);
@@ -288,13 +298,45 @@ export class Reader {
     return out.sort((a, b) => this.rows[a.i][4] - this.rows[b.i][4]).slice(0, 2);
   }
 
+  /**
+   * An article or a short preposition typed on its own, without its hyphen or apostrophe: it tiġieġa, fit triq, b mod, ma ommi.
+   * `first`: likelier than any other word with this spelling.
+   */
+  private bare(raw: string, next: string | false | undefined): { hit: Hit; word: string; article: boolean; first: boolean } | null {
+    if (!next) return null;
+    const w = raw.toLowerCase();
+    const after = next.toLowerCase();
+    const found = (word: string, written: string, article: boolean, first = true) => {
+      const i = this.at.get(word) ?? this.at.get(word.replace(/l+-$/, ""));
+      return i === undefined ? null : { hit: { i, tags: [], head: true, form: word, written }, word, article, first };
+    };
+    // a noun, and nothing a verb's particle could stand before
+    const thing = () => {
+      const hits = [...this.exact(after), ...this.ended(after)];
+      return hits.some((h) => this.noun(h.i)) && !hits.some((h) => this.verb(h.i));
+    };
+    // fic, iz: typed without the dot
+    for (const s of [w, w.replace(/c/g, "ċ").replace(/z/g, "ż")]) {
+      const art = articleOf(s);
+      if (!art || ITSELF.test(s) || (raw === "San" && after !== next)) continue; // San Niklaw
+      const last = s.at(-1)!;
+      if (last !== "l" && fold(last) !== fold(after[0])) continue;
+      if (EITHER.test(s)) return thing() ? found(art, s + "-", true, false) : null;
+      return found(art, s + "-", true);
+    }
+    if (ALONE[w]) return found(ALONE[w], w + "'", false);
+    if (w === "ma" && thing()) return found("ma'", "ma'", false);
+    if (w === "ta" && thing()) return found("ta'", "ta'", false, false);
+    return null;
+  }
+
   /** The whole text, each word looked up with the words around it. */
   read(text: string): Token[] {
     const ts = tokens(text);
     let prev: string | null = null;
     let art = false;
     let start = true;
-    for (const t of ts) {
+    for (const [n, t] of ts.entries()) {
       if (t.art) { art = true; prev = t.art; continue; }
       if (t.join) { prev = t.join + "'"; art = false; continue; }
       if (!t.w) {
@@ -302,7 +344,20 @@ export class Reader {
         else if (/[,;()/]/.test(t.t)) { prev = null; art = false; }
         continue;
       }
+      const next = /^(-?[ \u00a0]+|-)$/.test(ts[n + 1]?.t ?? "") ? ts.slice(n + 2, n + 4).find((x) => x.t !== "-") : undefined;
+      const bare = this.bare(t.t, next?.w && next.t);
       t.look = this.look(t.t, { prev, art, start });
+      if (bare) {
+        const own = t.look.kind === "sure" || t.look.kind === "many" ? t.look.hits.filter((h) => h.i !== bare.hit.i) : [];
+        const hits = bare.first ? [bare.hit, ...own] : [...own, bare.hit];
+        t.look = { kind: hits.length > 1 ? "many" : "sure", hits };
+        if (bare.first) {
+          prev = bare.word;
+          art = bare.article;
+          start = false;
+          continue;
+        }
+      }
       prev = t.t.replace(/[’‘]/g, "'").toLowerCase();
       art = false;
       start = false;

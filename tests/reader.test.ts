@@ -31,6 +31,19 @@ describe("the text reader", () => {
     expect(kind("xqzwtrpl")).toBe("none");
     expect(reader.read("Rajt lil Xqzwtrpl").at(-1)!.look!.kind).toBe("name");
   });
+  it("knows articles and prepositions typed without their hyphen or apostrophe", () => {
+    expect(read("it tiegiega ma kelliex bajd illum")).toEqual(["il-", "tiġieġa", "ma", "kellu", "bajd", "illum"]);
+    expect(read("fit triq")).toEqual(["fil-", "triq"]);
+    expect(read("id dar")).toEqual(["il-", "dar"]);
+    expect(read("b mod")).toEqual(["bi", "mod"]);
+    // and leaves alone the words they look like
+    expect(read("id tiegħi")[0]).toBe("id");
+    expect(read("lil Marija")[0]).toBe("lil");
+    expect(read("sar raġel")[0]).toBe("sar");
+    expect(read("min nesa")[0]).toBe("min");
+    expect(read("ma nafx")[0]).toBe("ma");
+    expect(read("dan nies")[0]).toBe("dan");
+  });
   it("explains a form", () => {
     const hit = reader.read("jiktbu")[0].look!.hits[0];
     expect(formNotes(hit.tags)).toEqual([{ kind: "present", who: ["3p"] }]);

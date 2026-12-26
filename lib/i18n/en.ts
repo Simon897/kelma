@@ -382,6 +382,7 @@ export const en: Dict = {
   rdKeyNone: "not in the dictionary",
   rdKeyName: "probably names",
   rdTapped: "Words you tapped",
+  rdWritten: (w: string) => `Usually written “${w}”`,
   rdEnds: (what: string) => `the ending adds “${what}”`,
   rdKinds: { pl: "plural", f: "feminine", m: "masculine", one: "one of them", dual: "two of them", coll: "the kind, as a group", comp: "more, most" },
   rdTimes: { past: (who: string) => `${who}, past`, present: (who: string) => `${who}, present`, order: () => "an order" },
