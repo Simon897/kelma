@@ -44,6 +44,17 @@ describe("the text reader", () => {
     expect(read("ma nafx")[0]).toBe("ma");
     expect(read("dan nies")[0]).toBe("dan");
   });
+  it("finds words with the usual mistakes, and says they are spelt differently", () => {
+    const wrong = { Ghandi: "kellu", nitgħalem: "tgħallem", għandom: "kellu", rajtom: "ra", karozi: "karozza", biex: "biex", zmien: "żmien", tieghi: "ta'", shabi: "sieħeb", kelb: "kelb", ittifel: "tifel", bmod: "mod", ed: "qed", ija: "hija", "ta`": "ta'", grazi: "grazzi" };
+    for (const [w, right] of Object.entries(wrong)) expect([w, read(w + " u")[0]]).toEqual([w, right]);
+    expect(reader.read("ittifel")[0].look!.hits[0].written).toBe("it-tifel");
+    expect(reader.read("nitgħalem")[0].look!.kind).toBe("guess");
+  });
+  it("keeps a word that is written correctly first", () => {
+    expect(read("semma isem")).toEqual(["semma", "isem"]);
+    expect(read("il-kolla")).toEqual(["kolla"]);
+    expect(read("lima tal-ħadid")[0]).toBe("lima");
+  });
   it("explains a form", () => {
     const hit = reader.read("jiktbu")[0].look!.hits[0];
     expect(formNotes(hit.tags)).toEqual([{ kind: "present", who: ["3p"] }]);

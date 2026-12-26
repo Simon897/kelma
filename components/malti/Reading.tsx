@@ -177,7 +177,7 @@ function Card({ word, reader, d, at, last, open, close }: { word: Word; reader: 
   const { kind, hits } = word.look!;
   const small = word.small && reader.small(word.small);
   const low = word.t.replace(/[’‘]/g, "'").toLowerCase();
-  const only = kind === "guess" && hits.every((h) => fold(h.form) === fold(low));
+  const only = kind === "guess" && (hits[0].far ?? 1) <= 0.6; // one usual mistake, not another word
   const say = kind === "many" ? d.rdMany : kind === "guess" ? (only ? d.rdSpelt : d.rdSimilar) : kind === "name" ? d.rdName : kind === "none" ? d.rdNone : "";
   const entry = (h: Hit) => <Entry key={h.i} hit={h} word={low} reader={reader} d={d} />;
   return (
@@ -229,7 +229,7 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
   const meaning = w === "il-" ? "the" : all; // its entry goes on to explain the article
   const notes = formNotes(hit.tags).map((n) => ("who" in n ? d.rdTimes[n.kind](n.who.map((p) => d.rdWho[p]).join(d.rdOr)) : d.rdKinds[n.kind]));
   const how: string[] = [];
-  if (hit.near && !hit.head) how.push(hit.form);
+  if (hit.near && !hit.head && !notes.length) how.push(hit.form);
   if (notes.length && !hit.head) how.push(`${hit.parts || hit.near ? hit.form : word}: ${notes.join("; ")}`);
   if (hit.written) how.push(d.rdWritten(hit.written));
   if (hit.parts?.length) how.push(d.rdEnds(hit.parts.join("” + “")));

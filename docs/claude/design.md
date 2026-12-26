@@ -134,6 +134,9 @@ The user asked for one page for both. The name "Il-Malti tiegħek" is Claude's, 
   dashes (a similar spelling only), a wavy line (not in the dictionary).
 - **Articles and prepositions typed without their hyphen are found** (the user, after trying "it tiegiega ma kelliex bajd illum"): it, fit, tal, b
   or f before a word gives its entry and "Usually written “it-”". Correctly written text reads as before.
+- **It must cope with learners' mistakes** (the user): a usual spelling mistake still finds the word, with dashes under it and "Spelt a little
+  differently in the dictionary". A word written correctly always stays first. The tests (26 kinds of mistake, 227 learner sentences) are in the
+  project files, word-test/reader-test/, and the mistakes are weighed in `lib/reader-spelling.ts`.
 - The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
   `scripts/build-form-tags.mjs` whenever `forms.json` changes.
 
