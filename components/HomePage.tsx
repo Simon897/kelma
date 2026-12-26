@@ -14,7 +14,8 @@ import { AllWordsLink } from "./AllWordsLink";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
 import { RecentWords } from "./RecentWords";
-import { WordTestCard, WordTestLine } from "./WordTestCard";
+import { GameTiles } from "./GameTiles";
+import { WordTestLine } from "./WordTestLine";
 import { recentWords } from "@/lib/recent-words";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
@@ -29,7 +30,7 @@ const footerLink =
 /**
  * `redirect` off: stay on this page whatever language the player chose (the prototypes use it).
  */
-export function HomePage({ lang, redirect = true, wordTest }: { lang: Lang; redirect?: boolean; wordTest?: "new" | "back" | "line" }) {
+export function HomePage({ lang, redirect = true, wordTest }: { lang: Lang; redirect?: boolean; wordTest?: "new" | "back" }) {
   const d = t(lang);
   return (
     // The footer sits at the bottom of the screen even when the page is shorter (tall or ultrawide screens).
@@ -60,7 +61,6 @@ export function HomePage({ lang, redirect = true, wordTest }: { lang: Lang; redi
           <PopupDictionary lang={lang} built={builtHomeDay(lang)} />
           <p className="mt-1 text-balance px-4 text-center text-base">
             <span className="block font-medium text-ink-soft">{d.homeDictBlurb}</span>
-            {wordTest === "line" && <WordTestLine lang={lang} />}
             <Link href={href("dizzjunarju", lang)} className="inline-flex min-h-11 items-center text-lg font-bold text-book hover:text-book-deep sm:text-xl">
               <span className="underline decoration-2 underline-offset-4">{d.homeDictOpen}</span>
               <span aria-hidden className="ml-1.5">
@@ -70,15 +70,21 @@ export function HomePage({ lang, redirect = true, wordTest }: { lang: Lang; redi
           </p>
           {/* edge to edge, so the next card peeks in */}
           <div className="mt-6 sm:mt-8">
-            {(wordTest === "new" || wordTest === "back") && <WordTestCard lang={lang} n={wordTest === "back" ? "12,500" : undefined} />}
-            <GameCarousel lang={lang} />
+            {wordTest && <GameTiles lang={lang} />}
+            <div className={wordTest && "hidden lg:block"}>
+              <GameCarousel lang={lang} />
+            </div>
           </div>
           <div className="flex flex-col items-center px-4 pb-8 text-center">
             <DoneForToday lang={lang} />
-            {/* the words added to the dictionary most recently (the user, 2026-12-21) */}
-            <div className="mt-5 flex w-full justify-center">
-              <RecentWords lang={lang} words={recentWords()} />
-            </div>
+            {wordTest ? (
+              <WordTestLine lang={lang} n={wordTest === "back" ? "12,500" : undefined} />
+            ) : (
+              /* the words added to the dictionary most recently (the user, 2026-12-21) */
+              <div className="mt-5 flex w-full justify-center">
+                <RecentWords lang={lang} words={recentWords()} />
+              </div>
+            )}
           </div>
         </div>
       </main>

@@ -17,7 +17,7 @@ import { TickIcon } from "./Icons";
  * Each game's painted rail, like the top rail of a gallarija, in a colour the game already uses:
  * Għerq's soil (its root tiles), Kelma's green (a right letter), Sellum's Grotto blue, Fil's luzzu red.
  */
-const RAIL: Record<GameKey, string> = { gherq: "border-t-soil", kelma: "border-t-tile-correct", sellum: "border-t-sea", fil: "border-t-luzzu" };
+export const RAIL: Record<GameKey, string> = { gherq: "border-t-soil", kelma: "border-t-tile-correct", sellum: "border-t-sea", fil: "border-t-luzzu" };
 /** Each game's dot in its rail colour: an outline, filled while its card is showing. */
 const DOT: Record<GameKey, { on: string; off: string }> = {
   gherq: { on: "border-soil bg-soil", off: "border-soil bg-transparent" },
@@ -27,7 +27,7 @@ const DOT: Record<GameKey, { on: string; off: string }> = {
 };
 
 /** Sellum's slide mark: three tiny rows of tiles, one letter changing each row, the last one green. */
-function MiniLadder() {
+export function MiniLadder() {
   const rows = ["KELMA", "KALMA", "PALMA"];
   return (
     <div aria-hidden className="mx-auto grid gap-[3px]">
@@ -55,7 +55,7 @@ function MiniLadder() {
 }
 
 /** Għerq's slide mark: three words from one root, the root's letters picked out in soil brown. */
-function MiniFamily() {
+export function MiniFamily() {
   const root = new Set(["K", "T", "B"]);
   const rows = ["KITEB", "KTIEB", "KITBA"];
   return (
@@ -80,7 +80,7 @@ function MiniFamily() {
 }
 
 /** Fil's slide mark: a corner of a board, four family words found in green. */
-function MiniThread() {
+export function MiniThread() {
   const rows = ["NANNUZ", "OMMAJI", "TIFELK"];
   // found tiles: NANNU, ZIJA (Z, then down and back: I, J, A), OMM and TIFEL; the K is still to find
   const found = new Set([0, 1, 2, 3, 4, 5, 11, 10, 9, 6, 7, 8, 12, 13, 14, 15, 16]);
@@ -108,7 +108,7 @@ function MiniThread() {
 }
 
 /** Kelma's slide mark: two guesses scored against KELMA, then the solved row. */
-function MiniBoard() {
+export function MiniBoard() {
   const answer = "KELMA";
   const rows = ["BAĦAR", "KALMA", "KELMA"];
   const fill = { correct: "border-tile-correct bg-tile-correct text-tile-correct-fg", present: "border-tile-present bg-tile-present text-tile-present-fg", absent: "border-tile-absent bg-tile-absent text-tile-absent-fg" };
@@ -136,7 +136,7 @@ const Mark = ({ children, play }: { children: ReactNode; play?: boolean }) => (
 );
 
 /** A half-filled mark: today's game started but not finished (Għerq with at least one star). */
-const HalfMark = () => (
+export const HalfMark = () => (
   <svg viewBox="0 0 16 16" className="size-4 text-ink" aria-hidden focusable="false">
     <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
     <path d="M8 2a6 6 0 0 0 0 12Z" fill="currentColor" />
