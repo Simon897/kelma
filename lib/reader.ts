@@ -107,8 +107,6 @@ function starts(w: string): string[] {
   return r;
 }
 
-/** ma' "with" changes its shape before a pronoun, and the dictionary doesn't list the forms. */
-const WITH_MA = new Map(Object.entries({ miegħi: "me", miegħek: "you", miegħu: "him, it", magħha: "her, it", magħna: "us", magħkom: "you", magħhom: "them" }));
 const NEG = "x";
 const TO = [["lhom", "to them"], ["lkom", "to you"], ["lha", "to her"], ["lna", "to us"], ["lek", "to you"], ["lok", "to you"], ["li", "to me"], ["lu", "to him"]];
 const OBJ = [["hom", "them"], ["kom", "you"], ["ha", "her, it"], ["na", "us"], ["ni", "me"], ["ek", "you"], ["ok", "you"], ["ik", "you"], ["ak", "you"], ["k", "you"], ["h", "him, it"], ["u", "him, it"]];
@@ -180,12 +178,18 @@ export class Reader {
     this.first.set("hi", "hija");
     // mitt darba: the dictionary doesn't list it with mija
     if (this.at.has("mija") && !this.map.get("mitt")?.some((x) => x.i === this.at.get("mija"))) put("mitt", this.at.get("mija")!, [], false);
-    for (const [f, who] of WITH_MA) this.extra.set(f, [{ i: this.at.get("ma'")!, tags: [], head: true, parts: [who] }]);
+    // tiegħi "my" and għandi "I have" have entries of their own, which say more than their main words, ta' "of" and kellu "to have"
+    for (const [f, a] of this.map) if (this.own(a)) this.map.set(f, a.filter((x) => x.head || !(this.little(x.i) || rows[x.i][0] === "kellu")));
+    for (const f of ["waħedha", "waħedna", "waħedhom", "daqsu"]) this.map.set(f, (this.map.get(f) ?? []).filter((x) => x.head));
   }
-  /** Spellings the dictionary doesn't list, there only to be found when they are misspelt: maghhom, mieghi. */
-  private extra = new Map<string, Found[]>();
+  /** Whether a spelling is a small word's own: ta', and daqs "as big as" (though also a noun, "size"). */
+  private mainWord(w: string) { return this.own(this.map.get(w.toLowerCase()) ?? []); }
+  /** Whether a small word (tiegħi, minnek) is among these as itself, not as a form of another. */
+  private own(a: readonly Found[]) { return a.some((x) => x.head && this.little(x.i)); }
   private verb(i: number) { return this.rows[i][1] === "v."; }
   private noun(i: number) { return /^n\./.test(this.rows[i][1]); }
+  /** A preposition, a pronoun, an adverb or another small word (Sinjura "Mrs" has no label either). */
+  private little(i: number) { return (!this.rows[i][1] && !/^[A-ZĊĠĦŻ]/.test(this.rows[i][0])) || /^(prep|pron|avv)\./.test(this.rows[i][1]); }
 
   private exact(w: string): Hit[] {
     let a = this.map.get(w);
@@ -244,8 +248,6 @@ export class Reader {
     let hits = this.exact(w);
     let direct = hits.length > 0;
     if (!direct && w.endsWith("'")) { hits = this.exact(w.slice(0, -1)); direct = hits.length > 0; }
-    const withMa = WITH_MA.get(w);
-    if (withMa) return { kind: "sure", hits: [{ i: this.at.get("ma'")!, tags: [], head: true, form: "ma'", parts: [withMa] }] };
     // ħuti, ħutha "my, her brothers and sisters", far more often than "fish"
     const hut = w.match(/^ħut(i|ek|u|ha|na|kom|hom)$/);
     if (hut) return { kind: "sure", hits: [{ i: this.at.get("ħu")!, tags: ["pl"], head: false, form: w, parts: [HAVE.find((x) => x[0] === hut[1])![1]] }] };
@@ -254,7 +256,8 @@ export class Reader {
     const meant = (over: number) =>
       this.alike(w, 0.62).filter((h) => h.far! > 0 && this.rows[h.i][4] <= over && !hits.some((k) => k.i === h.i || fold(k.form) === fold(h.form)));
     // rajtu: the verb with "him" as well as "you saw"; wiċċu: the face, not the rare verb
-    const ended = this.ended(w).filter((e) => !hits.some((h) => h.i === e.i));
+    const own = this.own(hits);
+    const ended = this.ended(w).filter((e) => !hits.some((h) => h.i === e.i) && !(own && this.mainWord(this.rows[e.i][0])));
     if (direct) for (const e of ended) e.cost = e.cost! + (hits.some((h) => h.head) ? 2.5 : 0.5);
     hits = [...hits, ...ended.filter((e) => !direct || this.rows[e.i][4] <= 2)];
     if (hits.length) {
@@ -327,7 +330,7 @@ export class Reader {
   private alike(w: string, most: number, wide = false): Hit[] {
     if (!this.sounds) {
       this.sounds = new Map();
-      for (const f of [...this.map.keys(), ...this.extra.keys()]) {
+      for (const f of this.map.keys()) {
         const k = sound(f);
         const a = this.sounds.get(k);
         if (a) a.push(f);
@@ -353,7 +356,7 @@ export class Reader {
           seen.add(s + " " + f);
           const far = extra + distance(s, f);
           if (far > most) continue;
-          for (const x of this.map.get(f) ?? this.extra.get(f)!) if (!(best.get(x.i)?.far! <= far)) best.set(x.i, { ...x, form: f, far, near: true });
+          for (const x of this.map.get(f)!) if (!(best.get(x.i)?.far! <= far)) best.set(x.i, { ...x, form: f, far, near: true });
         }
     }
     return [...best.values()];

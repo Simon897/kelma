@@ -3,6 +3,7 @@ import first from "../data/dizzjunarju/form-first.json";
 import tags from "../data/dizzjunarju/form-tags.json";
 import forms from "../data/dizzjunarju/forms.json";
 import words from "../data/dizzjunarju/words.json";
+import added from "../data/source/dizzjunarju-added.json";
 import type { WordRow } from "../lib/dizzjunarju-book";
 import { Reader, formNotes, tokens } from "../lib/reader";
 
@@ -23,6 +24,16 @@ describe("the text reader", () => {
     expect(read("Id-dar tan-nanna hija ħdejn il-baħar.")).toEqual(["dar", "nanna", "hija", "ħdejn", "baħar"]);
     expect(read("Il-kotba")).toEqual(["ktieb"]);
     expect(read("jiktbu")).toEqual(["kiteb"]);
+  });
+  it("shows the everyday words with an ending under their own meaning", () => {
+    for (const a of added.filter((x) => x.note.startsWith("Everyday forms of 2026-12-26")))
+      expect(rows[reader.look(a.word).hits[0].i][2], a.word).toBe(a.meaning);
+  });
+  it("keeps the other readings of a word spelt like an everyday one", () => {
+    const meanings = (w: string) => reader.look(w).hits.map((h) => rows[h.i][0] + " " + rows[h.i][1]);
+    expect(meanings("qablu")).toContain("qabel v."); // they agreed
+    expect(meanings("waqtiet")).toContain("waqt n.m."); // moments
+    expect(meanings("sinjura")).toContain("sinjur aġġ."); // a rich woman
   });
   it("says what it isn't sure of", () => {
     const kind = (text: string) => reader.read(text).find((x) => x.look)!.look!.kind;
@@ -45,7 +56,7 @@ describe("the text reader", () => {
     expect(read("dan nies")[0]).toBe("dan");
   });
   it("finds words with the usual mistakes, and says they are spelt differently", () => {
-    const wrong = { Ghandi: "kellu", nitgħalem: "tgħallem", għandom: "kellu", rajtom: "ra", karozi: "karozza", biex: "biex", zmien: "żmien", tieghi: "ta'", shabi: "sieħeb", kelb: "kelb", ittifel: "tifel", bmod: "mod", ed: "qed", ija: "hija", "ta`": "ta'", grazi: "grazzi" };
+    const wrong = { Ghandi: "għandi", nitgħalem: "tgħallem", għandom: "għandhom", rajtom: "ra", karozi: "karozza", biex: "biex", zmien: "żmien", tieghi: "tiegħi", shabi: "sieħeb", kelb: "kelb", ittifel: "tifel", bmod: "mod", ed: "qed", ija: "hija", "ta`": "ta'", grazi: "grazzi" };
     for (const [w, right] of Object.entries(wrong)) expect([w, read(w + " u")[0]]).toEqual([w, right]);
     expect(reader.read("ittifel")[0].look!.hits[0].written).toBe("it-tifel");
     expect(reader.read("nitgħalem")[0].look!.kind).toBe("guess");

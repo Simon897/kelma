@@ -140,7 +140,7 @@ The user asked for one page for both, and agreed to the name "Il-Malti tiegħek"
 - **One link above a text being read**, "Ibdel din il-kitba" (the user; there were two): the text comes back selected, ready to change or replace.
 - Without 3D, or when the reader saves data, the scenes are pictures of themselves (`public/media/malti-*.webp`): take them again if a scene changes.
 - The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
-  `scripts/build-form-tags.mjs` whenever `forms.json` changes.
+  `scripts/build-form-tags.mjs` whenever `forms.json` changes (`npm run dictionary` does it).
 
 ## The word test · 26 December 2026
 

@@ -63,6 +63,9 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   spekula that the u then sounds like an o): ALWAYS read their past answers on the same kind of item before making new versions.
 - A learner takes what is on the screen as the right form (someone who typed "it" was shown "il-"): ALWAYS show a word in the form its
   sentence needs, and the dictionary's headword only as the way to its page.
+- A rule can file away something people need (miegħek "with you" was skipped as a form of ma', and its page said only "to throw
+  sb. down"): when a rule leaves out common items, ALWAYS show the user the list, and test what a reader sees, not just that
+  something is found.
 
 ## Guides
 

@@ -48,6 +48,7 @@ function englishMatches() {
 
 step("words and forms", "build-dizzjunarju.mjs", dump);
 step("typos in Ġabra's meanings", "fix-gloss-typos.mjs");
+step("what each form is, for the text reader", "build-form-tags.mjs", dump);
 step("related words: meanings", "build-dizzjunarju-embeddings.mjs");
 step("related words: the home page", "build-dizzjunarju-home.mjs");
 if (englishMatches()) console.log("ok     related words: English (already matches)");
