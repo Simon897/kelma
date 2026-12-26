@@ -52,16 +52,16 @@ describe("gameDaysFor", () => {
       const at = noon(date);
       const k = getEntry(dayIndex(at))!;
       const kelma = on(gameDaysFor(lower(k.word), TODAY), "kelma", date);
-      expect(kelma?.number).toBe(shareNumber(shareText({ day: dayIndex(at), guesses: [], solution: k.word, won: false, highContrast: false })));
+      expect(kelma?.number).toBe(shareNumber(shareText({ day: dayIndex(at), guesses: [], solution: k.word, won: false, highContrast: false, link: "" })));
 
       const s = getSellumPuzzle(sellumDayIndex(at))!;
       const sellum = on(gameDaysFor(lower(s.start), TODAY), "sellum", date);
-      expect(sellum?.number).toBe(shareNumber(sellumShareText({ day: sellumDayIndex(at), start: s.start, target: s.target, livesLeft: 3 })));
+      expect(sellum?.number).toBe(shareNumber(sellumShareText({ day: sellumDayIndex(at), start: s.start, target: s.target, livesLeft: 3, link: "" })));
       for (const w of [s.target, ...s.example]) expect(on(gameDaysFor(lower(w), TODAY), "sellum", date)?.number).toBe(sellum?.number);
 
       const g = getGherqPuzzle(gherqDayIndex(at))!;
       const gherq = on(gameDaysFor(lower(g.words[0].word), TODAY), "gherq", date);
-      expect(gherq?.number).toBe(shareNumber(gherqShareText({ day: gherqDayIndex(at), root: g.root, stars: 0, found: 0, total: 1, hints: 0, lang: "mt" })));
+      expect(gherq?.number).toBe(shareNumber(gherqShareText({ day: gherqDayIndex(at), root: g.root, stars: 0, found: 0, total: 1, hints: 0, lang: "mt", link: "" })));
       // every word of the root counts, bonus words included
       for (const w of g.words) expect(on(gameDaysFor(lower(w.word), TODAY), "gherq", date)).toBeDefined();
     }

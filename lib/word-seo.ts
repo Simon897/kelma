@@ -16,8 +16,10 @@ import { azUrl, letterLabel } from "./az-href";
 import type { AzLetter, AzPageData } from "./word-index";
 import { wordSlug } from "./word-href";
 
-/** Every word page's title ends so: the section, then the site (the site's other pages end "· Kelmtejn"). */
-const SUFFIX = ` · Dizzjunarju · ${SITE_NAME}`;
+/** Every word page's title ends so: what the site is, in the words people search for (the user, 2026-12-26), then its name. */
+const SUFFIX = ` · Maltese dictionary · ${SITE_NAME}`;
+/** The A–Z pages' titles say "Maltese words" already. */
+const AZ_SUFFIX = ` · Dizzjunarju · ${SITE_NAME}`;
 /** Titles longer than this are cut in results on most screens, so the meanings stop before it. */
 export const TITLE_MAX = 60;
 /** Results show about this much of a description (Google cuts it to the screen); the meanings stop before it. */
@@ -51,8 +53,8 @@ function fit(meanings: string[], room: number): string {
 const MIN_MEANING = 18;
 
 /**
- * "kitba: writing, the act of writing · Dizzjunarju · Kelmtejn"; with `tag`, for words spelt the same
- * whose titles would match: "eżatt (adjective): exact · Dizzjunarju · Kelmtejn".
+ * "kitba: writing · Maltese dictionary · Kelmtejn"; with `tag`, for words spelt the same
+ * whose titles would match: "eżatt (adjective): exact · Maltese dictionary · Kelmtejn".
  */
 export function wordTitle(w: string, meanings: string[], tag?: string): string {
   const head = tag ? `${w} (${tag})` : w;
@@ -90,7 +92,7 @@ export function wordDescription(d: WordPageData): string {
   return `${head}${meaningList(d.meanings, room)}.${tail ? ` ${tail}` : ""}`;
 }
 
-/** "għajn (2 words): spring (water), eye · Dizzjunarju · Kelmtejn", from each word's first meaning. */
+/** "għajn (2 words): spring (water), eye · Maltese dictionary · Kelmtejn", from each word's first meaning. */
 export function spellingTitle(w: string, firstMeanings: string[]): string {
   return wordTitle(w, firstMeanings, `${firstMeanings.length} words`);
 }
@@ -156,12 +158,18 @@ export function spellingJsonLd(d: SpellingPageData) {
   };
 }
 
+/**
+ * The home page's structured data: the site's name, for Google to show above its results. Google reads it
+ * from the root address only (Search Central, "Site names", checked 2026-12-26), so /en doesn't carry it.
+ */
+export const siteJsonLd = () => ({ "@context": "https://schema.org", "@type": "WebSite", "@id": `${HOME}#website`, name: SITE_NAME, alternateName: "kelmtejn.mt", url: HOME, inLanguage: ["mt", "en"] });
+
 /* ---------- the A–Z index ---------- */
 
 const n = (x: number) => x.toLocaleString("en-GB");
 
 /** "All Maltese words, A to Z · Dizzjunarju · Kelmtejn" */
-export const azIndexTitle = () => `All Maltese words, A to Z${SUFFIX}`;
+export const azIndexTitle = () => `All Maltese words, A to Z${AZ_SUFFIX}`;
 export function azIndexDescription(letters: AzLetter[]): string {
   const total = letters.reduce((s, l) => s + l.count, 0);
   return `Every word in the Dizzjunarju, Kelmtejn's Maltese–English dictionary: ${n(total)} pages, letter by letter from A to Z, with għ, ie, ċ, ġ, ħ and ż as the Maltese alphabet has them.`;
@@ -169,7 +177,7 @@ export function azIndexDescription(letters: AzLetter[]): string {
 
 /** "Maltese words starting with GĦ · Dizzjunarju · Kelmtejn"; a split letter adds "(2/3)". */
 export function azTitle(d: AzPageData): string {
-  return `Maltese words starting with ${letterLabel(d.letter)}${d.pages > 1 ? ` (${d.page}/${d.pages})` : ""}${SUFFIX}`;
+  return `Maltese words starting with ${letterLabel(d.letter)}${d.pages > 1 ? ` (${d.page}/${d.pages})` : ""}${AZ_SUFFIX}`;
 }
 /** "310 Maltese words starting with GĦ, from għabex to għuxx, each with its page: meanings, forms, word family." */
 export function azDescription(d: AzPageData): string {

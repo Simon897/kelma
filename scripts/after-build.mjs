@@ -1,4 +1,4 @@
-// Runs after `next build` (npm run build). Four jobs:
+// Runs after `next build` (npm run build). Five jobs:
 //  1. Deletes the client-navigation files of the dictionary's word pages (/dizzjunarju/<slug>): each page's
 //     <slug>.txt and <slug>/ folder of __next.* files. Next writes them for every page so next/link can
 //     move between pages without a reload, but word pages are only linked with plain <a> (lib/word-href.ts),
@@ -11,9 +11,11 @@
 //  4. Splits the sitemap by type (out/sitemaps/pages.xml, a-z.xml, words-1.xml … of 1,000 each), with sitemap.xml
 //     as their index, so Search Console reports on each type and a browser can open them:
 //     one nearly froze showing all 18,864 in one file (the user, 2026-12-25).
+//  5. Gives each address in the sitemap the day its page last changed (page-dates.json, see pageDates).
 // Word pages are found by their route in Next's own prerender manifest, never by "everything in a folder",
 // so the book page's files (out/dizzjunarju.txt, out/dizzjunarju/__next.*) and other pages are never touched.
 // Fails the build (exit code 1) on a problem; on a local Windows build a case clash only warns.
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,6 +53,65 @@ export function expectedWordPages(words) {
 export function movedPage(to, basePath = "", siteUrl = "https://kelmtejn.mt") {
   const path = `/dizzjunarju/${encodeURIComponent(to).replace(/'/g, "%27")}`;
   return `<!doctype html><html lang="mt"><head><meta charset="utf-8"><title>${to} · Kelmtejn</title><meta name="viewport" content="width=device-width"><link rel="canonical" href="${siteUrl}${path}"><meta http-equiv="refresh" content="0; url=${basePath}${path}"></head><body><p><a href="${basePath}${path}">${to}</a></p></body></html>\n`;
+}
+
+/** The version of page-dates.json. A list of another version is not compared with. */
+export const DATES_VERSION = 1;
+
+/**
+ * What a reader or a search engine gets from a page, as a short fingerprint: its title, description, text,
+ * links and pictures. Class names, scripts and Next's own files are left out, since they change with every
+ * build of an unchanged page, and so are the header and footer, which many pages share. After a change to
+ * this function, raise DATES_VERSION, or every page would count as changed that day.
+ */
+export function pageFingerprint(html) {
+  const head = [/<title>([^<]*)/, /<meta name="description" content="([^"]*)/].map((r) => html.match(r)?.[1] ?? "");
+  const body = html
+    .slice(Math.max(0, html.indexOf("<body")))
+    .replace(/<(script|style|header|footer)\b[\s\S]*?<\/\1>/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<[^>]*>/g, (tag) => ` ${[...tag.matchAll(/\s(?:href|src|alt)="([^"]*)"/g)].map((m) => m[1]).filter((v) => !v.includes("/_next/")).join(" ")} `)
+    .replace(/\s+/g, " ");
+  return createHash("sha256").update([...head, body].join("\n")).digest("base64url").slice(0, 10);
+}
+
+/**
+ * The day each page last changed: { path: [fingerprint, "2026-12-27" or null] }. `previous` is the same list
+ * from the site as published (page-dates.json), so a page keeps its day until its fingerprint changes. Without
+ * a previous list the days aren't known: null, and the sitemap says nothing, because Google stops trusting
+ * dates that turn out wrong.
+ */
+export function pageDates(prints, previous, today) {
+  return Object.fromEntries(
+    Object.entries(prints).map(([path, print]) => {
+      if (!previous) return [path, [print, null]];
+      const old = Object.hasOwn(previous, path) ? previous[path] : null;
+      return [path, [print, old && old[0] === print ? old[1] : today]];
+    }),
+  );
+}
+
+/** The path a sitemap <url> names, as spelt: "/dizzjunarju/ta'". */
+export function sitemapPath(url) {
+  const loc = (url.match(/<loc>([^<]*)/)?.[1] ?? "").replace(/&(apos|quot|lt|gt|amp);/g, (_, e) => ({ apos: "'", quot: '"', lt: "<", gt: ">", amp: "&" })[e]);
+  return decodeURIComponent(new URL(loc).pathname);
+}
+
+/** The published list, or null when there is none yet or it can't be fetched. */
+export async function publishedDates(siteUrl, get = fetch) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await get(`${siteUrl}/page-dates.json?${Date.now()}`, { signal: AbortSignal.timeout(20_000) });
+      if (r.status === 404) return null;
+      if (r.ok) {
+        const list = await r.json();
+        return list.v === DATES_VERSION ? (list.pages ?? null) : null;
+      }
+    } catch {
+      /* try again */
+    }
+  }
+  return null;
 }
 
 /** How many words each sitemap file holds. */
@@ -170,7 +231,7 @@ export function referencedPath(ref, basePath = "") {
 }
 
 /** The whole step. Returns { errors, warnings, lines }; deletes only when the plan has no problems. */
-export function afterBuild({ root = process.cwd(), routes = WORD_ROUTES, env = process.env } = {}) {
+export function afterBuild({ root = process.cwd(), routes = WORD_ROUTES, env = process.env, previous = null, today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Malta" }).format(new Date()) } = {}) {
   const out = join(root, "out");
   const errors = [];
   const warnings = [];
@@ -241,12 +302,28 @@ export function afterBuild({ root = process.cwd(), routes = WORD_ROUTES, env = p
   }
 
   // 5. The sitemap in small files
-  const sitemapPath = join(out, "sitemap.xml");
-  const split = existsSync(sitemapPath) ? splitSitemap(readFileSync(sitemapPath, "utf8"), env.NEXT_PUBLIC_SITE_URL || undefined) : null;
+  const sitemapFile = join(out, "sitemap.xml");
+  let sitemap = existsSync(sitemapFile) ? readFileSync(sitemapFile, "utf8") : "";
+  if (sitemap) {
+    // a page's address starts with the base path, its file doesn't
+    const file = (path) => join(out, `${path.slice(basePath.length).replace(/^\/$/, "/index") || "/index"}.html`);
+    const paths = (sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? []).map(sitemapPath);
+    const lost = paths.filter((p) => !existsSync(file(p)));
+    if (lost.length) errors.push(`${lost.length} address(es) in the sitemap have no page, e.g. ${lost[0]}`);
+    const dates = pageDates(Object.fromEntries(paths.filter((p) => existsSync(file(p))).map((p) => [p, pageFingerprint(readFileSync(file(p), "utf8"))])), previous, today);
+    writeFileSync(join(out, "page-dates.json"), JSON.stringify({ v: DATES_VERSION, pages: dates }));
+    sitemap = sitemap.replace(/<url>[\s\S]*?<\/url>/g, (u) => {
+      const day = dates[sitemapPath(u)]?.[1];
+      return day ? u.replace("</loc>", `</loc>\n<lastmod>${day}</lastmod>`) : u;
+    });
+    const days = Object.values(dates).map(([, day]) => day);
+    lines.push(`page dates: ${days.filter((day) => day === today).length} changed today, ${days.filter((day) => !day).length} with no known date${previous ? "" : " (no published list to compare with)"}`);
+  }
+  const split = sitemap ? splitSitemap(sitemap, env.NEXT_PUBLIC_SITE_URL || undefined) : null;
   if (split) {
     mkdirSync(join(out, "sitemaps"), { recursive: true });
     for (const p of split.parts) writeFileSync(join(out, "sitemaps", `${p.name}.xml`), p.xml);
-    writeFileSync(sitemapPath, split.index);
+    writeFileSync(sitemapFile, split.index);
     lines.push(`sitemap: ${split.count} addresses in ${split.parts.length} files`);
   }
 
@@ -268,7 +345,9 @@ function* prefixes(p) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { errors, warnings, lines } = afterBuild();
+  // only GitHub's build is published, so only it needs the published site's dates
+  const previous = process.env.CI === "true" ? await publishedDates(process.env.NEXT_PUBLIC_SITE_URL || "https://kelmtejn.mt") : null;
+  const { errors, warnings, lines } = afterBuild({ previous });
   for (const l of lines) console.log(`after-build: ${l}`);
   for (const w of warnings) console.warn(`after-build: WARNING: ${w}`);
   for (const e of errors) console.error(`after-build: ERROR: ${e}`);

@@ -1131,8 +1131,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
    * The cover and the end page are 2:3 pictures. A page close to that shape stretches the picture to
    * fit, keeping all of it; a squatter page (a short phone) crops it from the top, keeping the cat.
    */
-  private artFits() {
-    return Math.abs(this.geo.W / this.geo.H / (2 / 3) - 1) < 0.12;
+  private artFits(W = this.geo.W, H = this.geo.H) {
+    return Math.abs(W / H / (2 / 3) - 1) < 0.12;
   }
 
   /** The last page of the book: a small reward for getting there. */
@@ -1155,12 +1155,11 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
    * The face of the front cover: the cover art with the title set over its empty top third.
    * `glint` is the band of light crossing it as it lifts, 0..1.
    */
-  private cover(glint = 0) {
+  private cover(glint = 0, { W, H }: Pick<Geo, "W" | "H"> = this.geo) {
     const d = this.props.d;
     const look = this.props.look;
-    const { W, H } = this.geo;
     const small = W < 440;
-    const stretch = this.artFits();
+    const stretch = this.artFits(W, H);
     return (
       <div role="img" aria-label={look ? look.title : `${d.dictTitle}. ${d.dictCatAlt}`} style={{ position: "absolute", inset: 0, overflow: "hidden", backgroundColor: this.c.book, backgroundImage: look ? undefined : `url(${COVER_ART})`, backgroundSize: stretch ? "100% 100%" : "cover", backgroundPosition: "center bottom" }}>
         {look && (
@@ -1187,6 +1186,25 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   }
 
   /**
+   * The page as the server sends it, before the browser has measured the space: the closed book in the
+   * size it is about to have, so nothing below it moves (Google counts such jumps). Only CSS knows the
+   * screen here, so both layouts are sent and globals.css (.dict-wait) shows the right one; its sizes
+   * repeat SINGLE_BELOW, SINGLE_CHROME and measureBox.
+   */
+  private waiting(book: ReactNode) {
+    return (
+      <div className="dict-wait">
+        {book}
+        <div className="dict-one">
+          <div style={{ background: this.c.board, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: "var(--shadow-block)" }}>
+            <div style={{ position: "absolute", left: 6, right: 10, top: 6, bottom: 6 }}>{this.cover(0, { W: 340, H: 510 })}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /**
    * The open book while its cover is still closed or opening (wide screens). The front of the
    * cover turns from flat to upright; then the left half of the book (board, page edges, first
    * page) comes down from upright on the same hinge, so there is one left page, not a copy.
@@ -1203,8 +1221,9 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     const current = (this.layout && (this.layout.pageLetter[0] ?? this.layout.pageLetter[1])) || "a";
     const leftShown = ph.reduced ? ph.fade > 0 : ph.landT > 0;
     const coverShown = ph.reduced ? ph.fade < 1 : ph.liftT < 1;
+    // key: React would otherwise turn these parts into the open book's, and its page edges would sweep across
     return (
-      <div style={{ position: "relative", width: 2 * W + 84, height: H + 20, flexShrink: 0, transform: `translateX(${((-W / 2) * (1 - ph.slide)).toFixed(1)}px)`, perspective: 2600, perspectiveOrigin: `${hinge}px 50%` }}>
+      <div key="opening" style={{ position: "relative", width: 2 * W + 84, height: H + 20, flexShrink: 0, transform: `translateX(${((-W / 2) * (1 - ph.slide)).toFixed(1)}px)`, perspective: 2600, perspectiveOrigin: `${hinge}px 50%` }}>
         {/* shadow the cover throws to the left of the book as it comes down */}
         <div aria-hidden style={{ position: "absolute", left: hinge - 240, top: 10, width: 240, height: H, background: `linear-gradient(to left, ${ink(0.26)}, ${ink(0)})`, opacity: peak(ph.landT), pointerEvents: "none" }} />
         <div aria-hidden style={{ ...board, left: W, width: W + 44, borderLeft: 0, borderRadius: "0 2px 2px 0", boxShadow: `6px 6px 0 0 ${ink(0.18)}` }} />
@@ -1574,7 +1593,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       // One page, with the next pages' edges showing on the right.
       const rw = 3 + 9 * (1 - progress);
       book = (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: "100%" }}>
+        <div key="one" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: "100%" }}>
           <nav aria-label={d.dictJump} style={{ display: "flex", gap: 4, maxWidth: "100%", overflowX: "auto", padding: "2px 2px 6px" }}>
             {ALPHABET.map((l) => this.letterTab(l, current, false))}
           </nav>
@@ -1595,13 +1614,13 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       const lw = 3 + 13 * progress;
       const rw = 3 + 13 * (1 - progress);
       book = (
-        <div style={{ width: FULL_WIDTH * scale, height: (H + 20) * scale }}>
+        <div key="two" className="dict-two" style={{ width: FULL_WIDTH * scale, height: (H + 20) * scale }}>
           <div style={{ width: FULL_WIDTH, height: H + 20, transform: `scale(${scale})`, transformOrigin: "top left", display: "flex", alignItems: "center", gap: 20 }}>
             {this.arrow(-1)}
             {o < 1 ? (
               this.openingBook(now)
             ) : (
-              <div style={{ position: "relative", width: 2 * W + 84, height: H + 20, flexShrink: 0 }}>
+              <div key="open" style={{ position: "relative", width: 2 * W + 84, height: H + 20, flexShrink: 0 }}>
                 <div aria-hidden style={{ position: "absolute", top: 0, left: 0, width: 2 * W + 44, height: H + 20, background: this.c.board, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: `6px 6px 0 0 ${ink(0.18)}` }} />
                 <div aria-hidden style={{ position: "absolute", top: 14, left: 22 - lw, width: lw, height: H - 8, background: PAGE_EDGES, transition: "width .3s, left .3s" }} />
                 <div aria-hidden style={{ position: "absolute", top: 14, left: 2 * W + 22, width: rw, height: H - 8, background: PAGE_EDGES, transition: "width .3s" }} />
@@ -1630,7 +1649,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
         {/* The meanings are measured in this font before the pages are laid out. */}
         <span ref={this.probe} aria-hidden className="font-sans" style={{ position: "absolute", visibility: "hidden", pointerEvents: "none" }} />
         <div style={{ width: "100%", display: "flex", justifyContent: "center", padding: "0 12px" }}>{this.searchBar()}</div>
-        {book}
+        {this.boxWidth ? book : this.waiting(book)}
         {this.props.themes && this.themeRow()}
       </div>
     );

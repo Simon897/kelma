@@ -206,21 +206,21 @@ describe("search metadata", () => {
 
   it("titles: the word and its first meanings, under 60 characters, ending with the site", () => {
     const title = wordTitle(kitba.w, kitba.meanings);
-    expect(title).toBe("kitba: writing, handwriting · Dizzjunarju · Kelmtejn");
+    expect(title).toBe("kitba: writing, handwriting · Maltese dictionary · Kelmtejn");
     expect(kitba.title).toBe(title);
     expect(title.length).toBeLessThanOrEqual(TITLE_MAX);
     // a long first meaning is cut at a word, never dropped
     const taa = wordPageData("ta'", 0, "2026-12-20")!;
-    expect(wordTitle(taa.w, taa.meanings)).toMatch(/^ta': of · Dizzjunarju · Kelmtejn$/);
-    expect(wordTitle("x", ["a very long meaning that goes on and on well past what fits"])).toMatch(/^x: a very long meaning that goes…/);
+    expect(wordTitle(taa.w, taa.meanings)).toMatch(/^ta': of · Maltese dictionary · Kelmtejn$/);
+    expect(wordTitle("x", ["a very long meaning that goes on and on well past what fits"])).toMatch(/^x: a very long meaning… · Maltese/);
   });
 
   it("a very long word still gets a readable meaning in its title", () => {
     const long = "ħ".repeat(70);
     const title = wordTitle(long, ["a meaning of some length, cut where it must be"]);
-    expect(title).toMatch(new RegExp(`^${long}: a meaning of… · Dizzjunarju · Kelmtejn$`));
-    expect(wordTitle(long, ["x"])).toBe(`${long}: x · Dizzjunarju · Kelmtejn`);
-    expect(wordTitle(long, [""])).toBe(`${long}:  · Dizzjunarju · Kelmtejn`);
+    expect(title).toMatch(new RegExp(`^${long}: a meaning of… · Maltese dictionary · Kelmtejn$`));
+    expect(wordTitle(long, ["x"])).toBe(`${long}: x · Maltese dictionary · Kelmtejn`);
+    expect(wordTitle(long, [""])).toBe(`${long}:  · Maltese dictionary · Kelmtejn`);
   });
 
   it("every page's title is its own, across all the pages (a word spelt the same says which)", () => {
@@ -233,7 +233,7 @@ describe("search metadata", () => {
     }
     expect(seen.size).toBe(slugs.length);
     // a spelling's page counts its words, so it never matches one of them
-    expect(titleOf("għajn")).toBe("għajn (2 words): spring (water) · Dizzjunarju · Kelmtejn");
+    expect(titleOf("għajn")).toBe("għajn (2 words): spring (water) · Maltese dictionary · Kelmtejn");
     expect(titleOf("amerikan")).not.toBe(titleOf("amerikan-1"));
     // words spelt the same with the same first meanings add their part of speech, then their number
     expect(titleOf("soċjalist-1")).not.toBe(titleOf("soċjalist-2"));
@@ -245,7 +245,7 @@ describe("search metadata", () => {
     expect(wordDescription(kitba)).toContain("Root k-t-b, like kiteb, kittieb, kittiebi and more.");
     expect(wordDescription(wordPageData("tabib", 0, "2026-12-20")!)).toContain("Plural tobba.");
     const s = pageOf("għajn", "2026-12-20")!.data as SpellingPageData;
-    expect(s.title).toBe("għajn (2 words): spring (water) · Dizzjunarju · Kelmtejn");
+    expect(s.title).toBe("għajn (2 words): spring (water) · Maltese dictionary · Kelmtejn");
     expect(spellingDescription(s)).toBe("2 Maltese words are spelt għajn: 1. feminine noun, spring (water); source. 2. feminine noun, eye; the evil eye.");
   });
 

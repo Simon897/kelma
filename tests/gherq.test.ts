@@ -178,11 +178,11 @@ describe("streak and stats", () => {
 
 describe("share text", () => {
   it("never includes the found words, and leaves out the hint line at 0 hints", () => {
-    const text = gherqShareText({ day: 11, root: ["K", "T", "B"], stars: 4, found: 7, total: 9, hints: 1, lang: "mt" });
-    expect(text).toBe("Għerq #12 · K-T-B\n★★★★☆ 7/9 kliem\n1 ħjiel");
+    const text = gherqShareText({ day: 11, root: ["K", "T", "B"], stars: 4, found: 7, total: 9, hints: 1, lang: "mt", link: "https://x.mt/g" });
+    expect(text).toBe("Għerq #12 · K-T-B\n★★★★☆ 7/9 kliem\n1 ħjiel\nhttps://x.mt/g");
     for (const w of KTB.words) expect(text).not.toContain(w.word);
-    expect(gherqShareText({ day: 0, root: ["GĦ", "R", "S"], stars: 2, found: 3, total: 9, hints: 0, lang: "en" })).toBe("Għerq #1 · GĦ-R-S\n★★☆☆☆ 3/9 words");
-    expect(gherqShareText({ day: 0, root: ["K", "T", "B"], stars: 5, found: 6, total: 6, bonus: 1, hints: 0, lang: "en" })).toBe("Għerq #1 · K-T-B\n★★★★★ 6/6 words +1 bonus");
+    expect(gherqShareText({ day: 0, root: ["GĦ", "R", "S"], stars: 2, found: 3, total: 9, hints: 0, lang: "en", link: "https://x.mt/g" })).toBe("Għerq #1 · GĦ-R-S\n★★☆☆☆ 3/9 words\nhttps://x.mt/g");
+    expect(gherqShareText({ day: 0, root: ["K", "T", "B"], stars: 5, found: 6, total: 6, bonus: 1, hints: 0, lang: "en", link: "https://x.mt/g" })).toBe("Għerq #1 · K-T-B\n★★★★★ 6/6 words +1 bonus\nhttps://x.mt/g");
   });
 });
 
