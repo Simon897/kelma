@@ -260,6 +260,12 @@ async function main() {
   const VERBS_CONFIRMED = new Set(existsSync(data(RULINGS_FILE)) ? readJson(RULINGS_FILE).verbsConfirmed ?? [] : []);
   /** Wiktionary's tables, for verbs where Ġabra's is wrong or incomplete (the user, 2026-12-24): used as they are. */
   const VERB_TABLES = readJson("source/verb-tables.json").tables;
+  /** Tables worked out from similar verbs and found in real texts (the user, 2026-12-26): 16 forms each, in the order of CELLS. */
+  const BUILT_TABLES = readJson("source/verb-tables-built.json").tables;
+  const builtTable = (forms) => {
+    const list = forms.split(" ");
+    return Object.fromEntries(Object.entries(CELLS).map(([aspect, cells]) => [aspect, cells.map((k) => [k, list.shift()])]));
+  };
   /** One Ġabra verb's table for an entry, or why there is none. */
   function tableFor(e, t) {
     const out = {};
@@ -280,6 +286,10 @@ async function main() {
     if (e.label !== "v.") continue;
     if (VERB_TABLES[e.slug]) {
       count("verb tables from Wiktionary"), vbOf.set(e, VERB_TABLES[e.slug].vb);
+      continue;
+    }
+    if (BUILT_TABLES[e.slug]) {
+      count("verb tables worked out from similar verbs"), vbOf.set(e, builtTable(BUILT_TABLES[e.slug]));
       continue;
     }
     const verbs = e.lexemes.filter((l) => tables.has(l.id));
@@ -326,6 +336,7 @@ async function main() {
     const target = entryOfLexeme(v);
     if (!target) count("verbal nouns left unlinked: the verb is not in the book");
     else if (!vbOf.has(target)) count("verbal nouns left unlinked: the verb has no table");
+    else if (BUILT_TABLES[target.slug]) count("verbal nouns left unlinked: the verb's table is new, and nobody has read these links yet");
     else vnOf.set(e, target.slug), note("vn", e, detail);
   }
   count("verbal nouns linked", vnOf.size);

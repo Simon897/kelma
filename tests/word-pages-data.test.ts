@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import words from "../data/dizzjunarju/words.json";
 import file from "../data/dizzjunarju/word-pages.json";
 import verbTables from "../data/source/verb-tables.json";
+import builtTables from "../data/source/verb-tables-built.json";
+import searchForms from "../data/dizzjunarju/forms.json";
 import rulings from "../data/source/word-page-examples.json";
 import { buildEntries, type WordRow } from "../lib/dizzjunarju-book";
 import { wordSlug } from "../lib/word-href";
@@ -85,7 +87,7 @@ describe("word-pages.json", () => {
       }
   });
 
-  it("has complete verb tables, on verbs, headed by the headword, only where Wiktionary confirmed or gave them", () => {
+  it("has complete verb tables, on verbs, headed by the headword, only where Wiktionary confirmed or gave them, or the user accepted them", () => {
     const confirmed = new Set(rulings.verbsConfirmed as string[]);
     const given = verbTables.tables as Record<string, { vb: unknown }>;
     for (const [reason, slugs] of Object.entries(rulings.verbsHeld))
@@ -94,9 +96,15 @@ describe("word-pages.json", () => {
       expect(confirmed.has(slug), `${slug}: in both lists`).toBe(false);
       expect(data.words[slug]?.vb, slug).toEqual(given[slug].vb);
     }
+    const built = builtTables.tables as Record<string, string>;
+    for (const [slug, forms] of Object.entries(built)) {
+      expect(confirmed.has(slug) || slug in given, `${slug}: in two lists`).toBe(false);
+      const vb = data.words[slug]?.vb;
+      expect(vb && [...vb.perf, ...vb.impf, ...vb.imp].map(([, f]) => f).join(" "), slug).toBe(forms);
+    }
     for (const [slug, x] of all) {
       if (!x.vb) continue;
-      expect(confirmed.has(slug) || slug in given, `${slug}: table not confirmed`).toBe(true);
+      expect(confirmed.has(slug) || slug in given || slug in built, `${slug}: table not confirmed`).toBe(true);
       const e = bySlug.get(slug)!;
       expect(e.pos, slug).toBe("v.");
       expect(x.vb.perf.map(([w]) => w), slug).toEqual(PERSONS);
@@ -105,6 +113,15 @@ describe("word-pages.json", () => {
       for (const [, f] of [...x.vb.perf, ...x.vb.impf, ...x.vb.imp]) expect(f, slug).toMatch(/^[a-zàèìòùċġħż'-]+$/);
       expect(x.vb.perf[2][1], slug).toBe(e.w.toLocaleLowerCase("mt"));
     }
+  });
+
+  it("finds every form of a verb table, and every loan verb's form, by the search", () => {
+    const found = new Map(entries.map((e) => [wordSlug(e.w, e.hn), new Set([e.w.toLocaleLowerCase("mt"), ...searchForms[e.ri].split(" ")])]));
+    const missing: string[] = [];
+    const look = (slug: string, forms: string[]) => forms.forEach((f) => found.get(slug)?.has(f) || missing.push(`${slug}: ${f}`));
+    for (const [slug, x] of all) if (x.vb) look(slug, [...x.vb.perf, ...x.vb.impf, ...x.vb.imp].map(([, f]) => f));
+    for (const [slug, forms] of Object.entries(builtTables.search as Record<string, string>)) look(slug, forms.split(" "));
+    expect(missing).toEqual([]);
   });
 
   it("links verbal nouns to a verb that has a table, never a verb to itself", () => {
