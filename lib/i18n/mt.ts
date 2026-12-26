@@ -380,7 +380,7 @@ export const mt = {
   // --- the word test (/kemm-taf). The user read these lines on 2026-12-26; those marked REVIEW came after ---
   // every line down to the word test's is new and needs the user's check (2026-12-26)
   homeMaltiAsk: "Qed titgħallem il-Malti?", // REVIEW
-  homeMaltiLink: "Sib aktar għodod hawn", // REVIEW
+  homeMaltiLink: "Ipprova l-Malti tiegħek", // the user's choice, 2026-12-26
   mlTitle: "Il-Malti tiegħek", // REVIEW: Claude's pick; the user hasn't chosen the page's name yet
   rdTitle: "Aqra bil-Malti", // REVIEW
   rdInfo: "Ikteb sentenza bil-Malti.", // the user's words, 2026-12-26

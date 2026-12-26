@@ -356,7 +356,7 @@ export const en: Dict = {
   homeRecentWords: "New in the dictionary",
   // --- the word test (/en/how-many-words) ---
   homeMaltiAsk: "Learning Maltese?",
-  homeMaltiLink: "Find more tools here",
+  homeMaltiLink: "Try out your Maltese",
   mlTitle: "Your Maltese",
   rdTitle: "Read in Maltese",
   rdInfo: "Write a sentence in Maltese.",
