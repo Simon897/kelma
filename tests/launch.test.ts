@@ -4,6 +4,17 @@ import sitemap from "../app/sitemap";
 import { pageMetadata } from "../lib/metadata";
 import { LAUNCHED } from "../lib/site";
 
+describe("titles in search results", () => {
+  it("say what the dictionary and each game are, differently in each language, and fit", () => {
+    const all = (["dizzjunarju", "kelma", "sellum", "gherq", "fil"] as const).flatMap((p) => (["mt", "en"] as const).map((l) => (pageMetadata(p, l).title as { absolute: string }).absolute));
+    expect(new Set(all).size).toBe(10);
+    expect(all).toContain("Maltese–English dictionary · Kelmtejn");
+    for (const title of all) expect(title.length).toBeLessThanOrEqual(60);
+    // a page kept out of search keeps the title it was given
+    expect(pageMetadata("dizzjunarju", "mt", "Kliem antik", { noindex: true }).title).toEqual({ absolute: "Kliem antik · Kelmtejn" });
+  });
+});
+
 // Before launch the site is live but not to be found (lib/site.ts, LAUNCHED).
 describe("launch switch", () => {
   it("pages are indexed only once the site has launched", () => {

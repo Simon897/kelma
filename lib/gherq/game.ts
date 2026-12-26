@@ -161,7 +161,7 @@ export function nextHint(p: GherqPuzzle, found: ReadonlySet<string>, hinted: rea
 export const byLengthThenAlpha = (a: string, b: string) => tiles(a).length - tiles(b).length || a.localeCompare(b, "mt");
 
 /** Share text: never any found words. Counts are core words; bonus words found are added on. */
-export function gherqShareText(opts: { day: number; root: string[]; stars: number; found: number; total: number; bonus?: number; hints: number; lang: "mt" | "en" }): string {
+export function gherqShareText(opts: { day: number; root: string[]; stars: number; found: number; total: number; bonus?: number; hints: number; lang: "mt" | "en"; link: string }): string {
   const stars = "★".repeat(opts.stars) + "☆".repeat(5 - opts.stars);
   const words = opts.lang === "mt" ? "kliem" : "words";
   const bonus = opts.bonus ? ` +${opts.bonus} bonus` : "";
@@ -169,6 +169,7 @@ export function gherqShareText(opts: { day: number; root: string[]; stars: numbe
   if (opts.hints > 0) {
     lines.push(opts.lang === "mt" ? opts.hints === 1 ? "1 ħjiel" : counted(opts.hints, "ħjilijiet", "ħjiel") : `${opts.hints} ${opts.hints === 1 ? "hint" : "hints"}`);
   }
+  lines.push(opts.link);
   return lines.join("\n");
 }
 

@@ -148,10 +148,10 @@ describe("puzzle validator", () => {
 describe("share text", () => {
   it("shows the puzzle and lives but never the player's words", () => {
     const played = ["BAAAA", "BBAAA", "BBBAA"];
-    const text = sellumShareText({ day: 11, start: "AAAAA", target: "BBBBA", livesLeft: 2 });
-    expect(text).toBe("Sellum #12 🪜\nAAAAA → BBBBA\n🟩🟩⬜ (lives: 2/3)");
+    const text = sellumShareText({ day: 11, start: "AAAAA", target: "BBBBA", livesLeft: 2, link: "https://x.mt/g" });
+    expect(text).toBe("Sellum #12 🪜\nAAAAA → BBBBA\n🟩🟩⬜ (lives: 2/3)\nhttps://x.mt/g");
     for (const w of played) expect(text).not.toContain(w);
-    expect(sellumShareText({ day: 0, start: "A", target: "B", livesLeft: 0 })).toContain("⬜⬜⬜ (lives: 0/3)");
+    expect(sellumShareText({ day: 0, start: "A", target: "B", livesLeft: 0, link: "https://x.mt/g" })).toContain("⬜⬜⬜ (lives: 0/3)");
   });
 });
 

@@ -13,12 +13,23 @@ export const metadata: Metadata = {
   other: { google: "notranslate" },
 };
 
+/**
+ * GitHub Pages answers /dizzjunarju/ with this page, because the file is dizzjunarju.html: go to the address
+ * without its final slash, if a page is there. It is asked first, because GitHub adds the slash back to a
+ * folder without a page of its own (/og), and going there blindly would never end. The origin is written out,
+ * so that "//example.com/" can't lead to another site.
+ */
+const SLASH_SCRIPT = `var p=location.pathname;if(p.length>1&&p.slice(-1)==="/"){var u=location.origin+"/"+p.replace(/^\\/+|\\/+$/g,"");fetch(u,{method:"HEAD"}).then(function(r){if(r.ok&&r.url.slice(-1)!=="/")location.replace(u+location.search+location.hash)}).catch(function(){})}`;
+
 // One 404 for both languages (there is no single root layout), so it speaks both.
 export default function GlobalNotFound() {
   const mt = t("mt");
   const en = t("en");
   return (
     <html lang="mt" translate="no" className={`notranslate ${bricolage.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SLASH_SCRIPT }} />
+      </head>
       <body className="antialiased">
         <main className="flex min-h-svh flex-col items-center justify-center px-4 text-center">
           <Logo className="size-24" />

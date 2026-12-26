@@ -18,7 +18,7 @@ describe("a number with its noun in Maltese (the user, 2026-12-25)", () => {
     expect(mt.nextStar(12)).toBe("Stilla oħra fi 12-il punt");
     expect(mt.routesCount(3)).toBe("Kien hemm 3 rotot");
     expect(mt.routesCount(25)).toBe("Kien hemm 25 rotta");
-    const share = (hints: number) => gherqShareText({ day: 0, root: ["K", "T", "B"], stars: 3, found: 5, total: 9, hints, lang: "mt" }).split("\n").at(-1);
+    const share = (hints: number) => gherqShareText({ day: 0, root: ["K", "T", "B"], stars: 3, found: 5, total: 9, hints, lang: "mt", link: "" }).split("\n").at(-2);
     expect([1, 3, 12].map(share)).toEqual(["1 ħjiel", "3 ħjilijiet", "12-il ħjiel"]);
   });
 });

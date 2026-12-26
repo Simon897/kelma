@@ -21,7 +21,7 @@ import { t, type Lang } from "@/lib/i18n";
 import { getEntry } from "@/lib/answers";
 import { href } from "@/lib/routes";
 import { applySettings, loadSettings, saveSettings, type Settings } from "@/lib/settings";
-import { shareText } from "@/lib/share";
+import { shareLink, shareText } from "@/lib/share";
 import { emptyStats, type Stats } from "@/lib/stats";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import type { AnswerEntry } from "@/lib/validate-data";
@@ -217,6 +217,7 @@ export function Game({ lang }: { lang: Lang }) {
       solution,
       won: status === "won",
       highContrast: settings.highContrast,
+      link: shareLink("kelma", lang),
     });
     try {
       await navigator.clipboard.writeText(text);
@@ -239,7 +240,7 @@ export function Game({ lang }: { lang: Lang }) {
         later(() => setCopied(false), 2000);
       }
     }
-  }, [d, guesses, later, loaded, settings.highContrast, showToast, solution, status]);
+  }, [d, guesses, lang, later, loaded, settings.highContrast, showToast, solution, status]);
 
   const onElapsed = useCallback(() => setNewDay(true), []);
 

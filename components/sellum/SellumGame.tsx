@@ -23,6 +23,7 @@ import {
 import { buildGraph, distancesFrom, shortestRoutes } from "@/lib/sellum/graph";
 import { getSellumPuzzle } from "@/lib/sellum/puzzles";
 import { sellumShareText } from "@/lib/sellum/share";
+import { shareLink } from "@/lib/share";
 import { emptySellumStats, type SellumStats } from "@/lib/sellum/stats";
 import { completeSellum, loadSellumState, loadSellumStats, saveSellumState } from "@/lib/sellum/store";
 import { readJSON, writeJSON } from "@/lib/storage";
@@ -215,7 +216,7 @@ export function SellumGame({ lang }: { lang: Lang }) {
 
   const share = useCallback(async () => {
     if (!puzzle) return;
-    const text = sellumShareText({ day, start: puzzle.start, target: puzzle.target, livesLeft: state.lives });
+    const text = sellumShareText({ day, start: puzzle.start, target: puzzle.target, livesLeft: state.lives, link: shareLink("sellum", lang) });
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -224,7 +225,7 @@ export function SellumGame({ lang }: { lang: Lang }) {
     } catch {
       showToast(d.copyFailed);
     }
-  }, [d, day, later, puzzle, showToast, state.lives]);
+  }, [d, day, lang, later, puzzle, showToast, state.lives]);
 
   const altRoute = useMemo(() => {
     if (!ctx || !finished) return null;

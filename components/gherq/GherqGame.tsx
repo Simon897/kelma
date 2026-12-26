@@ -40,6 +40,7 @@ import { loadGherqState, loadGherqStats, saveGherqStars, saveGherqState, trackGh
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { applySettings, loadSettings } from "@/lib/settings";
+import { shareLink } from "@/lib/share";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { Logo } from "../Logo";
@@ -342,6 +343,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
       bonus: bonusWords(puzzle).filter((w) => found.has(w.word)).length,
       hints: state.hints,
       lang,
+      link: shareLink("gherq", lang),
     });
     try {
       await navigator.clipboard.writeText(text);
