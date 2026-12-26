@@ -316,5 +316,7 @@
   {"word":"xoffa","label":"n.f.","tier":1,"was":4,"note":"review page of 2026-12-22, approved by the user"},
   {"word":"xtilliera","label":"n.f.","tier":3,"was":4,"note":"review page of 2026-12-22, approved by the user"},
   {"word":"żingaru","label":"n.m.","tier":3,"was":4,"note":"review page of 2026-12-22, approved by the user"},
-  {"word":"qirda","label":"n.f.","tier":2,"was":3,"note":"review page of 2026-12-22, approved by the user"}
+  {"word":"qirda","label":"n.f.","tier":2,"was":3,"note":"review page of 2026-12-22, approved by the user"},
+  {"word":"għadu","label":"n.m.","tier":1,"was":2,"keepNumber":true,"note":"2026-12-26: the level stays; numbered after the new entry għadu \"he still\", the far commoner word (the user approved the entry on the review page)"},
+  {"word":"waħdu","label":"aġġ.","tier":1,"was":2,"note":"2026-12-26: counted with all its endings (waħdi, waħedha, waħedhom), as the guide says"}
 ]

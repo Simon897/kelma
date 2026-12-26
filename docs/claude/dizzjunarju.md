@@ -36,8 +36,13 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   [maltese.md](maltese.md)). Ones already in, such as klabb and sport, stay.
 - **Months are words:** all twelve, n.m., in small letters.
 - **A headword is one word.** "Ski tal-baħar", "kull meta" and "kull fejn" are phrases, so they stay out.
-- **Inflected forms are search forms, not entries:** verb forms, plurals, words with a pronoun ending, and participles
-  of a verb already in. A form gets its own entry only if its main word isn't in the dictionary.
+- **Common words with a meaning of their own get an entry, even when they are a form of another word** (the user, 2026-12-26):
+  prepositions with a pronoun ending (miegħek "with you", tiegħi, għandi), and small words such as hu, din, kollha, waħdi, għadni,
+  ilni, mhix and ruħi. 211 went in that day, all those seen in at least three of six text collections; the rarer ones (taħtkom, minfloki) are
+  only search forms of the main word. "You" says "(one person)" or "(several people)".
+- **Other inflected forms are search forms, not entries:** forms of verbs, nouns and adjectives (ktibtlu, kelbi, plurals), and
+  participles of a verb already in. A form gets its own entry only if its main word isn't in the dictionary. The user wants
+  each one found **and explained** ("I wrote to him", not just "to write"): still to be built, on top of the verb tables.
   Exception: everyday participles used as adjectives that the user approved, such as nieżel, tiela', maqful, miksur and
   misruq (2026-12-25), like dieħel. Give each its verb's root in `data/source/dizzjunarju-roots.json`.
 - **Archaic words (`ark.`, level 5) only when a reliable source verifies them:** today, a verified archaic Ġabra

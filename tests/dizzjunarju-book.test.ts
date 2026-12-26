@@ -464,12 +464,25 @@ describe("dizzjunarju book: words with a pronoun ending", () => {
   it("finds the headword before a form of another word spelt the same", () => {
     expect(top("wiċċu")).toBe("wiċċ"); // not wiċċeċ "to grimace"
     expect(top("qalli")).toBe("qal"); // not qalla "to fry"
-    expect(top("taħtu")).toBe("taħt");
     expect(top("ħiltu")).toBe("ħila"); // a final a becomes t before an ending
     expect(top("kelbi")).toBe("kelb");
-    expect(top("miegħu")).toBe("ma'");
     expect(searchExact(withForms, "wiċċu").via[searchExact(withForms, "wiċċu").hits[0]]).toBe("wiċċu");
   });
+
+  it("shows the everyday words with an ending under their own meaning", () => {
+    const meaning = (q: string) => withForms[searchExact(withForms, q).hits[0]]?.gloss;
+    const everyday = added.filter((a) => a.note.startsWith("Everyday forms of 2026-12-26"));
+    expect(everyday.length).toBe(211);
+    for (const a of everyday) expect(meaning(a.word), a.word).toBe(a.meaning);
+    expect(meaning("mieghek")).toBe("with you (one person)"); // not "to throw sb. down"
+    expect(meaning("waħidha")).toBe(meaning("waħedha")); // the other spelling
+    expect(meaning("ħu")).toBe("brother"); // beside hu "he"
+    // the rarer ones have no entry, and lead to their main word, not to another person's form
+    for (const [q, main] of [["taħtkom", "taħt"], ["warajkom", "wara"], ["ħdejkom", "ħdejn"], ["kontrikom", "kontra"], ["minflokkom", "minflok"],
+      ["maġenbkom", "maġenb"], ["mingħajrkom", "mingħajr"], ["daqskom", "daqs"], ["waħedkom", "waħdu"], ["waħidkom", "waħdu"], ["kollkom", "kollu"]])
+      expect(top(q), q).toBe(main);
+    expect(top("alone")).toBe("waħdu");
+  }, 30_000);
 
   it("still puts a headword typed in full first", () => {
     expect(top("baħri")).toBe("baħri");
@@ -488,7 +501,6 @@ describe("dizzjunarju book: words read first as a form of another word", () => {
     expect(hits("hadra")[0]).toBe("aħdar"); // typed without the Maltese letters
     expect(hits("kont")[0]).toBe("kien");
     expect(hits("taraġ")[0]).toBe("tarġa");
-    expect(hits("tagħna")[0]).toBe("ta'");
     const r = searchExact(withForms, "ħadra");
     expect(r.via[r.hits[0]]).toBe("ħadra");
   });
