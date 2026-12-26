@@ -384,7 +384,7 @@ export const mt = {
   mlTitle: "Il-Malti tiegħek", // REVIEW: Claude's pick; the user hasn't chosen the page's name yet
   rdTitle: "Aqra bil-Malti", // REVIEW
   rdInfo: "Ikteb sentenza bil-Malti.", // the user's words, 2026-12-26
-  rdField: "Waħħal it-test hawn", // REVIEW
+  rdField: "Ikteb bil-Malti", // the user's words, 2026-12-26
   rdGo: "Aqra", // REVIEW
   rdPrivate: "It-test tiegħek jibqa' fuq dan l-apparat.", // REVIEW
   rdEmpty: "L-ewwel waħħal test bil-Malti.", // REVIEW

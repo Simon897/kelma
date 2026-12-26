@@ -360,7 +360,7 @@ export const en: Dict = {
   mlTitle: "Your Maltese",
   rdTitle: "Read in Maltese",
   rdInfo: "Write a sentence in Maltese.",
-  rdField: "Paste your text here",
+  rdField: "Write in Maltese",
   rdGo: "Read it",
   rdPrivate: "Your text stays on this device.",
   rdEmpty: "Paste some Maltese text first.",
