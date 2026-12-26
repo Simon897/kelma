@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { afterBuild, expectedWordPages, movedPage, navReferences, referencedPath, splitSitemap, wordPagesFromManifest } from "../scripts/after-build.mjs";
+import { afterBuild, expectedWordPages, movedPage, navReferences, pageDates, pageFingerprint, publishedDates, referencedPath, splitSitemap, wordPagesFromManifest } from "../scripts/after-build.mjs";
 
 const ROUTE = "/dizzjunarju/[slug]";
 let root = "";
@@ -91,6 +91,48 @@ describe("after-build", () => {
     rmSync(root, { recursive: true, force: true });
     fixture(SITE, [...WORDS, "/dizzjunarju/z\u0307ejt"]);
     expect(afterBuild({ root, env: {} }).errors.join()).toMatch(/not in Unicode NFC form/);
+  });
+});
+
+describe("the sitemap's dates", () => {
+  const page = (cls: string, text: string, href = "/a") => `<html><head><title>t</title></head><body class="${cls}"><script>${cls}</script><a class="${cls}" href="${href}">${text}</a><img src="/_next/${cls}.png"></body></html>`;
+  const url = (p: string) => `<url>\n<loc>https://kelmtejn.mt${p}</loc>\n</url>`;
+
+  it("a page's fingerprint changes with its text and links, not with a build's class names and scripts", () => {
+    expect(pageFingerprint(page("x1", "kelb"))).toBe(pageFingerprint(page("y2", "kelb")));
+    expect(pageFingerprint(page("x1", "kelb"))).not.toBe(pageFingerprint(page("x1", "qattus")));
+    expect(pageFingerprint(page("x1", "kelb"))).not.toBe(pageFingerprint(page("x1", "kelb", "/b")));
+  });
+
+  it("a page keeps its day until it changes; with nothing to compare, no day is given", () => {
+    expect(pageDates({ "/a": "1" }, null, "2026-12-27")).toEqual({ "/a": ["1", null] });
+    const before = { "/a": ["1", null], "/b": ["1", "2026-12-20"], "/c": ["1", "2026-12-20"], "/gone": ["1", null] };
+    expect(pageDates({ "/a": "1", "/b": "1", "/c": "2", "/new": "1" }, before, "2026-12-27")).toEqual({ "/a": ["1", null], "/b": ["1", "2026-12-20"], "/c": ["2", "2026-12-27"], "/new": ["1", "2026-12-27"] });
+  });
+
+  it("writes the days in the sitemap and the list the next build compares with", () => {
+    const files = { "index.html": page("x", "home"), "dizzjunarju/ta'.html": page("x", "ta"), "sitemap.xml": `<urlset>${url("/")}${url("/dizzjunarju/ta&apos;")}</urlset>` };
+    fixture(files, ["/dizzjunarju/ta'"]);
+    expect(afterBuild({ root, env: {}, today: "2026-12-27" }).errors).toEqual([]);
+    const list = JSON.parse(readFileSync(join(root, "out", "page-dates.json"), "utf8")).pages;
+    expect(Object.keys(list)).toEqual(["/", "/dizzjunarju/ta'"]);
+    expect(readFileSync(join(root, "out", "sitemaps/pages.xml"), "utf8")).not.toContain("lastmod");
+    rmSync(root, { recursive: true, force: true });
+    fixture({ ...files, "dizzjunarju/ta'.html": page("z", "of") }, ["/dizzjunarju/ta'"]);
+    afterBuild({ root, env: {}, previous: list, today: "2026-12-28" });
+    expect(readFileSync(join(root, "out", "sitemaps/pages.xml"), "utf8")).not.toContain("lastmod");
+    expect(readFileSync(join(root, "out", "sitemaps/words-1.xml"), "utf8")).toContain("</loc>\n<lastmod>2026-12-28</lastmod>");
+    rmSync(root, { recursive: true, force: true });
+    fixture({ "sitemap.xml": `<urlset>${url("/nowhere")}</urlset>` }, []);
+    expect(afterBuild({ root, env: {} }).errors.join()).toMatch(/1 address\(es\) in the sitemap have no page, e.g. \/nowhere/);
+  });
+
+  it("reads the published list, and does without when there is none", async () => {
+    const reply = (status: number, body: unknown) => async () => ({ ok: status === 200, status, json: async () => body }) as Response;
+    expect(await publishedDates("https://x", reply(200, { v: 1, pages: { "/": ["1", null] } }))).toEqual({ "/": ["1", null] });
+    expect(await publishedDates("https://x", reply(200, { v: 0, pages: { "/": ["1", null] } }))).toBeNull();
+    expect(await publishedDates("https://x", reply(404, null))).toBeNull();
+    expect(await publishedDates("https://x", async () => Promise.reject(new Error("offline")))).toBeNull();
   });
 });
 

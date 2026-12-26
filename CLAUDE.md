@@ -67,6 +67,7 @@ If a rule here already covers it, sharpen that rule instead of adding another.
 ## Guides
 
 Read the one for your area: [games](docs/claude/games.md), [dictionary](docs/claude/dizzjunarju.md),
-[finding words](docs/claude/word-discovery.md), [Maltese](docs/claude/maltese.md), [design](docs/claude/design.md).
+[finding words](docs/claude/word-discovery.md), [Google and counting](docs/claude/google.md),
+[Maltese](docs/claude/maltese.md), [design](docs/claude/design.md).
 They hold the user's decisions. Record a new decision there in the same change, and replace the old one
 instead of adding below it. One-off files go in the scratchpad.

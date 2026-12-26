@@ -193,6 +193,41 @@ html[data-contrast] {
   outline: 3px solid var(--color-sea);
   outline-offset: 2px;
 }
+/* The book before the page is measured (DictionaryBook.tsx, waiting): the closed book at its coming size. */
+.dict-wait {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.dict-one {
+  display: none;
+}
+@media (max-width: 899.98px) {
+  .dict-wait > .dict-two {
+    display: none;
+  }
+  /* letters 52 + gap 10 above the book, gap 10 + arrows 48 below it */
+  .dict-one {
+    display: block;
+    padding: 62px 0 58px;
+    /* the server's gap under the search box is the wide layout's 32, not 10 */
+    margin-top: -22px;
+  }
+  .dict-one > div {
+    position: relative;
+    width: calc(min(520px, 100vw - 44px) + 20px);
+    height: calc(clamp(300px, 100svh - 270px, 760px) + 16px);
+  }
+}
+@media (min-width: 900px) and (max-width: 1259.98px) {
+  .dict-wait > .dict-two {
+    width: 100vw !important;
+    height: calc(100vw * 780 / 1260) !important;
+  }
+  .dict-wait > .dict-two > div {
+    transform: scale(tan(atan2(100vw, 1260px))) !important;
+  }
+}
 .dict-root .dict-input::placeholder {
   color: var(--color-ink-soft);
   opacity: 1;
