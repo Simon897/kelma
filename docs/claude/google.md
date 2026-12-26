@@ -1,6 +1,6 @@
 # Google and counting visits
 
-The user approved these on 2026-12-26, before the launch. Where the README differs on titles or sitemap dates, this is newer.
+The user approved these on 2026-12-26, before the launch.
 
 ## Search results
 
