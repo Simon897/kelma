@@ -386,7 +386,7 @@ export const mt = {
   rdInfo: "Ikteb sentenza bil-Malti.", // the user's words, 2026-12-26
   rdField: "Ikteb bil-Malti", // the user's words, 2026-12-26
   rdGo: "Aqra", // REVIEW
-  rdPrivate: "It-test tiegħek jibqa' fuq dan l-apparat.", // REVIEW
+  rdPrivate: "Il-kitba tiegħek tibqa' fuq dan l-apparat.", // "il-kitba" instead of "it-test": the user, 2026-12-26
   rdEmpty: "L-ewwel waħħal test bil-Malti.", // REVIEW
   rdAgain: "Waħħal test ieħor", // REVIEW
   rdEdit: "Ibdel dan it-test", // REVIEW
