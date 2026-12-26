@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import first from "../data/dizzjunarju/form-first.json";
+import tags from "../data/dizzjunarju/form-tags.json";
+import forms from "../data/dizzjunarju/forms.json";
+import words from "../data/dizzjunarju/words.json";
+import type { WordRow } from "../lib/dizzjunarju-book";
+import { Reader, formNotes, tokens } from "../lib/reader";
+
+const rows = words as unknown as WordRow[];
+const reader = new Reader(rows, forms, tags, first);
+/** The first word found behind each word of a text. */
+const read = (text: string) => reader.read(text).flatMap((x) => (x.look ? [x.look.hits[0] ? rows[x.look.hits[0].i][0] : x.look.kind] : []));
+
+describe("the text reader", () => {
+  it("has a tag for every form, or none for the row", () => {
+    expect(tags).toHaveLength(forms.length);
+    expect(forms.filter((f, i) => tags[i] && tags[i].split(" ").length !== f.split(" ").length)).toEqual([]);
+  });
+  it("keeps every character of the text", () => {
+    for (const text of ["Id-dar tan-nanna, ħdejn il-baħar.\n\n“B'mod” sabiħ — 3-il kelma! x’inhu", "", "il-", "  \n "]) expect(tokens(text).map((x) => x.t).join("")).toBe(text);
+  });
+  it("finds words behind articles, forms and endings", () => {
+    expect(read("Id-dar tan-nanna hija ħdejn il-baħar.")).toEqual(["dar", "nanna", "hija", "ħdejn", "baħar"]);
+    expect(read("Il-kotba")).toEqual(["ktieb"]);
+    expect(read("jiktbu")).toEqual(["kiteb"]);
+  });
+  it("says what it isn't sure of", () => {
+    const kind = (text: string) => reader.read(text).find((x) => x.look)!.look!.kind;
+    expect(kind("hobz")).toBe("guess");
+    expect(kind("Marija marret.")).toBe("name");
+    expect(kind("xqzwtrpl")).toBe("none");
+    expect(reader.read("Rajt lil Xqzwtrpl").at(-1)!.look!.kind).toBe("name");
+  });
+  it("knows articles and prepositions typed without their hyphen or apostrophe", () => {
+    expect(read("it tiegiega ma kelliex bajd illum")).toEqual(["il-", "tiġieġa", "ma", "kellu", "bajd", "illum"]);
+    expect(read("fit triq")).toEqual(["fil-", "triq"]);
+    expect(read("id dar")).toEqual(["il-", "dar"]);
+    expect(read("b mod")).toEqual(["bi", "mod"]);
+    // and leaves alone the words they look like
+    expect(read("id tiegħi")[0]).toBe("id");
+    expect(read("lil Marija")[0]).toBe("lil");
+    expect(read("sar raġel")[0]).toBe("sar");
+    expect(read("min nesa")[0]).toBe("min");
+    expect(read("ma nafx")[0]).toBe("ma");
+    expect(read("dan nies")[0]).toBe("dan");
+  });
+  it("finds words with the usual mistakes, and says they are spelt differently", () => {
+    const wrong = { Ghandi: "kellu", nitgħalem: "tgħallem", għandom: "kellu", rajtom: "ra", karozi: "karozza", biex: "biex", zmien: "żmien", tieghi: "ta'", shabi: "sieħeb", kelb: "kelb", ittifel: "tifel", bmod: "mod", ed: "qed", ija: "hija", "ta`": "ta'", grazi: "grazzi" };
+    for (const [w, right] of Object.entries(wrong)) expect([w, read(w + " u")[0]]).toEqual([w, right]);
+    expect(reader.read("ittifel")[0].look!.hits[0].written).toBe("it-tifel");
+    expect(reader.read("nitgħalem")[0].look!.kind).toBe("guess");
+  });
+  it("keeps a word that is written correctly first", () => {
+    expect(read("semma isem")).toEqual(["semma", "isem"]);
+    expect(read("il-kolla")).toEqual(["kolla"]);
+    expect(read("lima tal-ħadid")[0]).toBe("lima");
+  });
+  it("explains a form", () => {
+    const hit = reader.read("jiktbu")[0].look!.hits[0];
+    expect(formNotes(hit.tags)).toEqual([{ kind: "present", who: ["3p"] }]);
+    expect(formNotes(["P1s", "P2s", "pl"])).toEqual([{ kind: "pl" }, { kind: "past", who: ["1s", "2s"] }]);
+  });
+  it("copes with odd text", () => {
+    expect(reader.read("The constructor is here.").some((t) => t.t === "constructor")).toBe(true);
+    expect(read("żmien ċar".normalize("NFD"))).toEqual(["żmien", "ċar"]); // letters copied as a letter and a dot
+    expect(reader.read("qwrtzx".repeat(3000))[0].look!.kind).toBe("none");
+  });
+  it("says what a worked-out loan verb form is", () => {
+    const hit = reader.read("nabolixxi")[0].look!.hits[0];
+    expect(formNotes(hit.tags)).toEqual([{ kind: "present", who: ["1s"] }]);
+  });
+});

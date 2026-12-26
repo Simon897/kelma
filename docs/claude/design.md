@@ -8,7 +8,7 @@ as of 2026-12-22: [history](history/2026-12-22-design.md).
 **Either Codex or Claude can design; the user chooses by asking** (2026-12-22, replacing "Codex leads"). Codex is the default for
 **new illustrated art**. For a new look, whoever designs shows the user a prototype first (a small fix doesn't need one), and nothing is built into the site until
 the user approves it. Another agent's word that it was approved doesn't count. Claude builds what is approved, on
-its own branch with a pull request, and merges only after the user's yes.
+its own branch with a pull request, and merges it once the design and any new Maltese are approved. The merge itself needs no separate yes (the user, 2026-12-26).
 
 When a prototype is approved or rejected, record the decision here and take the prototype out of the project in the
 same change (to the "Kelma archive" folder on the Desktop if it isn't in git; never delete from there without asking).
@@ -63,7 +63,7 @@ A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-
 
 The wordmark, a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the dictionary as
 a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all four side by side
-on a laptop), and the newest words.
+on a laptop), the newest words, and one line at the bottom that opens "Your Maltese" (`/malti`).
 
 - **The pop-up book** (`components/popup/`, Three.js) is the site's main feature. On a phone (under 640 px) it is
   a flip-over notepad: wire rings along the top, one page, and pages that flip up and over the rings. On anything
@@ -122,6 +122,37 @@ on a laptop), and the newest words.
 | 2026-12-22 | Either Codex or Claude can design; the user chooses by asking. |
 | 2026-12-23 | The dictionary becomes the site's main feature, above the games. The street and Daisy stay as they are. Three flat redesigns of the green booklet (a wall, a living page, a word drawer) did not impress; the user asked for an immersive 3D one, approved its written brief and then the prototype: the pop-up book, by Claude. The user then asked for green instead of red, and a minimal beige and green page instead of the prototype's sky and skyline, for the book to lie open for good instead of opening with the scroll (simpler), for its upright half to go, for it to be a flip-over notepad on a phone and an open book on a laptop, and for the word to change only on a tap (its family used to play by itself). It replaces the booklet with Daisy peeking over it. The games moved below it, and stay sideways cards: one row of four small ones was tried and turned down. Under the book, the "over 14,000 words" line and a short link, "Id-dizzjunarju sħiħ →" (the user's choice over a longer sentence, a button and a tab on the book). |
 | 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
+| 2026-12-26 | The home page has too many things on it: featured cards for the word test, a line in place of the newest words, and small game tiles on phones were all tried and turned down. It stays as it was, **with one line at the very bottom**: "Learning Maltese?" and the link "Ipprova l-Malti tiegħek" / "Try out your Maltese" (the user's choice). The line opens a page of its own for the word test and the reader. |
+
+## Your Maltese · 26 December 2026
+
+`/malti`, `/en/maltese` (`components/malti/`): the word test on the sand, then the text reader on a sea-blue band; side by side on a laptop.
+The user asked for one page for both, and agreed to the name "Il-Malti tiegħek" and to both paper scenes (2026-12-26).
+
+- **The reader takes pasted text only** (the user, for now): no ready-made texts. The text opens in the same page, and is never sent or saved.
+- Press a word for its card: a sheet at the foot of a phone, a column on a laptop. What it isn't sure of says so: dots (several words fit),
+  dashes (a similar spelling only), a wavy line (not in the dictionary).
+- **Articles and prepositions typed without their hyphen are found** (the user, after trying "it tiegiega ma kelliex bajd illum"): it, fit, tal, b
+  or f before a word gives its entry and "Usually written “it-”". Correctly written text reads as before.
+- **It must cope with learners' mistakes** (the user): a usual spelling mistake still finds the word, with dashes under it and "Spelt a little
+  differently in the dictionary". A word written correctly always stays first. The tests (26 kinds of mistake, 227 learner sentences) are in the
+  project files, word-test/reader-test/, and the mistakes are weighed in `lib/reader-spelling.ts`.
+- **One link above a text being read**, "Ibdel din il-kitba" (the user; there were two): the text comes back selected, ready to change or replace.
+- Without 3D, or when the reader saves data, the scenes are pictures of themselves (`public/media/malti-*.webp`): take them again if a scene changes.
+- The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
+  `scripts/build-form-tags.mjs` whenever `forms.json` changes.
+
+## The word test · 26 December 2026
+
+"Kemm-il kelma Maltija taf?" (`/kemm-taf`, `/en/how-many-words`; `components/wordtest/`, rules in `lib/word-test.ts`): a permanent feature,
+not a daily game, reached from Your Maltese.
+
+- The first test has **50 words** (the user: 80 is too many), 12 of them invented. Then short rounds of 24, in which missed words come back.
+- **The invented words** are in `data/source/word-test-invented.json`. The user's rule: leave out any with a doubt, after a search online.
+- **The end, in this order:** the number, the invented words that fooled the reader (large, with the words), the real words they didn't
+  know, a short round, and one small share button. No "Challenge someone" and no picture to share, for now.
+- The book is the home page's own (`popup-scene.ts` with `counter`), always a notepad, and gets thicker with the number.
+- Kliemi's "no scores" stands: the number stays in the word test.
 
 ## My words (Kliemi) · 24 December 2026
 
