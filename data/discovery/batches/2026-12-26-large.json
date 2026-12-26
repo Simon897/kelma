@@ -450,7 +450,7 @@
   {"word":"florikultura","pos":"NOUN","gender":"f","from":"editor","meaning":"growing of flowers","tier":3,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"fluvjali","pos":"ADJ","from":"editor","meaning":"fluvial; of rivers","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"follikulu","pos":"NOUN","gender":"m","from":"editor","meaning":"follicle (e.g. of a hair)","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
-  {"word":"forestazzjoni","pos":"NOUN","gender":"f","from":"editor","meaning":"planting of forests","tier":3,"why":"in real use; not in the dictionary","gabra":"","note":""},
+  {"word":"forestazzjoni","pos":"NOUN","gender":"f","from":"editor","meaning":"forestation; planting of forests, new or replanted","tier":3,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"formalina","pos":"NOUN","gender":"f","from":"editor","meaning":"formalin (preserving liquid)","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"formaliżmu","pos":"NOUN","gender":"m","from":"editor","meaning":"formalism; strict keeping to form","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"fortuwitu","pos":"ADJ","from":"editor","meaning":"happening by chance","tier":3,"why":"in real use; not in the dictionary","gabra":"","note":""},
@@ -461,7 +461,7 @@
   {"word":"fotosensibbli","pos":"ADJ","from":"editor","meaning":"sensitive to light","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"fototerapija","pos":"NOUN","gender":"f","from":"editor","meaning":"light treatment","tier":3,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"fratriċidju","pos":"NOUN","gender":"m","from":"editor","meaning":"killing of a brother or sister","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
-  {"word":"freġju","pos":"NOUN","gender":"m","from":"editor","meaning":"frieze (decorated band on a building)","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
+  {"word":"freġju","pos":"NOUN","gender":"m","from":"editor","meaning":"decorative band, carved, painted or in mosaic; frieze","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"frenetiku","pos":"ADJ","from":"editor","meaning":"frenetic; frantic","tier":3,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"frontispizju","pos":"NOUN","gender":"m","from":"editor","meaning":"frontispiece; decorated title page","tier":3,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"frontun","pos":"NOUN","gender":"m","from":"editor","meaning":"pediment (triangular gable)","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
@@ -1411,5 +1411,6 @@
   {"word":"żumbrell","pos":"NOUN","gender":"m","from":"editor","meaning":"red-footed falcon","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"żvestiment","pos":"NOUN","gender":"m","from":"editor","meaning":"divestment, selling off investments","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
   {"word":"impala","pos":"VERB","from":"editor","meaning":"to shovel","tier":3,"why":"in real use; not in the dictionary","gabra":"","note":""},
-  {"word":"diriġibbli","pos":"ADJ","from":"editor","meaning":"dirigible; able to be steered","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""}
+  {"word":"diriġibbli","pos":"ADJ","from":"editor","meaning":"dirigible; able to be steered","tier":4,"why":"in real use; not in the dictionary","gabra":"","note":""},
+  {"word":"dugongu","pos":"NOUN","gender":"m","from":"editor","meaning":"dugong (a kind of sea cow)","tier":4,"why":"the user's spelling for dugong","gabra":"","note":""}
 ]

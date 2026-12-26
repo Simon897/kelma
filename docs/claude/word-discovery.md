@@ -28,7 +28,7 @@ spellings are left, or they skip a third or more of a batch.
 - Ask about a spelling or sense that is in doubt instead of choosing silently.
 - Leave out proper nouns, English, phrases, junk, participles (unless used as adjectives, such as nieżel) and other forms of known words, and near-twins in one batch.
 - Large downloads need the user's OK. Large files stay in the work folder, outside the project.
-- Never push or merge to `main` without the user's yes, and never write `dizzjunarju-review.xlsx`.
+- Never push to `main` directly; merging your own pull request follows CLAUDE.md. New words still need the user's yes. Never write `dizzjunarju-review.xlsx`.
 - **The user's rulings of 2026-12-22:** pronouns (hija, jien) and joined articles (fil-, tal-) are entries of their own.
   A person word in -ist is masculine, with -ista as its feminine (pjanist, pjanista). English loans go in only when no
   everyday Maltese word exists, marked `"origin": "en"` in `dizzjunarju-added.json`. He left that choice to Claude for the lists of
@@ -98,7 +98,7 @@ Keep this short and current: change it when an answer changes the picture.
 - **Spellings chosen:** sigur, ażil, dimenzja, konverżazzjoni, orfanatrofju, sintendi, karrettun. kumpilazzjoni, not kompilazzjoni. Other spellings are search forms.
   On 2026-12-25: skumdità and kumdità, not skomfort and komfort; akkwadott; trapeżju; misinformazzjoni, and so mis- in misinterpretazzjoni and
   misrappreżentazzjoni; ivvelena; ħeliport; enżima; tuberkolożi; testosteron; miniex, brunġiel, paranojja, eżiġa and falzità stay as they are.
-  On 2026-12-26: mażurka, not mazurka; for the other spellings asked about, the one shown was accepted (vjadott, polietilen, funġiċida).
+  On 2026-12-26: mażurka, not mazurka; dugongu, not dugong; for the other spellings asked about, the one shown was accepted (vjadott, polietilen, funġiċida).
   Then kusksu, ħonoq, xalar, ċiefa, barnuża and kattiverja replaced kosksu, ħanaq, ixxalar, ċief, barnuż and kattiverija.
 - **Senses chosen:** għata "cover" is feminine; bavalor is a baby's bib; noli is hide-and-seek, masculine (2026-12-22);
   ġieli means "sometimes" only; kajman is also "calm and composed"; żogħor is an old or dialect variant of żgħar; dada
@@ -108,6 +108,7 @@ Keep this short and current: change it when an answer changes the picture.
   effettwa is to carry out, affettwa to affect. mħara is a limpet, not a clam; boll is also the stingray; xalar is merrymaking.
   On 2026-12-26: impala is first "to shovel", then the antelope; issindika is mainly to pry; konfettura is candied fruit or peel, not jam; lunatiku is
   lunatic, crazy or moody; imbasta is mostly said ironically, when a claim or promise isn't what happens; diriġibbli is a noun and an adjective.
+  freġju (any decorative band) and friż (the band on a building), and forestazzjoni (new or replanted) and afforestazzjoni (where there was no forest), stay separate.
 - **Levels:** everyday words that writing undercounts go to the user with a suggested level.
 
 ## Where the supply stands
@@ -129,5 +130,4 @@ Keep this short and current: change it when an answer changes the picture.
 ## Waiting for the user
 
 - A Maltese word for tin opener.
-- dugongu: the user skipped dugong and wrote that dugongu is right, often called baqra tal-baħar. Ask whether to add it.
 - The doubtful words in `joined.json` that are still not in (iżmalt, villeġġjatura…).
