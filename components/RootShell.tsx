@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { bricolage } from "@/lib/fonts";
 import type { Lang } from "@/lib/i18n";
+import { LAUNCH_SCRIPT } from "@/lib/launch-count";
+import { LaunchCount } from "./LaunchCount";
 import { Providers } from "./Providers";
 import { VisitorCount } from "./VisitorCount";
 
@@ -17,10 +19,11 @@ export function RootShell({ lang, children }: { lang: Lang; children: ReactNode 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SETTINGS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SETTINGS_SCRIPT + LAUNCH_SCRIPT }} />
       </head>
       <body className="antialiased">
         <Providers>{children}</Providers>
+        <LaunchCount />
         <VisitorCount />
       </body>
     </html>

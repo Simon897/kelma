@@ -20,7 +20,8 @@
  * The same web app also counts guesses Kelma and Sellum refused, on the "Rejected guesses" tab
  * (requests with kind=rejected; see rejected() below), to find words missing from the list, and
  * dictionary searches that found nothing, on the "Missed searches" tab (kind=search; see missed()).
- * It also adds up finished games, on the "Game totals" tab (kind=game; see gameEnd()).
+ * It also adds up finished games, on the "Game totals" tab (kind=game; see gameEnd()), and visits from the
+ * links posted at launch, on the "Launch links" tab (kind=from; see launchVisit()).
  */
 
 const SHEET_NAME = "Suggestions";
@@ -52,11 +53,19 @@ const TOTALS_GAMES = {
 /** All players together: at most this many game results per 10 minutes. */
 const MAX_GAMES_PER_10_MIN = 600;
 
+const LAUNCH_SHEET = "Launch links";
+const LAUNCH_HEADERS = ["Date", "Link", "Visits"];
+/** All visitors together: at most this many counted visits per 10 minutes. */
+const MAX_LAUNCH_PER_10_MIN = 600;
+/** At most this many different links in one day: a stop on made-up names filling the tab. */
+const MAX_LAUNCH_LINKS = 40;
+
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.kind === "rejected") return rejected(p);
   if (p.kind === "search") return missed(p);
   if (p.kind === "game") return gameEnd(p);
+  if (p.kind === "from") return launchVisit(p);
   // A hidden field people never see; bots that fill in every field give themselves away.
   if (p.website) return reply({ ok: true });
 
@@ -239,6 +248,53 @@ function gameEnd(p) {
     lock.releaseLock();
   }
   return reply({ ok: true });
+}
+
+/**
+ * A visit through a link with a name, kelmtejn.mt/?from=facebook (lib/launch-count.ts): one row per name per
+ * day in Malta, and each visit adds one. Only the name is stored.
+ */
+function launchVisit(p) {
+  const name = String(p.from || "");
+  if (!/^[a-z0-9-]{2,30}$/.test(name)) return reply({ ok: false, error: "from" });
+
+  if (tooMany("launch", MAX_LAUNCH_PER_10_MIN)) return reply({ ok: false, error: "busy" });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getLaunchSheet();
+    const today = Utilities.formatDate(new Date(), "Europe/Malta", "yyyy-MM-dd");
+    const last = sheet.getLastRow();
+    const rows = last > 1 ? sheet.getRange(2, 1, last - 1, 3).getValues() : [];
+    const isToday = rows.map((r) => dayText(r[0]) === today);
+    const at = rows.findIndex((r, i) => isToday[i] && String(r[1]) === name);
+    if (at === -1) {
+      if (isToday.filter(Boolean).length >= MAX_LAUNCH_LINKS) return reply({ ok: false, error: "links" });
+      sheet.appendRow([today, name, 1]);
+    } else {
+      sheet.getRange(at + 2, 3, 1, 1).setValues([[Number(rows[at][2] || 0) + 1]]);
+    }
+    // written before the next request may read
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  return reply({ ok: true });
+}
+
+function getLaunchSheet() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = book.getSheetByName(LAUNCH_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(LAUNCH_SHEET);
+    sheet.appendRow(LAUNCH_HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, LAUNCH_HEADERS.length).setFontWeight("bold");
+    // names are kept as typed: "12-01" would otherwise become a date
+    sheet.getRange("B:B").setNumberFormat("@");
+  }
+  return sheet;
 }
 
 /** A date cell as yyyy-MM-dd: Sheets turns the text into a date of its own, at midnight in the sheet's time zone. */
