@@ -44,8 +44,8 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   record the label, volume and page, never the wording.
 - **Before adding a word, look for its other spellings:** the i in front, a vowel more or less, e/i, o/u, r/l, gh for għ, an
   apostrophe. Several "missing" words were already in (lanġasa, xlokk, peniżola).
-- New words go at the **end** of `dizzjunarju-added.json`, because the dictionary page shows the last five. Never re-sort it.
-  A note that starts "Respelt" keeps a respelling out of that row.
+- New words go at the **end** of `dizzjunarju-added.json`, because the home page shows the last five. Never re-sort it.
+  A note that starts "Respelt" keeps a respelling off the home page.
 
 ## How an entry reads
 
@@ -111,7 +111,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - An English loan (`"origin": "en"`) says "mill-Ingliż" / "from English" beside its part of speech.
 - **Sensitive words** (the user, 2026-12-22): abuse, sexual violence, suicide and killing, vulgar words and slurs, listed in
   `data/source/sensitive-words.json`. They keep their entry, search and indexed page, but are never featured: not among the
-  new words, in the word test, as the word of the day, or as a game's answer, theme word or suggested route, and they get no example
+  home page's new words, as the word of the day, or as a game's answer, theme word or suggested route, and they get no example
   sentence. Where only one sense is sensitive (pastizz), only that sense is left out. Ordinary news words (terroriżmu, abort)
   are not on it. The rule and its check are in `lib/sensitive-words.ts`.
 - One page serves both languages. Links to word pages are plain `<a>` with `wordHref`. Titles are unique.

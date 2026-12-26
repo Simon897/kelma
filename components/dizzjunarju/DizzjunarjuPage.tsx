@@ -17,8 +17,6 @@ import themes from "@/data/dizzjunarju/themes-wordnet.json";
 import { SPECIAL_BOOKS, type SpecialBookId } from "@/lib/dizzjunarju-books";
 import { COVER_ART, DictionaryBook, type Theme } from "./DictionaryBook";
 import { SuggestBox } from "./SuggestBox";
-import { RecentWords } from "../RecentWords";
-import type { RecentWord } from "@/lib/recent-words";
 
 /**
  * Dizzjunarju: the whole word list as a book you can leaf through and search.
@@ -33,7 +31,7 @@ import type { RecentWord } from "@/lib/recent-words";
 /** The filter row under the book (prototype): shelved by the user on 2026-12-05. */
 const SHOW_FILTERS = false;
 
-export function DizzjunarjuPage({ lang, book, recent }: { lang: Lang; book?: SpecialBookId; recent?: RecentWord[] }) {
+export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBookId }) {
   const d = t(lang);
   // A special book from the shelf (prototype): its own cover, colours and words; no theme row.
   const special = book ? SPECIAL_BOOKS[book] : null;
@@ -79,12 +77,6 @@ export function DizzjunarjuPage({ lang, book, recent }: { lang: Lang; book?: Spe
         <DictionaryBook key={(book ?? "main") + (old ? "-old" : "")} d={d} lang={lang} look={look} select={special?.select} themes={look || !SHOW_FILTERS ? undefined : ((old ? oldThemes : themes) as Theme[])} />
 
         {/* The bookshelf (BookShelf, special books in lib/dizzjunarju-books.ts) is off for now (2026-12-05). */}
-
-        {recent && (
-          <div className="mt-6 flex justify-center px-4">
-            <RecentWords lang={lang} words={recent} />
-          </div>
-        )}
 
         <SuggestBox d={d} lang={lang} />
 

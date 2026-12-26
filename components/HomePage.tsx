@@ -13,7 +13,8 @@ import { ContactEmail } from "./ContactEmail";
 import { AllWordsLink } from "./AllWordsLink";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
-import { WordTestLine } from "./wordtest/WordTestLine";
+import { RecentWords } from "./RecentWords";
+import { recentWords } from "@/lib/recent-words";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
 /**
@@ -53,7 +54,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
         <div className="relative mx-auto mt-1 h-[clamp(230px,max(min(38svh,300px),67.6vw),520px)] w-full max-w-[1600px] md:h-[clamp(260px,min(32.4vw,60svh),520px)] min-[1600px]:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
           <HomeStreet />
         </div>
-        {/* the serif is for the headwords in the book */}
+        {/* the serif is for the headwords in the book and in the row of new words */}
         <div className={plexSerifBoldLazy.variable}>
           <PopupDictionary lang={lang} built={builtHomeDay(lang)} />
           <p className="mt-1 text-balance px-4 text-center text-base">
@@ -71,8 +72,17 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           </div>
           <div className="flex flex-col items-center px-4 pb-8 text-center">
             <DoneForToday lang={lang} />
-            {/* in place of the newest words, now on the dictionary page (the user, 2026-12-26) */}
-            <WordTestLine lang={lang} />
+            {/* the words added to the dictionary most recently (the user, 2026-12-21) */}
+            <div className="mt-5 flex w-full justify-center">
+              <RecentWords lang={lang} words={recentWords()} />
+            </div>
+            {/* the way to the word test and the reader (the user, 2026-12-26: at the bottom, in these words) */}
+            <p className="mt-6 text-base">
+              <span className="block font-medium text-ink-soft">{d.homeMaltiAsk}</span>
+              <Link href={href("malti", lang)} className="inline-flex min-h-11 items-center text-lg font-bold text-book underline decoration-2 underline-offset-4 hover:text-book-deep">
+                {d.homeMaltiLink}
+              </Link>
+            </p>
           </div>
         </div>
       </main>

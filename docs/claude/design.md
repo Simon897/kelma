@@ -63,7 +63,7 @@ A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-
 
 The wordmark, a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the dictionary as
 a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all four side by side
-on a laptop), and one quiet line that opens the word test.
+on a laptop), the newest words, and one line at the bottom that opens "Your Maltese" (`/malti`).
 
 - **The pop-up book** (`components/popup/`, Three.js) is the site's main feature. On a phone (under 640 px) it is
   a flip-over notepad: wire rings along the top, one page, and pages that flip up and over the rings. On anything
@@ -122,12 +122,23 @@ on a laptop), and one quiet line that opens the word test.
 | 2026-12-22 | Either Codex or Claude can design; the user chooses by asking. |
 | 2026-12-23 | The dictionary becomes the site's main feature, above the games. The street and Daisy stay as they are. Three flat redesigns of the green booklet (a wall, a living page, a word drawer) did not impress; the user asked for an immersive 3D one, approved its written brief and then the prototype: the pop-up book, by Claude. The user then asked for green instead of red, and a minimal beige and green page instead of the prototype's sky and skyline, for the book to lie open for good instead of opening with the scroll (simpler), for its upright half to go, for it to be a flip-over notepad on a phone and an open book on a laptop, and for the word to change only on a tap (its family used to play by itself). It replaces the booklet with Daisy peeking over it. The games moved below it, and stay sideways cards: one row of four small ones was tried and turned down. Under the book, the "over 14,000 words" line and a short link, "Id-dizzjunarju sħiħ →" (the user's choice over a longer sentence, a button and a tab on the book). |
 | 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
-| 2026-12-26 | The home page has too many things on it: **something new comes in only if something goes out.** Featured cards for the word test were all turned down. One quiet line under the games opens it, in place of the newest words, which moved to the dictionary page. The games **stay in their carousel**: four small tiles on phones were built, and turned down again. |
+| 2026-12-26 | The home page has too many things on it: featured cards for the word test, a line in place of the newest words, and small game tiles on phones were all tried and turned down. It stays as it was, **with one line at the very bottom**: "Learning Maltese? Find more tools here" (the user's words). The line opens a page of its own for the word test and the reader. |
+
+## Your Maltese · 26 December 2026
+
+`/malti`, `/en/maltese` (`components/malti/`): the word test on the sand, then the text reader on a sea-blue band; side by side on a laptop.
+The user asked for one page for both. The name "Il-Malti tiegħek" is Claude's, until the user chooses one.
+
+- **The reader takes pasted text only** (the user, for now): no ready-made texts. The text opens in the same page, and is never sent or saved.
+- Press a word for its card: a sheet at the foot of a phone, a column on a laptop. What it isn't sure of says so: dots (several words fit),
+  dashes (a similar spelling only), a wavy line (not in the dictionary).
+- The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
+  `scripts/build-form-tags.mjs` whenever `forms.json` changes.
 
 ## The word test · 26 December 2026
 
 "Kemm-il kelma Maltija taf?" (`/kemm-taf`, `/en/how-many-words`; `components/wordtest/`, rules in `lib/word-test.ts`): a permanent feature,
-not a daily game and not in the games' row.
+not a daily game, reached from Your Maltese.
 
 - The first test has **50 words** (the user: 80 is too many), 12 of them invented. Then short rounds of 24, in which missed words come back.
 - **The invented words** are in `data/source/word-test-invented.json`. The user's rule: leave out any with a doubt, after a search online.
@@ -208,7 +219,7 @@ The user passed on the red balcony, harbour and gold binding concepts. Keep the 
 
 ## New in the dictionary
 
-The user approved **01 Index** for the home page. Since 2026-12-26 it is on the dictionary page, under the book. The brief is
+The user approved **01 Index** for the home page, now beneath the games. Live. The brief is
 `docs/design/recent-words.md`. Place green underlined serif headwords
 directly on sand with small gold diamonds between entries and the part of speech and meaning below.
 Keep the rolling row, swipe, keyboard focus and reduced-motion behaviour. **No pause button** (the user had it

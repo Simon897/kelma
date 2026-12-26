@@ -1,5 +1,5 @@
 /**
- * The words added to the Dizzjunarju most recently, for the dictionary page. Server only: it reads
+ * The words added to the Dizzjunarju most recently, for the home page's carousel. Server only: it reads
  * the whole word list at build time, so the page carries just the five words.
  *
  * data/source/dizzjunarju-added.json lists the words added by hand (from Ġabra or found elsewhere), in the

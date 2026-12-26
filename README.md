@@ -231,6 +231,10 @@ Every page's metadata comes from `pageMetadata` in `lib/metadata.ts`: a title of
 
 **Add to home screen.** `public/manifest.webmanifest` lets players install the site on a phone: it opens full screen with the tile icon (`icon-192.png`, `icon-512.png`, and `icon-maskable-512.png` for Android's shaped icons). Its paths are relative, so it works under `/kelma` and on the custom domain alike.
 
+### Your Maltese
+
+`/malti` (`/en/maltese`) holds the word test and a reader for pasted Maltese text (`lib/reader.ts`, `components/malti/`). It finds the dictionary word behind each word, and its form tags come from `data/dizzjunarju/form-tags.json`: run `node scripts/build-form-tags.mjs <Ġabra folder>` after `forms.json` changes.
+
 ### The word test
 
 `/kemm-taf` (`/en/how-many-words`) asks which of 50 words the reader knows, some of them invented, and estimates how many of the dictionary's words they know. The rules are in `lib/word-test.ts`, the invented words in `data/source/word-test-invented.json`, and the reader's rounds in localStorage under `kelma:word-test`.

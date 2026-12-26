@@ -25,6 +25,7 @@ export const mt = {
     fil: "Sib il-kliem Malti moħbi fil-grilja fuq it-tema tal-lum, fejn kull ittra tagħmel parti minn kelma. Kobba ġdida kuljum.", // REVIEW
     dizzjunarju: "Dizzjunarju Malti–Ingliż b'aktar minn 18,000 kelma, il-biċċa l-kbira minn Ġabra. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.", // REVIEW
     about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
+    malti: "Żewġ għodod għall-Malti tiegħek: ara kemm-il kelma Maltija taf, u waħħal kwalunkwe test bil-Malti biex tara xi tfisser kull kelma.", // REVIEW
     wordTest: "Kemm-il kelma Maltija taf? Se tara 50 kelma, uħud minnhom ivvintati. F'madwar żewġ minuti tkun taf bejn wieħed u ieħor kemm-il kelma taf.", // REVIEW
   },
   // the home page's title
@@ -377,6 +378,39 @@ export const mt = {
   gherqTodayRoot: (root: string) => `Illum: ${root}`, // REVIEW
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
   // --- the word test (/kemm-taf). The user read these lines on 2026-12-26; those marked REVIEW came after ---
+  // every line down to the word test's is new and needs the user's check (2026-12-26)
+  homeMaltiAsk: "Qed titgħallem il-Malti?", // REVIEW
+  homeMaltiLink: "Sib aktar għodod hawn", // REVIEW
+  mlTitle: "Il-Malti tiegħek", // REVIEW: Claude's pick; the user hasn't chosen the page's name yet
+  rdTitle: "Aqra bil-Malti", // REVIEW
+  rdInfo: "Waħħal test bil-Malti, u agħfas kull kelma li ma tafx biex tara xi tfisser.", // REVIEW
+  rdField: "Waħħal it-test hawn", // REVIEW
+  rdGo: "Aqra", // REVIEW
+  rdPrivate: "It-test tiegħek jibqa' fuq dan l-apparat.", // REVIEW
+  rdEmpty: "L-ewwel waħħal test bil-Malti.", // REVIEW
+  rdAgain: "Waħħal test ieħor", // REVIEW
+  rdEdit: "Ibdel dan it-test", // REVIEW
+  rdYours: "It-test tiegħek", // REVIEW
+  rdCardEmpty: "Il-kelma li tagħfas tidher hawn.", // REVIEW
+  rdPrev: "Il-kelma ta' qabel", // REVIEW
+  rdNext: "Il-kelma li jmiss", // REVIEW
+  rdMany: "Taqbel aktar minn kelma waħda. Din hija l-aktar probabbli:", // REVIEW
+  rdOthers: (n: number) => (n === 1 ? "L-oħra" : `L-oħrajn (${n})`), // REVIEW
+  rdSpelt: "Fid-dizzjunarju tinkiteb ftit differenti. Tista' tkun:", // REVIEW
+  rdSimilar: "Mhix fid-dizzjunarju b'din l-ortografija. Dawn jistgħu jkunu kliem ieħor:", // REVIEW
+  rdName: "Din tidher li hija isem. Id-dizzjunarju m'għandux ismijiet ta' nies jew postijiet.", // REVIEW
+  rdNone: "Din il-kelma mhix fid-dizzjunarju, u għalhekk m'hemmx tifsira x'nuru.", // REVIEW
+  rdFound: (n: number, total: number) => `Kliem li hemm fid-dizzjunarju: ${n} minn ${total}`, // REVIEW
+  rdKeyMany: "taqbel aktar minn kelma waħda", // REVIEW
+  rdKeyGuess: "kelma simili biss", // REVIEW
+  rdKeyNone: "mhux fid-dizzjunarju", // REVIEW
+  rdKeyName: "probabbilment ismijiet", // REVIEW
+  rdTapped: "Kliem li għafast", // REVIEW
+  rdEnds: (what: string) => `it-tarf iżid “${what}”`, // REVIEW
+  rdKinds: { pl: "plural", f: "femminil", m: "maskil", one: "waħda minnhom", dual: "tnejn minnhom", coll: "it-tip kollu", comp: "aktar, l-aktar" }, // REVIEW
+  rdTimes: { past: (who: string) => `${who}, fil-passat`, present: (who: string) => `${who}, fil-preżent`, order: () => "ordni" }, // REVIEW
+  rdWho: { "1s": "jien", "2s": "inti", "3s": "hu jew hi", "3sm": "hu", "3sf": "hi", "1p": "aħna", "2p": "intom", "3p": "huma" }, // REVIEW
+  rdOr: " jew ", // REVIEW
   wtTitle: "Kemm-il kelma Maltija taf?",
   wtTag: "50 kelma, xi wħud ivvintati.",
   wtIntro: "Se tara 50 kelma, waħda waħda. Xi wħud ivvintajniehom aħna, għalhekk agħżel “Nafha” biss meta tkun taf il-kelma. Iddum madwar żewġ minuti.",
@@ -407,7 +441,7 @@ export const mt = {
   wtShare: "Aqsam ir-riżultat tiegħek",
   wtMessage: (n: string, fooled: number) => `Naf madwar ${n} kelma Maltija${fooled === 0 ? "" : fooled === 1 ? ", u kelma ivvintata qarrqet bija" : `, u ${fooled} kelmiet ivvintati qarrqu bija`}.`,
   wtKnown: (n: string) => `Taf madwar ${n} kelma`,
-  wtBack: "Xi kliem li ma kontx jaf jerġa' jidher.", // the user's wording, 2026-12-26
+  wtBack: "Xi kliem li ma kontx taf jerġa' jidher.", // REVIEW: the user wrote "jaf"; asked on 2026-12-26 which they want
   wtFailed: "Il-kliem ma nfetaħx. Ara l-konnessjoni u erġa' pprova.", // REVIEW
   dictEmptySuggest: "Taħseb li għandha tkun fil-ktieb? Issuġġeriha", // REVIEW
   suggestTitle: "Sibt kelma nieqsa?",

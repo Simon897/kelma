@@ -105,6 +105,16 @@ export function WordTestPage({ lang }: { lang: Lang }) {
     go("ask");
   };
 
+  // the button on the "Your Maltese" page has said what the test is, so the first word comes at once
+  const straight = useRef(false);
+  useEffect(() => {
+    if (!pool || straight.current) return;
+    straight.current = true;
+    if (!new URLSearchParams(window.location.search).has("ibda")) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    start();
+  });
+
   const end = async (given: boolean[]) => {
     // read again: another tab may have finished a round. Where nothing can be saved, this page's own book goes on.
     const saved = cleanBook(readJSON(KEYS.wordTest));
@@ -207,6 +217,11 @@ export function WordTestPage({ lang }: { lang: Lang }) {
   else if (lost) onPage = <p className={s.small}>{d.wtLost}</p>;
 
   const missed = result?.missed ?? [];
+  const more = (
+    <Link href={href("malti", lang)} className={`${s.link} inline-flex items-center`}>
+      {d.mlTitle}
+    </Link>
+  );
   const fooledLine = d.wtFooled(result?.fooled.length ?? 0);
   return (
     <div className={`${s.root} ${plexSerif.variable}`} data-view={view} data-flat={flat || undefined} data-waiting={waiting || undefined}>
@@ -249,6 +264,7 @@ export function WordTestPage({ lang }: { lang: Lang }) {
             <button type="button" className={`btn-block ${s.big} ${s.yes}`} onClick={start} disabled={!pool && !failed}>
               {failed ? d.wtAgain : last ? d.wtRound : d.wtStart}
             </button>
+            {more}
           </section>
         )}
         {view === "ask" && (
@@ -331,6 +347,7 @@ export function WordTestPage({ lang }: { lang: Lang }) {
               <p role="status" className={s.said}>
                 {copied === undefined ? "" : copied ? d.copied : d.copyFailed}
               </p>
+              {more}
             </section>
           </div>
         )}
