@@ -38308,5 +38308,17 @@
   {"word":"DAQS","pos":"ADP","kind":"search","form":"daqsha","note":"Everyday forms of 2026-12-26: a rare ending, left out of the entries"},
   {"word":"DAQS","pos":"ADP","kind":"search","form":"daqskom","note":"Everyday forms of 2026-12-26: a rare ending, left out of the entries"},
   {"word":"WAĦDU","kind":"search","form":"waħedkom","note":"Everyday forms of 2026-12-26: a rare ending, left out of the entries"},
-  {"word":"WAĦDU","kind":"search","form":"waħidkom","note":"Everyday forms of 2026-12-26: a rare ending, left out of the entries"}
+  {"word":"WAĦDU","kind":"search","form":"waħidkom","note":"Everyday forms of 2026-12-26: a rare ending, left out of the entries"},
+  {"word":"INFORMA","pos":"VERB","kind":"search","form":"jinfurma","note":"added 2026-12-27: informa written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"INFORMA","pos":"VERB","kind":"search","form":"tinfurma","note":"added 2026-12-27: informa written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"IFFORMA","pos":"VERB","kind":"search","form":"jiffurma","note":"added 2026-12-27: ifforma written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"IFFORMA","pos":"VERB","kind":"search","form":"tiffurma","note":"added 2026-12-27: ifforma written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"INFORZA","pos":"VERB","kind":"search","form":"jinfurza","note":"added 2026-12-27: inforza written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"INFORZA","pos":"VERB","kind":"search","form":"tinfurza","note":"added 2026-12-27: inforza written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"IKKONSMA","pos":"VERB","kind":"search","form":"jikkunsma","note":"added 2026-12-27: ikkonsma written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"IFFOKA","pos":"VERB","kind":"search","form":"jiffuka","note":"added 2026-12-27: iffoka written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"IRRINFORZA","pos":"VERB","kind":"search","form":"jirrinfurza","note":"added 2026-12-27: irrinforza written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"IRRINFORZA","pos":"VERB","kind":"search","form":"tirrinfurza","note":"added 2026-12-27: irrinforza written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"IRDOPPJA","pos":"VERB","kind":"search","form":"jirduppja","note":"added 2026-12-27: irdoppja written with u, found in real texts; its table shows the o here, where the stress stays"},
+  {"word":"SKORJA","pos":"VERB","kind":"search","form":"jiskurja","note":"added 2026-12-27: skorja written with u, found in real texts; its table shows the o here, where the stress stays"}
 ]

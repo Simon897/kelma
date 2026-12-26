@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { monthName } from "@/lib/day-index";
 import { FORM_LABEL } from "@/lib/dizzjunarju-book";
 import type { GameKey } from "@/lib/game-days";
@@ -367,7 +367,15 @@ export function WordPage({ data }: { data: WordPageData }) {
                           {d.wordPersons[who] ?? who}
                         </th>
                         {forms.map((f, i) => (
-                          <td key={i}>{f}</td>
+                          <td key={i}>
+                            {/* a form spelt two ways (jipprovaw / jippruvaw): one under the other */}
+                            {f.split(" / ").map((x, n) => (
+                              <Fragment key={x}>
+                                {n > 0 && <br />}
+                                {x}
+                              </Fragment>
+                            ))}
+                          </td>
                         ))}
                       </tr>
                     ))}

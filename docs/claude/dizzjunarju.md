@@ -98,9 +98,10 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - Related words for English and Maltese words come from tables built in advance; only phrases and rarer English
   words load a language model. The tables must match `words.json`, or the tests fail.
 - Suggestions and searches that find nothing go anonymously to the suggestion sheet.
-- **Every form in a verb table is a search form**, and so are the forms of 386 loan verbs in -a that have no table (`search` in
+- **Every form in a verb table is a search form**, and so are the forms of 357 loan verbs in -a that have no table (`search` in
   `verb-tables-built.json`: by rule, after the user approved 10 samples on 2026-12-26; never shown on a page). After a table
   changes, run `build-word-pages.mjs`, then `build-dizzjunarju.mjs`. A test fails if a form is missing.
+  Where the o of a loan verb loses its stress, texts often write u (jippruvaw, jivvutaw): a u spelling found in texts is a search form too.
 - After a big change, rerun the [benchmark](../dictionary-benchmark.md) and add a row to its history.
 
 ## The book page
@@ -136,10 +137,10 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   passes the Maltese check, is a whole sentence of 5–25 words that shows the meaning, and has been read and found natural.
   Leave out violence, crime, accidents, deaths, politics, contentious religion, real people or organisations, sex,
   drugs, drink, gambling, and anything doubtful. At most 2 per meaning and 3 per word. They take the site's spellings (anki, months in small letters).
-- **Verb tables:** 1,736 of 3,883 verbs (2026-12-26), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
+- **Verb tables:** 1,765 of 3,883 verbs (2026-12-27), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
   `data/source/word-page-examples.json`). 320 are Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
   `data/source/verb-tables.json`; CC BY-SA 4.0, credited on the About page).
-  671 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
+  700 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
   `data/source/verb-tables-built.json`): no match in Wiktionary is needed, but at least four different forms are found in real
   texts, a verb with a Maltese root agrees with Ġabra in every form, and no rival spelling is in use. Tested on tables already
   known, 706 of 716 came out fully right. xtaq is corrected by hand from the texts (nixtieq, xtieq).
@@ -148,6 +149,8 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   o/u, single or double letters, -ixxejt or -ejt. Verbs that failed are in `verbsHeld`, by reason.
   A fresh review on 2026-12-25 found no wrong form in 60 tables picked at random, and took off five older ones that were another verb's
   (dar³, ħażen², tewa², bera, ħaba).
+- **o or u:** where a loan verb's o loses its stress, 29 tables show both spellings, the o first (jipprovaw / jippruvaw). The user
+  chose the o, isn't sure, and hears both (2026-12-27); real texts prefer the u in 26 of the 29. No official rule was found.
 - **Verbs still without a table** stay so until each is settled. The user chose between two forms for 20 of the least certain
   (2026-12-26): Claude's form was right for 7 of 16, so never publish a low-confidence table unasked. Where the two
   disagreed, Ġabra's form was usually right. To check a doubtful form, ask the user to choose between two, never to approve one.
@@ -185,7 +188,7 @@ Unverified words the user reviews are in the Google Sheet "dizzjunarju-review" (
 ## Waiting for the user
 
 - The rest of the verbs with two spellings in use: `twoSpellingsInUse` in `verbsHeld`. They have no table until the user picks one.
-  In many, o turns to u when the stress moves (jinformaw and jinfurmaw, jiffokaw and jiffukaw): ask once, for the whole group.
+  ivvota is one: jivvotaw or jivvutaw, as in the 29 verbs under "Verb tables".
   Chosen on 2026-12-25: għedt, urejt, isostni, jbigħ, stabbilixxejt. stabilixxa "to establish" is still an entry beside stabbilixxa.
 - The rare verified words from the missing-words search, and about 4,400 verified Ġabra entries not in the sheet
   (the user said "not now").

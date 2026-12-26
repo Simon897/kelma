@@ -100,7 +100,7 @@ describe("word-pages.json", () => {
     for (const [slug, forms] of Object.entries(built)) {
       expect(confirmed.has(slug) || slug in given, `${slug}: in two lists`).toBe(false);
       const vb = data.words[slug]?.vb;
-      expect(vb && [...vb.perf, ...vb.impf, ...vb.imp].map(([, f]) => f).join(" "), slug).toBe(forms);
+      expect(vb && [...vb.perf, ...vb.impf, ...vb.imp].map(([, f]) => f.replace(" / ", "/")).join(" "), slug).toBe(forms);
     }
     for (const [slug, x] of all) {
       if (!x.vb) continue;
@@ -110,7 +110,7 @@ describe("word-pages.json", () => {
       expect(x.vb.perf.map(([w]) => w), slug).toEqual(PERSONS);
       expect(x.vb.impf.map(([w]) => w), slug).toEqual(PERSONS);
       expect(x.vb.imp.map(([w]) => w), slug).toEqual(["p2 sg", "p2 pl"]);
-      for (const [, f] of [...x.vb.perf, ...x.vb.impf, ...x.vb.imp]) expect(f, slug).toMatch(/^[a-zàèìòùċġħż'-]+$/);
+      for (const [, f] of [...x.vb.perf, ...x.vb.impf, ...x.vb.imp]) expect(f, slug).toMatch(/^[a-zàèìòùċġħż'-]+( \/ [a-zàèìòùċġħż'-]+)?$/);
       expect(x.vb.perf[2][1], slug).toBe(e.w.toLocaleLowerCase("mt"));
     }
   });
@@ -119,9 +119,14 @@ describe("word-pages.json", () => {
     const found = new Map(entries.map((e) => [wordSlug(e.w, e.hn), new Set([e.w.toLocaleLowerCase("mt"), ...searchForms[e.ri].split(" ")])]));
     const missing: string[] = [];
     const look = (slug: string, forms: string[]) => forms.forEach((f) => found.get(slug)?.has(f) || missing.push(`${slug}: ${f}`));
-    for (const [slug, x] of all) if (x.vb) look(slug, [...x.vb.perf, ...x.vb.impf, ...x.vb.imp].map(([, f]) => f));
+    for (const [slug, x] of all) if (x.vb) look(slug, [...x.vb.perf, ...x.vb.impf, ...x.vb.imp].flatMap(([, f]) => f.split(" / ")));
     for (const [slug, forms] of Object.entries(builtTables.search as Record<string, string>)) look(slug, forms.split(" "));
     expect(missing).toEqual([]);
+  });
+
+  it("finds loan verbs by the spelling with u, where the o loses its stress", () => {
+    const formsOf = (w: string) => searchForms[entries.find((e) => e.w === w)!.ri].split(" ");
+    for (const [w, f] of [["ipprova", "jippruvaw"], ["ivvota", "jivvutaw"], ["informa", "jinfurmaw"], ["informa", "tinfurma"], ["imbotta", "jimbuttaw"]]) expect(formsOf(w), f).toContain(f);
   });
 
   it("links verbal nouns to a verb that has a table, never a verb to itself", () => {
