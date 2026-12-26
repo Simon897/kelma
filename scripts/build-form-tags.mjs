@@ -80,6 +80,9 @@ for (const [w, list] of Object.entries(search)) {
   const all = [f[0], ...f.slice(0, 9), f[7], ...f.slice(9, 12), f[7]?.slice(1), f[10]?.slice(1)];
   if (i < 0 || !f[6].startsWith("n") || !f[7].startsWith("t") || !f[8].startsWith("j")) throw new Error(`${w}: not the forms expected`);
   SIXTEEN.forEach((tag, n) => own[i].has(all[n]) && add(i, all[n], tag));
+  // the other spelling with u, where the o loses its stress (jippruvaw beside jipprovaw), is the same person and tense
+  for (const u of f.slice(12).filter((x) => own[i].has(x)))
+    SIXTEEN.forEach((tag, n) => all[n].length === u.length && [...u].every((c, k) => c === all[n][k] || (c === "u" && all[n][k] === "o")) && add(i, u, tag));
 }
 
 const rows = own.map((list, i) => {

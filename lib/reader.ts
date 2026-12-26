@@ -315,6 +315,8 @@ export class Reader {
       if (/^(ta'|t'|ma'|fi|f'|bi|b'|minn|għal|bla|xi|kull|bħala|lejn|sa|żewġ|ħafna|ftit)$/.test(p)) s += n || (r[1] === "pron." && /^(xi|bla)$/.test(p)) ? 2 : v ? -3 : 0;
       if (/^(ma|m'|se|sa|qed|ħa|jien|int|inti|hu|hi|huwa|hija|aħna|intom|huma|biex|kien|kienet|kienu|kont|konna|jista'|tista'|nista'|jistgħu|tistgħu|nistgħu|għandu|għandha|għandhom|m'għandux)$/.test(p)) s += v ? 2 : n ? -1 : 0;
       if (p === "x'") s += v ? 1.5 : 0;
+      // the passive: ġie ippruvat "it was proven", not "she tried"
+      if (/^(ġie|ġiet|ġew|ġejt|ġejna|ġejtu|[njt]iġ[iu])x?$/.test(p)) s += adj && h.head ? 3 : 0;
     }
     // an adjective or describing word after a word with the article: il-belt il-kbira
     return s;

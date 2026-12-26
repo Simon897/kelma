@@ -35,6 +35,13 @@ describe("the text reader", () => {
     expect(meanings("waqtiet")).toContain("waqt n.m."); // moments
     expect(meanings("sinjura")).toContain("sinjur aġġ."); // a rich woman
   });
+  it("reads a describing word after ġie, and says who does the verb in either spelling", () => {
+    const first = (text: string) => rows[reader.read(text).filter((x) => x.look).at(-1)!.look!.hits[0].i].slice(0, 2);
+    expect(first("ġie ippruvat")).toEqual(["ippruvat", "aġġ."]);
+    expect(first("ma ġiex ippruvat")).toEqual(["ippruvat", "aġġ."]);
+    expect(first("ġie iffurmat")).toEqual(["iffurmat", "aġġ."]);
+    for (const w of ["jipprovaw", "jippruvaw"]) expect(formNotes(reader.look(w).hits[0].tags), w).toEqual([{ kind: "present", who: ["3p"] }]);
+  });
   it("says what it isn't sure of", () => {
     const kind = (text: string) => reader.read(text).find((x) => x.look)!.look!.kind;
     expect(kind("hobz")).toBe("guess");

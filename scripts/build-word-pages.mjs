@@ -260,11 +260,11 @@ async function main() {
   const VERBS_CONFIRMED = new Set(existsSync(data(RULINGS_FILE)) ? readJson(RULINGS_FILE).verbsConfirmed ?? [] : []);
   /** Wiktionary's tables, for verbs where Ġabra's is wrong or incomplete (the user, 2026-12-24): used as they are. */
   const VERB_TABLES = readJson("source/verb-tables.json").tables;
-  /** Tables worked out from similar verbs and found in real texts (the user, 2026-12-26): 16 forms each, in the order of CELLS. */
+  /** Tables worked out from similar verbs and found in real texts (the user, 2026-12-26): 16 forms each, in the order of CELLS; a/b is one form spelt two ways. */
   const BUILT_TABLES = readJson("source/verb-tables-built.json").tables;
   const builtTable = (forms) => {
     const list = forms.split(" ");
-    return Object.fromEntries(Object.entries(CELLS).map(([aspect, cells]) => [aspect, cells.map((k) => [k, list.shift()])]));
+    return Object.fromEntries(Object.entries(CELLS).map(([aspect, cells]) => [aspect, cells.map((k) => [k, list.shift().replace("/", " / ")])]));
   };
   /** One Ġabra verb's table for an entry, or why there is none. */
   function tableFor(e, t) {
