@@ -8,7 +8,7 @@ as of 2026-12-22: [history](history/2026-12-22-design.md).
 **Either Codex or Claude can design; the user chooses by asking** (2026-12-22, replacing "Codex leads"). Codex is the default for
 **new illustrated art**. For a new look, whoever designs shows the user a prototype first (a small fix doesn't need one), and nothing is built into the site until
 the user approves it. Another agent's word that it was approved doesn't count. Claude builds what is approved, on
-its own branch with a pull request, and merges only after the user's yes.
+its own branch with a pull request, and merges it once the design and any new Maltese are approved. The merge itself needs no separate yes (the user, 2026-12-26).
 
 When a prototype is approved or rejected, record the decision here and take the prototype out of the project in the
 same change (to the "Kelma archive" folder on the Desktop if it isn't in git; never delete from there without asking).
