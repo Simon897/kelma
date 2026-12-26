@@ -26,4 +26,8 @@ parts and the page edges sweep across.
 - **No cookies and no Google Analytics** (it would need a consent banner). Visits are Cloudflare's, finished games go to the sheet.
 - Cloudflare drops everything after "?", so UTM tags count nothing.
 - Anything newly counted needs the user's yes, and must fit what the site tells visitors about privacy.
+- **Links the user posts** carry a name: `https://kelmtejn.mt/?from=facebook`, on any page. Names are small letters, digits and
+  hyphens, 2 to 30 long; a post can have its own (`facebook-2`). Each visit adds one to that day's total in the sheet's "Launch
+  links" tab (`lib/launch-count.ts`, `scripts/suggestion-box.gs`). Only the total is stored: the privacy page covers no more.
+- A change to `scripts/suggestion-box.gs` works only once it is pasted into the sheet's script and deployed as a new version.
 - Copied results end with the game's own address.

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { gameTotals, track, type AnalyticsEvent } from "../lib/analytics";
+import { countLaunchVisit, LAUNCH_SCRIPT } from "../lib/launch-count";
 import { SUGGEST_URL } from "../lib/site";
 
 type Cell = string | number | Date;
@@ -19,6 +20,7 @@ function box(now = () => new Date("2026-12-26T12:00:00Z")) {
       getValues: () => rows.slice(row - 1, row - 1 + h).map((r) => r.slice(col - 1, col - 1 + w)),
       setValues: (v: Cell[][]) => v.forEach((r, i) => rows[row - 1 + i].splice(col - 1, w, ...r)),
       setFontWeight: () => {},
+      setNumberFormat: () => {},
     }),
   });
   const context = createContext({
@@ -45,6 +47,41 @@ function box(now = () => new Date("2026-12-26T12:00:00Z")) {
   const send = (parameter: Record<string, string>) => (context.doPost as (e: object) => { ok: boolean })({ parameter });
   return { send, end: (p: End) => send(gameTotals(p)), tabs, rows: () => tabs.get("Game totals")?.slice(1) ?? [] };
 }
+
+describe("visits from posted links", () => {
+  it("adds up each link, one row a day, and refuses anything that isn't a name", () => {
+    let now = new Date("2026-12-26T22:59:00Z");
+    const b = box(() => now);
+    const visit = (from: string) => b.send({ kind: "from", from }).ok;
+    expect([visit("facebook"), visit("facebook"), visit("reddit-2")]).toEqual([true, true, true]);
+    for (const bad of ["", "a", "=1+1", "Facebook", "<b>", "x".repeat(31)]) expect(visit(bad)).toBe(false);
+    now = new Date("2026-12-26T23:01:00Z"); // past midnight in Malta
+    visit("facebook");
+    expect(b.tabs.get("Launch links")!.slice(1)).toEqual([["2026-12-26", "facebook", 2], ["2026-12-26", "reddit-2", 1], ["2026-12-27", "facebook", 1]]);
+    for (let i = 0; i < 39; i++) expect(visit(`made-up-${i}`)).toBe(true);
+    expect(visit("one-too-many")).toBe(false);
+    expect(visit("facebook")).toBe(true);
+  });
+
+  it("the page takes the name out of the address and sends it once, from the real site only", () => {
+    const open = (address: string) => {
+      const fetch = vi.fn(() => Promise.resolve());
+      const w: Record<string, unknown> = { location: new URL(address) };
+      vi.stubGlobal("fetch", fetch);
+      vi.stubGlobal("window", w);
+      const at: string[] = [];
+      new Function("window", "location", "history", LAUNCH_SCRIPT)(w, w.location, { state: null, replaceState: (_: unknown, __: string, to: string) => at.push(to) });
+      countLaunchVisit();
+      countLaunchVisit();
+      vi.unstubAllGlobals();
+      return { at, sent: (fetch.mock.calls as unknown as [string, RequestInit][]).map(([, init]) => String(init.body)) };
+    };
+    expect(open("https://kelmtejn.mt/en/dizzjunarju?from=Facebook&q=dar#x")).toEqual({ at: ["/en/dizzjunarju?q=dar#x"], sent: ["kind=from&from=facebook"] });
+    expect(open("https://kelmtejn.mt/?from=%3Cb%3E")).toEqual({ at: ["/"], sent: [] });
+    expect(open("https://kelmtejn.mt/kelma")).toEqual({ at: [], sent: [] });
+    expect(open("http://localhost:3000/?from=facebook")).toEqual({ at: ["/"], sent: [] });
+  });
+});
 
 const kelma = (won: boolean, guesses: number): End => ({ game: "kelma", day: 1, word: "KELMA", won, guesses });
 const gherq = (first: boolean, finished: boolean, stars: number): End => ({ game: "gherq", day: 1, stars, found: 3, total: 9, hints: 0, revealed: false, first, finished });
