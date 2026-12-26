@@ -1,0 +1,62 @@
+/* The word test (WordTestPage.tsx). The book is a notepad on every screen, with the buttons under it. */
+.root { min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; }
+.header { display: flex; align-items: center; gap: 0.75rem; width: 100%; max-width: 68rem; height: 3.5rem; margin-inline: auto; padding-inline: 1rem; }
+.count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.track { height: 6px; margin-inline: 1rem; background: var(--color-limestone-300); }
+.track i { display: block; height: 100%; background: var(--color-book); transition: width 200ms linear; }
+.main { flex: 1; display: flex; flex-direction: column; }
+.title { max-width: 16em; margin-inline: auto; padding: 0.375rem 1rem 0; text-align: center; text-wrap: balance; font-size: clamp(1.875rem, 8.2vw, 3.5rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.015em; }
+.title:focus { outline: none; }
+
+.stage { position: relative; flex: 1; width: 100%; max-width: 40rem; min-height: 345px; max-height: 560px; margin-inline: auto; overflow: clip; }
+.root[data-view="ask"] .stage, .root[data-view="start"] .stage { min-height: 280px; }
+.root[data-view="done"] .stage { flex: none; height: clamp(400px, 62svh, 480px); }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
+.page { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: grid; align-content: center; justify-items: center; text-align: center; }
+.word { font: 700 2.125rem/1.15 var(--font-plex-serif), serif; overflow-wrap: anywhere; }
+.lead { font-size: 1.375rem; font-weight: 700; }
+.small { margin-top: 0.25rem; color: var(--color-ink-soft); font-size: 1rem; font-weight: 500; text-wrap: balance; }
+.figure { display: block; color: var(--color-book); font-size: 4rem; font-weight: 800; line-height: 1; }
+/* without 3D: the same page as a plain sheet in the cover's green */
+.root[data-flat] .page { inset: 1rem 5.5%; padding: 1rem; background: var(--color-limestone-50); border: 6px solid var(--color-book); border-radius: 0 0 1.5rem 1.5rem; }
+.root[data-flat] .word { font-size: 2.75rem; }
+
+.dock { width: 100%; max-width: 35rem; margin-inline: auto; padding: 0.25rem 1rem 1rem; text-align: center; }
+.dock p { margin-bottom: 0.875rem; font-weight: 500; text-wrap: pretty; }
+.big { min-height: 3.75rem; width: 100%; padding: 0.5rem 1.25rem; border: 2px solid var(--color-ink); background: var(--color-limestone-50); font-size: 1.1875rem; font-weight: 700; }
+.big.yes { background: var(--color-book); color: var(--color-limestone-50); }
+.big:disabled { cursor: progress; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.pair .big { padding-inline: 0.375rem; }
+.link { min-height: 2.75rem; padding-inline: 0.25rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.link:disabled { visibility: hidden; }
+
+.done { display: grid; gap: 2.25rem; width: 100%; max-width: 51rem; margin-inline: auto; padding: 1.25rem 1rem 2.5rem; }
+.done h2 { font-size: 1.6875rem; font-weight: 800; line-height: 1.1; }
+.done section > p { margin-top: 0.375rem; font-weight: 500; }
+/* the invented words that fooled the reader, straight after the number (the user, 2026-12-26) */
+.fooled { padding: 1rem; background: var(--color-limestone-50); border: 2px solid color-mix(in srgb, var(--color-ink) 60%, transparent); border-top: 6px solid var(--color-luzzu); box-shadow: var(--shadow-block); }
+.fooled h2 { display: flex; align-items: center; gap: 1.125rem; }
+.fooled b { white-space: nowrap; color: var(--color-luzzu); font-size: 4.75rem; font-weight: 800; line-height: 0.8; }
+.fooled em { font-size: 1.6875rem; font-style: normal; }
+.fooled small { display: block; margin-top: 0.25rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; }
+.fooled ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; }
+.fooled li { padding: 0.25rem 0.75rem 0.375rem; border: 2px solid var(--color-luzzu); font: 700 1.3125rem/1.25 var(--font-plex-serif), serif; }
+.fooled[data-none] { border-top-color: var(--color-book); }
+.fooled[data-none] b { color: var(--color-book); }
+.met { font: 700 1.25rem/1.6 var(--font-plex-serif), serif; }
+
+.words { margin-top: 0.875rem; }
+.words li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.625rem; padding-block: 0.5rem; border-top: 2px solid var(--color-limestone-300); }
+.words a { display: inline-block; padding-block: 0.125rem; font: 700 1.3125rem/1.2 var(--font-plex-serif), serif; overflow-wrap: anywhere; }
+.words a:hover { text-decoration: underline; }
+.words i { color: var(--color-ink-soft); font-size: 0.9375rem; font-weight: 600; }
+.words p { font-weight: 500; line-height: 1.35; }
+.next { display: grid; justify-items: center; gap: 0.875rem; text-align: center; }
+.next p { max-width: 34em; text-wrap: pretty; }
+.next .big { max-width: 22.5rem; }
+.share { min-height: 2.75rem; margin-top: 1rem; padding: 0.375rem 1rem; border: 2px solid var(--color-ink); font-weight: 600; }
+.share:hover { background: var(--color-limestone-200); }
+@media (min-width: 40rem) {
+  .word { font-size: 2.75rem; }
+}

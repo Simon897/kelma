@@ -252,6 +252,10 @@ export interface Popup {
   setLight(light: PopLight): void;
   setVisible(on: boolean): void;
   resize(): void;
+  /** the word test: a page turns, in so many seconds */
+  flip(seconds: number): void;
+  /** the word test: how full the book is, from 0 to 1 */
+  fill(share: number): void;
   dispose(): void;
 }
 
@@ -264,9 +268,14 @@ export interface PopupOptions {
   /** the standing word was tapped */
   onTap: () => void;
   onLost: () => void;
+  /**
+   * The word test's book (components/wordtest/): the notepad on every screen, standing `top` px from the canvas's top
+   * (nothing is above it), a little narrower, and with a thickness of its own (`fill`).
+   */
+  counter?: { top: number };
 }
 
-export function createPopup({ canvas, page, still, onTap, onLost }: PopupOptions): Popup {
+export function createPopup({ canvas, page, still, onTap, onLost, counter }: PopupOptions): Popup {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.shadowMap.enabled = true;
@@ -325,6 +334,9 @@ export function createPopup({ canvas, page, still, onTap, onLost }: PopupOptions
   let phone = true;
   /** how thick the pages are, all together */
   let thick = 0.42;
+  /** the word test's book: this thick with every word in it, and as thick as `full` now */
+  const MOST = 1.5;
+  let full = 0.42;
   /** where the page's far edge is on the canvas, in px */
   let spine = 260;
   let dist = 40;
@@ -532,7 +544,8 @@ export function createPopup({ canvas, page, still, onTap, onLost }: PopupOptions
 
   let turning: { t: number } | null = null;
   /** seconds a page takes to turn: the book's has further to go */
-  const turnTime = () => (phone ? 0.7 : 0.85);
+  let quick = 0;
+  const turnTime = () => quick || (phone ? 0.7 : 0.85);
 
   function setWord(next: PopWord, change: PopChange) {
     const same = next.rootKey === word.rootKey;
@@ -613,7 +626,10 @@ export function createPopup({ canvas, page, still, onTap, onLost }: PopupOptions
   const at = new Vector3();
   function pose() {
     book.rotation.x = SLOPE; // propped towards the reader
-    ground.position.y = -Math.sin(SLOPE) * L - thick - 0.2;
+    // a filling book grows upwards: its cover stays where it lies
+    const room = counter ? MOST : thick;
+    book.position.y = thick - room;
+    ground.position.y = -Math.sin(SLOPE) * L - room - 0.2;
 
     /* the turning page rolls up from its free edge. The notepad's goes over the rings and hangs out of sight behind
        them; the book's goes from the right over the fold, and comes to rest on the left */
@@ -765,23 +781,23 @@ export function createPopup({ canvas, page, still, onTap, onLost }: PopupOptions
     w = r.width;
     h = r.height;
     // as in the CSS (sm:), where the page's words go from one column to two; the canvas can be a scrollbar narrower
-    phone = !window.matchMedia("(min-width: 40rem)").matches;
-    thick = phone ? 0.42 : 0.62;
+    phone = !!counter || !window.matchMedia("(min-width: 40rem)").matches;
+    thick = counter ? MOST : phone ? 0.42 : 0.62; // measured with every page in it
     renderer.setPixelRatio(ratio());
     renderer.setSize(w, h, false);
-    const top = phone ? 94 : 108; // clear of the search box, which is taller from 640 px
+    const top = counter ? counter.top : phone ? 94 : 108; // clear of the search box, which is taller from 640 px
     camera.fov = phone ? 17 : 16;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     dist = h / PX / (2 * Math.tan((camera.fov * DEG) / 2));
-    W = Math.min(w * (phone ? 0.87 : 0.84), 1200) / PX;
+    W = Math.min(w * (counter ? 0.82 : phone ? 0.87 : 0.84), 1200) / PX;
     // the tallest word, its thickness too, reaches `top`, and the page fills the room below it
     const tall = TALL[phone ? 0 : 1];
     const letterZ = place(tall);
     const y = (up: number, near: number) => ((up * Math.cos(LEAN) - near * Math.sin(LEAN)) * PX * dist) / (dist - up * Math.sin(LEAN) - near * Math.cos(LEAN));
     spine = top + y(tall - Math.sin(SLOPE) * letterZ, Math.cos(SLOPE) * letterZ - LETTER_DEPTH * tall);
     const front = () => -y(-Math.sin(SLOPE) * (L + 0.22) - thick - 0.16, Math.cos(SLOPE) * (L + 0.22));
-    for (let i = 0; i < 6; i++) L = clamp((L * (h - spine - 34)) / front(), 5, 12);
+    for (let i = 0; i < 6; i++) L = clamp((L * (h - spine - 34)) / front(), counter ? 3.6 : 5, 12);
     const s = Math.max(W, L) * 0.72 + 3;
     Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 70 });
     key.shadow.camera.updateProjectionMatrix();
@@ -792,6 +808,7 @@ export function createPopup({ canvas, page, still, onTap, onLost }: PopupOptions
     key.shadow.normalBias = 0.03;
     key.shadow.radius = 2.4;
     key.target.position.set(0, 1, 2);
+    if (counter) thick = full;
     build();
 
     // the HTML page is as large as the paper looks, so its type isn't squashed
@@ -882,6 +899,19 @@ export function createPopup({ canvas, page, still, onTap, onLost }: PopupOptions
       }
     },
     resize,
+    flip(seconds) {
+      if (still || !w) return;
+      quick = seconds;
+      turning = { t: 0 };
+      wake();
+    },
+    fill(share) {
+      full = lerp(0.14, MOST, clamp(share));
+      if (!w) return;
+      thick = full;
+      build();
+      wake();
+    },
     dispose() {
       cancelAnimationFrame(frame);
       host.removeEventListener("pointermove", onMove);

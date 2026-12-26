@@ -25,6 +25,7 @@ export const mt = {
     fil: "Sib il-kliem Malti moħbi fil-grilja fuq it-tema tal-lum, fejn kull ittra tagħmel parti minn kelma. Kobba ġdida kuljum.", // REVIEW
     dizzjunarju: "Dizzjunarju Malti–Ingliż b'aktar minn 18,000 kelma, il-biċċa l-kbira minn Ġabra. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.", // REVIEW
     about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
+    wordTest: "Kemm-il kelma Maltija taf? Se tara 50 kelma, uħud minnhom ivvintati. F'madwar żewġ minuti tkun taf bejn wieħed u ieħor kemm-il kelma taf.", // REVIEW
   },
   // the home page's title
   homeTitle: "Kelmtejn · Dizzjunarju tal-Malti u logħob, kuljum", // REVIEW
@@ -375,6 +376,39 @@ export const mt = {
   nextGame: "Il-logħba li jmiss", // REVIEW
   gherqTodayRoot: (root: string) => `Illum: ${root}`, // REVIEW
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
+  // --- the word test (/kemm-taf). The user read these lines on 2026-12-26; those marked REVIEW came after ---
+  wtTitle: "Kemm-il kelma Maltija taf?",
+  wtTag: "50 kelma, xi wħud ivvintati.",
+  wtIntro: "Se tara 50 kelma, waħda waħda. Xi wħud ivvintajniehom aħna, għalhekk agħżel “Nafha” biss meta tkun taf il-kelma. Iddum madwar żewġ minuti.",
+  wtStart: "Ibda",
+  wtYes: "Nafha",
+  wtNo: "Ma nafhiex",
+  wtUndo: "Erġa' lura",
+  wtStop: "Ieqaf",
+  wtOf: (i: number, n: number) => `${i} / ${n}`,
+  wtAbout: "Bejn wieħed u ieħor taf",
+  wtWords: "kelma",
+  wtRange: (low: string, high: string) => `Mill-aktar probabbli bejn ${low} u ${high}`,
+  wtLast: (n: string) => `L-aħħar darba: ${n}`,
+  // after the figure, which stands large on its own: from 11 on, Maltese counts with -il and the singular
+  wtFooled: (n: number) => (n === 1 ? "kelma ivvintata qarrqet bik." : n > 10 ? "-il kelma ivvintata qarrqu bik." : "kelmiet ivvintati qarrqu bik."), // REVIEW (over 10)
+  wtOutOf: (n: number) => `Minn ${n}.`,
+  wtLowered: "In-numru tiegħek naqas.",
+  wtClean: "L-ebda kelma ivvintata ma qarrqet bik.",
+  wtLost: "Għedt li taf wisq kliem ivvintat biex noħorġu numru. Erġa' pprova, u agħżel “Nafha” biss għal kliem li taf.",
+  wtAgain: "Erġa' pprova",
+  wtMissedTitle: "Kliem ġdid għalik",
+  wtMissed: "Il-kliem veru li ma kontx taf, l-aktar komuni l-\u2060ewwel.",
+  wtMetTitle: "Ġodda fil-ktieb tiegħek",
+  wtMet: "Qabel ma kontx tafhom, u issa iva:",
+  wtBook: "Il-ktieb tal-kliem tiegħek",
+  wtRound: "Rawnd qasir",
+  wtRoundInfo: "Rawnd qasir idum inqas minn minuta. Xi kliem li ma kontx taf jerġa' jidher, u bi kliem ġdid in-numru jsir aktar preċiż.",
+  wtShare: "Aqsam ir-riżultat tiegħek",
+  wtMessage: (n: string, fooled: number) => `Naf madwar ${n} kelma Maltija${fooled === 0 ? "" : fooled === 1 ? ", u kelma ivvintata qarrqet bija" : `, u ${fooled} kelmiet ivvintati qarrqu bija`}.`,
+  wtKnown: (n: string) => `Taf madwar ${n} kelma`,
+  wtBack: "Xi kliem li ma kontx jaf jerġa' jidher.", // the user's wording, 2026-12-26
+  wtFailed: "Il-kliem ma nfetaħx. Ara l-konnessjoni u erġa' pprova.", // REVIEW
   dictEmptySuggest: "Taħseb li għandha tkun fil-ktieb? Issuġġeriha", // REVIEW
   suggestTitle: "Sibt kelma nieqsa?",
   suggestBlurb: "Id-dizzjunarju mhux komplut. Għidilna xi kliem sibt neqsin u nirreveduhom. Is-suġġerimenti huma anonimi.",

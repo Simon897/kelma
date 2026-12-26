@@ -13,10 +13,8 @@ import { ContactEmail } from "./ContactEmail";
 import { AllWordsLink } from "./AllWordsLink";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
-import { RecentWords } from "./RecentWords";
 import { GameTiles } from "./GameTiles";
-import { WordTestLine } from "./WordTestLine";
-import { recentWords } from "@/lib/recent-words";
+import { WordTestLine } from "./wordtest/WordTestLine";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
 /**
@@ -30,7 +28,7 @@ const footerLink =
 /**
  * `redirect` off: stay on this page whatever language the player chose (the prototypes use it).
  */
-export function HomePage({ lang, redirect = true, wordTest }: { lang: Lang; redirect?: boolean; wordTest?: "new" | "back" }) {
+export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boolean }) {
   const d = t(lang);
   return (
     // The footer sits at the bottom of the screen even when the page is shorter (tall or ultrawide screens).
@@ -56,7 +54,7 @@ export function HomePage({ lang, redirect = true, wordTest }: { lang: Lang; redi
         <div className="relative mx-auto mt-1 h-[clamp(230px,max(min(38svh,300px),67.6vw),520px)] w-full max-w-[1600px] md:h-[clamp(260px,min(32.4vw,60svh),520px)] min-[1600px]:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
           <HomeStreet />
         </div>
-        {/* the serif is for the headwords in the book and in the row of new words */}
+        {/* the serif is for the headwords in the book */}
         <div className={plexSerifBoldLazy.variable}>
           <PopupDictionary lang={lang} built={builtHomeDay(lang)} />
           <p className="mt-1 text-balance px-4 text-center text-base">
@@ -68,23 +66,17 @@ export function HomePage({ lang, redirect = true, wordTest }: { lang: Lang; redi
               </span>
             </Link>
           </p>
-          {/* edge to edge, so the next card peeks in */}
+          {/* all four at once: tiles on phones and tablets, cards on laptops (the user, 2026-12-26) */}
           <div className="mt-6 sm:mt-8">
-            {wordTest && <GameTiles lang={lang} />}
-            <div className={wordTest && "hidden lg:block"}>
+            <GameTiles lang={lang} />
+            <div className="hidden lg:block">
               <GameCarousel lang={lang} />
             </div>
           </div>
           <div className="flex flex-col items-center px-4 pb-8 text-center">
             <DoneForToday lang={lang} />
-            {wordTest ? (
-              <WordTestLine lang={lang} n={wordTest === "back" ? "12,500" : undefined} />
-            ) : (
-              /* the words added to the dictionary most recently (the user, 2026-12-21) */
-              <div className="mt-5 flex w-full justify-center">
-                <RecentWords lang={lang} words={recentWords()} />
-              </div>
-            )}
+            {/* in place of the newest words, now on the dictionary page (the user, 2026-12-26) */}
+            <WordTestLine lang={lang} />
           </div>
         </div>
       </main>
