@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { builtHomeDay } from "@/lib/home-book-built";
 import { DoneForToday } from "./DoneForToday";
-import { GameCards } from "./GameCards";
+import { GameCarousel } from "./GameCarousel";
 import { HomeLangRedirect } from "./HomeClient";
 import { HomeStreet } from "./HomeStreet";
 import { LangToggle } from "./LangToggle";
@@ -13,7 +13,6 @@ import { ContactEmail } from "./ContactEmail";
 import { AllWordsLink } from "./AllWordsLink";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
-import { GameTiles } from "./GameTiles";
 import { WordTestLine } from "./wordtest/WordTestLine";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
@@ -66,10 +65,9 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
               </span>
             </Link>
           </p>
-          {/* all four at once: tiles on phones and tablets, cards on laptops (the user, 2026-12-26) */}
+          {/* edge to edge, so the next card peeks in */}
           <div className="mt-6 sm:mt-8">
-            <GameTiles lang={lang} />
-            <GameCards lang={lang} />
+            <GameCarousel lang={lang} />
           </div>
           <div className="flex flex-col items-center px-4 pb-8 text-center">
             <DoneForToday lang={lang} />

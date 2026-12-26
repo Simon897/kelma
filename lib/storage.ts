@@ -12,7 +12,6 @@ export const KEYS = {
   seenHelp: "kelma:seen-help",
   sellumState: "kelma:sellum:state",
   sellumStats: "kelma:sellum:stats",
-  /** no longer written (the sideways games went on 2026-12-26), but the name stays taken */
   seenCarousel: "kelma:seen-carousel",
   gherqState: "kelma:gherq:state",
   gherqStats: "kelma:gherq:stats",

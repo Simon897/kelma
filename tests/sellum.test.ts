@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as analytics from "../lib/analytics";
-import { GAMES } from "../lib/carousel";
+import { GAMES, defaultSlide } from "../lib/carousel";
 import { daysSince, sellumDayIndex, SELLUM_EPOCH } from "../lib/day-index";
 import { COSTS_LIFE, ladderWords, newState, submitWord, type LadderContext, type SellumState } from "../lib/sellum/game";
 import { buildGraph, countShortestRoutes, diffCount, distancesFrom, shortestRoutes } from "../lib/sellum/graph";
@@ -195,6 +195,13 @@ describe("stats and storage", () => {
 describe("the home page's games", () => {
   it("are four, Kelma second and Fil last", () => {
     expect(GAMES).toEqual(["gherq", "kelma", "sellum", "fil"]);
+  });
+  it("opens on Kelma unless it's finished, then the first unfinished game", () => {
+    expect(defaultSlide([false, false, false])).toBe(1);
+    expect(defaultSlide([true, false, false])).toBe(1);
+    expect(defaultSlide([false, true, false])).toBe(0);
+    expect(defaultSlide([true, true, false])).toBe(2);
+    expect(defaultSlide([true, true, true])).toBe(1);
   });
   it("counts Sellum's days from its own epoch", () => {
     expect(sellumDayIndex(new Date(`${SELLUM_EPOCH}T12:00:00+02:00`))).toBe(0);

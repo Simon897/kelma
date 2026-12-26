@@ -371,6 +371,9 @@ export const mt = {
   homeSameRoot: "Mill-istess għerq", // REVIEW
   homeAlso: "Ukoll", // REVIEW
   homeGames: "Il-logħob tal-lum", // REVIEW
+  gameOf: (i: number, n: number, name: string) => `Logħba ${i} minn ${n}: ${name}`, // REVIEW
+  prevGame: "Il-logħba ta' qabel", // REVIEW
+  nextGame: "Il-logħba li jmiss", // REVIEW
   gherqTodayRoot: (root: string) => `Illum: ${root}`, // REVIEW
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
   // --- the word test (/kemm-taf). The user read these lines on 2026-12-26; those marked REVIEW came after ---

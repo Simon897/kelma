@@ -348,6 +348,9 @@ export const en: Dict = {
   homeSameRoot: "From the same root",
   homeAlso: "Also",
   homeGames: "Today's games",
+  gameOf: (i: number, n: number, name: string) => `Game ${i} of ${n}: ${name}`,
+  prevGame: "Previous game",
+  nextGame: "Next game",
   gherqTodayRoot: (root: string) => `Today: ${root}`,
   homeRecentWords: "New in the dictionary",
   // --- the word test (/en/how-many-words) ---
