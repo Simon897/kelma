@@ -14,6 +14,7 @@ import { AllWordsLink } from "./AllWordsLink";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
 import { RecentWords } from "./RecentWords";
+import { WordTestCard, WordTestLine } from "./WordTestCard";
 import { recentWords } from "@/lib/recent-words";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
@@ -28,7 +29,7 @@ const footerLink =
 /**
  * `redirect` off: stay on this page whatever language the player chose (the prototypes use it).
  */
-export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boolean }) {
+export function HomePage({ lang, redirect = true, wordTest }: { lang: Lang; redirect?: boolean; wordTest?: "new" | "back" | "line" }) {
   const d = t(lang);
   return (
     // The footer sits at the bottom of the screen even when the page is shorter (tall or ultrawide screens).
@@ -59,6 +60,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           <PopupDictionary lang={lang} built={builtHomeDay(lang)} />
           <p className="mt-1 text-balance px-4 text-center text-base">
             <span className="block font-medium text-ink-soft">{d.homeDictBlurb}</span>
+            {wordTest === "line" && <WordTestLine lang={lang} />}
             <Link href={href("dizzjunarju", lang)} className="inline-flex min-h-11 items-center text-lg font-bold text-book hover:text-book-deep sm:text-xl">
               <span className="underline decoration-2 underline-offset-4">{d.homeDictOpen}</span>
               <span aria-hidden className="ml-1.5">
@@ -68,6 +70,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           </p>
           {/* edge to edge, so the next card peeks in */}
           <div className="mt-6 sm:mt-8">
+            {(wordTest === "new" || wordTest === "back") && <WordTestCard lang={lang} n={wordTest === "back" ? "12,500" : undefined} />}
             <GameCarousel lang={lang} />
           </div>
           <div className="flex flex-col items-center px-4 pb-8 text-center">
