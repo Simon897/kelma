@@ -58,6 +58,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
 
 - Copies of the same data drift apart unnoticed (the search couldn't find "ninsa", though its verb table had it): when two
   features use the same facts, ALWAYS build one from the other, with a test that nothing is missing.
+- A fault the user already described comes back when their old answers aren't read (kannula was tried as "kannola", after they had said of
+  spekula that the u then sounds like an o): ALWAYS read their past answers on the same kind of item before making new versions.
 
 ## Guides
 
