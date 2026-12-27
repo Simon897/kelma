@@ -70,6 +70,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   something is found.
 - A new page that styles its own title looks like another site (Your Maltese had its own weight, spacing and small letters beside the home
   page's capitals): ALWAYS give a page's title the shared style (`.display-caps`), and compare a new page beside the home page.
+- An entry can get the level of another word spelt the same (liem "to blame" was marked very common, because liem "which" is
+  everywhere): ALWAYS check that real texts use a word in the entry's own meaning before calling it common.
 
 ## Guides
 

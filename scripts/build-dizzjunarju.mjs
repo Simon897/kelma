@@ -85,7 +85,7 @@ const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.
  *   meaning  changes the meaning of the entry `of` (pos optional): `add` appends senses it doesn't have,
  *            `replace` replaces it; label and newPos? correct its part of speech or gender; archaic marks it ark.
  *   respell  the entry `of` is spelt `to` from now on; the old spelling stays searchable
- *   remove   the entry `of` goes, for the reason in `note`
+ *   remove   the entry `of` goes, for the reason in `note`; `to` names the entry it is now one with
  *            (meaning, respell and remove: was? is the start of the entry's meaning until then, to pick one of
  *            two spelt the same; exact: was is the whole meaning, for ħruq "burn" beside "burning; …")
  *   skip, held   nothing (held rows wait for an answer to `question`)

@@ -1087,7 +1087,7 @@
   {"ref":"2026-12-22 stima","word":"stima","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"stima","do":"meaning","pos":"NOUN","replace":"estimate; valuation; esteem, respect"},
   {"ref":"2026-12-22 stokk","word":"stokk","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"stokk","do":"meaning","pos":"NOUN","replace":"stock (of goods); putty, stucco"},
   {"ref":"2026-12-22 storiku ADJ","word":"storiku","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"storiku","do":"meaning","pos":"ADJ","was":"historical","replace":"historical; historic"},
-  {"ref":"2026-12-22 straħ","word":"straħ","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"straħ","do":"meaning","pos":"VERB","replace":"to rest; to relax; (straħ fuq) to rely on"},
+  {"ref":"2026-12-22 straħ","word":"straħ","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"straħ","do":"meaning","pos":"VERB","replace":"to rest; to relax; (strieħ fuq) to rely on"},
   {"ref":"2026-12-22 stramb","word":"stramb","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"stramb","do":"meaning","pos":"ADJ","replace":"strange; odd; weird; bizarre; eccentric; queer; droll"},
   {"ref":"2026-12-22 strett","word":"strett","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"strett","do":"meaning","pos":"ADJ","replace":"strict; stringent; rigid; tight; close"},
   {"ref":"2026-12-22 sulluzzu","word":"sulluzzu","answer":"yes","note":"review page of 2026-12-22, approved by the user; written by hand","of":"sulluzzu","do":"meaning","pos":"NOUN","replace":"hiccup; hiccups"},
@@ -2024,5 +2024,11 @@
   {"ref":"2026-12-25 kawza remove","word":"kawza","answer":"yes","note":"the user, 2026-12-25: the same word as kawża","of":"kawza","pos":"NOUN","do":"remove"},
   {"ref":"2026-12-25 ċagħak form","word":"ċagħak","answer":"yes","note":"the user, 2026-12-25","of":"ċagħaq","pos":"NOUN","do":"form","kind":"search","form":"ċagħak"},
   {"ref":"2026-12-25 ċagħka form","word":"ċagħka","answer":"yes","note":"the user, 2026-12-25: spelt with q, as ċagħaq","of":"ċagħqa","pos":"NOUN","do":"form","kind":"search","form":"ċagħka","also":["ċagħkiet"]},
-  {"ref":"2026-12-25 kawza form","word":"kawza","answer":"yes","note":"the user, 2026-12-25","of":"kawża","pos":"NOUN","do":"form","kind":"search","form":"kawza","also":["kawzi"]}
+  {"ref":"2026-12-25 kawza form","word":"kawza","answer":"yes","note":"the user, 2026-12-25","of":"kawża","pos":"NOUN","do":"form","kind":"search","form":"kawza","also":["kawzi"]},
+  {"ref": "2026-12-27 waġġa' spelling", "word": "waġġa'", "answer": "weġġa'", "note": "the user chose between two forms on the page of 2026-12-27", "of": "waġġa'", "do": "respell", "pos": "VERB", "to": "weġġa'"},
+  {"ref": "2026-12-27 bala' spelling", "word": "bala'", "answer": "bela'", "note": "the user chose between two forms on the page of 2026-12-27", "of": "bala'", "do": "respell", "pos": "VERB", "to": "bela'"},
+  {"ref": "2026-12-27 straħ spelling", "word": "straħ", "answer": "strieħ", "note": "the user chose between two forms on the page of 2026-12-27", "of": "straħ", "do": "respell", "pos": "VERB", "to": "strieħ"},
+  {"ref": "2026-12-27 roħos spelling", "word": "roħos", "answer": "raħas", "note": "the user chose between two forms on the page of 2026-12-27", "of": "roħos", "do": "respell", "pos": "VERB", "to": "raħas"},
+  {"ref": "2026-12-27 ftehem spelling", "word": "ftehem", "answer": "ftiehem", "note": "the user chose between two forms on the page of 2026-12-27: ftiehem, which already had an entry with the user's own meaning (to come to an agreement); its forms are found under it. Ġabra's 'to be understood' stays at nftiehem", "of": "ftehem", "do": "remove", "pos": "VERB", "to": "ftiehem"},
+  {"ref": "2026-12-27 appoġġa spelling", "word": "appoġġa", "answer": "Yes, appoġġja", "note": "the user, 2026-12-27, on a decision card", "of": "appoġġa", "do": "respell", "pos": "VERB", "to": "appoġġja"}
 ]
