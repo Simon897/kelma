@@ -112,7 +112,10 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - "he/it" and "she/it", because Maltese has no separate "it". The headword is explained too (kiteb, “he/it wrote”).
 - A form without tags, a misspelling and a meaning that doesn't start with "to" get no explanation, never a guess.
 - After changing a verb's first meaning to one that starts with an irregular English verb, check its past in `lib/verb-meaning.ts`.
-- **Forms with endings** (ktibtlu "I wrote to him") aren't explained in the search yet.
+- **Forms with endings** (ktibtlu “I wrote to/for him”, jridhiex “he/it does not want her/it”; the user, 2026-12-27) are worked out as they are
+  typed, by the text reader's rules (`endings` in `lib/reader.ts`, `searchBook` in `lib/dizzjunarju-book.ts`), so no list is stored. They matched
+  Ġabra's own reading for 97% of 5,928 such forms seen in real texts (the rules were tuned on that list). Of 200 others picked at random, about 3 in 100 were wrong, judged by
+  Claude, not a native speaker. Where English has no sure place for the pronoun, nothing is explained.
 
 ## The book page
 

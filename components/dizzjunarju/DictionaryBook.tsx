@@ -2,7 +2,7 @@
 
 import { Component, createRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import sensitiveWords from "@/data/source/sensitive-words.json";
-import { ALPHABET, ARCHAIC_LABEL, explainForm, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
+import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchBook, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
 import { fromTable, loadNear, loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict, Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
@@ -277,7 +277,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       const forms = loadForms(ents).then(() => {
         this.formsIn = true;
         if (!this.mounted || !this.q) return;
-        this.exact = searchExact(ents, this.q);
+        this.exact = searchBook(ents, this.q);
         this.redraw();
       });
       // Sent from the home page: once the cover is open (and the forms are in), go to the word.
@@ -636,7 +636,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     if (!this.ents || !this.layout) return;
     if (a.random) return this.openRandom();
     if (this.q !== a.q) return; // the reader has already typed something else
-    const found = searchExact(this.ents, a.q!);
+    const found = searchBook(this.ents, a.q!);
     if (found.isMaltese && found.malteseTop && found.hits.length) return this.pickWord(found.hits[0]);
     this.setQuery(a.q!, true);
     this.redraw();
@@ -752,7 +752,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     this.q = q;
     this.sugOpen = open;
     this.sugIdx = 0;
-    this.exact = this.ents ? searchExact(this.ents, q) : { raw: "", hits: [], isMaltese: false, malteseTop: false, via: {} };
+    this.exact = this.ents ? searchBook(this.ents, q) : { raw: "", hits: [], isMaltese: false, malteseTop: false, via: {} };
     if (open && wantsRelated(this.exact) && this.related?.q !== this.exact.raw) this.wantRelated(this.exact.raw);
     else if (open && this.exact.same?.length && this.related?.q !== this.exact.raw && this.nearState !== "off") this.wantNear(this.exact.raw, this.exact.same);
     if (open) this.watchMissed();
@@ -1315,7 +1315,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
 
   private suggestion(i: number, k: number) {
     const e = this.ents![i];
-    const means = explainForm(e, this.q);
+    const means = this.exact.means?.[i];
     return (
       <button key={`${i}`} type="button" className="dict-sug" onClick={() => this.pickWord(i)} style={{ display: "flex", flexWrap: means ? "wrap" : undefined, alignItems: "baseline", columnGap: 12, minHeight: 44, padding: "8px 12px", background: k === this.sugIdx ? "var(--color-limestone-200)" : "transparent", border: 0, borderRadius: 2, textAlign: "left", cursor: "pointer", color: INK }}>
         <span lang="mt" style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 18, whiteSpace: "nowrap" }}>

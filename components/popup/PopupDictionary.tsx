@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { dayIndex, formatMaltaDate } from "@/lib/day-index";
-import { explainForm, FORM_LABEL, loadEntries, loadForms, searchExact, type Entry } from "@/lib/dizzjunarju-book";
+import { FORM_LABEL, loadEntries, loadForms, searchBook, type Entry } from "@/lib/dizzjunarju-book";
 import { dayEntry, homeBook, homeWord, wordsAfter, type HomeBook, type HomeWord, type WordKey } from "@/lib/home-book";
 import { t, type Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
@@ -253,11 +253,11 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
     loadBook()
       .then(async (all) => {
         const find = () => {
-          const r = searchExact(all.entries, text, 6);
+          const r = searchBook(all.entries, text, 6);
           const guessed = !r.hits.length && formsIn.current ? (r.vowel ?? []) : [];
           const found = [...r.hits, ...guessed].map((i): HomeWord => {
             const e = all.entries[i];
-            const means = explainForm(e, text);
+            const means = r.means?.[i];
             return { ...homeWord(e, all, true), ...(means && { typed: { form: r.via[i] ?? e.w, means } }) };
           });
           setHits(found);

@@ -1,4 +1,5 @@
 import formFirst from "../data/dizzjunarju/form-first.json";
+import type { Reader } from "./reader";
 import { readingLine, readings } from "./verb-meaning";
 
 /**
@@ -278,6 +279,8 @@ export interface ExactResult {
    * if it is no headword, the entries it is a form of
    */
   same?: number[];
+  /** what the verb form that was typed means, by entry index (searchBook only) */
+  means?: Record<number, string>;
   /** an English meaning matched the query exactly or as a whole word ("dog" in "a dog") */
   meaning?: boolean;
   /**
@@ -604,10 +607,51 @@ export function explainForm(e: Entry, typed: string): string {
   return "";
 }
 
+/** Reads a verb's endings; set once forms.json has loaded, and built when first needed, or when the browser is idle. */
+let endings: (() => Reader) | null = null;
+export function setEndings(make: () => Reader): void {
+  let made: Reader | undefined;
+  endings = () => (made ??= make());
+}
+
+/**
+ * searchExact, with what a verb form means, and verb forms with an ending (ktibtlu “I wrote to/for him”, jridhiex): those go
+ * first, as the word that was typed. A word that is anything itself is left as it is.
+ */
+export function searchBook(ents: Entry[], query: string, limit = 5): ExactResult {
+  let r = searchExact(ents, query, limit);
+  const means: Record<number, string> = {};
+  for (const i of r.hits) {
+    const m = explainForm(ents[i], r.raw);
+    if (m) means[i] = m;
+  }
+  const word = withoutArticle(/^ma \S+x$/.test(r.raw) ? r.raw.slice(3) : r.raw);
+  // "talk" and "make" are English, not verbs with an ending
+  if (endings && !r.meaning && !Object.keys(means).length && !/[ -]/.test(word) && word.length > 3) {
+    const found = endings().endings(word);
+    for (const ri of new Set(found.map((h) => h.i))) {
+      const i = ents.findIndex((e) => e.ri === ri);
+      if (i < 0) continue;
+      const all = found.filter((h) => h.i === ri).flatMap((h) => readings(ents[i].gloss, h.head && !h.tags.length ? ["P3sm"] : h.tags, h.parts));
+      const line = readingLine(all.filter((x, k) => all.findIndex((y) => y.text === x.text && y.note === x.note) === k));
+      if (!line) continue;
+      means[i] = line;
+      r = { ...r, hits: r.isMaltese ? [i, ...r.hits.filter((x) => x !== i)].slice(0, limit) : [i] /* the rest were misspellings of it */, via: { ...r.via, [i]: word }, isMaltese: true, malteseTop: true, same: [i], vowel: undefined };
+      break;
+    }
+  }
+  return { ...r, means };
+}
+
 let formsPromise: Promise<void> | null = null;
 /** forms.json (~390 KB) loads after the entries; until then only headwords and meanings are searched. */
 export function loadForms(ents: Entry[]): Promise<void> {
-  formsPromise ??= Promise.all([import("../data/dizzjunarju/forms.json"), import("../data/dizzjunarju/form-tags.json")]).then(([m, t]) => attachForms(ents, (m.default ?? m) as string[], (t.default ?? t) as string[])).catch((e) => {
+  formsPromise ??= Promise.all([import("../data/dizzjunarju/forms.json"), import("../data/dizzjunarju/form-tags.json"), import("../data/dizzjunarju/words.json"), import("./reader")]).then(([m, t, w, { Reader }]) => {
+    const [forms, tags] = [(m.default ?? m) as string[], (t.default ?? t) as string[]];
+    attachForms(ents, forms, tags);
+    setEndings(() => new Reader((w.default ?? w) as unknown as WordRow[], forms, tags, formFirst));
+    if (typeof requestIdleCallback === "function") requestIdleCallback(() => endings?.());
+  }).catch((e) => {
     formsPromise = null; // a lost connection: the next search tries again
     throw e;
   });

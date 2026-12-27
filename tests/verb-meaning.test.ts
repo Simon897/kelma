@@ -1,14 +1,17 @@
 // What a verb form means, for the search (lib/verb-meaning.ts, and explainForm in lib/dizzjunarju-book.ts).
 import { describe, expect, it } from "vitest";
+import first from "../data/dizzjunarju/form-first.json";
 import tags from "../data/dizzjunarju/form-tags.json";
 import forms from "../data/dizzjunarju/forms.json";
 import rows from "../data/dizzjunarju/words.json";
-import { attachForms, buildEntries, explainForm, searchExact, type WordRow } from "../lib/dizzjunarju-book";
+import { attachForms, buildEntries, explainForm, searchBook, searchExact, setEndings, type WordRow } from "../lib/dizzjunarju-book";
+import { Reader } from "../lib/reader";
 import { conjugate, firstVerb, readings } from "../lib/verb-meaning";
 import { findWords } from "../lib/word-find";
 
 const ents = buildEntries(rows as unknown as WordRow[]);
 attachForms(ents, forms as string[], tags as string[]);
+setEndings(() => new Reader(rows as unknown as WordRow[], forms as string[], tags as string[], first as Record<string, string>));
 const means = (typed: string, w: string, hn = 0) => explainForm(ents.find((e) => e.w === w && e.hn === hn && e.pos === "v.")!, typed);
 
 describe("what a verb form means", () => {
@@ -53,7 +56,7 @@ describe("what a verb form means", () => {
     expect(conjugate("compare and contrast", "past", "3p")).toBe("compared and contrasted");
     expect(conjugate("lose one's temper", "present", "3sf")).toBe("loses her temper");
     expect(conjugate("be thrown", "past", "1p")).toBe("were thrown");
-    expect(conjugate("stop sth.", "past", "1s")).toBe("stopped something");
+    expect(conjugate("stop something", "past", "1s")).toBe("stopped something");
     expect(readings("to carry", ["I3sm"])).toEqual([{ text: "he/it carries" }]);
     expect(conjugate("travel", "past", "1s")).toBe("travelled");
     expect(conjugate("open", "past", "1s")).toBe("opened");
@@ -62,5 +65,38 @@ describe("what a verb form means", () => {
   it("makes whole phrases of every verb's meaning", () => {
     for (const e of ents.filter((x) => x.pos === "v."))
       for (const r of readings(e.gloss, ["P1s", "P3sf", "I3sm", "I2p", "M2s"])) expect(`${e.w}: ${r.text}`).not.toMatch(/undefined|\bone's|\boneself|\bsb\b|\bsth\b|[;(]|\s\s/);
+  });
+});
+
+describe("verb forms with an ending", () => {
+  const top = (typed: string) => {
+    const r = searchBook(ents, typed);
+    return r.hits.length ? `${ents[r.hits[0]].w}: ${r.means?.[r.hits[0]] ?? ""}` : "";
+  };
+  it("finds the verb and says whom it is done to", () => {
+    expect(top("ktibtlu")).toBe("kiteb: “I wrote to/for him” or “you wrote to/for him” (one person)");
+    expect(top("ktibthielu")).toBe("kiteb: “I wrote her/it to/for him” or “you wrote her/it to/for him” (one person)");
+    expect(top("jinteressawni")).toBe("interessa: “they interest me”");
+    expect(top("neħħieha")).toBe("neħħa: “he/it removed her/it”");
+    expect(top("niżżilha")).toMatch(/^niżżel: “he\/it brought her\/it down”/);
+    expect(top("għamilha")).toBe("għamel: “he/it made her/it”"); // not għam "to swim"
+    expect(top("jixraqlu")).toBe("xeraq: “he/it suits him”");
+    expect(top("rnexxielu")).toBe("rnexxa: “he/it succeeded”");
+  });
+
+  it("knows the negative, and that tiktibx is also the order", () => {
+    expect(top("jridhiex")).toBe("ried: “he/it does not want her/it”");
+    expect(top("ma nafx")).toBe("af: “I do not know”");
+    expect(top("kinitx")).toBe("kien: “she/it was not”");
+    expect(top("jibqax")).toBe("baqa': “he/it does not remain”");
+    expect(top("tiktibx")).toMatch(/or “don't write!” \(to one person\)$/);
+    expect(top("ħallewniex")).toMatch(/did not leave us/);
+  });
+
+  it("leaves everything else as it was", () => {
+    for (const q of ["xogħlu", "wiċċu", "ommi", "miegħek", "kotba", "kelb", "dog", "talk", "make", "mark", "xita", "għandi", "ħafna"]) {
+      const [a, b] = [searchBook(ents, q), searchExact(ents, q)];
+      expect(a.hits, q).toEqual(b.hits);
+    }
   });
 });

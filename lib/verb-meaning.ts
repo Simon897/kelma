@@ -65,6 +65,8 @@ export function firstVerb(gloss: string): string {
   return SHORTER[phrase] ?? phrase;
 }
 
+const plain = (s: string) => s.replace(/\bsb\b\.?/g, "someone").replace(/\bsth\b\.?/g, "something");
+
 /** "wrote", "is thrown", "keeps his distance": the phrase as someone's, in the past, the present or an order. */
 export function conjugate(phrase: string, kind: "past" | "present" | "order", who: Person): string {
   const he = who.startsWith("3s");
@@ -83,7 +85,7 @@ export function conjugate(phrase: string, kind: "past" | "present" | "order", wh
     words[n] = one(words[n]);
   }
   const [my, self] = WHOSE[who];
-  return words.join(" ").replace(/\bone's\b/g, my).replace(/\boneself\b/g, self).replace(/\bsb\b\.?/g, "someone").replace(/\bsth\b\.?/g, "something");
+  return words.join(" ").replace(/\bone's\b/g, my).replace(/\boneself\b/g, self);
 }
 
 /** One reading of a form: "you wrote", with a note where English doesn't tell one person from several. */
@@ -92,23 +94,64 @@ export interface Reading {
   note?: string;
 }
 
-/** Every reading of a form, from its tags (P1s, I3sf, M2p...), or [] where it has none or the meaning isn't "to ...". */
-export function readings(gloss: string, tags: readonly string[]): Reading[] {
-  const phrase = firstVerb(gloss);
+/** The endings of lib/reader.ts, in the words of an explanation; "to him" is as often "for him" (għamillu "he did for him"). */
+const ENDING = (p: string, phrase = "") => p.replace(", ", "/").replace(/^to /, /^(say|speak|talk|give|appear|explain|happen|occur|become|reply|belong|listen|seem)\b/.test(phrase) ? "to " : "to/for ");
+/** Verbs that take no object in English, so an object on the end means the word is something else (mark, a name, isn't mar + k). */
+const NO_OBJECT = /^(go|come|swim|stay|remain|fall|agree|appear|succeed|become|speak|sit|sleep|arrive|die|exist|laugh|cry|happen|occur|travel|be)\b/;
+const AS_SUBJECT: Record<string, Person> = { me: "1s", us: "1p", "him, it": "3sm", him: "3sm", "her, it": "3sf", her: "3sf", them: "3p" };
+/** Whom an ending is: a "you" done by "you" would take ruħek instead. */
+const SAME: Record<string, RegExp> = { "1": /\b(me|us)$/, "2": /\byou$/ };
+/** What stands between a verb and its pronoun can: "bring it down", "switch it on". */
+const APART = /^(\S+) (up|down|out|off|on|in|away|back|over|apart|aside|together|forward)$/;
+
+/** The phrase with its object: "leave someone or something" becomes "leave them", "bring down" "bring them down". "" where there is no sure place for one. */
+function withObject(phrase: string, object: string): string {
+  if (NO_OBJECT.test(phrase)) return "";
+  const some = /\b(someone or something|something or someone|someone|something)\b(?!'s)/;
+  return some.test(phrase) ? phrase.replace(some, object) : APART.test(phrase) ? phrase.replace(APART, `$1 ${object} $2`) : /^(make|render|leave) [a-z]+$/.test(phrase) ? phrase.replace(" ", ` ${object} `) : /^\S+( (at|to|for|with|after|about|of|from|on|into))?$/.test(phrase) ? `${phrase} ${object}` : "";
+}
+
+/**
+ * Every reading of a form, from its tags (P1s, I3sf, M2p...), or [] where it has none or the meaning isn't "to ...".
+ * `parts` is what its endings add, as lib/reader.ts says it: ["him, it", "to her", "not"].
+ */
+export function readings(gloss: string, tags: readonly string[], parts: readonly string[] = []): Reading[] {
+  // someone and something here already, so that a pronoun can take their place
+  const phrase = plain(firstVerb(gloss));
   if (!phrase) return [];
+  const not = parts.includes("not");
+  const to = parts.find((p) => p.startsWith("to "));
+  const object = parts.find((p) => p !== "not" && !p.startsWith("to "));
   const out: Reading[] = [];
+  // rnexxielu, "it succeeded to him", is "he succeeded"
+  const subject = to && !object && phrase === "succeed" ? AS_SUBJECT[to.slice(3)] : undefined;
+  if (subject) {
+    const past = tags.some((t) => /^P3s/.test(t));
+    return tags.some((t) => /^[PI]3s/.test(t)) ? readings("to succeed", [(past ? "P" : "I") + subject], not ? ["not"] : []) : [];
+  }
+  const add = (kind: "past" | "present" | "order", who: Person) => {
+    if (!WHO[who] || parts.some((p) => SAME[who[0]]?.test(p))) return;
+    const order = kind === "order";
+    // "did not write", "does not write", "don't write!"; but "was not thrown"
+    const be = phrase.startsWith("be ") || phrase === "be";
+    let said = object ? withObject(phrase, ENDING(object)) : phrase;
+    if (!said) return;
+    // "suit someone", "speak to someone": the one it is done to is already in the phrase
+    const him = to && /^suit someone$|\bto someone\b/.test(said) ? to.slice(3) : "";
+    if (him) said = said.replace("someone", him);
+    said = conjugate(said, not && !be ? "order" : kind, who);
+    if (to && !him) said += ` ${ENDING(to, phrase)}`;
+    if (not) said = order ? `don't ${said}` : be ? said.replace(/^\S+/, "$& not") : `${kind === "past" ? "did" : who.startsWith("3s") ? "does" : "do"} not ${said}`;
+    // jkun is "he is" and "he will be"
+    if (kind === "present" && phrase === "be" && !to) said += not ? ", will not be" : ", will be";
+    const note = who[0] !== "2" ? "" : `${order ? "to " : ""}${who === "2s" ? "one person" : "several people"}`;
+    const text = order ? `${said}!` : `${IT.test(phrase) && who.startsWith("3s") ? "it" : WHO[who]} ${said}`;
+    if (!out.some((x) => x.text === text && x.note === (note || undefined))) out.push({ text, ...(note && { note }) });
+  };
   for (const [letter, kind] of [["P", "past"], ["I", "present"], ["M", "order"]] as const)
-    for (const t of tags) {
-      if (t[0] !== letter || !/^[PIM][123]/.test(t)) continue;
-      const who = t.slice(1).replace("mf", "") as Person;
-      if (!WHO[who]) continue;
-      let said = conjugate(phrase, kind, who);
-      // jkun is "he is" and "he will be"
-      if (kind === "present" && phrase === "be") said += ", will be";
-      const note = who[0] !== "2" ? undefined : `${kind === "order" ? "to " : ""}${who === "2s" ? "one person" : "several people"}`;
-      const text = kind === "order" ? `${said}!` : `${IT.test(phrase) && who.startsWith("3s") ? "it" : WHO[who]} ${said}`;
-      if (!out.some((x) => x.text === text && x.note === note)) out.push({ text, ...(note && { note }) });
-    }
+    for (const t of tags) if (t[0] === letter && /^[PIM][123]/.test(t) && !(not && kind === "order")) add(kind, t.slice(1).replace("mf", "") as Person);
+  // "don't write!" is the present with -x: tiktibx
+  if (not && !/^(want|know|have)$/.test(phrase)) for (const t of tags) if (/^I2/.test(t)) add("order", t.slice(1).replace("mf", "") as Person);
   // nobody orders "be written!", so that reading goes where there is another
   return /^(be|become)\b/.test(phrase) && out.some((r) => !r.text.endsWith("!")) ? out.filter((r) => !r.text.endsWith("!")) : out;
 }

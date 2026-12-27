@@ -121,7 +121,15 @@ function verbStems(b: string, ending: string): string[] {
   if (/u[^aeiou]+$/.test(b)) r.push(b.replace(/u([^aeiou]+)$/, "o$1"));
   if (vowel(ending[0]) && n > 2 && cons(b[n - 1]) && cons(b[n - 2])) for (const v of "eao") r.push(b.slice(0, -1) + v + b[n - 1]); // kitb(u) from kiteb
   if (b.endsWith("għ")) r.push(b.slice(0, -2) + "'");
-  if (b.endsWith("i") && n > 3) r.push(b.slice(0, -1) + "a", b.slice(0, -1)); // tidħl-i-lhom
+  if (b.endsWith("a")) r.push(b + "'"); // jibqa(x) from jibqa'
+  if (/^[^aeiou]*i[^aeiou]+(u|it)$/.test(b)) r.push(b.replace(/i([^aeiou]+)(u|it)$/, (_, c, e) => "ie" + c + (e === "u" ? "u" : "et"))); // kinux, kinitx
+  if (b.endsWith("i") && n > 3) r.push(b.slice(0, -1) + "a");
+  if (b.endsWith("i") && n > 3 && ending[0] === "l") {
+    const c = b.slice(0, -1); // tidħl-i-lhom
+    r.push(c);
+    if (/it$/.test(c)) r.push(c.slice(0, -2) + "et"); // sarit-i-lha
+    if (cons(c.at(-1)) && cons(c.at(-2))) for (const v of "eao") r.push(c.slice(0, -1) + v + c.at(-1)); // fetħ-i-lhom
+  }
   if (/[^aeiou]it$/.test(b)) r.push(b.slice(0, -2) + "iet"); // ħallit(ha) from ħalliet
   return r;
 }
@@ -204,13 +212,17 @@ export class Reader {
   private ended(w: string, find: (stem: string) => Hit[] = (stem) => this.exact(stem)): Hit[] {
     const out: Hit[] = [];
     const seen = new Set<string>();
+    // tħalliha is of tħalli "she leaves", a form as it stands, before tħalla "to be left"; and għamilha of għamel, not għam + ilha
+    const dropped = (b: string, s: string) => b.endsWith("i") && (s === b.slice(0, -1) || s === b.slice(0, -1) + "a");
     const take = (stems: string[], ok: (h: Hit) => boolean, parts: string[], cost: number) => {
       stems.forEach((s, k) => {
         if (s.length < 2) return;
-        for (const h of find(s)) if (ok(h) && !seen.has(h.i + parts.join())) { seen.add(h.i + parts.join()); out.push({ ...h, parts, cost: cost + (k ? 0.4 : 0) }); }
+        for (const h of find(s)) if (ok(h) && !seen.has(h.i + parts.join())) { seen.add(h.i + parts.join()); out.push({ ...h, parts, cost: cost + (k ? 0.4 : 0) + (k && h.head && dropped(stems[0], s) ? 1.6 : 0) }); }
       });
     };
     const isVerb = (h: Hit) => this.verb(h.i);
+    const active = (h: Hit) => isVerb(h) && !/^to (be|become) /.test(this.rows[h.i][2]);
+    const plural = (s: string, i: number) => this.exact(s + "u").some((x) => this.rows[x.i][0] === this.rows[i][0] && x.tags.some((t) => /p/.test(t)));
     const isNoun = (h: Hit) => this.noun(h.i);
     const isPrep = (h: Hit) => h.head && PREPS.has(this.rows[h.i][0]);
     const body = (b: string, neg: boolean) => {
@@ -220,9 +232,9 @@ export class Reader {
         if (!b.endsWith(e) || b.length - e.length < 2) continue;
         const s = b.slice(0, -e.length);
         take(verbStems(s, e), isVerb, [m, ...x], 1.2);
-        for (const [d, dm] of [["hu", "it"], ["hie", "it"], ["hom", "them"], ["u", "it"]]) if (s.endsWith(d) && s.length - d.length > 2) take(verbStems(s.slice(0, -d.length), d), isVerb, [dm, m, ...x], 1.8);
+        for (const [d, dm] of [["hu", "him, it"], ["hie", "her, it"], ["hom", "them"], ["u", "him, it"]]) if (s.endsWith(d) && s.length - d.length > 2) take(verbStems(s.slice(0, -d.length), d), (h) => active(h) && !(d === "u" && plural(s.slice(0, -1), h.i)), [dm, m, ...x], 1.8);
       }
-      for (const [e, m] of OBJ) if (b.endsWith(e) && b.length - e.length >= 2) take(verbStems(b.slice(0, -e.length), e), (h) => isVerb(h) && !(e === "u" && h.tags.some((t) => /p/.test(t))), [m, ...x], 1.4);
+      for (const [e, m] of OBJ) if (b.endsWith(e) && b.length - e.length >= 2) take(verbStems(b.slice(0, -e.length), e), (h) => active(h) && !(e === "u" && (h.tags.some((t) => /p/.test(t)) || plural(b.slice(0, -1), h.i))), [m, ...x], 1.4);
       if (neg) return;
       for (const [e, m] of HAVE) if (b.endsWith(e) && b.length - e.length >= 2) take(nounStems(b.slice(0, -e.length), e), isNoun, [m], e === "i" || e === "u" ? 1.6 : 1.3);
       for (const [e, m] of HAVE) if (b.endsWith(e) && b.length - e.length >= 2) take(nounStems(b.slice(0, -e.length), e).slice(0, 1).flatMap((x) => [x, x + "t", x.replace(/n$/, ""), x.replace(/^qabl$/, "qabel"), x === "kontri" ? "kontra" : x]), isPrep, [WITH[m]], 0.6);
@@ -231,10 +243,30 @@ export class Reader {
       const b = w.slice(0, -1);
       body(b, true);
       if (b.endsWith("hie")) body(b.slice(0, -2) + "a", true); // iħobbhiex: iħobbha + x
-      if (b.endsWith("nie")) { body(b.slice(0, -2) + "i", true); body(b.slice(0, -2) + "a", true); }
+      if (b.endsWith("nie")) body(b.slice(0, -2) + "a", true); // ħallewniex: ħallewna + x
     }
     body(w, false);
     return out;
+  }
+
+  /**
+   * A verb form with a pronoun or the negative -x on the end (ktibtlu, jridhiex), for the dictionary's search: every way of making it from
+   * one verb, the likeliest verb first. [] for a word that is something of its own (a headword, or a form that is already explained), and where
+   * the ending is more likely a noun's (xogħlu "his work").
+   */
+  endings(raw: string): Hit[] {
+    const w = raw.replace(/[’‘`´]/g, "'").toLowerCase();
+    if (w.length < 3 || w.length > 40) return [];
+    const itself = this.exact(w);
+    if (itself.some((h) => h.head || h.tags.length)) return [];
+    // forms.json lists some of these forms with no tags: they are at least known to be of that verb
+    const known = new Set(itself.map((h) => h.i));
+    const all = this.ended(w).filter((h) => !known.size || known.has(h.i));
+    for (const h of all) h.score = this.score(h, raw, w, {});
+    all.sort((a, b) => b.score! - a.score! || a.i - b.i);
+    const best = all[0];
+    if (!best || !this.verb(best.i)) return [];
+    return all.filter((h) => this.verb(h.i) && (h.head || h.tags.length > 0) && h.score! > best.score! - 5);
   }
 
   /**
