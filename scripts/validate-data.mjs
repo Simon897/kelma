@@ -23,8 +23,9 @@ const linkErrors = LINK_GAMES.flatMap((game) => {
   return validateGameLinks(linkWords[game], linkIndex, bookSpelling, OWN_SPELLINGS, number);
 });
 
-// A published puzzle keeps the spelling it had when its word was respelt (QIRDA, now qerda).
-const oldSpellings = read("dizzjunarju-review.json", "source").filter((r) => r.do === "respell").map((r) => r.of);
+// A published puzzle keeps the spelling it had when its word was respelt (QIRDA, now qerda), or made one with an entry
+// spelt another way (FTEHEM, now ftiehem: a "remove" with `to`).
+const oldSpellings = read("dizzjunarju-review.json", "source").filter((r) => r.do === "respell" || (r.do === "remove" && r.to)).map((r) => r.of);
 
 const errors = [
   ...validateData({ answers: read("answers.json") }, read("valid-guesses.json")),

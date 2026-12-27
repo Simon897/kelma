@@ -64,6 +64,10 @@ export const OWN_SPELLINGS: Readonly<Record<string, string | null | readonly (re
   STGĦANA: "stagħna",
   QURDIENA: "qurdien",
   BRAGJOLI: "braġoli",
+  // respelt on 2026-12-27
+  ROĦOS: "raħas",
+  FTEHEM: "ftiehem",
+  STRAĦ: "strieħ",
 };
 
 /** The book spelling a game word stands for, given the meaning the game shows with it; null when not linked. */
