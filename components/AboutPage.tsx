@@ -235,7 +235,7 @@ function English() {
   );
 }
 
-/* English() above, in Maltese. "Dwari" is Claude's translation of the user's own text, not proofread. REVIEW: "żdiedu għal Kelmtejn". */
+/* English() above, in Maltese. "Dwari" is Claude's translation of the user's own text, not proofread. */
 function Maltese() {
   const lang = "mt";
   return (
