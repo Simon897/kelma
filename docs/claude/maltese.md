@@ -23,7 +23,7 @@ something.
 `node scripts/check-maltese.mjs` checks spelling against every Ġabra word form (3.1 million):
 
 ```bash
-node scripts/check-maltese.mjs "Il-kelb tiegħi jħobb il-baħar"   # a sentence
+node scripts/check-maltese.mjs "Il-kelb tiegħi jħobb il-baħar"   # a sentence of your own; anyone else's goes in a file
 node scripts/check-maltese.mjs lib/i18n/mt.ts                     # a file (only its quoted strings)
 node scripts/check-maltese.mjs --word ippruvajt                   # what Ġabra says about one word
 ```
