@@ -1,7 +1,13 @@
 transformers-4.3.2.js
   dist/transformers.min.js of @huggingface/transformers 4.3.2 (npm), unchanged.
-  Copyright Hugging Face. Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+  Copyright Hugging Face. Apache License 2.0: LICENCE-APACHE-2.0.txt
   It includes onnxruntime-web and onnxruntime-common (MIT, below).
+
+all-MiniLM-L6-v2/
+  The language model Xenova/all-MiniLM-L6-v2, commit 751bff37182d3f1213fa05d7196b954e230abad9, from
+  https://huggingface.co/Xenova/all-MiniLM-L6-v2, unchanged. It is sentence-transformers/all-MiniLM-L6-v2
+  (https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) converted to ONNX and quantized.
+  Apache License 2.0: LICENCE-APACHE-2.0.txt. Neither page has a notice of its own.
 
 ort-1.31.0.js, ort-1.31.0.bin
   dist/ort-wasm-simd-threaded.mjs and .wasm (gzipped) of onnxruntime-web 1.31.0-dev.20260914-8d85527a0 (npm), otherwise unchanged.
