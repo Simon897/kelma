@@ -8,6 +8,7 @@ import type { Dict, Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
 import { firstMeaning } from "@/lib/my-words";
 import { sensitive } from "@/lib/sensitive-words";
+import { BOOK_OPENED } from "@/lib/storage";
 import { asset, SITE_NAME } from "@/lib/site";
 import { wordHref } from "@/lib/word-href";
 import { Logo } from "../Logo";
@@ -255,6 +256,9 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     try {
       this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch {}
+    try {
+      if (sessionStorage.getItem(BOOK_OPENED)) this.o = 1;
+    } catch {}
     this.measureBox();
     if (typeof ResizeObserver !== "undefined" && this.box.current) {
       this.observer = new ResizeObserver(() => this.measureBox());
@@ -459,13 +463,17 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     return null;
   }
 
-  /** Plays the opening, every time the page is visited. */
+  /** Plays the opening, once a visit (the user, 2026-12-27): after that the book already lies open. */
   private open() {
     if (this.o >= 1) return;
+    try {
+      sessionStorage.setItem(BOOK_OPENED, "1");
+    } catch {}
     this.openT0 = performance.now();
     this.kick();
   }
   private openingLength() {
+    if (this.o >= 1) return 0;
     return this.reducedMotion ? OPENING.reducedPause + OPENING.reducedFade : OPENING.pause + OPENING.coverFrom + OPENING.cover;
   }
   /** Where the opening has got to. Before it starts, everything is at its closed position. */
@@ -1182,7 +1190,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
    * The page as the server sends it, before the browser has measured the space: the closed book in the
    * size it is about to have, so nothing below it moves (Google counts such jumps). Only CSS knows the
    * screen here, so both layouts are sent and globals.css (.dict-wait) shows the right one; its sizes
-   * repeat SINGLE_BELOW, SINGLE_CHROME and measureBox.
+   * repeat SINGLE_BELOW, SINGLE_CHROME and measureBox. Once the opening has played this visit, globals.css shows
+   * the open book there instead, its pages still empty (html[data-book-opened]).
    */
   private waiting(book: ReactNode) {
     return (
@@ -1191,7 +1200,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
         <div className="dict-one">
           {/* the size of a common phone (375 x 812); on others the book is this size until it is measured */}
           <div>
-            <div style={{ position: "absolute", left: `calc(50% - ${(327 + ONE_WIDER) / 2}px)`, top: 0 }}>{this.closedOne({ W: 327, H: 532 })}</div>
+            <div className="book-closed" style={{ position: "absolute", left: `calc(50% - ${(327 + ONE_WIDER) / 2}px)`, top: 0 }}>{this.closedOne({ W: 327, H: 532 })}</div>
           </div>
         </div>
       </div>
@@ -1206,8 +1215,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     const page = (index: number, right: boolean): Sheet => ({ key: `open-${index}`, page: index, left: 0, origin: "center center", transform: "none", z: 1, opacity: 1, shade: "none", blur: false, right });
     const current = (this.layout && (this.layout.pageLetter[0] ?? this.layout.pageLetter[1])) || "a";
     return (
-      <div key="opening" style={{ position: "relative", width: 2 * W + LEFT + RIGHT, height: H + TALLER, flexShrink: 0 }}>
-        <div style={{ position: "absolute", left: LEFT + W, top: BULK.over, width: 0, height: 0, perspective: 3600, perspectiveOrigin: `0 ${H / 2}px`, opacity: 1 - ph.fade }}>
+      <div key="opening" className="book-stage" style={{ position: "relative", width: 2 * W + LEFT + RIGHT, height: H + TALLER, flexShrink: 0 }}>
+        <div className="book-closed" style={{ position: "absolute", left: LEFT + W, top: BULK.over, width: 0, height: 0, perspective: 3600, perspectiveOrigin: `0 ${H / 2}px`, opacity: 1 - ph.fade }}>
           <ThickBook W={W} H={H} bulk={BULK} pose={{ flat: ph.view, swing: 180 * ph.cover, x: 10, y: 208, scale: 0.64 }} colors={this.c} title={this.props.look?.title ?? d.dictTitle} name={SITE_NAME} cover={this.cover({ W: W + BULK.over, H: H + 2 * BULK.over })} inside={this.sheet(page(0, false), now)} page={this.sheet(page(1, true), now)} />
         </div>
         {this.sideTabs(current, ph.tabs, BULK.dx, ph.reduced)}

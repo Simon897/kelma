@@ -228,6 +228,31 @@ html[data-contrast] {
     transform: scale(tan(atan2(100vw, 1328px))) !important;
   }
 }
+/* Later in the same visit the book is already open: its boards, the edges of its pages, and an empty spread or page. */
+html[data-book-opened] .dict-wait .book-closed {
+  display: none;
+}
+html[data-book-opened] .dict-wait :is(.book-stage, .dict-one > div)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--color-book-deep);
+}
+html[data-book-opened] .dict-wait :is(.book-stage, .dict-one > div)::after {
+  content: "";
+  position: absolute;
+  inset: 6px 18px 20px 6px;
+  background: var(--color-limestone-50);
+  box-shadow: 12px 14px 0 var(--color-limestone-300);
+}
+html[data-book-opened] .dict-wait .dict-two .book-stage::before {
+  inset: 0 40px 0 36px;
+}
+html[data-book-opened] .dict-wait .dict-two .book-stage::after {
+  inset: 12px 88px 40px 48px;
+  box-shadow: 36px 28px 0 var(--color-limestone-300);
+}
 .dict-root .dict-input::placeholder {
   color: var(--color-ink-soft);
   opacity: 1;

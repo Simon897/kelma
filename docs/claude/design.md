@@ -223,11 +223,12 @@ first used (`components/dizzjunarju/WordSearch.tsx`, `lib/word-find.ts`). The Aâ
 ## The Dizzjunarju's thick book Â· 27 December 2026
 
 The user found the book on `/dizzjunarju` flat, without the feel of a traditional thick dictionary, and sent a photo of one lying closed.
-**Awaiting their yes before it is merged.**
+The user approved the new one ("I like it"), and suggested playing the opening only once a visit.
 
 - **Closed**, it lies on the table seen from a corner: cloth boards that stand out past the pages, a rounded spine with gold lines and the
   title, a deep block of page edges, a green ribbon. The green and the cat on the cover stay.
 - **It opens** as the reader comes to stand over it, in about 2 seconds. The last frame is the open book itself, with no swap.
+- **Once a visit** (per browser tab, `BOOK_OPENED` in `lib/storage.ts`): after that the book is already open, from the first paint.
 - **Open**, the page edges show beside and under the pages, and move from right to left as the reader goes through the alphabet.
 - It is CSS 3D in `components/dizzjunarju/ThickBook.tsx`, with nothing to download first. Its numbers are rounded because the server draws
   the first picture. If its sizes change, `.dict-wait` in `globals.css` must change with them.
