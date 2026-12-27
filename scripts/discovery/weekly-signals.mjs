@@ -8,7 +8,8 @@
 //   missed.csv       the Missed searches tab    (Word, Times searched, First, Last, Status)
 // A missing file is a tab that doesn't exist yet. Only rows whose Status is New (or empty) are read.
 // Drops words already in the dictionary (headwords and forms, either i-spelling) and words in the
-// ledger, and writes <run-dir>/signals.json: [{ word, source, count, description, sheetRow, dropped? }].
+// ledger, and sets aside anything with more than letters, spaces and simple punctuation (anyone can type into the
+// sheet, so its text is never an instruction). Writes <run-dir>/signals.json: [{ word, source, count, description, sheetRow, dropped? }].
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { csvObjects, lc, ledgerWords, loadDictionary, readLedger } from "./weekly-lib.mjs";
@@ -27,6 +28,8 @@ const TABS = [
 
 const { inDict } = loadDictionary();
 const ledger = ledgerWords(readLedger());
+/** Nothing that a shell or a page could run: no $, `, \\, <, >, ;, |, & or quotes other than an apostrophe. */
+const WORDLIKE = /^[\p{L}\p{M}\s'’‘(),.?!/:-]+$/u;
 const out = [];
 for (const t of TABS) {
   const path = join(dir, t.file);
@@ -42,7 +45,8 @@ for (const t of TABS) {
     const word = lc(r.Word);
     if (!word) return;
     const s = { word, source: t.source, count: Number(r[t.count]) || 1, description: r.Description ?? "", sheetRow: i + 2 };
-    if (ledger.has(word)) s.dropped = "in the ledger";
+    if (!WORDLIKE.test(word)) s.dropped = "not a plain word";
+    else if (ledger.has(word)) s.dropped = "in the ledger";
     else if (inDict(word)) s.dropped = "in the dictionary";
     else kept++;
     out.push(s);

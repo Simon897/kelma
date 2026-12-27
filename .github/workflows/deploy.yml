@@ -15,10 +15,9 @@ on:
       timezone: "Europe/Malta"
   workflow_dispatch:
 
+# Reading only: the build runs code from npm. The deploy job alone may publish.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One run at a time. A run in progress is never cancelled (GitHub's own Pages workflow does the same, so a
 # deployment isn't cut off half-way); a run that arrives meanwhile waits, and a newer one replaces it.
@@ -30,11 +29,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages asks for the site's address
     # A full build (all ~12,200 word pages) took under 3 minutes on a 12-thread PC (2026-12-20); on GitHub's
     # 4-core runner, expect roughly 10-15 minutes for the whole job. This stops a stuck run long before the 6-hour default.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -58,6 +62,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
