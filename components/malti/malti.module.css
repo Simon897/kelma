@@ -1,7 +1,7 @@
 /* "Your Maltese" (MaltiPage.tsx): the word test on the sand, the reader on the sea; then a text to read (Reading.tsx). */
 .root { min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; }
 .header { display: flex; align-items: center; gap: 0.5rem; width: 100%; max-width: 76rem; height: 3.5rem; margin-inline: auto; padding-inline: 1rem; }
-.title { padding: 0.5rem 1rem 0.75rem; text-align: center; font-size: clamp(2.25rem, 10vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.title { padding: 0.5rem 1rem 0.75rem; text-align: center; font-size: clamp(1.75rem, 9.2vw, 4.5rem); line-height: 1; }
 .halves { flex: 1; display: grid; }
 .halves > section { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .stage { width: 100%; max-width: 34rem; height: min(18.5rem, 79vw); }
