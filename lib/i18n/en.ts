@@ -2,7 +2,7 @@ import { WORD_TOTAL } from "../site";
 import type { Dict } from "./index";
 
 /** Where the meanings come from, said the same way everywhere (tests/sources.test.ts checks "about half"). */
-const SOURCES = "About half of the meanings come from Ġabra, the University of Malta's open Maltese lexicon. The rest were written with the help of AI and may contain mistakes. If you spot one, please tell me.";
+const SOURCES = "About half of the meanings come from Ġabra, the University of Malta's open Maltese lexicon. The rest were added for Kelmtejn and may contain mistakes. If you spot one, please tell me.";
 
 /** English UI copy. Keys must match mt.ts exactly — TypeScript enforces it. */
 export const en: Dict = {
@@ -286,7 +286,7 @@ export const en: Dict = {
     ["root", "the letters the word grows from."],
     ["Dots", "from 1 (an everyday word) to 5 (a rare word)."],
   ],
-  dictLegendSource: "Meanings are in English: about half from Ġabra, the rest written with the help of AI.",
+  dictLegendSource: "Meanings are in English: about half from Ġabra, the rest added for Kelmtejn.",
   dictCatAlt: "The Kelma cat",
   dictEnd: "The end",
   // Themes, and the bookshelf of special books (prototype)
@@ -319,7 +319,7 @@ export const en: Dict = {
   wordOpenBook: "Open in the book",
   wordPrev: "Previous word",
   wordNext: "Next word",
-  wordHandWritten: "Meaning written for Kelmtejn with the help of AI",
+  wordHandWritten: "Meaning added for Kelmtejn",
   wordArchaic: "archaic word",
   wordFromEnglish: "from English",
   wordPlural: "plural",
@@ -425,13 +425,14 @@ export const en: Dict = {
   wtBack: "Some words you didn't know come back.",
   wtFailed: "The words didn't load. Check your connection and try again.",
   dictEmptySuggest: "Think it belongs in the book? Suggest it",
-  suggestTitle: "Missing a word?",
-  suggestBlurb: "The dictionary isn't complete yet. Tell us a word that's missing and we'll look into adding it. Suggestions are anonymous.",
+  wordReport: "Report a mistake",
+  suggestTitle: "Found a mistake or a missing word?",
+  suggestBlurb: "The dictionary isn't complete yet, and it can contain mistakes. Tell us what you found and we'll look into it. Suggestions are anonymous.",
   suggestWord: "Word",
   suggestWordHint: "In Maltese",
   suggestDescription: "Description",
-  suggestDescriptionHint: "Optional: its meaning, or where you've heard it",
-  suggestSend: "Send suggestion",
+  suggestDescriptionHint: "Optional: what's wrong, its meaning, or where you've heard it",
+  suggestSend: "Send",
   suggestSending: "Sending…",
   suggestThanks: (word: string) => `Grazzi! We've noted “${word}”.`,
   suggestAnother: "Suggest another word",

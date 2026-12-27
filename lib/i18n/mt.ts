@@ -2,7 +2,7 @@ import { counted } from "../counted";
 import { WORD_TOTAL } from "../site";
 
 /** Where the meanings come from, said the same way everywhere (tests/sources.test.ts checks "about half"). */
-const SOURCES = "Madwar nofs it-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta. Il-bqija nkitbu bl-għajnuna tal-AI u jista' jkun fihom xi żbalji. Jekk tinnota xi wieħed, jekk jogħġbok għidli.";
+const SOURCES = "Madwar nofs it-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta. Il-bqija żdiedu għal Kelmtejn u jista' jkun fihom xi żbalji. Jekk tinnota xi wieħed, jekk jogħġbok għidli.";
 
 /**
  * Maltese UI copy. The user proofread the doubtful lines on 2026-12-25; a string still marked REVIEW
@@ -268,7 +268,7 @@ export const mt = {
 
   // --- dizzjunarju: the book ---
   dictSubtitle: "Aqleb il-paġni jew fittex kelma.", // REVIEW
-  dictSearch: "Fittex kelma", // REVIEW
+  dictSearch: "Fittex bil-Malti jew bl-Ingliż",
   dictRandom: "Kelma bl-addoċċ", // REVIEW
   dictPrev: "Paġna ta' qabel", // REVIEW
   dictNext: "Paġna li jmiss", // REVIEW
@@ -307,7 +307,7 @@ export const mt = {
     ["għerq", "l-ittri li minnhom tikber il-kelma."],
     ["Tikek", "minn 1 (kelma ta' kuljum) sa 5 (kelma rari)."],
   ], // REVIEW
-  dictLegendSource: "It-tifsiriet huma bl-Ingliż: madwar nofshom minn Ġabra, il-bqija miktuba bl-għajnuna tal-AI.",
+  dictLegendSource: "It-tifsiriet huma bl-Ingliż: madwar nofshom minn Ġabra, il-bqija miżjuda għal Kelmtejn.",
   dictCatAlt: "Il-qattus ta' Kelmtejn",
   dictEnd: "It-Tmiem", // REVIEW
   // Themes, and the bookshelf of special books (prototype)
@@ -341,7 +341,7 @@ export const mt = {
   wordOpenBook: "Iftaħ fil-ktieb", // REVIEW
   wordPrev: "Kelma ta' qabel", // REVIEW
   wordNext: "Kelma li jmiss", // REVIEW
-  wordHandWritten: "Tifsira miktuba għal Kelmtejn bl-għajnuna tal-AI",
+  wordHandWritten: "Tifsira miżjuda għal Kelmtejn",
   wordArchaic: "kelma arkajka", // REVIEW
   wordFromEnglish: "mill-Ingliż", // REVIEW
   wordPlural: "plural", // REVIEW
@@ -450,12 +450,13 @@ export const mt = {
   wtBack: "Xi kliem li ma kontx taf jerġa' jidher.", // "taf": the user, 2026-12-26
   wtFailed: "Il-kliem ma nfetaħx. Ara l-konnessjoni u erġa' pprova.", // REVIEW
   dictEmptySuggest: "Taħseb li għandha tkun fil-ktieb? Issuġġeriha", // REVIEW
-  suggestTitle: "Sibt kelma nieqsa?",
-  suggestBlurb: "Id-dizzjunarju mhux komplut. Għidilna xi kliem sibt neqsin u nirreveduhom. Is-suġġerimenti huma anonimi.",
+  wordReport: "Sibt żball?",
+  suggestTitle: "Sibt żball jew kelma nieqsa?",
+  suggestBlurb: "Id-dizzjunarju mhux komplut u jista' jkun fih l-\u2060iżbalji. Għidilna x'sibt u nirreveduh. Is-\u2060suġġerimenti huma anonimi.",
   suggestWord: "Kelma", // REVIEW
   suggestWordHint: "Bil-Malti", // REVIEW
   suggestDescription: "Deskrizzjoni", // REVIEW
-  suggestDescriptionHint: "Mhux obbligatorju: xi tfisser, jew fejn smajtha", // REVIEW
+  suggestDescriptionHint: "Mhux obbligatorju: x'inhu ħażin, xi tfisser, jew fejn smajtha",
   suggestSend: "Ibgħat", // REVIEW
   suggestSending: "Qed tintbagħat…", // REVIEW
   suggestThanks: (word: string) => `Grazzi! Ħadna nota ta' “${word}”.`, // REVIEW
