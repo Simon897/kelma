@@ -137,6 +137,10 @@ The user asked for one page for both, and agreed to the name "Il-Malti tiegħek"
 - **It must cope with learners' mistakes** (the user): a usual spelling mistake still finds the word, with dashes under it and "Spelt a little
   differently in the dictionary". A word written correctly always stays first. The tests (26 kinds of mistake, 227 learner sentences) are in the
   project files, word-test/reader-test/, and the mistakes are weighed in `lib/reader-spelling.ts`.
+- **It must recognise the misspellings of Facebook posts** (the user, 2026-12-27: klinik for klinika, issottomejt for issottomettejt). When nothing
+  close is found it looks further: a syllable left out, several mistakes in one word, l-, fl- or ħa joined to a word. These are always shown as
+  guesses. An uncommon noun that only fits with an ending ("your rosemary" for klinik) no longer hides a likelier word. An English word in a post can
+  get a wrong guess too. The tests are mistakes-hard.ts, beside the others.
 - **One link above a text being read**, "Ibdel din il-kitba" (the user; there were two): the text comes back selected, ready to change or replace.
 - Without 3D, or when the reader saves data, the scenes are pictures of themselves (`public/media/malti-*.webp`): take them again if a scene changes.
 - The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
