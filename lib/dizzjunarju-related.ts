@@ -5,11 +5,11 @@ import { asset } from "./site";
  * "Related words": finds entries whose meaning is close to what the reader typed, even with no
  * word in common ("physician" finds tabib, whose meaning says "doctor").
  *
- * It runs in the browser. The first search downloads a small language model (about 25 MB, cached
- * by the browser afterwards) from Hugging Face, at a fixed version, and from our own site
- * the library that runs it and the vectors (public/dizzjunarju-search/embeddings.bin, built by
- * scripts/build-dizzjunarju-embeddings.mjs with the same model). If any of that fails, the search
- * simply has no related words.
+ * It runs in the browser. The first search downloads a small language model (about 24 MB, cached
+ * by the browser afterwards), the library that runs it, and the site's vectors
+ * (public/dizzjunarju-search/embeddings.bin, built by scripts/build-dizzjunarju-embeddings.mjs with
+ * the same model). All of it is on our own site, so that Hugging Face doesn't receive readers' IP
+ * addresses. If any of that fails, the search simply has no related words.
  *
  * A Maltese word typed in full needs no model: its related words are the entries whose meanings are
  * closest to its own meanings, read straight from the same vectors file (`loadNear`).
@@ -27,12 +27,9 @@ import { asset } from "./site";
 const LIBRARY = "/dizzjunarju-search/model/transformers-4.3.2.js";
 const ENGINE_CODE = "/dizzjunarju-search/model/ort-1.31.0.js";
 const ENGINE = "/dizzjunarju-search/model/ort-1.31.0.bin";
-const MODEL = "Xenova/all-MiniLM-L6-v2";
-/**
- * The model's version on Hugging Face (a commit), so that a changed model doesn't reach the site. The library still
- * looks at the newest config.json and tokenizer_config.json, but only to see which files the model has.
- */
-const MODEL_REVISION = "751bff37182d3f1213fa05d7196b954e230abad9";
+/** The folder of the models, and the model: Xenova/all-MiniLM-L6-v2 from Hugging Face, unchanged (LICENCES.txt has the commit). */
+const MODELS = "/dizzjunarju-search/model/";
+const MODEL = "all-MiniLM-L6-v2";
 const DIM = 384;
 /** Below this similarity a meaning isn't related enough to show. Maltese words typed in score under it. */
 const MIN_SIMILARITY = 0.55;
@@ -252,8 +249,13 @@ export async function fromTable(query: string, ents: Entry[]): Promise<number[] 
 }
 
 interface Library {
-  env: { backends: { onnx: { wasm: { wasmPaths: object; wasmBinary?: ArrayBuffer } } } };
-  pipeline(task: string, model: string, options: { dtype: string; revision: string }): Promise<Embedder>;
+  env: {
+    allowLocalModels: boolean;
+    allowRemoteModels: boolean;
+    localModelPath: string;
+    backends: { onnx: { wasm: { wasmPaths: object; wasmBinary?: ArrayBuffer } } };
+  };
+  pipeline(task: string, model: string, options: { dtype: string }): Promise<Embedder>;
 }
 
 /** The engine's binary, unzipped. */
@@ -287,7 +289,11 @@ async function load(ents: Entry[]): Promise<Related> {
   ents.forEach((e, i) => (sorted[e.ri] = i));
   mod.env.backends.onnx.wasm.wasmPaths = { mjs: new URL(asset(ENGINE_CODE), window.location.href).href };
   mod.env.backends.onnx.wasm.wasmBinary = engine;
-  const embed = await mod.pipeline("feature-extraction", MODEL, { dtype: "q8", revision: MODEL_REVISION });
+  // "Local" is our own site here: the library never asks Hugging Face.
+  mod.env.allowLocalModels = true;
+  mod.env.allowRemoteModels = false;
+  mod.env.localModelPath = asset(MODELS);
+  const embed = await mod.pipeline("feature-extraction", MODEL, { dtype: "q8" });
 
   const THEME_MIN = 0.5;
   return {
