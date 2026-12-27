@@ -14,6 +14,7 @@ import { Logo } from "../Logo";
 import { SaveRibbon } from "../mywords/Ribbon";
 import ribbon from "../mywords/ribbon.module.css";
 import { openSuggestBox } from "./SuggestBox";
+import { BULK, OpenBoard, OpenShadow, PageBlock, smallBulk, ThickBook } from "./ThickBook";
 
 /**
  * The Dizzjunarju as a book: pages that turn, letter tabs, a search that riffles to the word.
@@ -29,7 +30,6 @@ const PAPER = "var(--color-limestone-50)";
 const SEA = "var(--color-sea)";
 const SERIF = "var(--font-plex-serif), Georgia, serif";
 const ink = (a: number) => `rgb(46 38 24 / ${a.toFixed(3)})`;
-const PAGE_EDGES = "repeating-linear-gradient(to right, var(--color-limestone-100) 0px, var(--color-limestone-100) 2px, var(--color-limestone-400) 2px, var(--color-limestone-400) 3px)";
 const PAPER_GRAIN = `repeating-linear-gradient(92deg, ${ink(0.02)} 0px, ${ink(0.02)} 1px, transparent 1px, transparent 3px), repeating-linear-gradient(2deg, ${ink(0.015)} 0px, ${ink(0.015)} 1px, transparent 1px, transparent 5px)`;
 const curl = (to: string) => `linear-gradient(to ${to}, var(--color-limestone-50) 0%, var(--color-limestone-100) 46%, ${ink(0.4)} 50%, var(--color-limestone-300) 52%, var(--color-limestone-200) 100%)`;
 /** Capitals for titles inside the book: the same style as .display-caps in app/globals.css. */
@@ -48,15 +48,12 @@ const END_ART = asset("/media/dizzjunarju-end.webp");
 const DICE_ART = asset("/media/dizzjunarju-dice.webp");
 
 /**
- * The opening: the closed book rests, the cover lifts to upright, comes down on the left as the
- * first page, and the whole book slides to the centre. Times in ms; the slide starts when the
- * cover is upright. From the design prototype "Dizzjunarju opening animation".
+ * The opening: the closed book rests on the table, seen from a corner; then the reader comes to stand
+ * over it (`view`) while its cover swings open (`cover`, a little later). Times in ms.
  */
-const OPENING = { pause: 500, lift: 700, land: 800, slide: 800, reducedFade: 250, tabs: 320 };
-/** The lift and land curves meet at the same speed, so the cover keeps its pace as it passes upright. */
-const EASE_LIFT = bezier(0.5, 0, 0.75, 0.5);
-const EASE_LAND = bezier(0.25, 0.5, 0.5, 1);
-const EASE_SLIDE = bezier(0.45, 0, 0.2, 1);
+const OPENING = { pause: 650, view: 1250, coverFrom: 230, cover: 1270, reducedPause: 500, reducedFade: 250, tabs: 320 };
+const EASE_VIEW = bezier(0.5, 0, 0.2, 1);
+const EASE_COVER = bezier(0.5, 0, 0.3, 1);
 
 /** CSS cubic-bezier(x1, y1, x2, y2) as a function of time 0..1. */
 function bezier(x1: number, y1: number, x2: number, y2: number) {
@@ -88,16 +85,24 @@ interface Geo {
   /** the open book is scaled down to fit; a single page never is */
   scale: number;
 }
-/** The open book with its arrows, at full size. */
-const FULL_WIDTH = 1260;
+/** Around the open book's pages: room for the boards and page edges on the left, and those and the letter tabs on the right. */
+const LEFT = BULK.over + BULK.dx;
+const RIGHT = BULK.dx + 52;
+/** The open book with its arrows, at full size, and its height besides the page's (globals.css, .dict-wait, repeats both). */
+const FULL_WIDTH = 2 * 520 + LEFT + RIGHT + 152;
+const TALLER = 2 * BULK.over + BULK.dy;
 /** Below this the open book would be scaled under about 70%, too small to read: show one page instead. */
 const SINGLE_BELOW = 900;
 /**
  * One page at a time: what the page takes up besides the book's own page, so the whole thing
  * (header, search, letters, book, arrows) fits a phone screen without scrolling. Header 56, search
- * 48, letters 52, arrows 48, the cover's edge 16, gaps and padding 50.
+ * 48, letters 52, arrows 48, the boards and page edges 26, gaps and padding 50.
  */
-const SINGLE_CHROME = 270;
+const SINGLE_CHROME = 280;
+/** The single page's boards and page edges, beside it and above and below it. */
+const SMALL = smallBulk(325);
+const ONE_WIDER = 2 * SMALL.over + SMALL.dx;
+const ONE_TALLER = 2 * SMALL.over + SMALL.dy;
 /** Widths on an entry's first line: the › after the labels (.dict-chev, less its -2 px margin), and the
  * five rarity dots (6 px each, 3 px apart). */
 const CHEV_W = 15;
@@ -368,7 +373,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     const was = this.geo;
     if (w >= SINGLE_BELOW) this.geo = { single: false, W: 520, H: 760, pad: 38, scale: Math.min(1, w / FULL_WIDTH) };
     else {
-      const W = Math.min(520, w - 44);
+      const W = Math.min(520, w - 48);
       this.geo = { single: true, W, H: Math.max(300, Math.min(760, h - SINGLE_CHROME)), pad: W < 440 ? 22 : 38, scale: 1 };
     }
     if (was.single !== this.geo.single || was.W !== this.geo.W || was.H !== this.geo.H) this.relayout();
@@ -461,29 +466,21 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     this.kick();
   }
   private openingLength() {
-    return OPENING.pause + (this.reducedMotion ? OPENING.reducedFade : OPENING.lift + Math.max(OPENING.land, this.geo.single ? 0 : OPENING.slide));
+    return this.reducedMotion ? OPENING.reducedPause + OPENING.reducedFade : OPENING.pause + OPENING.coverFrom + OPENING.cover;
   }
   /** Where the opening has got to. Before it starts, everything is at its closed position. */
   private opening(now: number) {
-    const t = this.openT0 == null ? -1 : now - this.openT0 - OPENING.pause;
     const reduced = this.reducedMotion;
-    const liftT = reduced ? 0 : clamp01(t / OPENING.lift);
-    const landT = reduced ? 0 : clamp01((t - OPENING.lift) / OPENING.land);
-    const tabsT = clamp01((t - (reduced ? 0 : OPENING.lift + OPENING.land - 200)) / (reduced ? OPENING.reducedFade : OPENING.tabs));
+    const t = this.openT0 == null ? -1 : now - this.openT0 - (reduced ? OPENING.reducedPause : OPENING.pause);
+    const tabsT = clamp01((t - (reduced ? 0 : OPENING.coverFrom + OPENING.cover - OPENING.tabs)) / (reduced ? OPENING.reducedFade : OPENING.tabs));
     return {
       reduced,
-      /** reduced motion: the closed cover cross-fades to the open book */
+      /** reduced motion: the closed book cross-fades to the open one */
       fade: reduced ? clamp01(t / OPENING.reducedFade) : 0,
-      liftT,
-      landT,
-      /** the front of the cover, 0 flat to 1 upright */
-      lift: EASE_LIFT(liftT),
-      /** the inside of the cover coming down, 0 upright to 1 flat */
-      land: EASE_LAND(landT),
-      /** the book moving from where it lay closed to the centre */
-      slide: reduced ? 1 : EASE_SLIDE(clamp01((t - OPENING.lift) / OPENING.slide)),
-      /** the whole swing, for the shadow it throws */
-      swing: reduced ? 0 : clamp01(t / (OPENING.lift + OPENING.land)),
+      /** 0 seen from a corner, 1 from above */
+      view: reduced ? 0 : EASE_VIEW(clamp01(t / OPENING.view)),
+      /** the front cover, 0 closed to 1 lying open */
+      cover: reduced ? 0 : EASE_COVER(clamp01((t - OPENING.coverFrom) / OPENING.cover)),
       tabs: reduced ? tabsT : 1 - Math.pow(1 - tabsT, 2),
     };
   }
@@ -1153,9 +1150,8 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
 
   /**
    * The face of the front cover: the cover art with the title set over its empty top third.
-   * `glint` is the band of light crossing it as it lifts, 0..1.
    */
-  private cover(glint = 0, { W, H }: Pick<Geo, "W" | "H"> = this.geo) {
+  private cover({ W, H }: Pick<Geo, "W" | "H"> = this.geo) {
     const d = this.props.d;
     const look = this.props.look;
     const small = W < 440;
@@ -1178,9 +1174,6 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
             </>
           )}
         </div>
-        {glint > 0 && glint < 1 && (
-          <div aria-hidden style={{ position: "absolute", top: 0, left: -W / 2, width: W / 2, height: "100%", background: "linear-gradient(to right, rgb(248 242 226 / 0), rgb(248 242 226 / 0.3) 50%, rgb(248 242 226 / 0))", transform: `translateX(${(1.5 * W * glint).toFixed(1)}px)`, opacity: glint < 0.25 ? glint * 4 : 1 - 0.4 * (glint - 0.25), pointerEvents: "none" }} />
-        )}
       </div>
     );
   }
@@ -1196,85 +1189,56 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       <div className="dict-wait">
         {book}
         <div className="dict-one">
-          <div style={{ background: this.c.board, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: "var(--shadow-block)" }}>
-            <div style={{ position: "absolute", left: 6, right: 10, top: 6, bottom: 6 }}>{this.cover(0, { W: 340, H: 510 })}</div>
+          {/* the size of a common phone (375 x 812); on others the book is this size until it is measured */}
+          <div>
+            <div style={{ position: "absolute", left: `calc(50% - ${(327 + ONE_WIDER) / 2}px)`, top: 0 }}>{this.closedOne({ W: 327, H: 532 })}</div>
           </div>
         </div>
       </div>
     );
   }
 
-  /**
-   * The open book while its cover is still closed or opening (wide screens). The front of the
-   * cover turns from flat to upright; then the left half of the book (board, page edges, first
-   * page) comes down from upright on the same hinge, so there is one left page, not a copy.
-   * Its last frame is the static open book.
-   */
+  /** The thick book while it is closed or opening (wide screens). Its last frame is the static open book. */
   private openingBook(now: number) {
     const d = this.props.d;
     const { W, H } = this.geo;
     const ph = this.opening(now);
-    const hinge = W + 22;
-    const peak = (x: number) => 1 - Math.abs(2 * x - 1);
-    const board: CSSProperties = { position: "absolute", top: 0, height: H + 20, background: this.c.board, border: `2px solid ${INK}` };
-    const page = (index: number, left: number, right: boolean, fold: number): Sheet => ({ key: `open-${index}`, page: index, left, origin: "center center", transform: "none", z: 1, opacity: 1, shade: "none", blur: false, right, fold });
+    const page = (index: number, right: boolean): Sheet => ({ key: `open-${index}`, page: index, left: 0, origin: "center center", transform: "none", z: 1, opacity: 1, shade: "none", blur: false, right });
     const current = (this.layout && (this.layout.pageLetter[0] ?? this.layout.pageLetter[1])) || "a";
-    const leftShown = ph.reduced ? ph.fade > 0 : ph.landT > 0;
-    const coverShown = ph.reduced ? ph.fade < 1 : ph.liftT < 1;
-    // key: React would otherwise turn these parts into the open book's, and its page edges would sweep across
     return (
-      <div key="opening" style={{ position: "relative", width: 2 * W + 84, height: H + 20, flexShrink: 0, transform: `translateX(${((-W / 2) * (1 - ph.slide)).toFixed(1)}px)`, perspective: 2600, perspectiveOrigin: `${hinge}px 50%` }}>
-        {/* shadow the cover throws to the left of the book as it comes down */}
-        <div aria-hidden style={{ position: "absolute", left: hinge - 240, top: 10, width: 240, height: H, background: `linear-gradient(to left, ${ink(0.26)}, ${ink(0)})`, opacity: peak(ph.landT), pointerEvents: "none" }} />
-        <div aria-hidden style={{ ...board, left: W, width: W + 44, borderLeft: 0, borderRadius: "0 2px 2px 0", boxShadow: `6px 6px 0 0 ${ink(0.18)}` }} />
-        <div aria-hidden style={{ position: "absolute", left: W, top: 0, width: 2, height: H + 20, background: INK, opacity: ph.reduced ? 1 - ph.fade : 1 - clamp01((ph.landT * OPENING.land) / 120) }} />
-        <div aria-hidden style={{ position: "absolute", top: 14, left: 2 * W + 22, width: 16, height: H - 8, background: PAGE_EDGES }} />
-        {/* isolate: a page carries its own z-index, which must not lift it above the cover */}
-        <div style={{ position: "absolute", left: 22, top: 10, width: 2 * W, height: H, isolation: "isolate" }}>{this.sheet(page(1, W, true, ph.reduced ? ph.fade : ph.land), now)}</div>
-        {/* and onto the first page */}
-        <div aria-hidden style={{ position: "absolute", left: hinge, top: 10, width: 300, height: H, background: `linear-gradient(to right, ${ink(0.34)}, ${ink(0)})`, opacity: peak(ph.swing), pointerEvents: "none" }} />
-
-        <div style={{ position: "absolute", left: 0, top: 0, width: hinge, height: H + 20, transformOrigin: "100% 50%", transform: ph.reduced ? "none" : `rotateY(${(90 * (1 - ph.land)).toFixed(2)}deg)`, opacity: ph.reduced ? ph.fade : 1, visibility: leftShown ? "visible" : "hidden" }}>
-          <div aria-hidden style={{ ...board, left: 0, width: W, borderRight: 0, borderRadius: "2px 0 0 2px" }} />
-          <div aria-hidden style={{ position: "absolute", left: 6, top: H + 20, width: W, height: 6, background: ink(0.18) }} />
-          <div aria-hidden style={{ position: "absolute", top: 14, left: 19, width: 3, height: H - 8, background: PAGE_EDGES }} />
-          <div style={{ position: "absolute", left: 22, top: 10, width: W, height: H, isolation: "isolate" }}>{this.sheet(page(0, 0, false, 1), now)}</div>
-          <div aria-hidden style={{ position: "absolute", inset: 0, background: INK, opacity: 0.42 * (1 - ph.land), pointerEvents: "none" }} />
+      <div key="opening" style={{ position: "relative", width: 2 * W + LEFT + RIGHT, height: H + TALLER, flexShrink: 0 }}>
+        <div style={{ position: "absolute", left: LEFT + W, top: BULK.over, width: 0, height: 0, perspective: 3600, perspectiveOrigin: `0 ${H / 2}px`, opacity: 1 - ph.fade }}>
+          <ThickBook W={W} H={H} bulk={BULK} pose={{ flat: ph.view, swing: 180 * ph.cover, x: 10, y: 208, scale: 0.64 }} colors={this.c} title={this.props.look?.title ?? d.dictTitle} name={SITE_NAME} cover={this.cover({ W: W + BULK.over, H: H + 2 * BULK.over })} inside={this.sheet(page(0, false), now)} page={this.sheet(page(1, true), now)} />
         </div>
-
-        {coverShown && (
-          <div style={{ position: "absolute", left: hinge, top: 0, width: hinge, height: H + 20, background: this.c.board, border: `2px solid ${INK}`, borderLeft: 0, borderRadius: "0 2px 2px 0", transformOrigin: "0 50%", transform: `rotateY(${(-90 * ph.lift).toFixed(2)}deg)`, opacity: ph.reduced ? 1 - ph.fade : 1 }}>
-            <div style={{ position: "absolute", left: 0, top: 8, width: W, height: H }}>{this.cover(ph.liftT)}</div>
-            <div aria-hidden style={{ position: "absolute", inset: 0, background: INK, opacity: 0.42 * ph.lift, pointerEvents: "none" }} />
-          </div>
-        )}
-
-        <nav aria-label={d.dictJump} style={{ position: "absolute", left: 2 * W + 28, top: 10, height: H, display: "flex", flexDirection: "column", gap: 1, opacity: ph.tabs, transform: ph.reduced ? "none" : `translateX(${(-10 * (1 - ph.tabs)).toFixed(1)}px)`, visibility: ph.tabs > 0 ? "visible" : "hidden" }}>
-          {ALPHABET.map((l) => this.letterTab(l, current, true))}
-        </nav>
+        {this.sideTabs(current, ph.tabs, BULK.dx, ph.reduced)}
       </div>
     );
   }
 
-  /** The same opening for one page: the cover lifts, then swings away off the left and fades. */
-  private openingCover(now: number) {
+  /** The letters down the side of the open book, standing out from its page edges. */
+  private sideTabs(current: string, shown: number, dx: number, still = false) {
     const { W, H } = this.geo;
-    const ph = this.opening(now);
-    const peak = (x: number) => 1 - Math.abs(2 * x - 1);
-    const board: CSSProperties = { position: "absolute", top: -2, height: H + 16, background: this.c.board, border: `2px solid ${INK}` };
     return (
-      <>
-        <div aria-hidden style={{ position: "absolute", left: 6, top: 6, width: Math.min(200, W), height: H, background: `linear-gradient(to right, ${ink(0.34)}, ${ink(0)})`, opacity: peak(ph.swing), pointerEvents: "none" }} />
-        {!ph.reduced && ph.landT > 0 && ph.landT < 1 && (
-          <div aria-hidden style={{ ...board, left: 6 - (W + 10), width: W + 10, borderRight: 0, borderRadius: "2px 0 0 2px", transformOrigin: "100% 50%", transform: `rotateY(${(90 - 78 * ph.land).toFixed(2)}deg)`, opacity: ph.landT < 0.55 ? 1 : 1 - (ph.landT - 0.55) / 0.45 }} />
-        )}
-        {(ph.reduced ? ph.fade < 1 : ph.liftT < 1) && (
-          <div style={{ ...board, left: 6, width: W + 12, borderLeft: 0, borderRadius: "0 2px 2px 0", transformOrigin: "0 50%", transform: `rotateY(${(-90 * ph.lift).toFixed(2)}deg)`, opacity: ph.reduced ? 1 - ph.fade : 1 }}>
-            <div style={{ position: "absolute", left: 0, top: 6, width: W, height: H }}>{this.cover(ph.liftT)}</div>
-            <div aria-hidden style={{ position: "absolute", inset: 0, background: INK, opacity: 0.42 * ph.lift, pointerEvents: "none" }} />
-          </div>
-        )}
-      </>
+      <nav aria-label={this.props.d.dictJump} style={{ position: "absolute", left: LEFT + 2 * W + BULK.dx - 1, top: BULK.over + BULK.dy, height: H - BULK.dy, display: "flex", flexDirection: "column", gap: 1, transition: shown === 1 ? "transform .3s" : undefined, opacity: shown, transform: `translateX(${(dx - BULK.dx - (still ? 0 : 10 * (1 - shown))).toFixed(1)}px)`, visibility: shown > 0 ? "visible" : "hidden" }}>
+        {ALPHABET.map((l) => this.letterTab(l, current, true))}
+      </nav>
+    );
+  }
+
+  /** The same for one page at a time: the cover swings away off the left and fades. */
+  private openingOne(now: number) {
+    const ph = this.opening(now);
+    const page: Sheet = { key: "open-0", page: 0, left: 0, origin: "center center", transform: "none", z: 1, opacity: 1, shade: "none", blur: false, right: true };
+    return this.closedOne(this.geo, ph.view, ph.cover, 1 - ph.fade, this.sheet(page, now));
+  }
+  private closedOne({ W, H }: Pick<Geo, "W" | "H">, view = 0, cover = 0, opacity = 1, page: ReactNode = null) {
+    const bulk = smallBulk(W);
+    // the closed book, turned to its corner, is about this wide and tall
+    const scale = 0.94 * Math.min((W + 20) / (0.83 * W + 0.56 * H), (H - 30) / (0.36 * W + 0.52 * H + 0.8 * bulk.T));
+    return (
+      <div key="opening" style={{ position: "absolute", left: SMALL.over, top: SMALL.over, width: 0, height: 0, perspective: 2600, perspectiveOrigin: `${W / 2}px ${H / 2}px`, opacity }}>
+        <ThickBook W={W} H={H} bulk={{ ...bulk, dx: SMALL.dx, dy: SMALL.dy }} pose={{ flat: view, swing: 180 * cover, x: W / 2 + 6, y: H * 0.46, scale, coverOpacity: 1 - clamp01((cover - 0.55) / 0.4) }} colors={this.c} title={this.props.look?.title ?? this.props.d.dictTitle} name={SITE_NAME} cover={this.cover({ W: W + SMALL.over, H: H + 2 * SMALL.over })} inside={<div style={{ position: "absolute", inset: 0, background: "var(--color-limestone-200)", backgroundImage: PAPER_GRAIN }} />} page={page} />
+      </div>
     );
   }
 
@@ -1590,19 +1554,28 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
 
     let book: ReactNode;
     if (single) {
-      // One page, with the next pages' edges showing on the right.
-      const rw = 3 + 9 * (1 - progress);
+      // One page, with the pages after it showing beside and under it.
+      const { over } = SMALL;
+      const dx = 2 + (SMALL.dx - 2) * (1 - progress);
+      const dy = 2 + (SMALL.dy - 2) * (1 - progress);
+      const { reduced, fade } = this.opening(now);
       book = (
         <div key="one" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: "100%" }}>
           <nav aria-label={d.dictJump} style={{ display: "flex", gap: 4, maxWidth: "100%", overflowX: "auto", padding: "2px 2px 6px" }}>
             {ALPHABET.map((l) => this.letterTab(l, current, false))}
           </nav>
-          <div style={{ position: "relative", width: W + 20, height: H + 16, background: this.c.board, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: "var(--shadow-block)", ...(o < 1 ? { perspective: 1600, perspectiveOrigin: "6px 50%" } : null) }}>
-            <div aria-hidden style={{ position: "absolute", top: 10, left: 6 + W, width: rw, height: H - 8, background: PAGE_EDGES }} />
-            <div {...stageHandlers} style={{ position: "absolute", left: 6, top: 6, width: W, height: H, perspective: 2200, touchAction: "pan-y" }}>
-              {ready ? this.sheets(now).map((s) => this.sheet(s, now)) : loadingPage}
-            </div>
-            {o < 1 && this.openingCover(now)}
+          <div style={{ position: "relative", width: W + ONE_WIDER, height: H + ONE_TALLER }}>
+            {(o >= 1 || reduced) && (
+              <div style={{ position: "absolute", left: over, top: over, opacity: o < 1 ? fade : 1 }}>
+                <OpenShadow H={H} over={over} left={over} right={W + dx + over} dy={dy} />
+                <OpenBoard W={W} H={H} over={over} dx={dx} most={SMALL.dx} dy={dy} side={1} color={this.c.board} spine={SMALL.spine} />
+                <PageBlock W={W} H={H} dx={dx} dy={dy} />
+                <div {...stageHandlers} style={{ position: "absolute", left: 0, top: 0, width: W, height: H, perspective: 2200, touchAction: "pan-y" }}>
+                  {ready ? this.sheets(now).map((s) => this.sheet(s, now)) : loadingPage}
+                </div>
+              </div>
+            )}
+            {o < 1 && this.openingOne(now)}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
             {this.arrow(-1)}
@@ -1611,23 +1584,31 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
         </div>
       );
     } else {
-      const lw = 3 + 13 * progress;
-      const rw = 3 + 13 * (1 - progress);
+      // the pages turned so far lie on the left, the rest on the right
+      const { over } = BULK;
+      const l = { dx: BULK.dx * progress, dy: BULK.dy * progress };
+      const r = { dx: 4 + (BULK.dx - 4) * (1 - progress), dy: 4 + (BULK.dy - 4) * (1 - progress) };
+      const under = Math.max(l.dy, r.dy); // both boards lie on the same table, whichever side is thicker
+      const { reduced, fade } = this.opening(now);
       book = (
-        <div key="two" className="dict-two" style={{ width: FULL_WIDTH * scale, height: (H + 20) * scale }}>
-          <div style={{ width: FULL_WIDTH, height: H + 20, transform: `scale(${scale})`, transformOrigin: "top left", display: "flex", alignItems: "center", gap: 20 }}>
+        <div key="two" className="dict-two" style={{ width: FULL_WIDTH * scale, height: (H + TALLER) * scale }}>
+          <div style={{ width: FULL_WIDTH, height: H + TALLER, transform: `scale(${scale})`, transformOrigin: "top left", display: "flex", alignItems: "center", justifyContent: "center", gap: 20 }}>
             {this.arrow(-1)}
-            {o < 1 ? (
+            {o < 1 && !(reduced && fade > 0) ? (
               this.openingBook(now)
             ) : (
-              <div key="open" style={{ position: "relative", width: 2 * W + 84, height: H + 20, flexShrink: 0 }}>
-                <div aria-hidden style={{ position: "absolute", top: 0, left: 0, width: 2 * W + 44, height: H + 20, background: this.c.board, border: `2px solid ${INK}`, borderRadius: 2, boxShadow: `6px 6px 0 0 ${ink(0.18)}` }} />
-                <div aria-hidden style={{ position: "absolute", top: 14, left: 22 - lw, width: lw, height: H - 8, background: PAGE_EDGES, transition: "width .3s, left .3s" }} />
-                <div aria-hidden style={{ position: "absolute", top: 14, left: 2 * W + 22, width: rw, height: H - 8, background: PAGE_EDGES, transition: "width .3s" }} />
-                <nav aria-label={d.dictJump} style={{ position: "absolute", left: 2 * W + 28, top: 10, height: H, display: "flex", flexDirection: "column", gap: 1 }}>
-                  {ALPHABET.map((l) => this.letterTab(l, current, true))}
-                </nav>
-                <div {...stageHandlers} style={{ position: "absolute", left: 22, top: 10, width: 2 * W, height: H, perspective: 2600 }}>
+              <div key="open" style={{ position: "relative", width: 2 * W + LEFT + RIGHT, height: H + TALLER, flexShrink: 0, opacity: o < 1 ? fade : 1 }}>
+                <div aria-hidden style={{ position: "absolute", left: LEFT + W, top: over }}>
+                  <OpenShadow H={H} over={over} left={W + l.dx + over} right={W + r.dx + over} dy={under} />
+                  <OpenBoard W={W} H={H} over={over} dx={l.dx} most={BULK.dx} dy={under} side={-1} color={this.c.board} />
+                  <OpenBoard W={W} H={H} over={over} dx={r.dx} most={BULK.dx} dy={under} side={1} color={this.c.board} />
+                  <div style={{ position: "absolute", transform: "scaleX(-1)" }}>
+                    <PageBlock W={W} H={H} {...l} />
+                  </div>
+                  <PageBlock W={W} H={H} {...r} />
+                </div>
+                {this.sideTabs(current, 1, r.dx)}
+                <div {...stageHandlers} style={{ position: "absolute", left: LEFT, top: over, width: 2 * W, height: H, perspective: 2600 }}>
                   {this.sheets(now).map((s) => this.sheet(s, now))}
                   <div aria-hidden style={{ position: "absolute", left: W - 1, top: 0, width: 2, height: H, zIndex: 2, background: ink(0.22), pointerEvents: "none" }} />
                   <div aria-hidden style={cornerStyle("tr", { right: 0, top: 0 }, "top right")} />

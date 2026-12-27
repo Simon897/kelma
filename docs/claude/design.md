@@ -220,6 +220,18 @@ the next word: under the logo on a phone, between the logo and the buttons from 
 to a word's page; only a search that finds nothing goes to the dictionary. The word list loads when the box is
 first used (`components/dizzjunarju/WordSearch.tsx`, `lib/word-find.ts`). The A–Z pages have it too.
 
+## The Dizzjunarju's thick book · 27 December 2026
+
+The user found the book on `/dizzjunarju` flat, without the feel of a traditional thick dictionary, and sent a photo of one lying closed.
+**Awaiting their yes before it is merged.**
+
+- **Closed**, it lies on the table seen from a corner: cloth boards that stand out past the pages, a rounded spine with gold lines and the
+  title, a deep block of page edges, a green ribbon. The green and the cat on the cover stay.
+- **It opens** as the reader comes to stand over it, in about 2 seconds. The last frame is the open book itself, with no swap.
+- **Open**, the page edges show beside and under the pages, and move from right to left as the reader goes through the alphabet.
+- It is CSS 3D in `components/dizzjunarju/ThickBook.tsx`, with nothing to download first. Its numbers are rounded because the server draws
+  the first picture. If its sizes change, `.dict-wait` in `globals.css` must change with them.
+
 ## Dizzjunarju cover direction
 
 The user passed on the red balcony, harbour and gold binding concepts. Keep the existing book green (`#275430`) and Kelmtejn's typography and paper-cut style when exploring alternatives. No replacement has been chosen.

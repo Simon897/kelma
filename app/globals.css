@@ -215,17 +215,17 @@ html[data-contrast] {
   }
   .dict-one > div {
     position: relative;
-    width: calc(min(520px, 100vw - 44px) + 20px);
-    height: calc(clamp(300px, 100svh - 270px, 760px) + 16px);
+    width: calc(min(520px, 100vw - 48px) + 24px);
+    height: calc(clamp(300px, 100svh - 280px, 760px) + 26px);
   }
 }
-@media (min-width: 900px) and (max-width: 1259.98px) {
+@media (min-width: 900px) and (max-width: 1327.98px) {
   .dict-wait > .dict-two {
     width: 100vw !important;
-    height: calc(100vw * 780 / 1260) !important;
+    height: calc(100vw * 812 / 1328) !important;
   }
   .dict-wait > .dict-two > div {
-    transform: scale(tan(atan2(100vw, 1260px))) !important;
+    transform: scale(tan(atan2(100vw, 1328px))) !important;
   }
 }
 .dict-root .dict-input::placeholder {
