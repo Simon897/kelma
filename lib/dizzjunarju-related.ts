@@ -6,8 +6,8 @@ import { asset } from "./site";
  * word in common ("physician" finds tabib, whose meaning says "doctor").
  *
  * It runs in the browser. The first search downloads a small language model (about 25 MB, cached
- * by the browser afterwards) from Hugging Face, the library that runs it from jsDelivr, and the
- * site's own vectors (public/dizzjunarju-search/embeddings.bin, built by
+ * by the browser afterwards) from Hugging Face, at a fixed version, and from our own site
+ * the library that runs it and the vectors (public/dizzjunarju-search/embeddings.bin, built by
  * scripts/build-dizzjunarju-embeddings.mjs with the same model). If any of that fails, the search
  * simply has no related words.
  *
@@ -19,8 +19,20 @@ import { asset } from "./site";
  * model), so the first search fetches about 0.5 MB instead of the model (`fromTable`). Phrases and
  * rarer words still use the model.
  */
-const LIBRARY = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js";
+/**
+ * What runs the model: transformers.js 4.3.2 and the engine it uses (onnxruntime-web 1.31.0-dev.20260914-8d85527a0),
+ * copied unchanged from npm into public/dizzjunarju-search/model/, so that no other company's server can change code
+ * that runs on our pages. LICENCES.txt there says where each file is from. The engine's binary is gzipped (14 MB, 3.7 as kept).
+ */
+const LIBRARY = "/dizzjunarju-search/model/transformers-4.3.2.js";
+const ENGINE_CODE = "/dizzjunarju-search/model/ort-1.31.0.js";
+const ENGINE = "/dizzjunarju-search/model/ort-1.31.0.bin";
 const MODEL = "Xenova/all-MiniLM-L6-v2";
+/**
+ * The model's version on Hugging Face (a commit), so that a changed model doesn't reach the site. The library still
+ * looks at the newest config.json and tokenizer_config.json, but only to see which files the model has.
+ */
+const MODEL_REVISION = "751bff37182d3f1213fa05d7196b954e230abad9";
 const DIM = 384;
 /** Below this similarity a meaning isn't related enough to show. Maltese words typed in score under it. */
 const MIN_SIMILARITY = 0.55;
@@ -239,6 +251,18 @@ export async function fromTable(query: string, ents: Entry[]): Promise<number[] 
   return rows.map((r) => byRow[r]);
 }
 
+interface Library {
+  env: { backends: { onnx: { wasm: { wasmPaths: object; wasmBinary?: ArrayBuffer } } } };
+  pipeline(task: string, model: string, options: { dtype: string; revision: string }): Promise<Embedder>;
+}
+
+/** The engine's binary, unzipped. */
+async function loadEngine(): Promise<ArrayBuffer> {
+  const r = await fetch(asset(ENGINE));
+  if (!r.ok || !r.body) throw new Error("no engine for the language model");
+  return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+
 type Embedder =(text: string, options: { pooling: "mean"; normalize: boolean }) => Promise<{ data: Float32Array }>;
 
 let promise: Promise<Related> | null = null;
@@ -252,15 +276,18 @@ export function loadRelated(ents: Entry[]): Promise<Related> {
 }
 
 async function load(ents: Entry[]): Promise<Related> {
-  const library = LIBRARY;
-  const [mod, { entries, senses, owner, vectors }] = await Promise.all([
-    import(/* webpackIgnore: true */ /* turbopackIgnore: true */ library) as Promise<{ pipeline: (task: string, model: string, options: { dtype: string }) => Promise<Embedder> }>,
+  const library = asset(LIBRARY);
+  const [mod, engine, { entries, senses, owner, vectors }] = await Promise.all([
+    import(/* webpackIgnore: true */ /* turbopackIgnore: true */ library) as Promise<Library>,
+    loadEngine(),
     loadVectors(ents.length),
   ]);
   // The vectors are indexed by row of words.json; the book works in sorted order.
   const sorted = new Int32Array(entries);
   ents.forEach((e, i) => (sorted[e.ri] = i));
-  const embed = await mod.pipeline("feature-extraction", MODEL, { dtype: "q8" });
+  mod.env.backends.onnx.wasm.wasmPaths = { mjs: new URL(asset(ENGINE_CODE), window.location.href).href };
+  mod.env.backends.onnx.wasm.wasmBinary = engine;
+  const embed = await mod.pipeline("feature-extraction", MODEL, { dtype: "q8", revision: MODEL_REVISION });
 
   const THEME_MIN = 0.5;
   return {
