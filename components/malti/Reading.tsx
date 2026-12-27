@@ -173,7 +173,7 @@ const Mark = ({ path }: { path: string }) => (
 function Card({ word, reader, d, at, last, open, close }: { word: Word; reader: Reader; d: Dict; at: number; last: number; open: (n: number) => void; close: () => void }) {
   const { kind, hits } = word.look!;
   // m'għadux is one "not", said beside its meaning
-  const small = word.small && !(word.small.join === "m" && hits[0]?.parts?.includes("not")) && reader.small(word.small);
+  const small = word.small && (word.small.join === "m" && hits[0]?.parts?.includes("not") ? undefined : reader.small(word.small));
   const low = word.t.replace(/[’‘]/g, "'").toLowerCase();
   const only = kind === "guess" && (hits[0].far ?? 1) <= 0.6; // one usual mistake, not another word
   const say = kind === "many" ? d.rdMany : kind === "guess" ? (only ? d.rdSpelt : d.rdSimilar) : kind === "name" ? d.rdName : kind === "none" ? d.rdNone : "";
