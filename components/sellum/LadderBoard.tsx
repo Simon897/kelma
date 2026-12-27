@@ -127,9 +127,11 @@ export function LadderBoard({ start, target, rows, flip, shakeKey, celebrate, d 
     // A size container, so the board scales to whatever height is left above the keyboard.
     <div className="flex min-h-0 w-full flex-1 items-center justify-center px-3 py-2 [container-type:size]">
       <div
-        className="grid grid-rows-5 gap-[6px]"
+        className="grid"
         style={{
           width: "min(100cqw, 100cqh - 16px, 360px)",
+          // 16px between the rows, less when the board would otherwise touch the header and the keyboard
+          rowGap: "clamp(6px, (100cqh - min(100cqw, 100cqh - 16px, 360px) + 14px) / 4, 16px)",
           fontSize: "calc(min(100cqw, 100cqh - 16px, 360px) / 5 * 0.45)",
         }}
       >
