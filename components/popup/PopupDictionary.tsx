@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { dayIndex, formatMaltaDate } from "@/lib/day-index";
-import { FORM_LABEL, loadEntries, loadForms, searchExact, type Entry } from "@/lib/dizzjunarju-book";
+import { explainForm, FORM_LABEL, loadEntries, loadForms, searchExact, type Entry } from "@/lib/dizzjunarju-book";
 import { dayEntry, homeBook, homeWord, wordsAfter, type HomeBook, type HomeWord, type WordKey } from "@/lib/home-book";
 import { t, type Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
@@ -255,7 +255,11 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
         const find = () => {
           const r = searchExact(all.entries, text, 6);
           const guessed = !r.hits.length && formsIn.current ? (r.vowel ?? []) : [];
-          const found = [...r.hits, ...guessed].map((i) => homeWord(all.entries[i], all, true));
+          const found = [...r.hits, ...guessed].map((i): HomeWord => {
+            const e = all.entries[i];
+            const means = explainForm(e, text);
+            return { ...homeWord(e, all, true), ...(means && { typed: { form: r.via[i] ?? e.w, means } }) };
+          });
           setHits(found);
           setGuess(guessed.length > 0);
           // typed in full: its root turns green
@@ -496,7 +500,13 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
                   {forms.length > 0 && <Forms forms={forms} className="min-w-0 truncate sm:hidden" />}
                   <SaveRibbon w={shown.w} hn={shown.hn} pos={shown.pos} gloss={shown.meanings[0] ?? ""} d={d} className={ribbon.headline} />
                 </p>
-                <p className="mt-1 line-clamp-2 text-[1.0625rem] font-medium leading-snug sm:mt-2 sm:text-xl lg:text-2xl">{shown.meanings.join("; ")}</p>
+                {/* the form's own meaning takes one of the meaning's two lines, so nothing below it moves */}
+                {shown.typed && (
+                  <p className="mt-1 line-clamp-2 text-base font-bold leading-snug sm:mt-2 sm:text-xl">
+                    <span lang="mt">{shown.typed.form}</span>: {shown.typed.means}
+                  </p>
+                )}
+                <p className={`mt-1 ${shown.typed ? "line-clamp-1" : "line-clamp-2"} text-[1.0625rem] font-medium leading-snug sm:mt-2 sm:text-xl lg:text-2xl`}>{shown.meanings.join("; ")}</p>
                 {forms.length > 0 && <Forms forms={forms} className="mt-1 truncate max-sm:hidden" />}
               </>
             ) : (

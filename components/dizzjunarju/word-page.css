@@ -159,6 +159,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* what the verb form that was typed means, on a line of its own */
+.wp-found a > .wp-means {
+  grid-column: 1 / -1;
+  margin: -10px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: normal;
+}
 .wp-found strong {
   font-family: var(--serif);
   font-size: 18px;

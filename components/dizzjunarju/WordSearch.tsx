@@ -144,10 +144,15 @@ export function WordSearch({ lang, d }: { lang: Lang; d: Dict }) {
                   </strong>{" "}
                   <small lang="mt">
                     {f.pos}
-                    {f.via && ` (${f.via})`}
+                    {f.via && !f.means && ` (${f.via})`}
                   </small>
                 </span>
                 <span lang="en">{f.gloss}</span>
+                {f.means && (
+                  <span lang="en" className="wp-means">
+                    <b lang="mt">{f.via ?? f.w}</b>: {f.means}
+                  </span>
+                )}
               </a>
             ))}
             <a href={inDictionary(q)} {...option(found.length)} className="wp-all">

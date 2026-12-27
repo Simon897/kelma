@@ -1,4 +1,5 @@
 import formFirst from "../data/dizzjunarju/form-first.json";
+import { readingLine, readings } from "./verb-meaning";
 
 /**
  * The Dizzjunarju book: entries in Maltese alphabetical order, laid out on pages, and the
@@ -49,6 +50,8 @@ export interface Entry {
   fn: string[];
   /** the same forms as written, in step with `fn` */
   fw: string[];
+  /** what each of those forms is (form-tags.json), in step with `fw`: "P1s.P2s", or "-" */
+  ft?: string[];
   /** `n` and `fn` with each run of vowels as one mark (`vowelKey`), worked out the first time they're needed */
   vk?: string;
   fk?: string[];
@@ -564,18 +567,47 @@ export function wantsRelated(r: ExactResult): boolean {
 }
 
 /** Gives each entry its searchable forms. `rows` is forms.json: one space-separated string per row of words.json. */
-export function attachForms(ents: Entry[], rows: string[]): void {
+export function attachForms(ents: Entry[], rows: string[], tags?: string[]): void {
   for (const e of ents) {
+    if (tags) e.ft = tags[e.ri] ? tags[e.ri].split(" ") : [];
     e.fw = rows[e.ri] ? rows[e.ri].split(" ") : [];
     e.fn = e.fw.map(normalise);
     e.fk = undefined;
   }
 }
 
+/** A verb's headword is itself a form: "he wrote", and also the order, where forms.json lists no other for one person (ħallas "pay!"). */
+function headTags(ft: string[]): string[] {
+  const all = ft.join(".").split(".");
+  if (!all.includes("P3sf") && !all.includes("P3p")) return [];
+  return all.includes("M2p") && !all.includes("M2s") ? ["P3sm", "M2s"] : ["P3sm"];
+}
+
+/**
+ * What was typed means, for a verb found through it: “I wrote” or “you wrote” (one person), for ktibt under kiteb.
+ * "" for any other word, for a misspelling, and for a form whose person isn't known.
+ */
+export function explainForm(e: Entry, typed: string): string {
+  if (e.pos !== "v." || !e.ft) return "";
+  const word = withoutArticle(typed.toLowerCase().trim());
+  const nq = normalise(word);
+  const alt = otherJSpelling(nq);
+  const as = (same: (w: string, n: string) => boolean) => [
+    ...(same(e.w.toLowerCase(), e.n) ? headTags(e.ft!) : []),
+    ...e.fw.flatMap((f, k) => (e.ft![k] && e.ft![k] !== "-" && same(f, e.fn[k]) ? e.ft![k].split(".") : [])),
+  ];
+  // as typed; without its Maltese letters; with the other of i and j in front (irid, jrid)
+  for (const same of [(w: string) => w === word, (_: string, n: string) => n === nq, (_: string, n: string) => !!alt && n === alt]) {
+    const tags = as(same);
+    if (tags.length) return readingLine(readings(e.gloss, [...new Set(tags)]));
+  }
+  return "";
+}
+
 let formsPromise: Promise<void> | null = null;
 /** forms.json (~390 KB) loads after the entries; until then only headwords and meanings are searched. */
 export function loadForms(ents: Entry[]): Promise<void> {
-  formsPromise ??= import("../data/dizzjunarju/forms.json").then((m) => attachForms(ents, (m.default ?? m) as string[])).catch((e) => {
+  formsPromise ??= Promise.all([import("../data/dizzjunarju/forms.json"), import("../data/dizzjunarju/form-tags.json")]).then(([m, t]) => attachForms(ents, (m.default ?? m) as string[], (t.default ?? t) as string[])).catch((e) => {
     formsPromise = null; // a lost connection: the next search tries again
     throw e;
   });
