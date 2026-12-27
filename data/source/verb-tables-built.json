@@ -1,5 +1,5 @@
 {
- "about": "Verb forms worked out from verbs already checked (the user, 2026-12-26: \"Add the ones seen in real text\"). Each form follows similar verbs in the word pages' tables and, for verbs with a Maltese root, agrees with Ġabra. tables: go on the word pages and in the search. A verb is here only if at least four of its forms are found in real texts and no other spelling of it is in common use, except 33 verbs whose o is often written u once it loses its stress: they show both, with the o first (jipprovaw/jippruvaw; the user, 2026-12-27, for 29; ivvota, stona, sposta and imposta follow the same rule). Rebuilding the tables already known this way got 706 of 716 fully right. The 16 forms are in this order: past jien, int, hu, hi, aħna, intom, huma; present the same; imperative int, intom. search: loan verbs in -a, for the search only, never shown (the user, 2026-12-26, after 10 samples): the 16 forms by rule (the present in -a or -i as real texts have it, -a if they show neither), then other spellings found at least 5 times in texts. To change one, edit it here.",
+ "about": "Verb forms worked out from verbs already checked (the user, 2026-12-26: \"Add the ones seen in real text\"). Each form follows similar verbs in the word pages' tables and, for verbs with a Maltese root, agrees with Ġabra. tables: go on the word pages and in the search. A verb is here only if at least four of its forms are found in real texts and no other spelling of it is in common use, except 33 verbs whose o is often written u once it loses its stress: they show both, with the o first (jipprovaw/jippruvaw; the user, 2026-12-27, for 29; ivvota, stona, sposta and imposta follow the same rule). Rebuilding the tables already known this way got 706 of 716 fully right. The 16 forms are in this order: past jien, int, hu, hi, aħna, intom, huma; present the same; imperative int, intom. search: loan verbs in -a, for the search only, never shown (the user, 2026-12-26, after 10 samples): the 16 forms by rule (the present in -a or -i as real texts have it, -a if they show neither), then other spellings found at least 5 times in texts. 24 everyday verbs were added on 2026-12-27 after a look at each one (\"Yes, start now\"): where their forms differ from Ġabra's (xtara: jixtri, not jixtara), the texts have these and not Ġabra's, and Wiktionary or the tables of similar verbs agree. To change one, edit it here.",
  "tables": {
   "abdika": "abdikajt abdikajt abdika abdikat abdikajna abdikajtu abdikaw nabdika tabdika jabdika tabdika nabdikaw tabdikaw jabdikaw abdika abdikaw",
   "abita": "abitajt abitajt abita abitat abitajna abitajtu abitaw nabita tabita jabita tabita nabitaw tabitaw jabitaw abita abitaw",
@@ -704,7 +704,31 @@
   "imposta": "impostajt/impustajt impostajt/impustajt imposta impostat/impustat impostajna/impustajna impostajtu/impustajtu impostaw/impustaw nimposta timposta jimposta timposta nimpostaw/nimpustaw timpostaw/timpustaw jimpostaw/jimpustaw imposta impostaw/impustaw",
   "ivvota": "ivvotajt/ivvutajt ivvotajt/ivvutajt ivvota ivvotat/ivvutat ivvotajna/ivvutajna ivvotajtu/ivvutajtu ivvotaw/ivvutaw nivvota tivvota jivvota tivvota nivvotaw/nivvutaw tivvotaw/tivvutaw jivvotaw/jivvutaw ivvota ivvotaw/ivvutaw",
   "sposta": "spostajt/spustajt spostajt/spustajt sposta spostat/spustat spostajna/spustajna spostajtu/spustajtu spostaw/spustaw nisposta tisposta jisposta tisposta nispostaw/nispustaw tispostaw/tispustaw jispostaw/jispustaw sposta spostaw/spustaw",
-  "stona": "stonajt/stunajt stonajt/stunajt stona stonat/stunat stonajna/stunajna stonajtu/stunajtu stonaw/stunaw nistona tistona jistona tistona nistonaw/nistunaw tistonaw/tistunaw jistonaw/jistunaw stona stonaw/stunaw"
+  "stona": "stonajt/stunajt stonajt/stunajt stona stonat/stunat stonajna/stunajna stonajtu/stunajtu stonaw/stunaw nistona tistona jistona tistona nistonaw/nistunaw tistonaw/tistunaw jistonaw/jistunaw stona stonaw/stunaw",
+  "xtara": "xtrajt xtrajt xtara xtrat xtrajna xtrajtu xtraw nixtri tixtri jixtri tixtri nixtru tixtru jixtru ixtri ixtru",
+  "sejjaħ": "sejjaħt sejjaħt sejjaħ sejħet sejjaħna sejjaħtu sejħu nsejjaħ issejjaħ jsejjaħ issejjaħ nsejħu issejħu jsejħu sejjaħ sejħu",
+  "stqarr": "stqarrejt stqarrejt stqarr stqarret stqarrejna stqarrejtu stqarrew nistqarr tistqarr jistqarr tistqarr nistqarru tistqarru jistqarru stqarr stqarru",
+  "żviluppa": "żviluppajt żviluppajt żviluppa żviluppat żviluppajna żviluppajtu żviluppaw niżviluppa tiżviluppa jiżviluppa tiżviluppa niżviluppaw tiżviluppaw jiżviluppaw żviluppa żviluppaw",
+  "qajjem": "qajjimt qajjimt qajjem qajmet qajjimna qajjimtu qajmu nqajjem tqajjem jqajjem tqajjem nqajmu tqajmu jqajmu qajjem qajmu",
+  "fadal": "fdalt fdalt fadal fadlet fdalna fdaltu fadlu nifdal tifdal jifdal tifdal nifdlu tifdlu jifdlu ifdal ifdlu",
+  "sofra": "sofrejt sofrejt sofra sofriet sofrejna sofrejtu sofrew nsofri issofri jsofri issofri nsofru issofru jsofru sofri sofru",
+  "serraħ": "serraħt serraħt serraħ serrħet serraħna serraħtu serrħu nserraħ isserraħ jserraħ isserraħ nserrħu isserrħu jserrħu serraħ serrħu",
+  "ressaq": "ressaqt ressaqt ressaq ressqet ressaqna ressaqtu ressqu nressaq tressaq jressaq tressaq nressqu tressqu jressqu ressaq ressqu",
+  "waqqa'": "waqqajt waqqajt waqqa' waqqgħet waqqajna waqqajtu waqqgħu nwaqqa' twaqqa' jwaqqa' twaqqa' nwaqqgħu twaqqgħu jwaqqgħu waqqa' waqqgħu",
+  "lissen": "lissint lissint lissen lissnet lissinna lissintu lissnu nlissen tlissen jlissen tlissen nlissnu tlissnu jlissnu lissen lissnu",
+  "seraq": "sraqt sraqt seraq serqet sraqna sraqtu serqu nisraq tisraq jisraq tisraq nisirqu tisirqu jisirqu israq isirqu",
+  "irranġa": "irranġajt irranġajt irranġa irranġat irranġajna irranġajtu irranġaw nirranġa tirranġa jirranġa tirranġa nirranġaw tirranġaw jirranġaw irranġa irranġaw",
+  "feraħ": "fraħt fraħt feraħ ferħet fraħna fraħtu ferħu nifraħ tifraħ jifraħ tifraħ nifirħu tifirħu jifirħu ifraħ ifirħu",
+  "parla": "parlajt parlajt parla parlat parlajna parlajtu parlaw nparla tparla jparla tparla nparlaw tparlaw jparlaw parla parlaw",
+  "ġiegħel": "ġegħilt ġegħilt ġiegħel ġiegħlet ġegħilna ġegħiltu ġiegħlu nġiegħel iġġiegħel jġiegħel iġġiegħel nġiegħlu iġġiegħlu jġiegħlu ġiegħel ġiegħlu",
+  "felaħ": "flaħt flaħt felaħ felħet flaħna flaħtu felħu niflaħ tiflaħ jiflaħ tiflaħ nifilħu tifilħu jifilħu iflaħ ifilħu",
+  "marad": "mradt mradt marad mardet mradna mradtu mardu nimrad timrad jimrad timrad nimirdu timirdu jimirdu imrad imirdu",
+  "lemaħ": "lmaħt lmaħt lemaħ lemħet lmaħna lmaħtu lemħu nilmaħ tilmaħ jilmaħ tilmaħ nilmħu tilmħu jilmħu ilmaħ ilmħu",
+  "salva": "salvajt salvajt salva salvat salvajna salvajtu salvaw nsalva issalva jsalva issalva nsalvaw issalvaw jsalvaw salva salvaw",
+  "qered": "qridt qridt qered qerdet qridna qridtu qerdu neqred teqred jeqred teqred neqirdu teqirdu jeqirdu eqred eqirdu",
+  "qaleb": "qlibt qlibt qaleb qalbet qlibna qlibtu qalbu naqleb taqleb jaqleb taqleb naqilbu taqilbu jaqilbu aqleb aqilbu",
+  "ħeles": "ħlist ħlist ħeles ħelset ħlisna ħlistu ħelsu neħles teħles jeħles teħles neħilsu teħilsu jeħilsu eħles eħilsu",
+  "wiret": "writt writt wiret wirtet writna writtu wirtu niret tiret jiret tiret nirtu tirtu jirtu iret irtu"
  },
  "search": {
   "abbrevja": "abbrevjajt abbrevja abbrevjat abbrevjajna abbrevjajtu abbrevjaw nabbrevja tabbrevja jabbrevja nabbrevjaw tabbrevjaw jabbrevjaw",
@@ -1056,7 +1080,6 @@
   "żvantaġġa": "żvantaġġajt żvantaġġa żvantaġġat żvantaġġajna żvantaġġajtu żvantaġġaw niżvantaġġa tiżvantaġġa jiżvantaġġa niżvantaġġaw tiżvantaġġaw jiżvantaġġaw",
   "żverġna": "żverġnajt żverġna żverġnat żverġnajna żverġnajtu żverġnaw niżverġna tiżverġna jiżverġna niżverġnaw tiżverġnaw jiżverġnaw",
   "żvija": "żvijajt żvija żvijat żvijajna żvijajtu żvijaw niżvija tiżvija jiżvija niżvijaw tiżvijaw jiżvijaw żvijjat tiżvijja jiżvijjaw",
-  "żviluppa": "żviluppajt żviluppa żviluppat żviluppajna żviluppajtu żviluppaw niżviluppa tiżviluppa jiżviluppa niżviluppaw tiżviluppaw jiżviluppaw",
   "żvinta": "żvintajt żvinta żvintat żvintajna żvintajtu żvintaw niżvinta tiżvinta jiżvinta niżvintaw tiżvintaw jiżvintaw",
   "żvita": "żvitajt żvita żvitat żvitajna żvitajtu żvitaw niżvita tiżvita jiżvita niżvitaw tiżvitaw jiżvitaw",
   "żvoga": "żvogajt żvoga żvogat żvogajna żvogajtu żvogaw niżvoga tiżvoga jiżvoga niżvogaw tiżvogaw jiżvogaw"

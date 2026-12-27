@@ -98,7 +98,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - Related words for English and Maltese words come from tables built in advance; only phrases and rarer English
   words load a language model. The tables must match `words.json`, or the tests fail.
 - Suggestions and searches that find nothing go anonymously to the suggestion sheet.
-- **Every form in a verb table is a search form**, and so are the forms of 353 loan verbs in -a that have no table (`search` in
+- **Every form in a verb table is a search form**, and so are the forms of 352 loan verbs in -a that have no table (`search` in
   `verb-tables-built.json`: by rule, after the user approved 10 samples on 2026-12-26; never shown on a page). After a table
   changes, run `build-word-pages.mjs`, then `build-dizzjunarju.mjs`. A test fails if a form is missing.
   Where the o of a loan verb loses its stress, texts often write u (jippruvaw, jivvutaw): a u spelling found in texts is a search form too.
@@ -140,13 +140,17 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   passes the Maltese check, is a whole sentence of 5–25 words that shows the meaning, and has been read and found natural.
   Leave out violence, crime, accidents, deaths, politics, contentious religion, real people or organisations, sex,
   drugs, drink, gambling, and anything doubtful. At most 2 per meaning and 3 per word. They take the site's spellings (anki, months in small letters).
-- **Verb tables:** 1,769 of 3,883 verbs (2026-12-27), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
+- **Verb tables:** 1,793 of 3,883 verbs (2026-12-27), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
   `data/source/word-page-examples.json`). 320 are Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
   `data/source/verb-tables.json`; CC BY-SA 4.0, credited on the About page).
-  704 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
+  728 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
   `data/source/verb-tables-built.json`): no match in Wiktionary is needed, but at least four different forms are found in real
-  texts, a verb with a Maltese root agrees with Ġabra in every form, and no rival spelling is in use. Tested on tables already
+  texts, a verb with a Maltese root agrees with Ġabra in every form (except the 11 below), and no rival spelling is in use. Tested on tables already
   known, 706 of 716 came out fully right. xtaq is corrected by hand from the texts (nixtieq, xtieq).
+  24 of them are everyday verbs added after a look at each (the user, 2026-12-27: "Yes, start now"). 11 differ from Ġabra or have
+  nothing there (jixtri, not jixtara): the texts have our forms and not Ġabra's, and Wiktionary or similar verbs agree. fadal has only three
+  forms in texts, but Wiktionary agrees in all 16. In the present plural,
+  Wiktionary's automatic tables often have a vowel the texts never do (jisarqu for jisirqu): trust Ġabra and the texts there.
   A new one from Wiktionary needs the same meaning in Wiktionary (a same-spelled verb's table can match: għażel "to spin" and "to choose"),
   different forms found in real texts (four, or six if Wiktionary is the only source), and no rival spelling in use: vowels,
   o/u, single or double letters, -ixxejt or -ejt. Verbs that failed are in `verbsHeld`, by reason.
