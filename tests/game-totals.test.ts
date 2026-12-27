@@ -16,6 +16,7 @@ function box(now = () => new Date("2026-12-26T12:00:00Z")) {
     getLastRow: () => rows.length,
     appendRow: (r: Cell[]) => rows.push([...r]),
     setFrozenRows: () => {},
+    setColumnWidth: () => {},
     getRange: (row: number, col: number, h: number, w: number) => ({
       getValues: () => rows.slice(row - 1, row - 1 + h).map((r) => r.slice(col - 1, col - 1 + w)),
       setValues: (v: Cell[][]) => v.forEach((r, i) => rows[row - 1 + i].splice(col - 1, w, ...r)),
@@ -48,6 +49,40 @@ function box(now = () => new Date("2026-12-26T12:00:00Z")) {
   return { send, end: (p: End) => send(gameTotals(p)), tabs, rows: () => tabs.get("Game totals")?.slice(1) ?? [] };
 }
 
+describe("what strangers type into the suggestion box", () => {
+  it("can't be a formula, in the sheet or in a copy of it", () => {
+    const b = box();
+    for (const word of ["=1+1", " +=@-1", "'=1", "dar"]) b.send({ word, description: "=HYPERLINK(1)" });
+    b.send({ word: "'il bogħod" }); // an apostrophe is not a formula sign
+    expect(b.tabs.get("Suggestions")!.pop()![0]).toBe("'il bogħod");
+    expect(b.send({ word: "=" }).ok).toBe(false);
+    for (const [word, description] of b.tabs.get("Suggestions")!.slice(1)) {
+      expect(word).not.toMatch(/^['\s]*[=+\-@]/);
+      expect(description).toBe("HYPERLINK(1)");
+    }
+  });
+
+  it("can't fill a word's cell: past the limit only the count goes up", () => {
+    let now = Date.parse("2026-12-27T12:00:00Z");
+    const b = box(() => new Date((now += 60_000)));
+    for (let i = 0; i < 30; i++) expect(b.send({ word: "dar", description: `${i} `.padEnd(500, "x") }).ok).toBe(true);
+    const [, row] = b.tabs.get("Suggestions")!;
+    expect(String(row[1]).length).toBeLessThanOrEqual(5000);
+    expect(row[2]).toBe(30);
+  });
+
+  it("can't fill the spreadsheet: a full tab takes no new word, but still counts those it has", () => {
+    const b = box();
+    b.send({ kind: "search", word: "dar" });
+    const rows = b.tabs.get("Missed searches")!;
+    while (rows.length < 20_001) rows.push([`x${rows.length}`, 1, "", "", "New"]);
+    expect(b.send({ kind: "search", word: "bieb" }).ok).toBe(false);
+    expect(b.send({ kind: "search", word: "dar" }).ok).toBe(true);
+    expect(rows).toHaveLength(20_001);
+    expect(rows[1][1]).toBe(2);
+  });
+});
+
 describe("visits from posted links", () => {
   it("adds up each link, one row a day, and refuses anything that isn't a name", () => {
     let now = new Date("2026-12-26T22:59:00Z");
@@ -59,8 +94,11 @@ describe("visits from posted links", () => {
     visit("facebook");
     expect(b.tabs.get("Launch links")!.slice(1)).toEqual([["2026-12-26", "facebook", 2], ["2026-12-26", "reddit-2", 1], ["2026-12-27", "facebook", 1]]);
     for (let i = 0; i < 39; i++) expect(visit(`made-up-${i}`)).toBe(true);
-    expect(visit("one-too-many")).toBe(false);
-    expect(visit("facebook")).toBe(true);
+    // past 40 names a day, a made-up one counts as "other"; the user's own links always have their row
+    expect([visit("one-too-many"), visit("another"), visit("tiktok"), visit("facebook")]).toEqual([true, true, true, true]);
+    const today = b.tabs.get("Launch links")!.slice(1).filter((r) => r[0] === "2026-12-27");
+    expect(today).toHaveLength(42);
+    expect(today.filter((r) => ["other", "tiktok", "facebook"].includes(String(r[1]))).map((r) => r.slice(1))).toEqual([["facebook", 2], ["other", 2], ["tiktok", 1]]);
   });
 
   it("the page takes the name out of the address and sends it once, from the real site only", () => {

@@ -11,7 +11,9 @@ have, so "it looks Maltese" clears nothing.
 Read `docs/claude/maltese.md` first: who decides, the spelling rules, the site's voice, and the log of past mistakes.
 
 What you can use:
-- `node scripts/check-maltese.mjs "<text>"` or a file: spelling against every Ġabra form (about 15 seconds to load).
+- `node scripts/check-maltese.mjs <file>`, or text through standard input: spelling against every Ġabra form (about 15 seconds to load).
+  Never put the text itself in a command, where the shell could run part of it. If you were given text and no file, check
+  the words in doubt with `--word` (letters only), or ask for a file.
   A flag is a word to look at, not an error. `--word` shows what Ġabra says about one word.
 - `~/.kelma/gabra-forms.tsv`: all Ġabra's forms, to see whether an unlisted form is regular for its main word.
 - The dictionary's data and the guide's log.

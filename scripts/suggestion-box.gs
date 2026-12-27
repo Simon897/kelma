@@ -28,6 +28,11 @@ const SHEET_NAME = "Suggestions";
 const HEADERS = ["Word", "Description", "Times suggested", "First suggested", "Last suggested", "Site language", "Status"];
 const MAX_WORD = 60;
 const MAX_DESCRIPTION = 500;
+/** All the descriptions of one word together: Sheets refuses a cell over 50,000 characters, and the word with it. */
+const MAX_DESCRIPTIONS = 5000;
+/** At most this many words on a tab, so that made-up ones can't fill the whole spreadsheet. Words already there still count.
+ *  A full tab takes no new word until rows are deleted. */
+const MAX_ROWS = 20000;
 /** All senders together: at most this many suggestions per 10 minutes, to stop a script flooding the sheet. */
 const MAX_PER_10_MIN = 60;
 
@@ -57,7 +62,9 @@ const LAUNCH_SHEET = "Launch links";
 const LAUNCH_HEADERS = ["Date", "Link", "Visits"];
 /** All visitors together: at most this many counted visits per 10 minutes. */
 const MAX_LAUNCH_PER_10_MIN = 600;
-/** At most this many different links in one day: a stop on made-up names filling the tab. */
+/** These links always get a row of their own. */
+const LAUNCH_LINKS = ["whatsapp", "facebook", "instagram", "tiktok", "reddit", "press", "learners", "partners"];
+/** Once a day has this many links, a new name counts as "other", so that made-up ones can't fill the tab. */
 const MAX_LAUNCH_LINKS = 40;
 
 function doPost(e) {
@@ -69,16 +76,15 @@ function doPost(e) {
   // A hidden field people never see; bots that fill in every field give themselves away.
   if (p.website) return reply({ ok: true });
 
-  const word = clean(p.word, MAX_WORD);
-  const description = clean(p.description, MAX_DESCRIPTION);
+  const word = plain(clean(p.word, MAX_WORD));
+  const description = plain(clean(p.description, MAX_DESCRIPTION));
   const lang = p.lang === "en" ? "en" : "mt";
   if (!word) return reply({ ok: false, error: "empty" });
-
-  if (tooMany("count", MAX_PER_10_MIN)) return reply({ ok: false, error: "busy" });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    if (tooMany("count", MAX_PER_10_MIN)) return reply({ ok: false, error: "busy" });
     const sheet = getSheet();
     const now = new Date();
     const key = word.toLowerCase();
@@ -86,13 +92,15 @@ function doPost(e) {
     const words = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
     const at = words.findIndex((r) => String(r[0]).toLowerCase() === key);
     if (at === -1) {
+      if (last > MAX_ROWS) return reply({ ok: false, error: "full" });
       sheet.appendRow([safe(word), safe(description), 1, now, now, lang, "New"]);
     } else {
       const row = at + 2;
       const cells = sheet.getRange(row, 2, 1, 4);
       const [desc, times, first] = cells.getValues()[0];
       const descs = String(desc || "");
-      const nextDesc = description && !descs.includes(description) ? (descs ? `${descs} | ${description}` : description) : descs;
+      const joined = descs ? `${descs} | ${description}` : description;
+      const nextDesc = description && !descs.includes(description) && joined.length <= MAX_DESCRIPTIONS ? joined : descs;
       cells.setValues([[safe(nextDesc), Number(times || 1) + 1, first, now]]);
     }
     // written before the next request may read
@@ -114,17 +122,17 @@ function rejected(p) {
   if (!/^[ABCDEFGHIJKLMNOPQRSTUVWXYZĊĠĦŻ]{5}$/.test(word)) return reply({ ok: false, error: "word" });
   const game = ["kelma", "sellum"].indexOf(p.game) >= 0 ? p.game : "?";
 
-  if (tooMany("rejected", MAX_REJECTED_PER_10_MIN)) return reply({ ok: false, error: "busy" });
-
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    if (tooMany("rejected", MAX_REJECTED_PER_10_MIN)) return reply({ ok: false, error: "busy" });
     const sheet = getRejectedSheet();
     const now = new Date();
     const last = sheet.getLastRow();
     const words = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
     const at = words.findIndex((r) => String(r[0]) === word);
     if (at === -1) {
+      if (last > MAX_ROWS) return reply({ ok: false, error: "full" });
       sheet.appendRow([word, 1, game, now, now, "New"]);
     } else {
       const cells = sheet.getRange(at + 2, 2, 1, 4);
@@ -165,17 +173,17 @@ function missed(p) {
     return reply({ ok: false, error: "word" });
   }
 
-  if (tooMany("missed", MAX_MISSED_PER_10_MIN)) return reply({ ok: false, error: "busy" });
-
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    if (tooMany("missed", MAX_MISSED_PER_10_MIN)) return reply({ ok: false, error: "busy" });
     const sheet = getMissedSheet();
     const now = new Date();
     const last = sheet.getLastRow();
     const words = last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues() : [];
     const at = words.findIndex((r) => String(r[0]) === word);
     if (at === -1) {
+      if (last > MAX_ROWS) return reply({ ok: false, error: "full" });
       sheet.appendRow([word, 1, now, now, "New"]);
     } else {
       const cells = sheet.getRange(at + 2, 2, 1, 3);
@@ -216,11 +224,10 @@ function gameEnd(p) {
   if (!game || (hasScore && !/^\d{1,2}$/.test(String(p.score))) || score > game.max) return reply({ ok: false, error: "game" });
   const one = (v) => (v === "1" ? 1 : 0);
 
-  if (tooMany("games", MAX_GAMES_PER_10_MIN)) return reply({ ok: false, error: "busy" });
-
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    if (tooMany("games", MAX_GAMES_PER_10_MIN)) return reply({ ok: false, error: "busy" });
     const sheet = getTotalsSheet();
     const today = Utilities.formatDate(new Date(), "Europe/Malta", "yyyy-MM-dd");
     const last = sheet.getLastRow();
@@ -258,20 +265,21 @@ function launchVisit(p) {
   const name = String(p.from || "");
   if (!/^[a-z0-9-]{2,30}$/.test(name)) return reply({ ok: false, error: "from" });
 
-  if (tooMany("launch", MAX_LAUNCH_PER_10_MIN)) return reply({ ok: false, error: "busy" });
-
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    if (tooMany("launch", MAX_LAUNCH_PER_10_MIN)) return reply({ ok: false, error: "busy" });
     const sheet = getLaunchSheet();
     const today = Utilities.formatDate(new Date(), "Europe/Malta", "yyyy-MM-dd");
     const last = sheet.getLastRow();
     const rows = last > 1 ? sheet.getRange(2, 1, last - 1, 3).getValues() : [];
     const isToday = rows.map((r) => dayText(r[0]) === today);
-    const at = rows.findIndex((r, i) => isToday[i] && String(r[1]) === name);
+    const find = (link) => rows.findIndex((r, i) => isToday[i] && String(r[1]) === link);
+    const full = isToday.filter(Boolean).length >= MAX_LAUNCH_LINKS;
+    const link = find(name) === -1 && full && LAUNCH_LINKS.indexOf(name) === -1 ? "other" : name;
+    const at = find(link);
     if (at === -1) {
-      if (isToday.filter(Boolean).length >= MAX_LAUNCH_LINKS) return reply({ ok: false, error: "links" });
-      sheet.appendRow([today, name, 1]);
+      sheet.appendRow([today, link, 1]);
     } else {
       sheet.getRange(at + 2, 3, 1, 1).setValues([[Number(rows[at][2] || 0) + 1]]);
     }
@@ -351,6 +359,11 @@ function clean(value, max) {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max);
+}
+
+/** Without the signs that start a formula: safe() stops one in the sheet, but not in a CSV copy opened in Excel. */
+function plain(text) {
+  return text.replace(/^['\s=+\-@]*[=+\-@]\s*/, "");
 }
 
 /** Text that starts like a formula (=, +, -, @) is stored as plain text, never run as one. */
