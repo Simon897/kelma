@@ -27,6 +27,8 @@ order (`lib/carousel.ts`: Għerq, Kelma, Sellum, Kobba), today's progress (`lib/
   `PlayNext`: a link to each game not finished today, or the countdown once all are done.
 - **No Ġabra credit line in game results** (to save space). The credit stays on Kelma's, Sellum's and Għerq's
   how-it-works pages and on the Dizzjunarju page: never remove those.
+- **The keyboard stands 28 px above the foot of a phone** (the user, 2026-12-27: its corner keys were too near the iPhone's edge).
+  Screens under 600 px high keep 8 px: they have no room to spare.
 - Paper is the world, stone is the game: tiles and small pictures stay flat; scenes are paper-cut.
 
 ## New dictionary words
