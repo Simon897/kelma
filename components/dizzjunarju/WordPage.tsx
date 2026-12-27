@@ -11,6 +11,7 @@ import { asset, BASE_PATH, SITE_NAME } from "@/lib/site";
 import { canSay } from "@/lib/say";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { azHref } from "@/lib/az-href";
+import { reportHref } from "@/lib/suggest-link";
 import { wordHref } from "@/lib/word-href";
 import type { Day, SpellingPageData, WordPageData, WordRef } from "@/lib/word-page";
 import { ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
@@ -385,6 +386,9 @@ export function WordPage({ data }: { data: WordPageData }) {
             </section>
           )}
           <Days days={data.days} d={d} lang={lang} />
+          <a href={reportHref(lang, data.w, data.hn)} className="wp-a wp-report">
+            {d.wordReport}
+          </a>
         </div>
 
         {wide && (
@@ -478,6 +482,9 @@ export function SpellingPage({ data }: { data: SpellingPageData }) {
           ))}
         </ul>
         <Days days={data.days} d={d} lang={lang} />
+        <a href={reportHref(lang, data.w)} className="wp-a wp-report">
+          {d.wordReport}
+        </a>
       </div>
       <nav aria-label={d.wordAround} className="wp-w wp-nav wp-nav1">
         <a href={inBook(data.w, lang)} className="wp-book">
