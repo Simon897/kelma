@@ -52,6 +52,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - **Before adding a word, look for its other spellings:** the i in front, a vowel more or less, e/i, o/u, r/l, gh for għ, an
   apostrophe. Several "missing" words were already in (lanġasa, xlokk, peniżola).
 - New words go at the **end** of `dizzjunarju-added.json`, because the home page shows the last five. Never re-sort it.
+  Until a word is added after miegħek, it shows five rarer ones instead (`SHOWCASE` in `lib/recent-words.ts`; the user, 2026-12-27).
   A note that starts "Respelt" keeps a respelling off the home page.
 
 ## How an entry reads

@@ -8,7 +8,7 @@ import s from "./RecentWords.module.css";
 
 /**
  * "New in the dictionary" under the Dizzjunarju book on the home page: the five words added most recently
- * (lib/recent-words.ts), in Codex's "Index" design (chosen by the user 2026-12-21 from three
+ * (lib/recent-words.ts, which can put a showcase in their place), in Codex's "Index" design (chosen by the user 2026-12-21 from three
  * prototypes): serif headwords in book green, underlined, straight on the sand, with gold diamonds between
  * them and the part of speech and meaning underneath. No boxes.
  *
