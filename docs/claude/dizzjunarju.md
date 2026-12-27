@@ -98,7 +98,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - Related words for English and Maltese words come from tables built in advance; only phrases and rarer English
   words load a language model. The tables must match `words.json`, or the tests fail.
 - Suggestions and searches that find nothing go anonymously to the suggestion sheet.
-- **Every form in a verb table is a search form**, and so are the forms of 353 loan verbs in -a that have no table (`search` in
+- **Every form in a verb table is a search form**, and so are the forms of 352 loan verbs in -a that have no table (`search` in
   `verb-tables-built.json`: by rule, after the user approved 10 samples on 2026-12-26; never shown on a page). After a table
   changes, run `build-word-pages.mjs`, then `build-dizzjunarju.mjs`. A test fails if a form is missing.
   Where the o of a loan verb loses its stress, texts often write u (jippruvaw, jivvutaw): a u spelling found in texts is a search form too.
@@ -144,19 +144,26 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - **On the page:** meanings, level, word family, forms, same meaning, "Kliem relatati" / "Related words" (with no
   note that a computer picked them), examples, a verb table where confirmed, and "On Kelmtejn", past days only (a nightly rebuild
   adds yesterday). Breadcrumbs: Kelmtejn → Dizzjunarju → word.
+- **"Report a mistake"** (the user, 2026-12-27) comes after everything about the word itself. It opens the dictionary's suggestion
+  box with the word and its number filled in (`lib/suggest-link.ts`). Reports land in the sheet's Suggestions tab with the
+  missing words: a word that is already in the dictionary is a report.
 - **Not on the page, by the user's choice:** pictures (for now), a share picture per word (all use the Dizzjunarju's), a source
   line at the foot, hub pages by theme or class. Pronunciation is left out because Ġabra's is unreliable.
 - **Examples** are Ġabra's sentences, never written by Claude, labelled "Eżempju minn Ġabra". One is shown only if it
   passes the Maltese check, is a whole sentence of 5–25 words that shows the meaning, and has been read and found natural.
   Leave out violence, crime, accidents, deaths, politics, contentious religion, real people or organisations, sex,
   drugs, drink, gambling, and anything doubtful. At most 2 per meaning and 3 per word. They take the site's spellings (anki, months in small letters).
-- **Verb tables:** 1,769 of 3,883 verbs (2026-12-27), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
+- **Verb tables:** 1,793 of 3,883 verbs (2026-12-27), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
   `data/source/word-page-examples.json`). 320 are Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
   `data/source/verb-tables.json`; CC BY-SA 4.0, credited on the About page).
-  704 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
+  728 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
   `data/source/verb-tables-built.json`): no match in Wiktionary is needed, but at least four different forms are found in real
-  texts, a verb with a Maltese root agrees with Ġabra in every form, and no rival spelling is in use. Tested on tables already
+  texts, a verb with a Maltese root agrees with Ġabra in every form (except the 11 below), and no rival spelling is in use. Tested on tables already
   known, 706 of 716 came out fully right. xtaq is corrected by hand from the texts (nixtieq, xtieq).
+  24 of them are everyday verbs added after a look at each (the user, 2026-12-27: "Yes, start now"). 11 differ from Ġabra or have
+  nothing there (jixtri, not jixtara): the texts have our forms and not Ġabra's, and Wiktionary or similar verbs agree. fadal has only three
+  forms in texts, but Wiktionary agrees in all 16. In the present plural,
+  Wiktionary's automatic tables often have a vowel the texts never do (jisarqu for jisirqu): trust Ġabra and the texts there.
   A new one from Wiktionary needs the same meaning in Wiktionary (a same-spelled verb's table can match: għażel "to spin" and "to choose"),
   different forms found in real texts (four, or six if Wiktionary is the only source), and no rival spelling in use: vowels,
   o/u, single or double letters, -ixxejt or -ejt. Verbs that failed are in `verbsHeld`, by reason.
@@ -176,8 +183,10 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 The licences are named only in the small-print credits at the end of the About page, and must stay there with their links and
 "with changes": Ġabra (CC BY 4.0), Wiktionary's verb tables and FrequencyWords (CC BY-SA 4.0), Open English WordNet (CC BY 4.0).
 
-**Where the meanings come from** is said one way everywhere (the user, 2026-12-26): about half from Ġabra, the rest written with the
-help of AI and may contain mistakes. Never "by hand" or "reviewed". The text is `SOURCES` in `lib/i18n`, and `tests/sources.test.ts` fails when "about half" stops being true.
+**Where the meanings come from** is said one way everywhere: about half from Ġabra, the rest added for Kelmtejn and may contain
+mistakes. The site doesn't mention AI (the user, 2026-12-27: it draws bad feedback and needn't be stated). So never say or imply that a
+person wrote or checked the meanings either: no "by hand" or "reviewed". The line that the voice is a computer's stays, because
+[Microsoft's rules](https://learn.microsoft.com/en-us/legal/ai-code-of-conduct) ask for it. The text is `SOURCES` in `lib/i18n`, and `tests/sources.test.ts` fails when "about half" stops being true.
 The About page gives the sources and the limits, but not the methods (the user: "not expose my methods too much").
 
 ## The review sheet

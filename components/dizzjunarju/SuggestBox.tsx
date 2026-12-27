@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Dict, Lang } from "@/lib/i18n";
 import { SUGGEST_URL } from "@/lib/site";
+import { reportedWord } from "@/lib/suggest-link";
 
 const EVENT = "kelma:suggest";
 
@@ -14,8 +15,8 @@ export function openSuggestBox(word: string) {
 type Status = { s: "idle" } | { s: "sending" } | { s: "sent"; word: string } | { s: "error"; busy: boolean };
 
 /**
- * The suggestion box under the Dizzjunarju: anyone can suggest a word that's missing from the book,
- * with an optional description. Suggestions are anonymous and go to a Google Sheet through an Apps
+ * The suggestion box under the Dizzjunarju: anyone can suggest a word that's missing from the book or report
+ * a mistake in one (word pages link here with the word filled in), with an optional description. Suggestions are anonymous and go to a Google Sheet through an Apps
  * Script web app (scripts/suggestion-box.gs, URL in SUGGEST_URL).
  */
 export function SuggestBox({ d, lang }: { d: Dict; lang: Lang }) {
@@ -29,16 +30,22 @@ export function SuggestBox({ d, lang }: { d: Dict; lang: Lang }) {
   const [status, setStatus] = useState<Status>({ s: "idle" });
 
   useEffect(() => {
-    const onSuggest = (e: Event) => {
-      const w = (e as CustomEvent<string>).detail.trim();
+    const show = (w: string, arriving = false) => {
       setStatus({ s: "idle" });
       if (w) setWord(w);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      box.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      box.current?.scrollIntoView({ behavior: reduce || arriving ? "auto" : "smooth", block: "center" });
       // With the word filled in, the next thing to write is the description.
       (w ? descInput : wordInput).current?.focus({ preventScroll: true });
     };
+    const onSuggest = (e: Event) => show((e as CustomEvent<string>).detail.trim());
     window.addEventListener(EVENT, onSuggest);
+    // from a word's page (reportHref); the address is then put back, so a reload doesn't fill it in again
+    const reported = reportedWord(window.location.hash);
+    if (reported) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      show(reported, true);
+    }
     return () => window.removeEventListener(EVENT, onSuggest);
   }, []);
 
