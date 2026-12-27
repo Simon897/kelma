@@ -2,7 +2,8 @@
  * Finds the dictionary word behind each word of a Maltese text, for the reader on /malti: articles, pronoun endings,
  * the negative -x, and the words around it. No DOM and no data in here. Measured on 2026-12-26 on three texts it wasn't
  * tuned on: 406 of 436 words found, about 4 with the wrong meaning first (judged by Claude, not a native speaker). With one usual mistake put into
- * each of 14,000 places in Ġabra's sentences, it finds the word 96% of the time (reader-spelling.ts).
+ * each of 14,000 places in Ġabra's sentences, it finds the word 97% of the time (reader-spelling.ts). With a harder one (a letter or a syllable
+ * left out, two or three mistakes, something joined to the word), 85% of 7,900 unseen places on 2026-12-27; it was 70%.
  */
 import type { WordRow } from "./dizzjunarju-book";
 import { distance, respelt, sound } from "./reader-spelling";
@@ -149,6 +150,26 @@ function nounStems(b: string, ending: string): string[] {
 /** Everyday words that lose a letter so often that the word they become is hardly ever meant: kolla "glue", for kollha. */
 const OFTEN = new Map(Object.entries({ ed: "qed", ija: "hija", uwa: "huwa", kolla: "kollha", att: "qatt", ħal: "għal", ilum: "illum" }));
 
+/** Spellings that Maltese hardly has: such a word is probably English, and a word far from it would only mislead. */
+const ENGLISH = /[ye]y|[^aeiou]y$|ck|oa|ou|ee|oo|ow$|ing$/;
+/** How far a word is from itself with a syllable left out. */
+const SYLLABLE = 1.2;
+/** Whether the word is this spelling with two or three letters in a row left out of the middle. */
+function gap(wrote: string, word: string): boolean {
+  const n = word.length - wrote.length;
+  if (wrote.length < 6 || n < 2 || n > 3) return false;
+  const [a, b] = [fold(wrote), fold(word)];
+  let k = 0;
+  while (k < a.length && a[k] === b[k]) k++;
+  return k > 1 && k < a.length && a.slice(k) === b.slice(k + b.length - a.length);
+}
+/** Places so common in posts that a small letter doesn't hide that they are names. */
+const PLACES = new Set(["malta", "għawdex", "ghawdex", "ewropa", "europa"]);
+/** A spelling this near (reader-spelling.ts) is one or two usual mistakes away; with none, the reader looks further. */
+const CLOSE = 0.9;
+/** The level from which a word is uncommon (words.json: 1 the most common, 5 the rarest). */
+const RARE = 4;
+
 /** Prepositions that take a pronoun on the end: minnu "from him", dwarhom "about them". */
 const PREPS = new Set(["minn", "lil", "dwar", "fost", "kontra", "bejn", "fuq", "taħt", "qabel", "wara", "quddiem", "ħdejn", "bħal", "għand", "lejn", "madwar"]);
 const WITH: Record<string, string> = { their: "them", your: "you", "her, its": "her, it", our: "us", my: "me", "his, its": "him, it" };
@@ -285,18 +306,23 @@ export class Reader {
     if (hut) return { kind: "sure", hits: [{ i: this.at.get("ħu")!, tags: ["pl"], head: false, form: w, parts: [HAVE.find((x) => x[0] === hut[1])![1]] }] };
     if (/^'i?l$/.test(w)) return { kind: "none", hits: [] };
     // "tahom" can be made of ta and hom, and "kolla" is a rare word: a common word with one usual mistake may be meant (tagħhom, kollha)
-    const meant = (over: number) =>
-      this.alike(w, 0.62).filter((h) => h.far! > 0 && this.rows[h.i][4] <= over && !hits.some((k) => k.i === h.i || fold(k.form) === fold(h.form)));
+    const meant = (over: number, most = 0.62) =>
+      [...this.alike(w, most, most > 0.62), ...(most > 0.62 ? this.nearEnded(w, most) : [])].filter((h) => h.far! > 0 && this.rows[h.i][4] <= over && !hits.some((k) => k.i === h.i || fold(k.form) === fold(h.form)));
     // rajtu: the verb with "him" as well as "you saw"; wiċċu: the face, not the rare verb
     const own = this.own(hits);
     const ended = this.ended(w).filter((e) => !hits.some((h) => h.i === e.i) && !(own && this.mainWord(this.rows[e.i][0])));
     if (direct) for (const e of ended) e.cost = e.cost! + (hits.some((h) => h.head) ? 2.5 : 0.5);
+    // klinik: a slip for klinika, far likelier than "your rosemary", an uncommon noun that happens to fit with an ending
+    const odd = !direct && ended.length > 0 && ended.every((e) => this.noun(e.i) && this.rows[e.i][4] >= RARE);
+    if (odd) for (const e of ended) e.cost = e.cost! + 1;
+    // tattik, kritik: tattika and kritika without their last letter, not "your" something
+    const cut = !direct && w.length > 4 && w.endsWith("ik") ? this.exact(w + "a").filter((h) => h.head && this.noun(h.i)) : [];
     hits = [...hits, ...ended.filter((e) => !direct || this.rows[e.i][4] <= 2)];
     if (hits.length) {
       const f = this.first.get(w);
       for (const h of hits) h.score = this.score(h, raw, w, ctx) + (f && this.rows[h.i][0] === f ? 6 : 0);
       const level = Math.min(...hits.map((h) => this.rows[h.i][4]));
-      const other = f || (cap && !ctx.start) ? [] : direct ? (level > 1 ? meant(level - 2) : []) : meant(2);
+      const other = f || (cap && !ctx.start) ? [] : direct ? (level > 1 ? meant(level - 2) : []) : odd ? meant(level - 2, 0.85) : meant(2);
       // a word that is written correctly stays first, except in a text typed without Maltese letters
       const best = Math.max(...hits.map((h) => h.score!));
       for (const h of other) {
@@ -312,6 +338,7 @@ export class Reader {
         const best = Math.max(...hits.map((h) => h.score!));
         for (const h of this.often(w)) hits.push({ ...h, score: best + 0.5 });
       }
+      for (const h of cut) hits = [{ ...h, near: true, far: 0.8, score: Math.max(...hits.map((x) => x.score!)) + 0.1 }, ...hits.filter((x) => x.i !== h.i)];
       hits.sort((a, b) => b.score! - a.score! || a.i - b.i);
       const top = hits[0].score!;
       // the same meaning listed twice (qabel, a preposition and a conjunction) is one reading, not two
@@ -319,13 +346,16 @@ export class Reader {
       const fits: Hit[] = [];
       for (const h of hits) if (h.score! > top - 5.5 && !fits.some((k) => sense(k) === sense(h)) && !(fits[0]?.head && this.rows[h.i][0] === "huwa")) fits.push(h);
       hits = fits.slice(0, 5);
+      if ((odd || cut.length) && hits[0].near) return { kind: "guess", hits: hits.slice(0, 3) };
       return { kind: hits.length > 1 ? "many" : "sure", hits };
     }
+    if (PLACES.has(w)) return { kind: "name", hits: [] };
     if (OFTEN.has(w)) return { kind: "guess", hits: this.often(w) };
     const near = this.near(raw, w.replace(/[áéíóú]/g, (c) => "àèìòù"["áéíóú".indexOf(c)]), ctx);
-    if (near[0]?.written) return { kind: "sure", hits: near.slice(0, 1) };
+    if (near[0]?.written && !near[0].near) return { kind: "sure", hits: near.slice(0, 1) };
     // Marija at the start of a sentence: a name, not a slip for "marida"
-    if (cap && !(near.length && near[0].far! <= (ctx.start ? 0.6 : 0.3))) return { kind: "name", hits: [] };
+    // but Issottomejt is too long, and too like issottomettejt, to be one
+    if (cap && !(near.length && near[0].far! <= (ctx.start ? (w.length > 8 ? 0.14 * w.length : 0.6) : 0.3))) return { kind: "name", hits: [] };
     return near.length ? { kind: "guess", hits: near } : { kind: "none", hits: [] };
   }
 
@@ -361,7 +391,7 @@ export class Reader {
 
   /** What each spelling sounds like, for the first word that isn't found. */
   private sounds?: Map<string, string[]>;
-  private alike(w: string, most: number, wide = false): Hit[] {
+  private alike(w: string, most: number, wide = false, ok: (x: Found) => boolean = () => true): Hit[] {
     if (!this.sounds) {
       this.sounds = new Map();
       for (const f of this.map.keys()) {
@@ -390,21 +420,77 @@ export class Reader {
           seen.add(s + " " + f);
           const far = extra + distance(s, f);
           if (far > most) continue;
-          for (const x of this.map.get(f)!) if (!(best.get(x.i)?.far! <= far)) best.set(x.i, { ...x, form: f, far, near: true });
+          for (const x of this.map.get(f)!) if (ok(x) && !(best.get(x.i)?.far! <= far)) best.set(x.i, { ...x, form: f, far, near: true });
         }
     }
     return [...best.values()];
   }
 
+  /** Every spelling with what it sounds like and which sounds it has, by its first sound. */
+  private starting?: Map<string, { f: string; n: number; has: number }[]>;
+  /**
+   * Words further from the spelling than alike() looks, for when it finds nothing close: a syllable left out (issottomejt, for issottomettejt),
+   * or several mistakes in one word. It compares the word with every spelling that starts with the same sound and has nearly the same sounds.
+   */
+  private wider(w: string, most: number): Hit[] {
+    const has = (k: string) => { let n = 0; for (const c of k) n |= 1 << (c.charCodeAt(0) & 31); return n; };
+    if (!this.starting) {
+      this.starting = new Map();
+      for (const f of this.map.keys()) {
+        const k = sound(f);
+        const row = { f, n: k.length, has: has(k) };
+        const a = this.starting.get(k[0]);
+        if (a) a.push(row);
+        else this.starting.set(k[0], [row]);
+      }
+    }
+    const best = new Map<number, Hit>();
+    for (const [s, extra] of respelt(w)) {
+      const k = sound(s);
+      const own = has(k);
+      for (const { f, n, has: theirs } of this.starting.get(k[0]) ?? []) {
+        if (n - k.length > 3 || k.length - n > 2) continue;
+        let odd = 0;
+        for (let x = own ^ theirs; x; x &= x - 1) odd++;
+        if (odd > 3) continue;
+        const far = extra + (gap(s, f) ? Math.min(SYLLABLE, distance(s, f)) : distance(s, f));
+        if (far > most + 0.25) continue;
+        // a common word may be a little further away
+        for (const x of this.map.get(f)!) if (far <= most + (this.rows[x.i][4] <= 2 ? 0.25 : 0) && !(best.get(x.i)?.far! <= far)) best.set(x.i, { ...x, form: f, far, near: true });
+      }
+    }
+    return [...best.values()];
+  }
+
+  /** A misspelt word with something joined to the front of it: laffarjiet (l-affarijiet), hajghamel (ħa jagħmel). */
+  private joined(w: string): Hit[] {
+    const out: Hit[] = [];
+    const add = (front: string, rest: string, cost: number, ok: (h: Found) => boolean) => {
+      if (rest.length < 4) return;
+      for (const h of [...this.exact(rest).filter(ok).map((x) => ({ ...x, far: 0 })), ...this.alike(rest, 0.9, rest.length > 5, ok)])
+        out.push({ ...h, near: true, far: h.far! + cost, written: front + h.form });
+    };
+    // ħa, se and ser say that something will happen
+    const will = w.match(/^(ħa|ha|se|ser)(?=[jtni])/)?.[1];
+    if (will) add((will === "ha" ? "ħa" : will) + " ", w.slice(will.length), 0.4, (h) => this.verb(h.i) && h.tags.some((t) => t[0] === "I"));
+    for (let n = 1; n <= 5 && n < w.length - 3; n++) {
+      const [a, rest] = [w.slice(0, n), w.slice(n)];
+      const art = n > 1 ? articleOf(a) : a === "l" && /^[aeiouàħh]|^għ|^gh/.test(rest) ? "il-" : null;
+      if (art && (a.endsWith("l") || a.at(-1) === rest[0])) add(a + "-", rest, 0.4, (h) => !this.verb(h.i));
+    }
+    return out;
+  }
+
   /** A word with an ending, either of them misspelt: rajtom, minnom, għandom. */
-  private nearEnded(w: string, most: number): Hit[] {
+  private nearEnded(w: string, most: number, wide = false): Hit[] {
     const out: Hit[] = [];
     const whole: [string, number][] = [[w, 0]];
     // the h of -hom and -ha isn't heard after most sounds
     if (/[^h]om(x?)$/.test(w)) whole.push([w.replace(/om(x?)$/, "hom$1"), 0.3]);
     if (/[^h]a$/.test(w)) whole.push([w.replace(/a$/, "ha"), 0.45]);
+    if (/[^n]nix?$/.test(w)) whole.push([w.replace(/ni(x?)$/, "nni$1"), 0.35]); // tgħini
     for (const [s, extra] of whole)
-      for (const e of this.ended(s, (stem) => (stem.length > 1 ? this.alike(stem, Math.min(0.9, most)) : []))) {
+      for (const e of this.ended(s, (stem) => (stem.length > 1 ? this.alike(stem, Math.min(wide ? 1.2 : 0.9, most), wide && stem.length > 4) : []))) {
         const far = extra + (e.far ?? 0) + 0.12 + 0.1 * e.cost!;
         if (far <= most) out.push({ ...e, far, near: true });
       }
@@ -417,6 +503,7 @@ export class Reader {
    */
   private near(raw: string, w: string, ctx: Context): Hit[] {
     const most = Math.min(1.6, 0.3 + 0.16 * w.length);
+    const name = raw !== raw.toLowerCase() && raw !== raw.toUpperCase();
     const hits = this.alike(w, most, w.length > 3);
     if (w.length > 2) hits.push(...this.nearEnded(w, most));
     for (let n = 1; n <= 5 && n < w.length - 1; n++) {
@@ -426,6 +513,11 @@ export class Reader {
       const el = a === "l" && /^[aeiouàħ]|^għ/.test(rest); // liskola
       if (!el && !(art && (a.endsWith("l") || a.at(-1) === rest[0])) && !small) continue;
       for (const h of this.exact(rest)) if (rest.length > 2 && (small || !this.verb(h.i))) hits.push({ ...h, far: small ? 0.55 : 0.4, written: a + (small ? "'" : "-") + rest });
+    }
+    // nothing close: look further
+    if (w.length > 3 && (!name || ctx.start) && !ENGLISH.test(w) && !hits.some((h) => h.far! <= CLOSE && this.rows[h.i][4] < RARE)) {
+      const far = Math.min(2.6, 0.1 + 0.2 * w.length);
+      hits.push(...this.wider(w, far), ...this.nearEnded(w, far, true), ...this.joined(w));
     }
     for (const h of hits) h.score = this.score({ ...h, form: w, cost: h.cost ?? 0 }, raw, w, ctx) + (this.first.get(h.form) === this.rows[h.i][0] ? 3 : 0) - 6 * h.far!;
     const out: Hit[] = [];

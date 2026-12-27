@@ -68,6 +68,20 @@ describe("the text reader", () => {
     expect(reader.read("ittifel")[0].look!.hits[0].written).toBe("it-tifel");
     expect(reader.read("nitgħalem")[0].look!.kind).toBe("guess");
   });
+  it("finds words from posts, further from their spelling, and says it is guessing", () => {
+    // the first two are the user's, from Facebook groups; the rest are of the same kinds
+    const wrong = { klinik: "klinika", issottomejt: "issottometta", Issottomejt: "issottometta", tattik: "tattika", kritik: "kritika", floppozizjoni: "oppożizzjoni", laffarjiet: "affari", hajghamel: "għamel", igiferi: "jiġifieri", jitghalmuwa: "tgħallem", "xogħil": "xogħol" };
+    for (const [w, right] of Object.entries(wrong)) {
+      const { kind, hits } = reader.read(w + " u")[0].look!;
+      expect([w, rows[hits[0]?.i]?.[0], kind]).toEqual([w, right, "guess"]);
+    }
+    expect(reader.look("hajghamel").hits[0].written).toBe("ħa jagħmel");
+  });
+  it("keeps names as names, and an ending that fits as an ending", () => {
+    for (const w of ["malta", "Buttigieg", "Camilleri", "Farrugia"]) expect([w, reader.read(w + " u")[0].look!.kind]).toEqual([w, "name"]);
+    for (const [w, right] of [["missierik", "missier"], ["ħajtik", "ħajt"]]) expect([w, read(w)[0], reader.look(w).hits[0].near]).toEqual([w, right, undefined]);
+    expect(reader.look("country").kind).toBe("none");
+  });
   it("keeps a word that is written correctly first", () => {
     expect(read("semma isem")).toEqual(["semma", "isem"]);
     expect(read("il-kolla")).toEqual(["kolla"]);
