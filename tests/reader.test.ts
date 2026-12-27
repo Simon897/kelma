@@ -92,6 +92,25 @@ describe("the text reader", () => {
     expect(formNotes(hit.tags)).toEqual([{ kind: "present", who: ["3p"] }]);
     expect(formNotes(["P1s", "P2s", "pl"])).toEqual([{ kind: "pl" }, { kind: "past", who: ["1s", "2s"] }]);
   });
+  it("says not for every negative form the dictionary lists", () => {
+    const first = (w: string) => reader.look(w).hits[0];
+    for (const [w, form, tags] of [["stajtx", "stajt", ["P1s", "P2s"]], ["jistax", "jista'", ["I3sm"]], ["kinitx", "kienet", ["P3sf"]], ["ridniex", "ridna", ["P1p"]], ["qalx", "qal", ["P3sm"]], ["iridx", "jrid", ["I3sm"]]] as const)
+      expect([w, first(w).form, first(w).tags, first(w).parts]).toEqual([w, form, tags, ["not"]]);
+    expect(first("stajttx")).toMatchObject({ near: true, parts: ["not"], written: "stajtx" });
+    expect(first("lemaħx")).toMatchObject({ tags: ["P3sm"], parts: ["not"] }); // not listed, only its verb
+    const last = reader.read("M'għadux").at(-1)!.look!.hits[0];
+    expect([rows[last.i].slice(0, 2), last.parts]).toEqual([["għad", "avv."], ["not"]]);
+    // verbs of their own that end in x, and words that aren't negative
+    for (const w of ["jfittex", "ifittex", "lixx", "xemx", "torox", "aktarx"]) expect([w, first(w).parts]).toEqual([w, undefined]);
+    const silent: string[] = [];
+    forms.forEach((f, i) => f.split(" ").forEach((w, k) => {
+      const tag = tags[i]?.split(" ")[k];
+      if (rows[i][1] !== "v." || rows[i][0].endsWith("x") || !w.endsWith("x") || (tag && tag !== "-")) return;
+      const hit = reader.look(w).hits.find((h) => h.i === i);
+      if (hit && !hit.parts?.includes("not")) silent.push(w);
+    }));
+    expect(silent).toEqual([]);
+  });
   it("copes with odd text", () => {
     expect(reader.read("The constructor is here.").some((t) => t.t === "constructor")).toBe(true);
     expect(read("żmien ċar".normalize("NFD"))).toEqual(["żmien", "ċar"]); // letters copied as a letter and a dot

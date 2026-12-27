@@ -231,7 +231,7 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
   if (hit.near && !hit.head && !notes.length) how.push(hit.form);
   if (notes.length && !hit.head) how.push(`${hit.parts || hit.near ? hit.form : word}: ${notes.join("; ")}`);
   if (hit.written) how.push(d.rdWritten(hit.written));
-  if (hit.parts?.length) how.push(d.rdEnds(hit.parts.join("” + “")));
+  const ends = hit.parts?.length ? d.rdEnds(hit.parts.join("” + “")) : "";
   return (
     <div className={s.entry}>
       <SayButton w={w} d={d} look="plain" />
@@ -241,7 +241,13 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
         </a>{" "}
         <i>{short ? pos : (d.dictLegend.find(([k]) => k === pos)?.[1] ?? pos)}</i>
         <p lang="en">{short ? meaning.split(";").slice(0, 2).join(";") : meaning}</p>
-        {how.length > 0 && <p className={s.how}>{how.join(". ")}.</p>}
+        {(how.length > 0 || ends) && (
+          <p className={s.how}>
+            {how.map((x) => x + ". ")}
+            {/* "not" turns the meaning above it round, so it stands out */}
+            {ends && (hit.parts!.includes("not") ? <b>{ends}.</b> : ends + ".")}
+          </p>
+        )}
       </div>
       <SaveRibbon w={w} hn={hn} pos={pos} gloss={firstMeaning(gloss)} d={d} />
     </div>
