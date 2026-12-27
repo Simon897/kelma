@@ -2,7 +2,7 @@ import { counted } from "../counted";
 import { WORD_TOTAL } from "../site";
 
 /** Where the meanings come from, said the same way everywhere (tests/sources.test.ts checks "about half"). */
-const SOURCES = "Madwar nofs it-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta. Il-bqija nkitbu bl-għajnuna tal-AI u jista' jkun fihom xi żbalji. Jekk tinnota xi wieħed, jekk jogħġbok għidli.";
+const SOURCES = "Madwar nofs it-tifsiriet ġejjin minn Ġabra, il-lessiku Malti miftuħ tal-Università ta' Malta. Il-bqija żdiedu għal Kelmtejn u jista' jkun fihom xi żbalji. Jekk tinnota xi wieħed, jekk jogħġbok għidli."; // REVIEW: "żdiedu għal Kelmtejn"
 
 /**
  * Maltese UI copy. The user proofread the doubtful lines on 2026-12-25; a string still marked REVIEW
@@ -307,7 +307,7 @@ export const mt = {
     ["għerq", "l-ittri li minnhom tikber il-kelma."],
     ["Tikek", "minn 1 (kelma ta' kuljum) sa 5 (kelma rari)."],
   ], // REVIEW
-  dictLegendSource: "It-tifsiriet huma bl-Ingliż: madwar nofshom minn Ġabra, il-bqija miktuba bl-għajnuna tal-AI.",
+  dictLegendSource: "It-tifsiriet huma bl-Ingliż: madwar nofshom minn Ġabra, il-bqija miżjuda għal Kelmtejn.", // REVIEW
   dictCatAlt: "Il-qattus ta' Kelmtejn",
   dictEnd: "It-Tmiem", // REVIEW
   // Themes, and the bookshelf of special books (prototype)
@@ -341,7 +341,7 @@ export const mt = {
   wordOpenBook: "Iftaħ fil-ktieb", // REVIEW
   wordPrev: "Kelma ta' qabel", // REVIEW
   wordNext: "Kelma li jmiss", // REVIEW
-  wordHandWritten: "Tifsira miktuba għal Kelmtejn bl-għajnuna tal-AI",
+  wordHandWritten: "Tifsira miżjuda għal Kelmtejn", // REVIEW
   wordArchaic: "kelma arkajka", // REVIEW
   wordFromEnglish: "mill-Ingliż", // REVIEW
   wordPlural: "plural", // REVIEW

@@ -89,8 +89,8 @@ function English() {
             Ġabra
           </a>
           , the University of Malta&rsquo;s open lexicon of Maltese. About half of the meanings come from Ġabra, and
-          some of those have been corrected or reworded. The rest were written for Kelmtejn with the help of AI and
-          may contain mistakes. If you spot one, please tell me.
+          some of those have been corrected or reworded. The rest were added for Kelmtejn and may
+          contain mistakes. If you spot one, please tell me.
         </p>
         <p>
           Words are marked from everyday to rare, mostly by how often they appear in written Maltese. So a word you
@@ -140,17 +140,14 @@ function English() {
       </Section>
 
       <Section title="About me">
-        {/* Written by the user (2026-12-11); only typos and grammar were touched. */}
+        {/* Written by the user (2026-12-11); only typos and grammar were touched, and the mentions of AI taken out (2026-12-27). */}
         <p>
-          Greetings, and thank you for reading this! My name is Simon, I&rsquo;m 25, and over the last few years I
-          have been bringing artificial intelligence into my daily life, always looking for new ways it can be used
-          safely and ethically, not just in my own personal and professional life but in the wider local community
-          too.
+          Greetings, and thank you for reading this! My name is Simon, and I&rsquo;m 25.
         </p>
         <p>
           I had plenty of reasons for wanting to build this website. Firstly, I work as a digital marketer, focused
           on the technical side of marketing, and more recently I have moved into creating automations and web
-          development, with the help of AI tools. The website I work on already receives millions of visits and has
+          development. The website I work on already receives millions of visits and has
           a complex infrastructure, so I wanted to bridge the knowledge gap by creating something I fully own, to
           better understand what goes into building something from scratch.
         </p>
@@ -238,7 +235,7 @@ function English() {
   );
 }
 
-/* English() above, in Maltese. "Dwari" is Claude's translation of the user's own text, not proofread. */
+/* English() above, in Maltese. "Dwari" is Claude's translation of the user's own text, not proofread. REVIEW: "żdiedu għal Kelmtejn". */
 function Maltese() {
   const lang = "mt";
   return (
@@ -263,7 +260,7 @@ function Maltese() {
             Ġabra
           </a>
           , il-lessiku miftuħ tal-Malti tal-Università ta&rsquo; Malta. Madwar nofs it-tifsiriet ġejjin minn Ġabra, u xi
-          wħud minnhom ġew ikkoreġuti jew miktuba mill-ġdid. Il-bqija nkitbu għal Kelmtejn bl-għajnuna tal-AI u jista&rsquo;
+          wħud minnhom ġew ikkoreġuti jew miktuba mill-ġdid. Il-bqija żdiedu għal Kelmtejn u jista&rsquo;
           jkun fihom xi żbalji. Jekk tinnota xi wieħed, jekk jogħġbok għidli.
         </p>
         <p>
@@ -315,15 +312,12 @@ function Maltese() {
 
       <Section title="Dwari">
         <p>
-          Merħba, u grazzi talli qed taqra dan! Jien jisimni Simon, għandi 25 sena, u f&rsquo;dawn l-aħħar snin
-          bdejt indaħħal l-intelliġenza artifiċjali fil-ħajja tiegħi ta&rsquo; kuljum, dejjem infittex modi ġodda
-          kif tista&rsquo; tintuża b&rsquo;mod sigur u etiku, mhux biss fil-ħajja personali u professjonali tiegħi
-          imma wkoll fil-komunità lokali.
+          Merħba, u grazzi talli qed taqra dan! Jien jisimni Simon u għandi 25 sena.
         </p>
         <p>
           Kelli ħafna raġunijiet għaliex ridt nibni dan is-sit. L-ewwel nett, naħdem bħala digital marketer,
           iffukat fuq in-naħa teknika tal-marketing, u dan l-aħħar bdejt noħloq awtomazzjonijiet u nagħmel web
-          development, bl-għajnuna ta&rsquo; għodod tal-AI. Is-sit li naħdem fuqu diġà jirċievi miljuni ta&rsquo;
+          development. Is-sit li naħdem fuqu diġà jirċievi miljuni ta&rsquo;
           viżti u għandu infrastruttura kumplessa, u għalhekk ridt nimla dan in-nuqqas fl-għarfien billi noħloq xi
           ħaġa li hija kompletament tiegħi, biex nifhem aħjar x&rsquo;jinvolvi l-bini ta&rsquo; xi ħaġa
           mill-bidu nett.
