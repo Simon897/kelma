@@ -32,3 +32,17 @@ export function recentWords(count = 5): RecentWord[] {
   }
   return out;
 }
+
+/**
+ * Rarer words shown in place of the newest five, once (the user, 2026-12-27: the newest were miegħek,
+ * tiegħi and the like). They come from the large batch of 2026-12-26. `until` is the newest word they stand
+ * in for: once a later word is added, the home page goes back to the newest five by itself.
+ */
+export const SHOWCASE = { until: "miegħek", words: ["bumerin", "ċfolloq", "tpetpit", "mislut", "kaċċamendula"] };
+
+/** The home page's five words: the showcase while it lasts, otherwise the newest. */
+export function homeWords(newest = recentWords()): RecentWord[] {
+  if (newest[0]?.word !== SHOWCASE.until) return newest;
+  const all = recentWords(added.length);
+  return SHOWCASE.words.flatMap((word) => all.find((w) => w.word === word) ?? []);
+}
