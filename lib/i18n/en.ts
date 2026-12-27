@@ -2,7 +2,7 @@ import { WORD_TOTAL } from "../site";
 import type { Dict } from "./index";
 
 /** Where the meanings come from, said the same way everywhere (tests/sources.test.ts checks "about half"). */
-const SOURCES = "About half of the meanings come from Ġabra, the University of Malta's open Maltese lexicon. The rest were written with the help of AI and may contain mistakes. If you spot one, please tell me.";
+const SOURCES = "About half of the meanings come from Ġabra, the University of Malta's open Maltese lexicon. The rest were added for Kelmtejn and may contain mistakes. If you spot one, please tell me.";
 
 /** English UI copy. Keys must match mt.ts exactly — TypeScript enforces it. */
 export const en: Dict = {
@@ -286,7 +286,7 @@ export const en: Dict = {
     ["root", "the letters the word grows from."],
     ["Dots", "from 1 (an everyday word) to 5 (a rare word)."],
   ],
-  dictLegendSource: "Meanings are in English: about half from Ġabra, the rest written with the help of AI.",
+  dictLegendSource: "Meanings are in English: about half from Ġabra, the rest added for Kelmtejn.",
   dictCatAlt: "The Kelma cat",
   dictEnd: "The end",
   // Themes, and the bookshelf of special books (prototype)
@@ -319,7 +319,7 @@ export const en: Dict = {
   wordOpenBook: "Open in the book",
   wordPrev: "Previous word",
   wordNext: "Next word",
-  wordHandWritten: "Meaning written for Kelmtejn with the help of AI",
+  wordHandWritten: "Meaning added for Kelmtejn",
   wordArchaic: "archaic word",
   wordFromEnglish: "from English",
   wordPlural: "plural",
