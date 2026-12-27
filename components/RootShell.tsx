@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/i18n";
 import { LAUNCH_SCRIPT } from "@/lib/launch-count";
 import { BOOK_OPENED } from "@/lib/storage";
 import { LaunchCount } from "./LaunchCount";
+import { PhoneTabs } from "./PhoneTabs";
 import { Providers } from "./Providers";
 import { VisitorCount } from "./VisitorCount";
 
@@ -26,7 +27,10 @@ export function RootShell({ lang, children }: { lang: Lang; children: ReactNode 
         <script dangerouslySetInnerHTML={{ __html: SETTINGS_SCRIPT + ";" + BOOK_SCRIPT + ";" + LAUNCH_SCRIPT }} />
       </head>
       <body className="antialiased">
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <PhoneTabs lang={lang} />
+        </Providers>
         <LaunchCount />
         <VisitorCount />
       </body>

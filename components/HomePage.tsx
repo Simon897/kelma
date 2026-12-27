@@ -58,7 +58,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
         <div className={plexSerifBoldLazy.variable}>
           <PopupDictionary lang={lang} built={builtHomeDay(lang)} />
           <p className="mt-1 text-balance px-4 text-center text-base">
-            <span className="block font-medium text-ink-soft">{d.homeDictBlurb}</span>
+            <span className="hidden font-medium text-ink-soft sm:block">{d.homeDictBlurb}</span>
             <Link href={href("dizzjunarju", lang)} className="inline-flex min-h-11 items-center text-lg font-bold text-book hover:text-book-deep sm:text-xl">
               <span className="underline decoration-2 underline-offset-4">{d.homeDictOpen}</span>
               <span aria-hidden className="ml-1.5">
@@ -67,7 +67,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
             </Link>
           </p>
           {/* edge to edge, so the next card peeks in */}
-          <div className="mt-6 sm:mt-8">
+          <div className="mt-3 sm:mt-8">
             <GameCarousel lang={lang} />
           </div>
           <div className="flex flex-col items-center px-4 pb-8 text-center">
@@ -76,8 +76,8 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
             <div className="mt-5 flex w-full justify-center">
               <RecentWords lang={lang} words={recentWords()} />
             </div>
-            {/* the way to the word test and the reader (the user, 2026-12-26: at the bottom, in these words) */}
-            <p className="mt-6 text-base">
+            {/* the way to the word test and the reader (the user, 2026-12-26: at the bottom, in these words); phones have a tab for it */}
+            <p className="mt-6 text-base max-sm:hidden">
               <span className="block font-medium text-ink-soft">{d.homeMaltiAsk}</span>
               <Link href={href("malti", lang)} className="inline-flex min-h-11 items-center text-lg font-bold text-book underline decoration-2 underline-offset-4 hover:text-book-deep">
                 {d.homeMaltiLink}
