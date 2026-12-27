@@ -38,7 +38,7 @@ Checked in whatever order suits the change:
 
 ## If the words changed
 
-`node scripts/check-maltese.mjs "<the Maltese>"`, `// REVIEW` on new strings, and the English beside it.
+`node scripts/check-maltese.mjs <file>` (or `-` and the text through standard input, never inside the command), `// REVIEW` on new strings, and the English beside it.
 
 ## Report
 

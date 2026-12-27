@@ -1,5 +1,5 @@
 {
- "about": "Verb forms worked out from verbs already checked (the user, 2026-12-26: \"Add the ones seen in real text\"). Each form follows similar verbs in the word pages' tables and, for verbs with a Maltese root, agrees with Ġabra. tables: go on the word pages and in the search. A verb is here only if at least four of its forms are found in real texts and no other spelling of it is in common use, except 29 verbs whose o is often written u once it loses its stress: they show both, with the o first (jipprovaw/jippruvaw; the user, 2026-12-27). Rebuilding the tables already known this way got 706 of 716 fully right. The 16 forms are in this order: past jien, int, hu, hi, aħna, intom, huma; present the same; imperative int, intom. search: loan verbs in -a, for the search only, never shown (the user, 2026-12-26, after 10 samples): the 16 forms by rule (the present in -a or -i as real texts have it, -a if they show neither), then other spellings found at least 5 times in texts. To change one, edit it here.",
+ "about": "Verb forms worked out from verbs already checked (the user, 2026-12-26: \"Add the ones seen in real text\"). Each form follows similar verbs in the word pages' tables and, for verbs with a Maltese root, agrees with Ġabra. tables: go on the word pages and in the search. A verb is here only if at least four of its forms are found in real texts and no other spelling of it is in common use, except 33 verbs whose o is often written u once it loses its stress: they show both, with the o first (jipprovaw/jippruvaw; the user, 2026-12-27, for 29; ivvota, stona, sposta and imposta follow the same rule). Rebuilding the tables already known this way got 706 of 716 fully right. The 16 forms are in this order: past jien, int, hu, hi, aħna, intom, huma; present the same; imperative int, intom. search: loan verbs in -a, for the search only, never shown (the user, 2026-12-26, after 10 samples): the 16 forms by rule (the present in -a or -i as real texts have it, -a if they show neither), then other spellings found at least 5 times in texts. To change one, edit it here.",
  "tables": {
   "abdika": "abdikajt abdikajt abdika abdikat abdikajna abdikajtu abdikaw nabdika tabdika jabdika tabdika nabdikaw tabdikaw jabdikaw abdika abdikaw",
   "abita": "abitajt abitajt abita abitat abitajna abitajtu abitaw nabita tabita jabita tabita nabitaw tabitaw jabitaw abita abitaw",
@@ -700,7 +700,11 @@
   "żblokka": "żblokkajt/żblukkajt żblokkajt/żblukkajt żblokka żblokkat/żblukkat żblokkajna/żblukkajna żblokkajtu/żblukkajtu żblokkaw/żblukkaw niżblokka tiżblokka jiżblokka tiżblokka niżblokkaw/niżblukkaw tiżblokkaw/tiżblukkaw jiżblokkaw/jiżblukkaw żblokka żblokkaw/żblukkaw",
   "żborża": "żborżajt/żburżajt żborżajt/żburżajt żborża żborżat/żburżat żborżajna/żburżajna żborżajtu/żburżajtu żborżaw/żburżaw niżborża tiżborża jiżborża tiżborża niżborżaw/niżburżaw tiżborżaw/tiżburżaw jiżborżaw/jiżburżaw żborża żborżaw/żburżaw",
   "żvaluta": "żvalutajt żvalutajt żvaluta żvalutat żvalutajna żvalutajtu żvalutaw niżvaluta tiżvaluta jiżvaluta tiżvaluta niżvalutaw tiżvalutaw jiżvalutaw żvaluta żvalutaw",
-  "żvojta": "żvojtajt/żvujtajt żvojtajt/żvujtajt żvojta żvojtat/żvujtat żvojtajna/żvujtajna żvojtajtu/żvujtajtu żvojtaw/żvujtaw niżvojta tiżvojta jiżvojta tiżvojta niżvojtaw/niżvujtaw tiżvojtaw/tiżvujtaw jiżvojtaw/jiżvujtaw żvojta żvojtaw/żvujtaw"
+  "żvojta": "żvojtajt/żvujtajt żvojtajt/żvujtajt żvojta żvojtat/żvujtat żvojtajna/żvujtajna żvojtajtu/żvujtajtu żvojtaw/żvujtaw niżvojta tiżvojta jiżvojta tiżvojta niżvojtaw/niżvujtaw tiżvojtaw/tiżvujtaw jiżvojtaw/jiżvujtaw żvojta żvojtaw/żvujtaw",
+  "imposta": "impostajt/impustajt impostajt/impustajt imposta impostat/impustat impostajna/impustajna impostajtu/impustajtu impostaw/impustaw nimposta timposta jimposta timposta nimpostaw/nimpustaw timpostaw/timpustaw jimpostaw/jimpustaw imposta impostaw/impustaw",
+  "ivvota": "ivvotajt/ivvutajt ivvotajt/ivvutajt ivvota ivvotat/ivvutat ivvotajna/ivvutajna ivvotajtu/ivvutajtu ivvotaw/ivvutaw nivvota tivvota jivvota tivvota nivvotaw/nivvutaw tivvotaw/tivvutaw jivvotaw/jivvutaw ivvota ivvotaw/ivvutaw",
+  "sposta": "spostajt/spustajt spostajt/spustajt sposta spostat/spustat spostajna/spustajna spostajtu/spustajtu spostaw/spustaw nisposta tisposta jisposta tisposta nispostaw/nispustaw tispostaw/tispustaw jispostaw/jispustaw sposta spostaw/spustaw",
+  "stona": "stonajt/stunajt stonajt/stunajt stona stonat/stunat stonajna/stunajna stonajtu/stunajtu stonaw/stunaw nistona tistona jistona tistona nistonaw/nistunaw tistonaw/tistunaw jistonaw/jistunaw stona stonaw/stunaw"
  },
  "search": {
   "abbrevja": "abbrevjajt abbrevja abbrevjat abbrevjajna abbrevjajtu abbrevjaw nabbrevja tabbrevja jabbrevja nabbrevjaw tabbrevjaw jabbrevjaw",
@@ -870,7 +874,6 @@
   "immuta": "immutajt immuta immutat immutajna immutajtu immutaw nimmuta timmuta jimmuta nimmutaw timmutaw jimmutaw",
   "impala-1": "impalajt impala impalat impalajna impalajtu impalaw nimpala timpala jimpala nimpalaw timpalaw jimpalaw",
   "impedixxa": "impedixxejt impedixxa impedixxiet impedixxejna impedixxejtu impedixxew nimpedixxi timpedixxi jimpedixxi nimpedixxu timpedixxu jimpedixxu impedixxi impedixxu impediet",
-  "imposta": "impostajt imposta impostat impostajna impostajtu impostaw nimposta timposta jimposta nimpostaw timpostaw jimpostaw impustat jimpustaw",
   "impurta": "impurtajt impurta impurtat impurtajna impurtajtu impurtaw nimpurta timpurta jimpurta nimpurtaw timpurtaw jimpurtaw",
   "inċida": "inċidejt inċida inċidiet inċidejna inċidejtu inċidew ninċidi tinċidi jinċidi ninċidu tinċidu jinċidu inċidi inċidu",
   "inċinera": "inċinerajt inċinera inċinerat inċinerajna inċinerajtu inċineraw ninċinera tinċinera jinċinera ninċineraw tinċineraw jinċineraw",
@@ -985,7 +988,6 @@
   "ivvjolenta": "ivvjolentajt ivvjolenta ivvjolentat ivvjolentajna ivvjolentajtu ivvjolentaw nivvjolenta tivvjolenta jivvjolenta nivvjolentaw tivvjolentaw jivvjolentaw",
   "ivvolontarja": "ivvolontarjajt ivvolontarja ivvolontarjat ivvolontarjajna ivvolontarjajtu ivvolontarjaw nivvolontarja tivvolontarja jivvolontarja nivvolontarjaw tivvolontarjaw jivvolontarjaw",
   "ivvomta": "ivvomtajt ivvomta ivvomtat ivvomtajna ivvomtajtu ivvomtaw nivvomta tivvomta jivvomta nivvomtaw tivvomtaw jivvomtaw",
-  "ivvota": "ivvotajt ivvota ivvotat ivvotajna ivvotajtu ivvotaw nivvota tivvota jivvota nivvotaw tivvotaw jivvotaw ivvutajt ivvutat ivvutajna ivvutaw nivvutaw tivvutaw jivvutaw",
   "iwwajerja": "iwwajerjajt iwwajerja iwwajerjat iwwajerjajna iwwajerjajtu iwwajerjaw niwwajerja tiwwajerja jiwwajerja niwwajerjaw tiwwajerjaw jiwwajerjaw",
   "iwweldja": "iwweldjajt iwweldja iwweldjat iwweldjajna iwweldjajtu iwweldjaw niwweldja tiwweldja jiwweldja niwweldjaw tiwweldjaw jiwweldjaw",
   "ixxampla": "ixxamplajt ixxampla ixxamplat ixxamplajna ixxamplajtu ixxamplaw nixxampla tixxampla jixxampla nixxamplaw tixxamplaw jixxamplaw",
@@ -1025,11 +1027,9 @@
   "spezzjona": "spezzjonajt spezzjona spezzjonat spezzjonajna spezzjonajtu spezzjonaw nispezzjona tispezzjona jispezzjona nispezzjonaw tispezzjonaw jispezzjonaw",
   "sponta": "spontajt sponta spontat spontajna spontajtu spontaw nisponta tisponta jisponta nispontaw tispontaw jispontaw",
   "sporġa": "sporġejt sporġa sporġiet sporġejna sporġejtu sporġew nisporġi tisporġi jisporġi nisporġu tisporġu jisporġu sporġi sporġu",
-  "sposta": "spostajt sposta spostat spostajna spostajtu spostaw nisposta tisposta jisposta nispostaw tispostaw jispostaw spustat jispustaw",
   "stabilixxa": "stabilixxejt stabilixxa stabilixxiet stabilixxejna stabilixxejtu stabilixxew nistabilixxi tistabilixxi jistabilixxi nistabilixxu tistabilixxu jistabilixxu stabilixxi stabilixxu stabiliet",
   "stazzjona": "stazzjonajt stazzjona stazzjonat stazzjonajna stazzjonajtu stazzjonaw nistazzjona tistazzjona jistazzjona nistazzjonaw tistazzjonaw jistazzjonaw",
   "sterilizza": "sterilizzajt sterilizza sterilizzat sterilizzajna sterilizzajtu sterilizzaw nisterilizza tisterilizza jisterilizza nisterilizzaw tisterilizzaw jisterilizzaw",
-  "stona": "stonajt stona stonat stonajna stonajtu stonaw nistona tistona jistona nistonaw tistonaw jistonaw stunat stunaw jistunaw",
   "tkakka": "tkakkajt tkakka tkakkat tkakkajna tkakkajtu tkakkaw nitkakka titkakka jitkakka nitkakkaw titkakkaw jitkakkaw",
   "trakka": "trakkajt trakka trakkat trakkajna trakkajtu trakkaw nitrakka titrakka jitrakka nitrakkaw titrakkaw jitrakkaw",
   "umanizza": "umanizzajt umanizza umanizzat umanizzajna umanizzajtu umanizzaw numanizza tumanizza jumanizza numanizzaw tumanizzaw jumanizzaw",
