@@ -378,6 +378,11 @@
 .wp .wp-pos .wp-a {
   min-height: 0;
 }
+/* "Report a mistake", after everything the page says about the word */
+.wp .wp-report {
+  margin-top: 20px;
+  font-size: 15px;
+}
 
 .wp-ms {
   margin: 14px 0 4px;

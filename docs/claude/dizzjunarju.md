@@ -131,6 +131,9 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - **On the page:** meanings, level, word family, forms, same meaning, "Kliem relatati" / "Related words" (with no
   note that a computer picked them), examples, a verb table where confirmed, and "On Kelmtejn", past days only (a nightly rebuild
   adds yesterday). Breadcrumbs: Kelmtejn → Dizzjunarju → word.
+- **"Report a mistake"** (the user, 2026-12-27) comes after everything about the word itself. It opens the dictionary's suggestion
+  box with the word and its number filled in (`lib/suggest-link.ts`). Reports land in the sheet's Suggestions tab with the
+  missing words: a word that is already in the dictionary is a report.
 - **Not on the page, by the user's choice:** pictures (for now), a share picture per word (all use the Dizzjunarju's), a source
   line at the foot, hub pages by theme or class. Pronunciation is left out because Ġabra's is unreliable.
 - **Examples** are Ġabra's sentences, never written by Claude, labelled "Eżempju minn Ġabra". One is shown only if it

@@ -268,7 +268,7 @@ export const mt = {
 
   // --- dizzjunarju: the book ---
   dictSubtitle: "Aqleb il-paġni jew fittex kelma.", // REVIEW
-  dictSearch: "Fittex kelma", // REVIEW
+  dictSearch: "Fittex bil-Malti jew bl-Ingliż",
   dictRandom: "Kelma bl-addoċċ", // REVIEW
   dictPrev: "Paġna ta' qabel", // REVIEW
   dictNext: "Paġna li jmiss", // REVIEW
@@ -450,12 +450,13 @@ export const mt = {
   wtBack: "Xi kliem li ma kontx taf jerġa' jidher.", // "taf": the user, 2026-12-26
   wtFailed: "Il-kliem ma nfetaħx. Ara l-konnessjoni u erġa' pprova.", // REVIEW
   dictEmptySuggest: "Taħseb li għandha tkun fil-ktieb? Issuġġeriha", // REVIEW
-  suggestTitle: "Sibt kelma nieqsa?",
-  suggestBlurb: "Id-dizzjunarju mhux komplut. Għidilna xi kliem sibt neqsin u nirreveduhom. Is-suġġerimenti huma anonimi.",
+  wordReport: "Sibt żball?",
+  suggestTitle: "Sibt żball jew kelma nieqsa?",
+  suggestBlurb: "Id-dizzjunarju mhux komplut u jista' jkun fih l-\u2060iżbalji. Għidilna x'sibt u nirreveduh. Is-\u2060suġġerimenti huma anonimi.",
   suggestWord: "Kelma", // REVIEW
   suggestWordHint: "Bil-Malti", // REVIEW
   suggestDescription: "Deskrizzjoni", // REVIEW
-  suggestDescriptionHint: "Mhux obbligatorju: xi tfisser, jew fejn smajtha", // REVIEW
+  suggestDescriptionHint: "Mhux obbligatorju: x'inhu ħażin, xi tfisser, jew fejn smajtha",
   suggestSend: "Ibgħat", // REVIEW
   suggestSending: "Qed tintbagħat…", // REVIEW
   suggestThanks: (word: string) => `Grazzi! Ħadna nota ta' “${word}”.`, // REVIEW
