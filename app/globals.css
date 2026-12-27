@@ -215,18 +215,43 @@ html[data-contrast] {
   }
   .dict-one > div {
     position: relative;
-    width: calc(min(520px, 100vw - 44px) + 20px);
-    height: calc(clamp(300px, 100svh - 270px, 760px) + 16px);
+    width: calc(min(520px, 100vw - 48px) + 24px);
+    height: calc(clamp(300px, 100svh - 280px, 760px) + 26px);
   }
 }
-@media (min-width: 900px) and (max-width: 1259.98px) {
+@media (min-width: 900px) and (max-width: 1327.98px) {
   .dict-wait > .dict-two {
     width: 100vw !important;
-    height: calc(100vw * 780 / 1260) !important;
+    height: calc(100vw * 812 / 1328) !important;
   }
   .dict-wait > .dict-two > div {
-    transform: scale(tan(atan2(100vw, 1260px))) !important;
+    transform: scale(tan(atan2(100vw, 1328px))) !important;
   }
+}
+/* Later in the same visit the book is already open: its boards, the edges of its pages, and an empty spread or page. */
+html[data-book-opened] .dict-wait .book-closed {
+  display: none;
+}
+html[data-book-opened] .dict-wait :is(.book-stage, .dict-one > div)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--color-book-deep);
+}
+html[data-book-opened] .dict-wait :is(.book-stage, .dict-one > div)::after {
+  content: "";
+  position: absolute;
+  inset: 6px 18px 20px 6px;
+  background: var(--color-limestone-50);
+  box-shadow: 12px 14px 0 var(--color-limestone-300);
+}
+html[data-book-opened] .dict-wait .dict-two .book-stage::before {
+  inset: 0 40px 0 36px;
+}
+html[data-book-opened] .dict-wait .dict-two .book-stage::after {
+  inset: 12px 88px 40px 48px;
+  box-shadow: 36px 28px 0 var(--color-limestone-300);
 }
 .dict-root .dict-input::placeholder {
   color: var(--color-ink-soft);

@@ -54,3 +54,6 @@ export function writeJSON(key: string, value: unknown): void {
     /* private mode or full: ignore */
   }
 }
+
+/** In sessionStorage: the dictionary book's opening has played in this tab. RootShell.tsx reads it before the first paint. */
+export const BOOK_OPENED = "kelma:book-opened";
