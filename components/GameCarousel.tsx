@@ -330,7 +330,7 @@ export function GameCarousel({ lang }: { lang: Lang }) {
       onKeyDown={onKeyDown}
       className="relative z-10 mx-auto w-full max-w-[64rem] outline-offset-4 lg:max-w-[76rem]"
     >
-      <h2 id="home-games" className="display-caps mb-1 text-center text-lg leading-none sm:mb-2 sm:text-2xl">
+      <h2 id="home-games" className="display-caps scroll-mt-4 mb-1 text-center text-lg leading-none sm:mb-2 sm:text-2xl">
         {d.homeGames}
       </h2>
       <div className="relative">

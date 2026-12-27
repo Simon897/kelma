@@ -118,6 +118,22 @@ html[data-contrast] {
     letter-spacing: 0.02em;
   }
 
+  /* The tabs at the foot of a phone's screen (components/PhoneTabs.tsx). Nothing with focus hides behind them, and they
+     are gone while the reader types, so the on-screen keyboard doesn't carry them up over the page. */
+  .phone-tabs {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .phone-tabs-room {
+    height: calc(3.625rem + env(safe-area-inset-bottom));
+  }
+  @media (width < 40rem) {
+    html:has(.phone-tabs) {
+      scroll-padding-bottom: 4.5rem;
+    }
+    html:has(:is(textarea, input[type="search"], input[type="text"]):focus) .phone-tabs {
+      display: none !important; /* over the flex it is laid out with */
+    }
+  }
   /* Dotted grain so flat limestone panels don't read as plain vector fills. */
   .stone {
     background-image: radial-gradient(rgb(46 38 24 / 0.07) 0.8px, transparent 1.1px);
