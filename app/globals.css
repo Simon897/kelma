@@ -2,6 +2,8 @@
 
 /* A phone held sideways: too short to stack the game, so it lays out side by side like desktop. */
 @custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 520px));
+/* Phones with rounded corners, and tablets. Shorter screens have square corners and no room to spare. */
+@custom-variant tall-touch (@media (pointer: coarse) and (min-height: 600px));
 
 /*
  * Kelma design tokens. Every colour traces back to something Maltese:

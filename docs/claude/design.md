@@ -129,6 +129,7 @@ on a laptop), the newest words, and one line at the bottom that opens "Your Malt
 `/malti`, `/en/maltese` (`components/malti/`): the word test on the sand, then the text reader on a sea-blue band; side by side on a laptop.
 The user asked for one page for both, and agreed to the name "Il-Malti tiegħek" and to both paper scenes (2026-12-26).
 
+- **The title is set like the home page's** (the user, 2026-12-27): the same capitals, weight and spacing (`display-caps logo-caps`), on one line.
 - **The reader takes pasted text only** (the user, for now): no ready-made texts. The text opens in the same page, and is never sent or saved.
 - Press a word for its card: a sheet at the foot of a phone, a column on a laptop. What it isn't sure of says so: dots (several words fit),
   dashes (a similar spelling only), a wavy line (not in the dictionary).

@@ -14,7 +14,7 @@ import { AllWordsLink } from "./AllWordsLink";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
 import { RecentWords } from "./RecentWords";
-import { recentWords } from "@/lib/recent-words";
+import { homeWords } from "@/lib/recent-words";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
 /**
@@ -74,7 +74,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
             <DoneForToday lang={lang} />
             {/* the words added to the dictionary most recently (the user, 2026-12-21) */}
             <div className="mt-5 flex w-full justify-center">
-              <RecentWords lang={lang} words={recentWords()} />
+              <RecentWords lang={lang} words={homeWords()} />
             </div>
             {/* the way to the word test and the reader (the user, 2026-12-26: at the bottom, in these words) */}
             <p className="mt-6 text-base">

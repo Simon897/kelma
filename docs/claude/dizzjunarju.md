@@ -52,6 +52,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - **Before adding a word, look for its other spellings:** the i in front, a vowel more or less, e/i, o/u, r/l, gh for għ, an
   apostrophe. Several "missing" words were already in (lanġasa, xlokk, peniżola).
 - New words go at the **end** of `dizzjunarju-added.json`, because the home page shows the last five. Never re-sort it.
+  Until a word is added after miegħek, it shows five rarer ones instead (`SHOWCASE` in `lib/recent-words.ts`; the user, 2026-12-27).
   A note that starts "Respelt" keeps a respelling off the home page.
 
 ## How an entry reads
@@ -80,7 +81,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 ## Levels (the five dots)
 
 - From use in real text: Wikipedia articles 150+ → 1, 20+ → 2, 4+ → 3, else 4, weighed against news and web text.
-  Count **all of a word's forms**. Written text can't judge spoken everyday words, so ask the user about those.
+  Count **all of a word's forms**, but not another word spelt the same (liem "which" made liem "to blame" level 1). Written text can't judge spoken everyday words, so ask the user about those.
 - Levels the user set or checked say so in the entry's note: never recalculate them. Corrections go in
   `dizzjunarju-levels.json`. Levels feed Kelma and Għerq, so follow "New dictionary words" in [games.md](games.md). Where a change would renumber words spelt the same,
   add `"keepNumber": true`, so each address (`/ħalla-1`) keeps its word.
@@ -98,7 +99,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - Related words for English and Maltese words come from tables built in advance; only phrases and rarer English
   words load a language model. The tables must match `words.json`, or the tests fail.
 - Suggestions and searches that find nothing go anonymously to the suggestion sheet.
-- **Every form in a verb table is a search form**, and so are the forms of 353 loan verbs in -a that have no table (`search` in
+- **Every form in a verb table is a search form**, and so are the forms of 350 loan verbs in -a that have no table (`search` in
   `verb-tables-built.json`: by rule, after the user approved 10 samples on 2026-12-26; never shown on a page). After a table
   changes, run `build-word-pages.mjs`, then `build-dizzjunarju.mjs`. A test fails if a form is missing.
   Where the o of a loan verb loses its stress, texts often write u (jippruvaw, jivvutaw): a u spelling found in texts is a search form too.
@@ -140,18 +141,26 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   passes the Maltese check, is a whole sentence of 5–25 words that shows the meaning, and has been read and found natural.
   Leave out violence, crime, accidents, deaths, politics, contentious religion, real people or organisations, sex,
   drugs, drink, gambling, and anything doubtful. At most 2 per meaning and 3 per word. They take the site's spellings (anki, months in small letters).
-- **Verb tables:** 1,769 of 3,883 verbs (2026-12-27), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
+- **Verb tables:** 1,802 of 3,882 verbs (2026-12-27), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
   `data/source/word-page-examples.json`). 320 are Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
   `data/source/verb-tables.json`; CC BY-SA 4.0, credited on the About page).
-  704 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
+  737 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
   `data/source/verb-tables-built.json`): no match in Wiktionary is needed, but at least four different forms are found in real
-  texts, a verb with a Maltese root agrees with Ġabra in every form, and no rival spelling is in use. Tested on tables already
+  texts, a verb with a Maltese root agrees with Ġabra in every form (except the 11 below), and no rival spelling is in use. Tested on tables already
   known, 706 of 716 came out fully right. xtaq is corrected by hand from the texts (nixtieq, xtieq).
+  24 of them are everyday verbs added after a look at each (the user, 2026-12-27: "Yes, start now"). 11 differ from Ġabra or have
+  nothing there (jixtri, not jixtara): the texts have our forms and not Ġabra's, and Wiktionary or similar verbs agree. fadal has only three
+  forms in texts, but Wiktionary agrees in all 16. In the present plural,
+  Wiktionary's automatic tables often have a vowel the texts never do (jisarqu for jisirqu): trust Ġabra and the texts there.
   A new one from Wiktionary needs the same meaning in Wiktionary (a same-spelled verb's table can match: għażel "to spin" and "to choose"),
   different forms found in real texts (four, or six if Wiktionary is the only source), and no rival spelling in use: vowels,
   o/u, single or double letters, -ixxejt or -ejt. Verbs that failed are in `verbsHeld`, by reason.
   A fresh review on 2026-12-25 found no wrong form in 60 tables picked at random, and took off five older ones that were another verb's
   (dar³, ħażen², tewa², bera, ħaba).
+- **The user's choice between two forms** (15 questions, 2026-12-27) gave nine more tables: għen has għent and għenna; ħalaq keeps ħalaq
+  and ħlaqt, though texts mostly write ħoloq and ħolqot, which the search finds; ikkalkula has jikkalkulaw. It also respelt six entries: waġġa' is
+  now weġġa', bala' is bela', straħ is strieħ, roħos is raħas, appoġġa is appoġġja, and ftehem is one entry with ftiehem (ftehimt,
+  niftiehmu). liem "to blame" went from level 1 to 5: its level counted liem "which", and the user has never heard the verb. It has no table.
 - **o or u:** where a loan verb's o loses its stress, 33 tables show both spellings, the o first (jipprovaw / jippruvaw). The user
   chose the o, isn't sure, and hears both (2026-12-27); real texts prefer the u in 26 of the 29 they saw. ivvota, stona, sposta and
   imposta follow the same treatment without a question of their own. inkolla, sfronda and żmonta stay search-only: too few of their

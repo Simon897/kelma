@@ -15,6 +15,7 @@ const KEY_FILL: Record<LetterState | "unused", string> = {
 /**
  * Eleven units per row: row 1 has 9 letters (no Y in Maltese) with one-unit insets, row 2 has 11,
  * row 3 has ENTER and ⌫ at 1.5 units each. Letter keys are 28–42px wide, 50px tall.
+ * On tall touch screens the keyboard stands 28px up, clear of the phone's rounded corners.
  */
 export function Keyboard({
   states,
@@ -32,7 +33,7 @@ export function Keyboard({
       role="group"
       aria-label={d.keyboardAria}
       data-keyboard
-      className="mx-auto flex w-full max-w-[500px] shrink-0 select-none flex-col gap-[6px] px-[6px] pb-[max(8px,env(safe-area-inset-bottom))] pt-1"
+      className="mx-auto flex w-full max-w-[500px] shrink-0 select-none flex-col gap-[6px] px-[6px] pb-[max(8px,env(safe-area-inset-bottom))] pt-1 tall-touch:pb-[max(28px,calc(env(safe-area-inset-bottom)+12px))]"
     >
       {KEYBOARD_ROWS.map((row, r) => (
         <div key={r} className="grid grid-cols-[repeat(22,minmax(0,1fr))] gap-x-[4px]">

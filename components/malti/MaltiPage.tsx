@@ -82,7 +82,7 @@ export function MaltiPage({ lang }: { lang: Lang }) {
         <Reading text={text} reader={reader} lang={lang} onBack={back} />
       ) : (
         <>
-          <h1 className={s.title}>{d.mlTitle}</h1>
+          <h1 className={`display-caps logo-caps ${s.title}`}>{d.mlTitle}</h1>
           <main className={s.halves}>
             <TestHalf lang={lang} />
             <section className={s.read} aria-labelledby="aqra">
