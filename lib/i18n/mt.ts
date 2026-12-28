@@ -412,7 +412,7 @@ export const mt = {
   rdKeyName: "probabbilment ismijiet", // REVIEW
   rdTapped: "Kliem li għafast", // REVIEW
   rdWritten: (w: string) => `Is-soltu tinkiteb “${w}”`, // the user's yes, 2026-12-26
-  rdNot: (meaning: string) => `Hawn tfisser “not ${meaning}”.`, // REVIEW
+  rdNot: (meaning: string) => `Hawn tfisser “not ${meaning}”.`, // the user's yes, 2026-12-28
   rdEnds: (what: string) => `it-tarf iżid “${what}”`, // REVIEW
   rdKinds: { pl: "plural", f: "femminil", m: "maskil", one: "waħda minnhom", dual: "tnejn minnhom", coll: "it-tip kollu", comp: "aktar, l-aktar" }, // REVIEW
   rdTimes: { past: (who: string) => `${who}, fil-passat`, present: (who: string) => `${who}, fil-preżent`, order: () => "ordni" }, // REVIEW
