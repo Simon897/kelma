@@ -142,6 +142,8 @@ The user asked for one page for both, and agreed to the name "Il-Malti tiegħek"
   close is found it looks further: a syllable left out, several mistakes in one word, l-, fl- or ħa joined to a word. These are always shown as
   guesses. An uncommon noun that only fits with an ending ("your rosemary" for klinik) no longer hides a likelier word. An English word in a post can
   get a wrong guess too. The tests are mistakes-hard.ts, beside the others.
+- **A negative verb says so in a sentence below its meaning** (the user, 2026-12-28; stajtx read as "to be able" teaches the opposite): "Here it
+  means “not to be able”." No grammar terms: who and when ("stajt: I or you, past") was turned down as too hard to follow.
 - **One link above a text being read**, "Ibdel din il-kitba" (the user; there were two): the text comes back selected, ready to change or replace.
 - Without 3D, or when the reader saves data, the scenes are pictures of themselves (`public/media/malti-*.webp`): take them again if a scene changes.
 - The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
