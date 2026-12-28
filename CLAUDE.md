@@ -72,6 +72,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   page's capitals): ALWAYS give a page's title the shared style (`.display-caps`), and compare a new page beside the home page.
 - An entry can get the level of another word spelt the same (liem "to blame" was marked very common, because liem "which" is
   everywhere): ALWAYS check that real texts use a word in the entry's own meaning before calling it common.
+- One word can sit under two headwords, one of them a form nobody writes (weża "to use" beside uża; "not a standard maltese word"): NEVER keep
+  an entry whose headword no text has without asking the user, and ALWAYS look for another entry with the same forms and meaning.
 
 ## Guides
 

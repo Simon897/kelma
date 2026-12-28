@@ -22,6 +22,9 @@ const own = forms.map((x) => new Set(x ? x.split(" ") : []));
 /* each of Ġabra's words, matched to a row by spelling, part of speech, root and meaning */
 const rowsOf = new Map();
 words.forEach((w, i) => rowsOf.set(lower(w[0]), [...(rowsOf.get(lower(w[0])) ?? []), i]));
+// a word respelt, or now one entry with another (weża, now uża): Ġabra's forms of it belong to the new spelling
+for (const { do: what, of, to } of JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-review.json", import.meta.url), "utf8")))
+  if (to && (what === "respell" || what === "remove")) rowsOf.set(lower(of), [...new Set([...(rowsOf.get(lower(of)) ?? []), ...(rowsOf.get(lower(to)) ?? [])])]);
 const LABEL = { VERB: "v.", ADJ: "aġġ.", ADV: "avv.", NUM: "num.", PRON: "pron.", ADP: "prep.", CONJ: "konġ.", INTJ: "interj.", NOUN: "n." };
 const tokens = (g) => new Set(g.toLowerCase().match(/[a-z]{3,}/g) ?? []);
 const rowOf = new Map();
@@ -67,7 +70,7 @@ words.forEach((w, i) => {
   const verb = pages[w[5] ? `${w[0]}-${w[5]}` : w[0]]?.vb;
   for (const a in verb ? ASPECT : {})
     for (const [who, list] of verb[a] ?? [])
-      for (const form of list.split(/[ /,]+/)) if (own[i].has(form)) add(i, form, ASPECT[a] + who.replace(/[p ]/g, "").replace("sg", "s").replace("l", "p"));
+      for (const form of list.split(/ ?[/,] ?/)) if (own[i].has(form)) add(i, form, ASPECT[a] + who.replace(/[p ]/g, "").replace("sg", "s").replace("l", "p"));
   for (const [tag, list] of w[6] ?? []) for (const form of list.split(/[ ,]+/)) if (own[i].has(form)) add(i, form, tag);
 });
 // loan verbs whose forms were worked out, for the search only: the 16 forms in the order of verb-tables-built.json, each written once

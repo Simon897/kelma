@@ -240,6 +240,8 @@ export function WordPage({ data }: { data: WordPageData }) {
   const legend = new Map(d.dictLegend as [string, string][]);
   const formName = (k: string) => (k === "pl" ? d.wordPlural : k === "f" ? d.wordFeminine : k === "other" ? d.wordOtherForms : (FORM_LABEL[k] ?? k));
   const wide = data.family.length > 0 || data.sameMeaning.length > 0 || data.near.length > 0;
+  // the columns the verb has: past, present, imperative, future (kellu has no imperative, and the only future)
+  const tenses = [0, 1, 2, 3].filter((n) => data.verb.some((row) => row[n + 1]));
   // "from 1 (an everyday word) to 5 (a rare word)", the book's legend
   const levelNote = (d.dictLegendNotes as [string, string][]).at(-1)?.[1];
   const here: [string, number] = [data.w, data.hn];
@@ -358,9 +360,11 @@ export function WordPage({ data }: { data: WordPageData }) {
                   <thead>
                     <tr>
                       <td />
-                      <th scope="col">{d.wordPast}</th>
-                      <th scope="col">{d.wordPresent}</th>
-                      <th scope="col">{d.wordImperative}</th>
+                      {tenses.map((n) => (
+                        <th key={n} scope="col">
+                          {[d.wordPast, d.wordPresent, d.wordImperative, d.wordFuture][n]}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody lang="mt">
@@ -369,12 +373,12 @@ export function WordPage({ data }: { data: WordPageData }) {
                         <th scope="row" lang={lang}>
                           {d.wordPersons[who] ?? who}
                         </th>
-                        {forms.map((f, i) => (
-                          <td key={i}>
+                        {tenses.map((n) => (
+                          <td key={n}>
                             {/* a form spelt two ways (jipprovaw / jippruvaw): one under the other */}
-                            {f.split(" / ").map((x, n) => (
+                            {forms[n].split(" / ").map((x, k) => (
                               <Fragment key={x}>
-                                {n > 0 && <br />}
+                                {k > 0 && <br />}
                                 {x}
                               </Fragment>
                             ))}

@@ -9494,12 +9494,6 @@
     "note": "added 2026-12-14: a verb form, used 29 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
   },
   {
-    "word": "STABILIXXA",
-    "kind": "search",
-    "form": "jistabilixxu",
-    "note": "added 2026-12-14: a verb form, used 29 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
     "word": "MIBNI",
     "kind": "search",
     "form": "mibnijin",
@@ -9818,12 +9812,6 @@
     "word": "ITTRASPORTA",
     "kind": "search",
     "form": "ttrasportata",
-    "note": "added 2026-12-14: a verb form, used 27 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
-    "word": "STABILIXXA",
-    "kind": "search",
-    "form": "jistabilixxi",
     "note": "added 2026-12-14: a verb form, used 27 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
   },
   {
@@ -10531,12 +10519,6 @@
     "word": "SKANTA",
     "kind": "search",
     "form": "niskanta",
-    "note": "added 2026-12-14: a verb form, used 23 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
-    "word": "STABILIXXA",
-    "kind": "search",
-    "form": "tistabilixxi",
     "note": "added 2026-12-14: a verb form, used 23 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
   },
   {
@@ -13501,12 +13483,6 @@
     "word": "NBENA",
     "kind": "search",
     "form": "nbnietx",
-    "note": "added 2026-12-14: a negative in -x, used 13 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
-    "word": "NQAL",
-    "kind": "search",
-    "form": "jingħadx",
     "note": "added 2026-12-14: a negative in -x, used 13 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
   },
   {
@@ -17415,12 +17391,6 @@
     "note": "added 2026-12-14: a negative in -x, used 7 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
   },
   {
-    "word": "WEŻA",
-    "kind": "search",
-    "form": "wżawx",
-    "note": "added 2026-12-14: a negative in -x, used 7 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
     "word": "XOROB",
     "kind": "search",
     "form": "nixrobx",
@@ -19790,12 +19760,6 @@
     "note": "added 2026-12-14: a negative in -x, used 5 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
   },
   {
-    "word": "NQAL",
-    "kind": "search",
-    "form": "tingħadx",
-    "note": "added 2026-12-14: a negative in -x, used 5 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
     "word": "NQEDA",
     "kind": "search",
     "form": "jinqediex",
@@ -21421,12 +21385,6 @@
     "note": "added 2026-12-14: a negative in -x, used 34 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
   },
   {
-    "word": "WEŻA",
-    "kind": "search",
-    "form": "jużawx",
-    "note": "added 2026-12-14: a negative in -x, used 34 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
     "word": "ITTRATTA",
     "kind": "search",
     "form": "ttratta",
@@ -21522,12 +21480,6 @@
     "note": "added 2026-12-14: a negative in -x, used 19 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
   },
   {
-    "word": "WEŻA",
-    "kind": "search",
-    "form": "jużax",
-    "note": "added 2026-12-14: a negative in -x, used 19 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
     "word": "SEMMA",
     "kind": "search",
     "form": "ssemmix",
@@ -21567,12 +21519,6 @@
   },
   {
     "word": "UŻA",
-    "kind": "search",
-    "form": "tużax",
-    "note": "added 2026-12-14: a negative in -x, used 15 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
-    "word": "WEŻA",
     "kind": "search",
     "form": "tużax",
     "note": "added 2026-12-14: a negative in -x, used 15 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
@@ -21746,12 +21692,6 @@
   },
   {
     "word": "UŻA",
-    "kind": "search",
-    "form": "nużawx",
-    "note": "added 2026-12-14: a negative in -x, used 7 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
-  },
-  {
-    "word": "WEŻA",
     "kind": "search",
     "form": "nużawx",
     "note": "added 2026-12-14: a negative in -x, used 7 times in Maltese text (Wikipedia, Leipzig); coverage gaps"
@@ -32838,11 +32778,6 @@
   {"word":"GĦEN","pos":"VERB","kind":"search","form":"ngħinuk","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
   {"word":"GĦEX","pos":"VERB","kind":"search","form":"għextu","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
   {"word":"GĦEX","pos":"VERB","kind":"search","form":"ngħixuh","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
-  {"word":"GĦAD","pos":"VERB","meaning":"to say; to tell","kind":"search","form":"igħid","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
-  {"word":"GĦAD","pos":"VERB","meaning":"to say; to tell","kind":"search","form":"igħidu","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
-  {"word":"GĦAD","pos":"VERB","meaning":"to say; to tell","kind":"search","form":"għidnilhom","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
-  {"word":"GĦAD","pos":"VERB","meaning":"to say; to tell","kind":"search","form":"jgħiduh","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
-  {"word":"GĦAD","pos":"VERB","meaning":"to say; to tell","kind":"search","form":"ngħiduh","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
   {"word":"GĦADD","pos":"VERB","meaning":"to count; to take sth. as; to consider or regard a matter in a certain way; to be valid or applicable in a given context","kind":"search","form":"ngħodduh","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
   {"word":"GĦOĠOB","pos":"VERB","kind":"search","form":"għoġbitni","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
   {"word":"GĦOĠOB","pos":"VERB","kind":"search","form":"għoġbitu","note":"Large review of 2026-12-25: a form missing from the search, found in real text"},
@@ -38365,5 +38300,87 @@
 {"word": "APPOĠĠA", "pos": "VERB", "kind": "search", "form": "appoġġajt", "note": "2026-12-27: the old spelling's form; the entry is now appoġġja"},
 {"word": "APPOĠĠA", "pos": "VERB", "kind": "search", "form": "appoġġajna", "note": "2026-12-27: the old spelling's form; the entry is now appoġġja"},
 {"word": "APPOĠĠA", "pos": "VERB", "kind": "search", "form": "appoġġajtu", "note": "2026-12-27: the old spelling's form; the entry is now appoġġja"},
-{"word": "APPOĠĠA", "pos": "VERB", "kind": "search", "form": "tappoġġaw", "note": "2026-12-27: the old spelling's form; the entry is now appoġġja"}
+{"word": "APPOĠĠA", "pos": "VERB", "kind": "search", "form": "tappoġġaw", "note": "2026-12-27: the old spelling's form; the entry is now appoġġja"},
+  {"word": "AĊĊELLERA", "pos": "VERB", "kind": "search", "form": "aċċelerat", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "AĊĊELLERA", "pos": "VERB", "kind": "search", "form": "aċċeleraw", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "AĊĊELLERA", "pos": "VERB", "kind": "search", "form": "taċċelera", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "AĊĊELLERA", "pos": "VERB", "kind": "search", "form": "jaċċelera", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "AĊĊELLERA", "pos": "VERB", "kind": "search", "form": "naċċeleraw", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "AĊĊELLERA", "pos": "VERB", "kind": "search", "form": "jaċċeleraw", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ISSUSSIDJA", "pos": "VERB", "kind": "search", "form": "issusidjat", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ISSUSSIDJA", "pos": "VERB", "kind": "search", "form": "tissusidja", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ISSUSSIDJA", "pos": "VERB", "kind": "search", "form": "jissusidja", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKUMMERĊJALIZZA", "pos": "VERB", "kind": "search", "form": "ikkumerċjalizzat", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKUMMERĊJALIZZA", "pos": "VERB", "kind": "search", "form": "tikkumerċjalizza", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKUMMERĊJALIZZA", "pos": "VERB", "kind": "search", "form": "jikkumerċjalizza", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKUMMERĊJALIZZA", "pos": "VERB", "kind": "search", "form": "jikkumerċjalizzaw", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKUMPLIKA", "pos": "VERB", "kind": "search", "form": "tikkomplika", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKUMPLIKA", "pos": "VERB", "kind": "search", "form": "jikkomplika", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKUMPLIKA", "pos": "VERB", "kind": "search", "form": "jikkomplikaw", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IPPRESERVA", "pos": "VERB", "kind": "search", "form": "ippriservat", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IPPRESERVA", "pos": "VERB", "kind": "search", "form": "tippriserva", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IPPRESERVA", "pos": "VERB", "kind": "search", "form": "jippriserva", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IPPRESERVA", "pos": "VERB", "kind": "search", "form": "nippriservaw", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IPPRESERVA", "pos": "VERB", "kind": "search", "form": "jippriservaw", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ABOLIXXA", "pos": "VERB", "kind": "search", "form": "aboliet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ADERIXXA", "pos": "VERB", "kind": "search", "form": "aderiet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ADERIXXA", "pos": "VERB", "kind": "search", "form": "aderew", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "APPROFONDIXXA", "pos": "VERB", "kind": "search", "form": "approfondew", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IDDEFINIXXA", "pos": "VERB", "kind": "search", "form": "iddefiniet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IGGARANTIXXA", "pos": "VERB", "kind": "search", "form": "iggarantiet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKONFERIXXA", "pos": "VERB", "kind": "search", "form": "ikkonferiet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKONTRIBWIXXA", "pos": "VERB", "kind": "search", "form": "ikkontribwiet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKONTRIBWIXXA", "pos": "VERB", "kind": "search", "form": "ikkontribwew", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKOSTITWIXXA", "pos": "VERB", "kind": "search", "form": "ikkostitwiet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IKKOSTITWIXXA", "pos": "VERB", "kind": "search", "form": "ikkostitwew", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "IMPEDIXXA", "pos": "VERB", "kind": "search", "form": "impediet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "INKORAĠĠIXXA", "pos": "VERB", "kind": "search", "form": "inkoraġġiet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "INKORAĠĠIXXA", "pos": "VERB", "kind": "search", "form": "inkoraġġew", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ISSOSTITWIXXA", "pos": "VERB", "kind": "search", "form": "issostitwiet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ISSOSTITWIXXA", "pos": "VERB", "kind": "search", "form": "issostitwew", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ITTRASFERIXXA", "pos": "VERB", "kind": "search", "form": "ittrasferiet", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "ITTRASFERIXXA", "pos": "VERB", "kind": "search", "form": "ittrasferew", "note": "2026-12-28: another spelling found in real texts; the user chose the table's"},
+  {"word": "UŻA", "pos": "VERB", "kind": "search", "form": "weża", "note": "2026-12-28: from the entry weża, now one with uża"},
+  {"word": "UŻA", "pos": "VERB", "kind": "search", "form": "wżajna", "note": "2026-12-28: from the entry weża, now one with uża"},
+  {"word": "UŻA", "pos": "VERB", "kind": "search", "form": "wżajt", "note": "2026-12-28: from the entry weża, now one with uża"},
+  {"word": "UŻA", "pos": "VERB", "kind": "search", "form": "wżajtu", "note": "2026-12-28: from the entry weża, now one with uża"},
+  {"word": "UŻA", "pos": "VERB", "kind": "search", "form": "wżaw", "note": "2026-12-28: from the entry weża, now one with uża"},
+  {"word": "UŻA", "pos": "VERB", "kind": "search", "form": "wżawx", "note": "2026-12-28: from the entry weża, now one with uża"},
+  {"word": "QAL", "pos": "VERB", "meaning": "to say", "kind": "search", "form": "għidna", "note": "2026-12-28: from the entry għad, now one with qal"},
+  {"word": "QAL", "pos": "VERB", "meaning": "to say", "kind": "search", "form": "għidnilhom", "note": "2026-12-28: from the entry għad, now one with qal"},
+  {"word": "QAL", "pos": "VERB", "meaning": "to say", "kind": "search", "form": "għidt", "note": "2026-12-28: from the entry għad, now one with qal"},
+  {"word": "QAL", "pos": "VERB", "meaning": "to say", "kind": "search", "form": "għidtu", "note": "2026-12-28: from the entry għad, now one with qal"},
+  {"word": "QAL", "pos": "VERB", "meaning": "to say", "kind": "search", "form": "igħid", "note": "2026-12-28: from the entry għad, now one with qal"},
+  {"word": "QAL", "pos": "VERB", "meaning": "to say", "kind": "search", "form": "igħidu", "note": "2026-12-28: from the entry għad, now one with qal"},
+  {"word": "QAL", "pos": "VERB", "meaning": "to say", "kind": "search", "form": "jgħiduh", "note": "2026-12-28: from the entry għad, now one with qal"},
+  {"word": "QAL", "pos": "VERB", "meaning": "to say", "kind": "search", "form": "ngħiduh", "note": "2026-12-28: from the entry għad, now one with qal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "jingħad", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "jingħadu", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "jingħadx", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "ngħed", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "ngħedt", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "ngħedtu", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "ngħedu", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "ningħad", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "ningħadi", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "nqal", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "nqalet", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "tingħad", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "tingħadu", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "NTQAL", "pos": "VERB", "kind": "search", "form": "tingħadx", "note": "2026-12-28: from the entry nqal, now one with ntqal"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "jistabilixxi", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "jistabilixxu", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "nistabilixxi", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "nistabilixxu", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabiliet", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabilixxa", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabilixxejna", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabilixxejt", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabilixxejtu", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabilixxew", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabilixxi", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabilixxiet", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "stabilixxu", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "tistabilixxi", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"},
+  {"word": "STABBILIXXA", "pos": "VERB", "kind": "search", "form": "tistabilixxu", "note": "2026-12-28: from the entry stabilixxa, now one with stabbilixxa"}
 ]

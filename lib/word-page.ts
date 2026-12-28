@@ -29,8 +29,8 @@ import { posName, spellingTitle, wordTitle } from "./word-seo";
 export type WordRef = [w: string, hn: number, pos: string, meaning: string];
 /** A kind of form ("pl", "f", "comp", … or "other") and its forms. */
 export type FormGroup = [kind: string, forms: string[]];
-/** One person of a verb: [who ("p1 sg" … "p3 pl"), past, present, imperative]. A missing form is "". */
-export type VerbRow = [who: string, perf: string, impf: string, imp: string];
+/** One person of a verb: [who ("p1 sg" … "p3 pl"), past, present, imperative, future]. A missing form is ""; only kellu has a future of its own. */
+export type VerbRow = [who: string, perf: string, impf: string, imp: string, fut: string];
 /**
  * A game day, compact: [game, number or 0 when the game has none, Malta date YYYY-MM-DD], and for Kelma
  * the answer as the game spelt it (KITBA; it can differ from the page's word: ĦUT counts for ħuta).
@@ -102,7 +102,7 @@ type Extra = {
   ex?: [number, string][];
   fm?: [string, string][];
   vn?: string;
-  vb?: { perf?: [string, string][]; impf?: [string, string][]; imp?: [string, string][] };
+  vb?: { perf?: [string, string][]; impf?: [string, string][]; imp?: [string, string][]; fut?: [string, string][] };
 };
 
 type Index = {
@@ -342,7 +342,8 @@ function wordData(i: number, today: string): WordPageData {
   // the verb's table: on the verb's own entry, or a verbal noun's verb's
   const verbOf = typeof x.vn === "string" ? bySlug.get(x.vn) : undefined;
   const vb = verbOf != null ? extras[x.vn!]?.vb : x.vb;
-  const verb: VerbRow[] = (vb?.perf ?? []).map(([who, perf]) => [who, perf, vb?.impf?.find(([w]) => w === who)?.[1] ?? "", vb?.imp?.find(([w]) => w === who)?.[1] ?? ""]);
+  const of = (cells: [string, string][] | undefined, who: string) => cells?.find(([w]) => w === who)?.[1] ?? "";
+  const verb: VerbRow[] = (vb?.impf ?? []).map(([who, impf]) => [who, of(vb?.perf, who), impf, of(vb?.imp, who), of(vb?.fut, who)]);
 
   // forms: the book's, then the search's others with Ġabra's labels, each kind once (miktub, miktuba, miktubin).
   // Not for verbs: their search forms include object endings and other stems' forms (sab has nsab's nstab),

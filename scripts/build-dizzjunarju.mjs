@@ -453,7 +453,7 @@ const kindOf = (f, lex, pos) => {
 const PAGES = new URL("../data/dizzjunarju/word-pages.json", import.meta.url);
 const pages = existsSync(PAGES) ? JSON.parse(readFileSync(PAGES, "utf8")).words : {};
 /** Loan verbs' forms for the search only: they have no table on their page (the user, 2026-12-26). */
-const LOAN_FORMS = JSON.parse(readFileSync(new URL("../data/source/verb-tables-built.json", import.meta.url), "utf8")).search;
+const { search: LOAN_FORMS, own: OWN_TABLES } = JSON.parse(readFileSync(new URL("../data/source/verb-tables-built.json", import.meta.url), "utf8"));
 function tableForms(r) {
   if (r.pos !== "VERB") return [];
   const slug = r.number ? `${r.lemma}-${r.number}` : r.lemma;
@@ -461,8 +461,9 @@ function tableForms(r) {
   if (!vb) return LOAN_FORMS[slug]?.split(" ") ?? [];
   const he = vb.perf.find(([who]) => who === "p3 sg m")?.[1];
   // the pages are built separately: a table left at an address that is now another verb's is not used
-  if (he !== r.lemma.toLocaleLowerCase("mt")) return [];
-  return [...vb.perf, ...vb.impf, ...vb.imp].flatMap(([, form]) => form.split(/[ /,]+/));
+  if (!OWN_TABLES[slug] && he !== r.lemma.toLocaleLowerCase("mt")) return [];
+  // of a form in two words (se jkolli), the search has the second
+  return [vb.perf, vb.impf, vb.imp, vb.fut].flatMap((cells) => cells ?? []).flatMap(([, form]) => form.split(/ ?[/,] ?/)).map((form) => form.split(" ").at(-1));
 }
 let withShown = 0;
 let searchable = 0;

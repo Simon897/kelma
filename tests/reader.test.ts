@@ -12,6 +12,13 @@ const reader = new Reader(rows, forms, tags, first);
 /** The first word found behind each word of a text. */
 const read = (text: string) => reader.read(text).flatMap((x) => (x.look ? [x.look.hits[0] ? rows[x.look.hits[0].i][0] : x.look.kind] : []));
 
+it("keeps the person and tense of a joined entry's forms (jingħad, from nqal, now ntqal)", () => {
+  for (const [w, form, tag] of [["ntqal", "jingħad", "I3sm"], ["qal", "għidt", "P1s"], ["uża", "wżajt", "P1s"], ["nxtara", "jinxtara", "I3sm"]]) {
+    const i = rows.findIndex((r) => r[0] === w);
+    expect(tags[i].split(" ")[forms[i].split(" ").indexOf(form)].split("."), `${w}: ${form}`).toContain(tag);
+  }
+});
+
 describe("the text reader", () => {
   it("has a tag for every form, or none for the row", () => {
     expect(tags).toHaveLength(forms.length);
