@@ -343,7 +343,7 @@ export class Reader {
     if (h.head || h.parts || h.tags.length || !h.form.endsWith(NEG)) return h;
     const b = h.form.slice(0, -1);
     const not = (form: string, tags: string[], parts = ["not"]): Hit => ({ ...h, form, tags, parts, ...(h.near && { written: h.form }) });
-    if (!this.verb(h.i)) return this.little(h.i) && !head.endsWith(NEG) && (b.startsWith(head) || b.startsWith("mh")) ? not(h.form, []) : h;
+    if (!this.verb(h.i)) return h;
     // every form with a person
     const own = this.tags[h.i]?.split(" ") ?? [];
     const all: [string, string[]][] = [[head, [he]]];

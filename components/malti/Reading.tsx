@@ -172,8 +172,7 @@ const Mark = ({ path }: { path: string }) => (
 
 function Card({ word, reader, d, at, last, open, close }: { word: Word; reader: Reader; d: Dict; at: number; last: number; open: (n: number) => void; close: () => void }) {
   const { kind, hits } = word.look!;
-  // m'għadux is one "not", said beside its meaning
-  const small = word.small && (word.small.join === "m" && hits[0]?.parts?.includes("not") ? undefined : reader.small(word.small));
+  const small = word.small && reader.small(word.small);
   const low = word.t.replace(/[’‘]/g, "'").toLowerCase();
   const only = kind === "guess" && (hits[0].far ?? 1) <= 0.6; // one usual mistake, not another word
   const say = kind === "many" ? d.rdMany : kind === "guess" ? (only ? d.rdSpelt : d.rdSimilar) : kind === "name" ? d.rdName : kind === "none" ? d.rdNone : "";
@@ -227,14 +226,14 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
   const meaning = w === "il-" ? "the" : all; // its entry goes on to explain the article
   // "it-" is the article il- before a t: it is shown as the text needs it, over the entry of il-
   const name = w === "il-" && hit.written ? hit.written : w;
-  // a negative form (stajtx) says only "not", before the meaning: who and when beside it was too much to take in (the user)
-  const not = !!hit.parts?.includes("not");
+  // a negative verb (stajtx) says so in a plain sentence, without who and when: that was too much to take in (the user)
+  const not = !!hit.parts?.includes("not") && reader.rows[hit.i][1] === "v." && /^to /.test(meaning);
   const notes = not ? [] : formNotes(hit.tags).map((n) => ("who" in n ? d.rdTimes[n.kind](n.who.map((p) => d.rdWho[p]).join(d.rdOr)) : d.rdKinds[n.kind]));
   const how: string[] = [];
   if (hit.near && !hit.head && !notes.length && !hit.written) how.push(hit.form);
   if (notes.length && !hit.head) how.push(`${hit.parts || hit.near ? hit.form : word}: ${notes.join("; ")}`);
   if (hit.written) how.push(d.rdWritten(hit.written));
-  const ends = hit.parts?.filter((p) => p !== "not") ?? [];
+  const ends = hit.parts?.filter((p) => !not || p !== "not") ?? [];
   if (ends.length) how.push(d.rdEnds(ends.join("” + “")));
   return (
     <div className={s.entry}>
@@ -244,10 +243,8 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
           {name}
         </a>{" "}
         <i>{short ? pos : (d.dictLegend.find(([k]) => k === pos)?.[1] ?? pos)}</i>
-        <p lang="en">
-          {not && <b>not </b>}
-          {short ? meaning.split(";").slice(0, 2).join(";") : meaning}
-        </p>
+        <p lang="en">{short ? meaning.split(";").slice(0, 2).join(";") : meaning}</p>
+        {not && <p>{d.rdNot(firstMeaning(meaning).replace(/\s*\([^)]*\)/g, "").split(", to ")[0])}</p>}
         {how.length > 0 && <p className={s.how}>{how.join(". ")}.</p>}
       </div>
       <SaveRibbon w={w} hn={hn} pos={pos} gloss={firstMeaning(gloss)} d={d} />
