@@ -355,6 +355,7 @@ export const mt = {
   wordPast: "Passat", // REVIEW
   wordPresent: "Preżent", // REVIEW
   wordImperative: "Imperattiv", // REVIEW
+  wordFuture: "Futur", // REVIEW
   wordPersons: { "p1 sg": "jien", "p2 sg": "inti", "p3 sg m": "hu", "p3 sg f": "hi", "p1 pl": "aħna", "p2 pl": "intom", "p3 pl": "huma" } as Record<string, string>, // REVIEW
   wordSameMeaning: "Bl-istess tifsira", // REVIEW
   wordNear: "Kliem relatati", // REVIEW (the user's wording, 2026-12-20)

@@ -333,6 +333,7 @@ export const en: Dict = {
   wordPast: "Past",
   wordPresent: "Present",
   wordImperative: "Imperative",
+  wordFuture: "Future",
   wordPersons: { "p1 sg": "I", "p2 sg": "you", "p3 sg m": "he", "p3 sg f": "she", "p1 pl": "we", "p2 pl": "you (pl.)", "p3 pl": "they" } as Record<string, string>,
   wordSameMeaning: "Same meaning",
   wordNear: "Related words",

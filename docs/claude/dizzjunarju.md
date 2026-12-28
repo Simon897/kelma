@@ -99,7 +99,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
 - Related words for English and Maltese words come from tables built in advance; only phrases and rarer English
   words load a language model. The tables must match `words.json`, or the tests fail.
 - Suggestions and searches that find nothing go anonymously to the suggestion sheet.
-- **Every form in a verb table is a search form**, and so are the forms of 346 loan verbs in -a that have no table (`search` in
+- **Every form in a verb table is a search form**, and so are the forms of 307 loan verbs in -a that have no table (`search` in
   `verb-tables-built.json`: by rule, after the user approved 10 samples on 2026-12-26; never shown on a page). After a table
   changes, run `build-word-pages.mjs`, then `build-dizzjunarju.mjs`. A test fails if a form is missing.
   Where the o of a loan verb loses its stress, texts often write u (jippruvaw, jivvutaw): a u spelling found in texts is a search form too.
@@ -141,10 +141,10 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   passes the Maltese check, is a whole sentence of 5–25 words that shows the meaning, and has been read and found natural.
   Leave out violence, crime, accidents, deaths, politics, contentious religion, real people or organisations, sex,
   drugs, drink, gambling, and anything doubtful. At most 2 per meaning and 3 per word. They take the site's spellings (anki, months in small letters).
-- **Verb tables:** 1,850 of 3,882 verbs (2026-12-28), of three kinds. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
+- **Verb tables:** 1,907 of 3,878 verbs (2026-12-28), of three kinds and two of their own. 745 are Ġabra's and agree with Wiktionary in all 16 forms (`verbsConfirmed` in
   `data/source/word-page-examples.json`). 320 are Wiktionary's, where Ġabra has a wrong form or none (the user, 2026-12-24;
   `data/source/verb-tables.json`; CC BY-SA 4.0, credited on the About page).
-  785 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
+  840 are worked out from similar verbs (the user, 2026-12-26: "Add the ones seen in real text"; `tables` in
   `data/source/verb-tables-built.json`): no match in Wiktionary is needed, but at least four different forms are found in real
   texts, a verb with a Maltese root agrees with Ġabra in every form (except the 11 below and those of the second round), and no rival spelling is in use. Tested on tables already
   known, 706 of 716 came out fully right. xtaq is corrected by hand from the texts (nixtieq, xtieq).
@@ -165,6 +165,17 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   jitmexxew) and loans (skarta). Where Ġabra has another form (jitneħħi, jiswi, jifdi), the texts have ours and not Ġabra's; the forms nobody
   writes, such as "I was moved", follow the tables of similar verbs. xeraq has three forms in texts, and Ġabra and Wiktionary agree
   on its past. Many of the verbs still left at these levels are rare ones that share a spelling with a common word, like liem.
+- **kellu and af** don't fit the 16 forms (`own` in `data/source/verb-tables-built.json`; the user, 2026-12-28: "Good as it is"). kellu has past,
+  present and future (kelli, għandi, se jkolli), the only verb with a Futur column; af has its past in two words (kont naf). af stays
+  the headword: the user wasn't sure between af and jaf, and jaf finds it.
+- **Thirty more answers** (the user, 2026-12-28) gave 55 tables. Loans in -ixxa have the long past (ikkontribwixxiet, not ikkontribwiet, which the search
+  finds). The user chose it for three verbs, and the others follow. issuġġerixxa, eżawrixxa, eżegwixxa and attribwixxa show both, because texts mostly have the short one
+  (issuġġeriet). The past "they" of nżamm, nħall, nħass, ntemm, ndaqq and
+  ngħadd shows both spellings, -ew first (nżammew / nżammu): the user wasn't sure, Wiktionary has -ew, and texts mostly have -u. jiċċaqalqu,
+  not jiċċaqilqu; hedejt; bellejt and jbill; jishru; jaħter; nħraqt; tjibt; ittieħidt; tħeġġu.
+- **Entries joined** the same day: weża with uża ("not a standard maltese word"), the verb għad with qal, nqal with ntqal, stabilixxa with stabbilixxa; nxara is
+  now nxtara. diem and dam stay two, and diem has no table because its past is dam. 26 rare verbs went to level 5: a common word is spelt
+  the same (qal "to seek shelter"), and the user wouldn't use them. They would use barra, xita, beraħ, dell, kenn and għama as verbs, so those keep theirs.
 - **o or u:** where a loan verb's o loses its stress, 33 tables show both spellings, the o first (jipprovaw / jippruvaw). The user
   chose the o, isn't sure, and hears both (2026-12-27); real texts prefer the u in 26 of the 29 they saw. ivvota, stona, sposta and
   imposta follow the same treatment without a question of their own. inkolla, sfronda and żmonta stay search-only: too few of their
@@ -208,7 +219,7 @@ Unverified words the user reviews are in the Google Sheet "dizzjunarju-review" (
 ## Waiting for the user
 
 - The rest of the verbs with two spellings in use: `twoSpellingsInUse` in `verbsHeld`. They have no table until the user picks one.
-  Chosen on 2026-12-25: għedt, urejt, isostni, jbigħ, stabbilixxejt. stabilixxa "to establish" is still an entry beside stabbilixxa.
+  Chosen on 2026-12-25: għedt, urejt, isostni, jbigħ, stabbilixxejt.
 - The rare verified words from the missing-words search, and about 4,400 verified Ġabra entries not in the sheet
   (the user said "not now").
 - New labels marked `// REVIEW`: the list is in [maltese.md](maltese.md).
