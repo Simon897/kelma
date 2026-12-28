@@ -193,8 +193,8 @@ describe("stats and storage", () => {
 });
 
 describe("the home page's games", () => {
-  it("are four, Kelma second and Fil last", () => {
-    expect(GAMES).toEqual(["gherq", "kelma", "sellum", "fil"]);
+  it("are three, Kelma in the middle (Kobba is left out of the launch)", () => {
+    expect(GAMES).toEqual(["gherq", "kelma", "sellum"]);
   });
   it("opens on Kelma unless it's finished, then the first unfinished game", () => {
     expect(defaultSlide([false, false, false])).toBe(1);

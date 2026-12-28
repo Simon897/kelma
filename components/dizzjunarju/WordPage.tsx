@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { isOffered } from "@/lib/carousel";
 import { monthName } from "@/lib/day-index";
 import { FORM_LABEL } from "@/lib/dizzjunarju-book";
 import type { GameKey } from "@/lib/game-days";
@@ -188,7 +189,8 @@ const gameName = (d: Dict, g: GameKey) => (g === "wordOfDay" ? d.wordOfDayTitle 
 const ORDER: GameKey[] = ["kelma", "wordOfDay", "sellum", "gherq", "fil"];
 
 /** "On Kelmtejn": the past days the word was in a game, game by game, oldest first. */
-function Days({ days, d, lang }: { days: Day[]; d: Dict; lang: Lang }) {
+function Days({ days: all, d, lang }: { days: Day[]; d: Dict; lang: Lang }) {
+  const days = all.filter(([g]) => g === "wordOfDay" || isOffered(g)); // not Kobba while the site doesn't offer it
   if (!days.length) return null;
   const date = (iso: string) => {
     const [y, m, day] = iso.split("-").map(Number);

@@ -4,7 +4,7 @@ What the user has decided about the games, and what must hold. The README has ea
 options. Full history, with run logs and superseded choices: [history](history/2026-12-22-games.md).
 
 Shared code: the date in Malta (`lib/day-index.ts`), storage (`lib/storage.ts`), strings (`lib/i18n/`), the home
-order (`lib/carousel.ts`: Għerq, Kelma, Sellum, Kobba), today's progress (`lib/today.ts`) and the data check
+order (`lib/carousel.ts`: Għerq, Kelma, Sellum), today's progress (`lib/today.ts`) and the data check
 (`scripts/validate-data.mjs`).
 
 ## Rules for every game
@@ -118,6 +118,15 @@ offers, qualify but weren't put to the user that day. The theme words of batches
 - "ħarruba" as wording needs a native speaker's check.
 
 ## Kobba (daily theme word search; `fil` in the code)
+
+- **Left out of the launch** (the user, 2026-12-28: harder and slower than the other games on a regular basis, after two rounds of
+  easier words). `GAMES` in `lib/carousel.ts` is the switch: without "fil" the home page, "play next", "all done today", word
+  pages and the sitemap leave it out, and the history shows it only on days the device played it, without its streak. `/kobba` still plays, unlinked
+  and not indexed; its puzzles, epoch and saved games go on, so keep its data valid. `tests/games-offered.test.ts` keeps the
+  texts in step.
+- **Before it comes back**, ease how it plays, not only its words: every word must be found, there is no way to give up, and a
+  hint first needs two other words found. Ideas not tried: a hint from the start, and a button that shows the remaining words.
+- MELĦ (salt) didn't fit "Ħwawar u ħxejjex" (the user, 2026-12-28): check each theme word against the theme's Maltese title too.
 
 - **Name:** Kobba, "a ball of wool, string or thread" (the user's pick). Address `/kobba`; `/fil` forwards. Code,
   `FIL_EPOCH` and storage keep "fil". `kelma:fil:week:N` means puzzle N: the word "week" is permanent.

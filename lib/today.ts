@@ -1,4 +1,4 @@
-import type { GameKey } from "./carousel";
+import { GAMES, type GameKey } from "./carousel";
 import { dayIndex, gherqDayIndex, sellumDayIndex } from "./day-index";
 import { filProgressToday } from "./fil/store";
 import { isDoneToday } from "./game-store";
@@ -29,4 +29,5 @@ export function gamesToday(): Record<GameKey, Progress> {
   };
 }
 
-export const allDone = (p: Record<GameKey, Progress>) => Object.values(p).every((v) => v === "done");
+/** Every game the site offers is done today. */
+export const allDone = (p: Record<GameKey, Progress>) => GAMES.every((g) => p[g] === "done");
