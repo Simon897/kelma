@@ -6,6 +6,15 @@ The user approved these on 2026-12-26, before the launch.
 
 - **Titles say what a page is.** The dictionary and the games: `lib/seo-titles.ts`. Word pages: "ktieb: book, ledger · Maltese
   dictionary · Kelmtejn" (`lib/word-seo.ts`). The user approved the Maltese ones.
+- **Searches in English, "water in Maltese"** (the user, 2026-12-28). An English word with one clear answer gets no new page: the word's own
+  page answers it, with the title "ilma: water in Maltese · Kelmtejn", the line "Water in Maltese is ilma." under the heading, and the
+  same words at the start of the description. The heading stays the Maltese word. The area around the title should answer the search by
+  itself, for Google's and other AI answers too. `lib/english-answers.ts` picks the words by rule (about 750) from the word list, and
+  `data/source/english-answers.json` holds the exceptions: read the list again after changing either.
+- An English word with **several answers** (light, old) is for a page of its own, `/en/in-maltese/<word>`, linked both ways, only when: it is
+  among the 3,000 commonest; at least two words of levels 1 to 3 have it as first meaning; and each answer can have its own short
+  heading. Synonyms, and a noun and verb with one idea, get none. Not built yet: the user approves the list first. Google warns
+  against pages mass-produced for searches, so make a small batch and see if it is indexed before making more.
 - **The site's name** for Google is the `WebSite` data on `/` only (`siteJsonLd`): Google reads it from the root address.
 - **Sitemap dates are real or absent.** `scripts/after-build.mjs` compares each page's text and links with the published
   `/page-dates.json` and gives a page a new day only when they changed. A page whose last change isn't known has no date. The first

@@ -15,7 +15,7 @@ import { azHref } from "@/lib/az-href";
 import { reportHref } from "@/lib/suggest-link";
 import { wordHref } from "@/lib/word-href";
 import type { Day, SpellingPageData, WordPageData, WordRef } from "@/lib/word-page";
-import { ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
+import { answerLead, ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
 import { MyWordsMenu, SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
 import { WordSearch } from "./WordSearch";
@@ -31,12 +31,34 @@ import { WordSearch } from "./WordSearch";
  * are plain <a>, since word pages are built without Next's client-side navigation files.
  */
 
-/** The reader's language: Maltese for the first render (as built), then their saved choice. */
+/** Set while the visit came through the site's Maltese pages, so that word after word stays in Maltese. */
+const CAME_IN_MALTESE = "kelma:word-pages-mt";
+
+/** Whether a reader with no saved choice came here from a Maltese page of the site. */
+function cameInMaltese(): boolean {
+  try {
+    const from = document.referrer ? new URL(document.referrer) : null;
+    const path = from?.origin === location.origin ? from.pathname.slice(BASE_PATH.length) : null;
+    if (path?.startsWith("/dizzjunarju/")) return sessionStorage.getItem(CAME_IN_MALTESE) === "1"; // these pages serve both
+    const mt = path !== null && path !== "/en" && !path.startsWith("/en/");
+    if (mt) sessionStorage.setItem(CAME_IN_MALTESE, "1");
+    else sessionStorage.removeItem(CAME_IN_MALTESE);
+    return mt;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The reader's language: English for the first render (as built, and as Google reads it), then their saved choice,
+ * or Maltese if they came from a Maltese page (the user, 2026-12-28).
+ */
 export function useLang(): [Lang, (l: Lang) => void] {
-  const [lang, setLang] = useState<Lang>("mt");
+  const [lang, setLang] = useState<Lang>("en");
   useEffect(() => {
     const chosen = readJSON<Lang>(KEYS.lang);
     if (chosen === "en" || chosen === "mt") setLang(chosen);
+    else if (cameInMaltese()) setLang("mt");
   }, []);
   return [
     lang,
@@ -250,6 +272,11 @@ export function WordPage({ data }: { data: WordPageData }) {
       <h1 lang="mt" className="wp-h1">
         <Word w={data.w} hn={data.hn} />
       </h1>
+      {data.english && (
+        <p lang="en" className="wp-in">
+          {answerLead(data.english)} <span lang="mt">{data.w}</span>.
+        </p>
+      )}
       <p className="wp-pos">
         {data.pos && (
           <>

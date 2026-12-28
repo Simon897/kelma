@@ -126,7 +126,8 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   home page's new words, as the word of the day, or as a game's answer, theme word or suggested route, and they get no example
   sentence. Where only one sense is sensitive (pastizz), only that sense is left out. Ordinary news words (terroriżmu, abort)
   are not on it. The rule and its check are in `lib/sensitive-words.ts`.
-- One page serves both languages. Links to word pages are plain `<a>` with `wordHref`. Titles are unique.
+- One page serves both languages. It is built in English and opens so for new visitors (the user, 2026-12-28); a saved choice wins, and
+  someone who came from a Maltese page of the site stays in Maltese (`useLang` in `WordPage.tsx`). The A–Z pages do the same. Links to word pages are plain `<a>` with `wordHref`. Titles are unique.
 - **Every page is indexed** and in the sitemap, thin ones too. After launch, watch Search Console's "Crawled –
   currently not indexed" and reconsider if Google skips many. The site has been open to search engines since 2026-12-25.
 - **On the page:** meanings, level, word family, forms, same meaning, "Kliem relatati" / "Related words" (with no
