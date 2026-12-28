@@ -8,6 +8,7 @@ import { LAUNCHED, SITE_URL } from "../lib/site";
 import { SITEMAP_MAX, sitemapEntries } from "../lib/sitemap";
 import { wordPageMetadata } from "../lib/metadata";
 import { parseWordSlug, wordHref, wordSlug } from "../lib/word-href";
+import englishLists from "../data/source/english-answers.json";
 import { allSlugs, isCanonical, maltaToday, pageOf, pageSlugs, SAMPLE_SLUGS, titleOf, wordPageData, type SpellingPageData } from "../lib/word-page";
 import { ldJson, spellingDescription, spellingJsonLd, TITLE_MAX, wordDescription, wordJsonLd, wordTitle } from "../lib/word-seo";
 
@@ -213,6 +214,29 @@ describe("search metadata", () => {
     const taa = wordPageData("ta'", 0, "2026-12-20")!;
     expect(wordTitle(taa.w, taa.meanings)).toMatch(/^ta': of · Maltese dictionary · Kelmtejn$/);
     expect(wordTitle("x", ["a very long meaning that goes on and on well past what fits"])).toMatch(/^x: a very long meaning… · Maltese/);
+  });
+
+  it("a word that answers an English one says so in its title, description and data", () => {
+    const water = wordPageData("ilma", 0, "2026-12-20")!;
+    expect(water.english).toBe("water");
+    expect(water.title).toBe("ilma: water in Maltese · Kelmtejn");
+    expect(wordDescription(water)).toMatch(/^Water in Maltese is ilma, masculine noun\./);
+    expect(wordPageData("nanna", 0, "2026-12-20")!.title).toBe("nanna: grandmother in Maltese · Kelmtejn");
+    expect(wordPageData("xita", 2, "2026-12-20")!.title).toBe("xita: rain in Maltese · Kelmtejn");
+    expect(wordPageData("xita", 1, "2026-12-20")!.english).toBeNull(); // the verb
+  });
+
+  it("an English word is answered by one page only, never a sensitive word's, and every exception is still needed", () => {
+    const answered = new Set<string>();
+    for (const slug of slugs) {
+      const english = titleOf(slug)!.match(/^\S+: (.+) in Maltese · Kelmtejn$/)?.[1];
+      if (!english) continue;
+      expect(answered.has(english), english).toBe(false);
+      answered.add(english);
+    }
+    expect(answered.size).toBeGreaterThan(600);
+    for (const several of ["light", "spring", "old", "saw", "suicide", ...englishLists.skip]) expect(answered.has(several), several).toBe(false);
+    for (const w of englishLists.also) expect(answered.has(w), w).toBe(true);
   });
 
   it("a very long word still gets a readable meaning in its title", () => {

@@ -61,6 +61,11 @@ export function wordTitle(w: string, meanings: string[], tag?: string): string {
   return `${head}: ${fit(meanings, Math.max(MIN_MEANING, TITLE_MAX - SUFFIX.length - head.length - 2))}${SUFFIX}`;
 }
 
+/** "Water in Maltese is": how the page and its description answer a search for the English word, before the Maltese one. */
+export const answerLead = (english: string) => `${english[0].toUpperCase()}${english.slice(1)} in Maltese is`;
+/** "ilma: water in Maltese · Kelmtejn", for a word that answers an English one on its own (lib/english-answers.ts). */
+export const answerTitle = (w: string, english: string) => `${w}: ${english} in Maltese · ${SITE_NAME}`;
+
 /** Meanings joined with semicolons (as the book prints them), as many as fit in `room`. */
 function meaningList(meanings: string[], room: number): string {
   let out = "";
@@ -74,7 +79,8 @@ function meaningList(meanings: string[], room: number): string {
 
 /**
  * "kitba, Maltese feminine noun: writing; the act of writing; written text. Plural kitbiet. Root k-t-b,
- * like kiteb, kittieb, ktieb and more."
+ * like kiteb, kittieb, ktieb and more." A word that answers an English one says so first: "Water in Maltese is
+ * ilma, masculine noun."
  */
 export function wordDescription(d: WordPageData): string {
   const kind = [d.archaic ? "archaic" : "", "Maltese", posName(d.pos) || "word"].filter(Boolean).join(" ");
@@ -87,7 +93,8 @@ export function wordDescription(d: WordPageData): string {
   const kin = [...new Set(d.family.map(([w]) => w).filter((w) => w !== d.w))];
   if (d.root) extra.push(`Root ${d.root}${kin.length ? `, like ${kin.slice(0, 3).join(", ")}${kin.length > 3 ? " and more" : ""}` : ""}.`);
   const tail = extra.filter(Boolean).join(" ");
-  const head = `${d.w}, ${kind}: `;
+  if (d.english && d.meanings.length === 1) return `${answerLead(d.english)} ${d.w}, ${posName(d.pos)}.${tail ? ` ${tail}` : ""}`;
+  const head = d.english ? `${answerLead(d.english)} ${d.w}, ${posName(d.pos)}: ` : `${d.w}, ${kind}: `;
   const room = Math.max(60, DESCRIPTION_MAX - head.length - tail.length - 2);
   return `${head}${meaningList(d.meanings, room)}.${tail ? ` ${tail}` : ""}`;
 }
@@ -122,7 +129,7 @@ function breadcrumb(url: string, name: string, between: [name: string, url: stri
 }
 
 /**
- * The word page's structured data: the page (in Maltese), its breadcrumb trail, and the word as a
+ * The word page's structured data: the page (in English, as built), its breadcrumb trail, and the word as a
  * schema.org DefinedTerm in the Dizzjunarju's DefinedTermSet. inLanguage sits on the page and the set,
  * the types that have it (schema.org gives DefinedTerm no inLanguage).
  */
@@ -131,7 +138,7 @@ export function wordJsonLd(d: WordPageData) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebPage", "@id": url, url, name: d.title, inLanguage: "mt", breadcrumb: { "@id": `${url}#breadcrumb` }, mainEntity: { "@id": `${url}#term` } },
+      { "@type": "WebPage", "@id": url, url, name: d.title, inLanguage: "en", breadcrumb: { "@id": `${url}#breadcrumb` }, mainEntity: { "@id": `${url}#term` } },
       breadcrumb(url, d.w),
       {
         "@type": "DefinedTerm",
@@ -154,7 +161,7 @@ export function spellingJsonLd(d: SpellingPageData) {
   return {
     "@context": "https://schema.org",
     // the name is this page's title, so it is left out where the address is another page's
-    "@graph": [{ "@type": "WebPage", "@id": url, url, name: d.canonical === d.w ? d.title : undefined, inLanguage: "mt", breadcrumb: { "@id": `${url}#breadcrumb` } }, breadcrumb(url, d.canonical)],
+    "@graph": [{ "@type": "WebPage", "@id": url, url, name: d.canonical === d.w ? d.title : undefined, inLanguage: "en", breadcrumb: { "@id": `${url}#breadcrumb` } }, breadcrumb(url, d.canonical)],
   };
 }
 
@@ -192,7 +199,7 @@ export function azIndexJsonLd() {
   const url = azUrl();
   return {
     "@context": "https://schema.org",
-    "@graph": [{ "@type": "CollectionPage", "@id": url, url, name: azIndexTitle(), inLanguage: "mt", breadcrumb: { "@id": `${url}#breadcrumb` } }, breadcrumb(url, "A–Z")],
+    "@graph": [{ "@type": "CollectionPage", "@id": url, url, name: azIndexTitle(), inLanguage: "en", breadcrumb: { "@id": `${url}#breadcrumb` } }, breadcrumb(url, "A–Z")],
   };
 }
 /** A letter page's: Kelmtejn → Dizzjunarju → A–Z → the letter (and its page number). */
@@ -201,6 +208,6 @@ export function azJsonLd(d: AzPageData) {
   const name = letterLabel(d.letter) + (d.pages > 1 ? ` (${d.page}/${d.pages})` : "");
   return {
     "@context": "https://schema.org",
-    "@graph": [{ "@type": "CollectionPage", "@id": url, url, name: azTitle(d), inLanguage: "mt", breadcrumb: { "@id": `${url}#breadcrumb` } }, breadcrumb(url, name, [["A–Z", azUrl()]])],
+    "@graph": [{ "@type": "CollectionPage", "@id": url, url, name: azTitle(d), inLanguage: "en", breadcrumb: { "@id": `${url}#breadcrumb` } }, breadcrumb(url, name, [["A–Z", azUrl()]])],
   };
 }
