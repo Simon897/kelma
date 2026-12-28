@@ -4,6 +4,7 @@
  * existed. Browser only where it reads localStorage.
  */
 import { getEntry } from "./answers";
+import { isOffered } from "./carousel";
 import { FIL_EPOCH, dayIndex, filPuzzleIndex, gherqDayIndex, sellumDayIndex } from "./day-index";
 import { isSolved, sanitise } from "./fil/game";
 import { puzzleFor } from "./fil/puzzles";
@@ -17,6 +18,9 @@ import { KEYS, readJSON } from "./storage";
 
 /** The home page's order. */
 export const HISTORY_GAMES: HistoryGame[] = ["gherq", "kelma", "sellum", "fil"];
+
+/** Kobba, while the site doesn't offer it, shows only on days this device played it. */
+export const shows = (g: HistoryGame, h: History, date: string) => isOffered(g) || Boolean(h[date]?.[g]);
 
 export interface DayPuzzles {
   kelma: { word: string; gloss: string } | null;

@@ -62,7 +62,7 @@ A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-
 ## The home page today (live)
 
 The wordmark, a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the dictionary as
-a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all four side by side
+a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all side by side
 on a laptop), the newest words, and one line at the bottom that opens "Your Maltese" (`/malti`).
 
 - **The pop-up book** (`components/popup/`, Three.js) is the site's main feature. On a phone (under 640 px) it is

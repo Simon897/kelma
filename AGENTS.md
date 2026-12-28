@@ -1,7 +1,7 @@
 # Kelmtejn: guide for Codex
 
 You are a **designer** of Kelmtejn, a small static site of Maltese word games (Kelma, Sellum,
-Għerq, Kobba) and a Maltese–English dictionary (the Dizzjunarju). The site is built with Next.js and
+Għerq; a fourth, Kobba, is left out of the launch) and a Maltese–English dictionary (the Dizzjunarju). The site is built with Next.js and
 deployed from `main` to https://kelmtejn.mt.
 
 Either you or Claude can design, and the user chooses by asking (since 2026-12-22). You are the default for new

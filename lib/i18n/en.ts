@@ -12,9 +12,9 @@ export const en: Dict = {
   privacyLink: "Privacy",
   contactLabel: "Contact:",
   newGamesIn: "New games in",
-  siteDescription: "A free Maltese–English dictionary, and daily word games in Maltese: Kelma, Sellum, Għerq and Kobba.",
+  siteDescription: "A free Maltese–English dictionary, and daily word games in Maltese: Kelma, Sellum and Għerq.",
   seoDescriptions: {
-    home: `A free Maltese–English dictionary of over ${WORD_TOTAL} words, with daily word games in Maltese: Kelma, Sellum, Għerq and Kobba.`,
+    home: `A free Maltese–English dictionary of over ${WORD_TOTAL} words, with daily word games in Maltese: Kelma, Sellum and Għerq.`,
     kelma: "Guess today's five-letter Maltese word in six tries. A new word every day, with its English meaning when you finish.",
     how: "How to play Kelma: what the tile colours mean, double letters, and the Maltese letters GĦ and IE, which take two tiles.",
     sellum: "Climb from one Maltese word to another in four steps, changing one letter at a time. A new ladder every day, with three lives.",

@@ -1,8 +1,15 @@
 /** Home-page carousel rules, kept pure so they can be tested. */
 
 export type GameKey = "gherq" | "kelma" | "sellum" | "fil";
-/** Għerq · Kelma · Sellum · Fil: the order of the games on the home page and after a game. */
-export const GAMES: GameKey[] = ["gherq", "kelma", "sellum", "fil"];
+/**
+ * The games the site offers, in the order of the home page and after a game: Għerq · Kelma · Sellum.
+ * Kobba ("fil") is left out of the launch (the user, 2026-12-28: consistently harder than the others). Its page still
+ * plays at /kobba, unlinked and out of search, and its puzzles and saved games go on. To bring it back, add "fil" here;
+ * tests/games-offered.test.ts and tests/sellum.test.ts then fail on what to change. By hand: the share picture
+ * (scripts/share-images), PRODUCT.md, AGENTS.md and docs/claude/games.md.
+ */
+export const GAMES: GameKey[] = ["gherq", "kelma", "sellum"];
+export const isOffered = (game: string) => (GAMES as string[]).includes(game);
 export const HOME_SLIDE = GAMES.indexOf("kelma");
 
 /**

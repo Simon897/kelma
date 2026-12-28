@@ -57,13 +57,13 @@
   .t.soil { background: var(--soil); border-color: var(--soil); color: var(--l50); }
   .t.changed { border-color: var(--ink); }
 
-  /* The site image: the street with the wordmark above it and the four games on its pavement. */
+  /* The site image: the street with the wordmark above it and the dictionary and the games on its pavement. */
   .site { position: relative; width: 1200px; height: 630px; }
   .site .head { position: absolute; top: 34px; left: 0; right: 0; text-align: center; }
   .site h1 { font-size: 104px; line-height: 1; letter-spacing: 0.02em; }
   .site .tag { font-size: 32px; font-weight: 600; color: var(--ink-soft); margin-top: 8px; }
   .site .street { position: absolute; left: 0; top: 186px; width: 1200px; height: 384px; }
-  /* two games each side of the door, so the cat on the doorstep shows between them */
+  /* two cards each side of the door, so the cat on the doorstep shows between them */
   .site .games { position: absolute; left: 40px; right: 40px; bottom: 34px; display: flex; justify-content: space-between; }
   .site .pair { display: flex; gap: 20px; }
   .site .g {
@@ -105,7 +105,7 @@
 
   let html;
   if (k === "site") {
-    const card = (n, c) => `<div class="g stone caps" style="border-top-color:${c}">${n}</div>`;
+    const card = (n, c, size = 34) => `<div class="g stone caps" style="border-top-color:${c};font-size:${size}px">${n}</div>`;
     // The phone street (1080 square) with the cat, her tail and ears where the site puts them
     // (components/street-scene-geometry.json, "mobile"), cropped to the door and the doorstep.
     const piece = (f, [x, y, w, h]) => `<image href="${A(`/media/scene/${f}.webp`)}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
@@ -118,8 +118,8 @@
     html = `<div class="site">
       ${street}
       <div class="head"><h1 class="caps">Kelmtejn</h1><p class="tag">Dizzjunarju tal-Malti u logħob, kuljum</p></div>
-      <div class="games"><div class="pair">${card("Għerq", "var(--soil)")}${card("Kelma", "var(--correct)")}</div>
-        <div class="pair">${card("Sellum", "var(--sea)")}${card("Kobba", "var(--luzzu)")}</div></div>
+      <div class="games"><div class="pair">${card("Dizzjunarju", "var(--book)", 26)}${card("Għerq", "var(--soil)")}</div>
+        <div class="pair">${card("Kelma", "var(--correct)")}${card("Sellum", "var(--sea)")}</div></div>
     </div>`;
   } else if (k === "dizzjunarju") {
     html = `<div class="split">

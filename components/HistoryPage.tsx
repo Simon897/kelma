@@ -2,7 +2,7 @@
 
 /**
  * The game history (/storja, /en/history), chosen from prototype A on 2026-12-13: a month calendar where
- * each day is a 2×2 block of the four games in their home-card colours (filled: finished, half: tried,
+ * each day is a 2×2 block of the games in their home-card colours (filled: finished, half: tried,
  * faint: not played). Tap a day and its words open underneath (beside, on wide screens), each linked to
  * the Dizzjunarju. Today's words stay hidden until that game is finished. Results live in localStorage
  * (lib/history.ts); the words come from the puzzle data by date (lib/history-days.ts).
@@ -13,9 +13,10 @@
 import { AllWordsFooter } from "@/components/AllWordsLink";
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { isOffered } from "@/lib/carousel";
 import { formatMaltaDate, monthName } from "@/lib/day-index";
 import { type History, type HistoryGame, addDays, isoDate, loadHistory, saveHistory, todayDate } from "@/lib/history";
-import { type DayPuzzles, HISTORY_GAMES, gherqFound, outcome, puzzlesOn, streak, withSavedGames, wordsMet } from "@/lib/history-days";
+import { type DayPuzzles, HISTORY_GAMES, gherqFound, outcome, puzzlesOn, shows, streak, withSavedGames, wordsMet } from "@/lib/history-days";
 import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
@@ -99,7 +100,7 @@ function DayBlock({ h, date, p }: { h: History; date: string; p: DayPuzzles }) {
     <span aria-hidden className="grid grid-cols-2 gap-[2px]">
       {HISTORY_GAMES.map((g) => {
         const o = outcome(h[date], g, p);
-        if (o === "none" && !p[g]) return <span key={g} className="size-[11px] sm:size-3.5" />; // no puzzle that day
+        if (!shows(g, h, date) || (o === "none" && !p[g])) return <span key={g} className="size-[11px] sm:size-3.5" />; // no puzzle that day
         return (
           <span
             key={g}
@@ -295,8 +296,8 @@ function HistoryView({ lang }: { lang: Lang }) {
 
       {/* streaks: one stone block per game */}
       <h2 className="mt-5 text-xs font-bold uppercase tracking-wide text-ink-soft">{d.historyStreaks}</h2>
-      <div className="mt-1.5 grid grid-cols-4 gap-2">
-        {HISTORY_GAMES.map((g) => (
+      <div className="mt-1.5 grid auto-cols-fr grid-flow-col gap-2">
+        {HISTORY_GAMES.filter(isOffered).map((g) => (
           <div key={g} className={`stone border-2 border-ink border-t-[6px] ${RAIL[g]} px-1 py-2 text-center shadow-block-sm`}>
             <p className="text-2xl font-extrabold leading-none tabular-nums">{streak(h, g, today)}</p>
             <p className="mt-1 text-[11px] font-bold uppercase leading-tight" lang="mt">
@@ -347,7 +348,7 @@ function HistoryView({ lang }: { lang: Lang }) {
             </button>
           </div>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            {HISTORY_GAMES.map((g) => (
+            {HISTORY_GAMES.filter((g) => shows(g, h, selected)).map((g) => (
               <GameDay key={`${selected}-${g}`} lang={lang} game={g} date={selected} h={h} today={today} />
             ))}
           </div>

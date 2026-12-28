@@ -17,10 +17,10 @@ export const mt = {
   privacyLink: "Privatezza",
   contactLabel: "Kuntatt:", // REVIEW
   newGamesIn: "Logħob ġdid fi", // REVIEW
-  siteDescription: "Dizzjunarju Malti–Ingliż b'xejn, u logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.", // REVIEW
+  siteDescription: "Dizzjunarju Malti–Ingliż b'xejn, u logħob tal-kliem bil-Malti kuljum: Kelma, Sellum u Għerq.", // REVIEW
   // one search-result description per page (meta description), 110–160 characters
   seoDescriptions: {
-    home: `Dizzjunarju Malti–Ingliż b'xejn ta' aktar minn ${WORD_TOTAL} kelma, flimkien ma' logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.`, // REVIEW
+    home: `Dizzjunarju Malti–Ingliż b'xejn ta' aktar minn ${WORD_TOTAL} kelma, flimkien ma' logħob tal-kliem bil-Malti kuljum: Kelma, Sellum u Għerq.`, // REVIEW
     kelma: "Aqta' l-kelma Maltija tal-lum b'ħames ittri f'sitt tentattivi. Kelma ġdida kuljum, bit-tifsira tagħha bl-Ingliż meta tispiċċa.", // REVIEW
     how: "Kif tilgħab Kelma: x'ifissru l-kuluri tal-kaxxi, l-ittri doppji, u l-ittri Maltin GĦ u IE, li jieħdu żewġ kaxxi.", // REVIEW
     sellum: "Inżel minn kelma Maltija għal oħra f'erba' tarġiet, billi tibdel ittra waħda kull darba. Sellum ġdid kuljum, b'tliet ħajjiet.",
