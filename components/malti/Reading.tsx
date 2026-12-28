@@ -226,12 +226,15 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
   const meaning = w === "il-" ? "the" : all; // its entry goes on to explain the article
   // "it-" is the article il- before a t: it is shown as the text needs it, over the entry of il-
   const name = w === "il-" && hit.written ? hit.written : w;
-  const notes = formNotes(hit.tags).map((n) => ("who" in n ? d.rdTimes[n.kind](n.who.map((p) => d.rdWho[p]).join(d.rdOr)) : d.rdKinds[n.kind]));
+  // a negative verb (stajtx) says so in a plain sentence, without who and when: that was too much to take in (the user)
+  const not = !!hit.parts?.includes("not") && reader.rows[hit.i][1] === "v." && /^to /.test(meaning);
+  const notes = not ? [] : formNotes(hit.tags).map((n) => ("who" in n ? d.rdTimes[n.kind](n.who.map((p) => d.rdWho[p]).join(d.rdOr)) : d.rdKinds[n.kind]));
   const how: string[] = [];
-  if (hit.near && !hit.head && !notes.length) how.push(hit.form);
+  if (hit.near && !hit.head && !notes.length && !hit.written) how.push(hit.form);
   if (notes.length && !hit.head) how.push(`${hit.parts || hit.near ? hit.form : word}: ${notes.join("; ")}`);
   if (hit.written) how.push(d.rdWritten(hit.written));
-  if (hit.parts?.length) how.push(d.rdEnds(hit.parts.join("” + “")));
+  const ends = hit.parts?.filter((p) => !not || p !== "not") ?? [];
+  if (ends.length) how.push(d.rdEnds(ends.join("” + “")));
   return (
     <div className={s.entry}>
       <SayButton w={w} d={d} look="plain" />
@@ -241,6 +244,7 @@ function Entry({ hit, word = "", reader, d, short }: { hit: Hit; word?: string; 
         </a>{" "}
         <i>{short ? pos : (d.dictLegend.find(([k]) => k === pos)?.[1] ?? pos)}</i>
         <p lang="en">{short ? meaning.split(";").slice(0, 2).join(";") : meaning}</p>
+        {not && <p>{d.rdNot(firstMeaning(meaning).replace(/\s*\([^)]*\)/g, "").split(", to ")[0])}</p>}
         {how.length > 0 && <p className={s.how}>{how.join(". ")}.</p>}
       </div>
       <SaveRibbon w={w} hn={hn} pos={pos} gloss={firstMeaning(gloss)} d={d} />
