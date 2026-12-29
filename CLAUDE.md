@@ -74,6 +74,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   everywhere): ALWAYS check that real texts use a word in the entry's own meaning before calling it common.
 - One word can sit under two headwords, one of them a form nobody writes (weża "to use" beside uża; "not a standard maltese word"): NEVER keep
   an entry whose headword no text has without asking the user, and ALWAYS look for another entry with the same forms and meaning.
+- A figure drawn for one small picture looks wrong beside real things (Daisy filled more than half of the door in the film's first pictures): ALWAYS measure
+  a person or animal against the door or window beside it, and keep that size in every shot.
 
 ## Guides
 
