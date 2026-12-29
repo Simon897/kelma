@@ -8,6 +8,7 @@ import { LAUNCHED, SITE_URL } from "../lib/site";
 import { SITEMAP_MAX, sitemapEntries } from "../lib/sitemap";
 import { wordPageMetadata } from "../lib/metadata";
 import { parseWordSlug, wordHref, wordSlug } from "../lib/word-href";
+import { ENGLISH_WORDS } from "../lib/english-page";
 import englishLists from "../data/source/english-answers.json";
 import { allSlugs, isCanonical, maltaToday, pageOf, pageSlugs, SAMPLE_SLUGS, titleOf, wordPageData, type SpellingPageData } from "../lib/word-page";
 import { ldJson, spellingDescription, spellingJsonLd, TITLE_MAX, wordDescription, wordJsonLd, wordTitle } from "../lib/word-seo";
@@ -235,7 +236,7 @@ describe("search metadata", () => {
       answered.add(english);
     }
     expect(answered.size).toBeGreaterThan(600);
-    for (const several of ["light", "spring", "old", "saw", "suicide", ...englishLists.skip]) expect(answered.has(several), several).toBe(false);
+    for (const several of ["light", "spring", "old", "saw", "suicide", ...englishLists.skip, ...ENGLISH_WORDS]) expect(answered.has(several), several).toBe(false);
     for (const w of englishLists.also) expect(answered.has(w), w).toBe(true);
   });
 
@@ -317,7 +318,8 @@ describe("sitemap", () => {
     const urls = all.map((e) => e.url);
     expect(new Set(urls).size).toBe(urls.length);
     // the site's pages in both languages, the A–Z index and its letter pages, and the word pages
-    expect(all.length).toBe(INDEXED.length * 2 + 1 + azPages().length + slugs.filter(isCanonical).length);
+    expect(all.length).toBe(INDEXED.length * 2 + ENGLISH_WORDS.length + 1 + azPages().length + slugs.filter(isCanonical).length);
+    expect(urls).toContain(`${SITE_URL}/en/in-maltese/light`);
     expect(urls).toContain(`${SITE_URL}/dizzjunarju/a-z`);
     expect(urls).toContain(`${SITE_URL}/dizzjunarju/a-z/g%C4%A7`);
     expect(all.length).toBeLessThanOrEqual(SITEMAP_MAX);

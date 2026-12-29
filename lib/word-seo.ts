@@ -13,8 +13,9 @@ import { SITE_NAME, SITE_URL } from "./site";
 import { wordPageUrl } from "./metadata";
 import type { SpellingPageData, WordPageData } from "./word-page";
 import { azUrl, letterLabel } from "./az-href";
+import type { EnglishPageData } from "./english-page";
 import type { AzLetter, AzPageData } from "./word-index";
-import { wordSlug } from "./word-href";
+import { englishPath, wordSlug } from "./word-href";
 
 /** Every word page's title ends so: what the site is, in the words people search for (the user, 2026-12-26), then its name. */
 const SUFFIX = ` · Maltese dictionary · ${SITE_NAME}`;
@@ -65,6 +66,16 @@ export function wordTitle(w: string, meanings: string[], tag?: string): string {
 export const answerLead = (english: string) => `${english[0].toUpperCase()}${english.slice(1)} in Maltese is`;
 /** "ilma: water in Maltese · Kelmtejn", for a word that answers an English one on its own (lib/english-answers.ts). */
 export const answerTitle = (w: string, english: string) => `${w}: ${english} in Maltese · ${SITE_NAME}`;
+
+/** "Light in Maltese: dawl, ħafif, xegħel · Kelmtejn", for an English word with several answers (lib/english-page.ts). */
+export const englishTitle = (en: string, words: string[]) => `${en[0].toUpperCase()}${en.slice(1)} in Maltese: ${words.join(", ")} · ${SITE_NAME}`;
+/** The heading over an answer, inside a sentence's brackets: "From the bank (a cheque)" -> "from the bank, a cheque". */
+export const senseInSentence = (sense: string) => sense[0].toLowerCase() + sense.slice(1).replace(/ \(([^)]*)\)/g, ", $1");
+/** "Light in Maltese is dawl (what you see by), ħafif (not heavy) or xegħel (to switch on)." The page shows the same sentence. */
+export function englishDescription(d: EnglishPageData): string {
+  const parts = d.answers.map((a) => `${a.w} (${senseInSentence(a.sense)})`);
+  return `${answerLead(d.en)} ${parts.slice(0, -1).join(", ")} or ${parts.at(-1)}.`;
+}
 
 /** Meanings joined with semicolons (as the book prints them), as many as fit in `room`. */
 function meaningList(meanings: string[], room: number): string {
@@ -148,6 +159,23 @@ export function wordJsonLd(d: WordPageData) {
         url,
         inDefinedTermSet: { "@type": "DefinedTermSet", "@id": `${DICT}#set`, name: "Dizzjunarju", url: DICT, inLanguage: ["mt", "en"] },
       },
+    ],
+  };
+}
+
+/** The structured data of an English word's page: the page, its trail, and its answers as DefinedTerms. */
+export function englishJsonLd(d: EnglishPageData) {
+  const url = SITE_URL + englishPath(d.en);
+  const set = { "@id": `${DICT}#set` };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "@id": url, url, name: d.title, description: englishDescription(d), inLanguage: "en", breadcrumb: { "@id": `${url}#breadcrumb` } },
+      breadcrumb(url, d.en),
+      ...d.answers.map((a) => {
+        const at = wordPageUrl(wordSlug(a.w, a.hn));
+        return { "@type": "DefinedTerm", "@id": `${at}#term`, name: a.w, description: a.meanings.join("; "), url: at, inDefinedTermSet: set };
+      }),
     ],
   };
 }
