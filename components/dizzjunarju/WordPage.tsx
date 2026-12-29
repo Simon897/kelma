@@ -13,7 +13,7 @@ import { canSay } from "@/lib/say";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { azHref } from "@/lib/az-href";
 import { reportHref } from "@/lib/suggest-link";
-import { wordHref } from "@/lib/word-href";
+import { englishHref, wordHref } from "@/lib/word-href";
 import type { Day, SpellingPageData, WordPageData, WordRef } from "@/lib/word-page";
 import { answerLead, ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
 import { MyWordsMenu, SaveRibbon } from "../mywords/Ribbon";
@@ -35,11 +35,12 @@ import { WordSearch } from "./WordSearch";
 const CAME_IN_MALTESE = "kelma:word-pages-mt";
 
 /** Whether a reader with no saved choice came here from a Maltese page of the site. */
-function cameInMaltese(): boolean {
+export function cameInMaltese(): boolean {
   try {
     const from = document.referrer ? new URL(document.referrer) : null;
     const path = from?.origin === location.origin ? from.pathname.slice(BASE_PATH.length) : null;
-    if (path?.startsWith("/dizzjunarju/")) return sessionStorage.getItem(CAME_IN_MALTESE) === "1"; // these pages serve both
+    // these pages serve both languages, and the pages of English words have no Maltese version
+    if (path?.startsWith("/dizzjunarju/") || path?.startsWith("/en/in-maltese/")) return sessionStorage.getItem(CAME_IN_MALTESE) === "1";
     const mt = path !== null && path !== "/en" && !path.startsWith("/en/");
     if (mt) sessionStorage.setItem(CAME_IN_MALTESE, "1");
     else sessionStorage.removeItem(CAME_IN_MALTESE);
@@ -277,6 +278,13 @@ export function WordPage({ data }: { data: WordPageData }) {
           {answerLead(data.english)} <span lang="mt">{data.w}</span>.
         </p>
       )}
+      {data.oneOf.map(([en, n]) => (
+        <p key={en} lang="en">
+          <a href={englishHref(en)} className="wp-a">
+            {en[0].toUpperCase() + en.slice(1)} in Maltese: {n} answers
+          </a>
+        </p>
+      ))}
       <p className="wp-pos">
         {data.pos && (
           <>

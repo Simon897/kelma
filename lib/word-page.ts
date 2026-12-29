@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import words from "../data/dizzjunarju/words.json";
 import formRows from "../data/dizzjunarju/forms.json";
+import englishPages from "../data/source/english-pages.json";
 import englishLists from "../data/source/english-answers.json";
 import added from "../data/source/dizzjunarju-added.json";
 import moved from "../data/source/moved-addresses.json";
@@ -49,6 +50,8 @@ export type WordPageData = {
   tier: number;
   /** the English word it answers on its own, for "Water in Maltese is ilma"; null for most words */
   english: string | null;
+  /** the English words with several answers that it is one of: [word, how many answers], for links to their pages */
+  oneOf: [en: string, answers: number][];
   meanings: string[];
   /** Ġabra's example sentences, by index into `meanings` */
   examples: [meaning: number, text: string][];
@@ -233,6 +236,14 @@ function english(): Map<number, string> {
   return (answers = englishAnswers(idx().ents, common, englishLists, rule.never));
 }
 
+/** The everyday words (levels 1 to 3) with this English word among their meanings, commonest first: [word, number, part of speech, meanings]. */
+export function hasMeaning(en: string): [string, number, string, string][] {
+  return idx()
+    .ents.filter((e) => e.tier <= 3 && !e.archaic && !rule.never(e.w) && meaningsOf(e.gloss).some((m) => m.toLowerCase().replace(/^to /, "") === en))
+    .sort((a, b) => a.tier - b.tier)
+    .map((e) => [e.w, e.hn, e.pos, meaningsOf(e.gloss).join("; ")]);
+}
+
 /* ---------- addresses ---------- */
 
 /**
@@ -406,6 +417,7 @@ function wordData(i: number, today: string): WordPageData {
     pos: e.pos,
     tier: e.tier,
     english: english().get(i) ?? null,
+    oneOf: Object.entries(englishPages.pages).flatMap(([en, list]): [string, number][] => (list.some(([w, hn]) => w === e.w && hn === e.hn) ? [[en, list.length]] : [])),
     meanings,
     examples: (x.ex ?? []).filter(([m, s]) => Number.isInteger(m) && m >= 0 && m < meanings.length && typeof s === "string" && s.trim() !== "" && !rule.never(e.w) && !rule.isSensitive(e.w, meanings[m])),
     forms,

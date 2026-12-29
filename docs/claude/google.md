@@ -13,8 +13,10 @@ The user approved these on 2026-12-26, before the launch.
   `data/source/english-answers.json` holds the exceptions: read the list again after changing either.
 - An English word with **several answers** (light, old) is for a page of its own, `/en/in-maltese/<word>`, linked both ways, only when: it is
   among the 3,000 commonest; at least two words of levels 1 to 3 have it as first meaning; and each answer can have its own short
-  heading. Synonyms, and a noun and verb with one idea, get none. Not built yet: the user approves the list first. Google warns
-  against pages mass-produced for searches, so make a small batch and see if it is indexed before making more.
+  heading. Synonyms, and a noun and verb with one idea, get none. The first 30 were approved by the user on 2026-12-29:
+  `data/source/english-pages.json` (words and headings), `lib/english-page.ts`, `EnglishPage.tsx`. The rest of the page comes from the
+  dictionary. The user approves each new word and its headings. Google warns against pages mass-produced for searches, so see in
+  Search Console whether these are indexed (their own sitemap file, `sitemaps/english.xml`) before making more.
 - **The site's name** for Google is the `WebSite` data on `/` only (`siteJsonLd`): Google reads it from the root address.
 - **Sitemap dates are real or absent.** `scripts/after-build.mjs` compares each page's text and links with the published
   `/page-dates.json` and gives a page a new day only when they changed. A page whose last change isn't known has no date. The first
