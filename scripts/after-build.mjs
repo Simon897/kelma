@@ -8,7 +8,7 @@
 //     a full build has every page words.json asks for, and out/ fits GitHub Pages (1 GB published site).
 //  3. Writes a small page at each old address of a respelt word (data/source/moved-addresses.json) that sends
 //     the reader to the new one: GitHub Pages has no redirects of its own.
-//  4. Splits the sitemap by type (out/sitemaps/pages.xml, a-z.xml, words-1.xml … of 1,000 each), with sitemap.xml
+//  4. Splits the sitemap by type (out/sitemaps/pages.xml, english.xml, a-z.xml, words-1.xml … of 1,000 each), with sitemap.xml
 //     as their index, so Search Console reports on each type and a browser can open them:
 //     one nearly froze showing all 18,864 in one file (the user, 2026-12-25).
 //  5. Gives each address in the sitemap the day its page last changed (page-dates.json, see pageDates).
@@ -124,9 +124,10 @@ export function splitSitemap(xml, siteUrl = "https://kelmtejn.mt", size = SITEMA
   const head = `<?xml version="1.0" encoding="UTF-8"?>\n`;
   const ns = `xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"`;
   const isAz = (u) => /\/dizzjunarju\/a-z[/<]/.test(u);
+  const isEnglish = (u) => /\/en\/in-maltese\/[^<]/.test(u);
   const isWord = (u) => !isAz(u) && /\/dizzjunarju\/[^<]/.test(u);
   const words = urls.filter(isWord);
-  const groups = [["pages", urls.filter((u) => !isAz(u) && !isWord(u))], ["a-z", urls.filter(isAz)]];
+  const groups = [["pages", urls.filter((u) => !isAz(u) && !isWord(u) && !isEnglish(u))], ["english", urls.filter(isEnglish)], ["a-z", urls.filter(isAz)]];
   for (let i = 0; i < words.length; i += size) groups.push([`words-${i / size + 1}`, words.slice(i, i + size)]);
   const parts = groups
     .filter(([, list]) => list.length)

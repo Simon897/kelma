@@ -1,0 +1,56 @@
+/* "Light in Maltese" (EnglishPage.tsx), on top of word-page.css. The title is English, so it has the site's shared title style, not the words' serif. */
+.ew-h1 {
+  margin: 4px 0 10px;
+  font-size: clamp(30px, 8.6vw, 52px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.wp .wp-in a {
+  color: var(--color-sea-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ew-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ew-list > li {
+  padding-block: 20px 12px;
+  border-top: 1px solid var(--color-limestone-300);
+}
+.ew-list > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.ew-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+.ew-word > strong {
+  font-family: var(--serif);
+  font-size: clamp(40px, 11vw, 56px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.ew-pos,
+.ew-note {
+  color: var(--color-ink-soft);
+}
+.ew-ms {
+  margin-block: 4px 10px;
+  font-size: 18px;
+  line-height: 1.42;
+}
+.ew-hand {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--color-ink-soft);
+}
+.ew-note {
+  margin-top: 8px;
+  font-size: 15px;
+}

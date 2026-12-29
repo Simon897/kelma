@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { t, type Lang } from "./i18n";
 import { alternates, type PageKey } from "./routes";
 import { SEO_TITLES } from "./seo-titles";
+import { englishPath } from "./word-href";
 import { LAUNCHED, SITE_NAME, SITE_URL, asset } from "./site";
 
 export const viewport: Viewport = {
@@ -70,7 +71,15 @@ export function wordPageUrl(slug: string): string {
  * the Dizzjunarju's (the user, 2026-12-19: none per word).
  */
 export function wordPageMetadata({ canonical, title, description }: { canonical: string; title: string; description: string }): Metadata {
-  const url = wordPageUrl(canonical);
+  return outsideRoutes(wordPageUrl(canonical), "mt_MT", title, description);
+}
+
+/** The same for the page of an English word (/en/in-maltese/<word>), which has no Maltese version. */
+export function englishPageMetadata({ word, title, description }: { word: string; title: string; description: string }): Metadata {
+  return outsideRoutes(SITE_URL + englishPath(word), "en_GB", title, description);
+}
+
+function outsideRoutes(url: string, locale: string, title: string, description: string): Metadata {
   const image = shareImage("dizzjunarju");
   return {
     ...shared(false),
@@ -83,7 +92,7 @@ export function wordPageMetadata({ canonical, title, description }: { canonical:
       title,
       description,
       url,
-      locale: "mt_MT",
+      locale,
       images: [{ url: image, width: 1200, height: 630, alt: `Dizzjunarju · ${SITE_NAME}` }],
     },
     twitter: { card: "summary_large_image", title, description, images: [image] },
