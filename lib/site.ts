@@ -58,3 +58,9 @@ export const SUGGEST_URL = "https://script.google.com/macros/s/AKfycbzxSlwO4DHT5
  * every page carries it. While it's empty, no page loads anything from Cloudflare.
  */
 export const CLOUDFLARE_ANALYTICS_TOKEN = "baa5c877d5a84d97ba5919ad93f909f5";
+
+/**
+ * The Listen service, which reads a sentence aloud (services/listen/, on Cloudflare). While it's empty, canListen in
+ * lib/listen.ts is false and no page offers to read a sentence.
+ */
+export const LISTEN_URL = "";

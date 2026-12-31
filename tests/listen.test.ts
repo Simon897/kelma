@@ -1,0 +1,228 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { type Mark, MAX_CHARS, readable, speechMarkup, textProblem, wordSpans, wordTimes } from "../lib/listen-text";
+import { LIMITS, book, emptyLedger, giveBack, turn } from "../services/listen/gate";
+import service, { Gate, visitorOf } from "../services/listen/worker";
+
+const words = (t: string) => wordSpans(t).map((s) => t.slice(s.start, s.end));
+
+describe("the text", () => {
+  it("keeps articles, apostrophes and times in one word", () => {
+    expect(words("X'ħin jiftaħ l-uffiċċju tal-posta?")).toEqual(["X'ħin", "jiftaħ", "l-uffiċċju", "tal-posta"]);
+    expect(words("Nista' nħallas f’idu, fl-10:30.")).toEqual(["Nista'", "nħallas", "f’idu", "fl-10:30"]);
+  });
+  it("blanks what can't be read without moving the rest", () => {
+    const t = "Bonġu 👋🏽 <b>Привет</b> ħabib";
+    expect(readable(t)).toHaveLength(t.length);
+    expect(words(t)).toEqual(["Bonġu", "b", "b", "ħabib"]);
+    expect(words("Bonġu ❤️ ħabib")).toEqual(["Bonġu", "ħabib"]);
+    expect(words("X´ħin iva,le tajjeb.Grazzi 1️⃣ 3,50")).toEqual(["X´ħin", "iva", "le", "tajjeb", "Grazzi", "1", "3,50"]);
+  });
+  it("says why a text can't be read", () => {
+    expect(textProblem("a".repeat(MAX_CHARS))).toBeNull();
+    expect(textProblem("a".repeat(MAX_CHARS + 1))).toBe("long");
+    for (const t of ["", "  ", "?!", "👋", "❤️", "Привет"]) expect(textProblem(t)).toBe("text");
+  });
+  it("writes the approved rules for the voice", () => {
+    expect(speechMarkup("Grazzi ħafna, narak  għada.", "normal")).toBe('Grazzi ħafna,<break time="300ms"/> narak għada.');
+    expect(speechMarkup("Għandi d-deni.", "normal")).toBe("Għandi d-deni.");
+    expect(speechMarkup("Deni għoli", "normal")).toBe('<prosody rate="+30%">Deni</prosody> għoli');
+    expect(speechMarkup("Deni għoli", "slow")).toBe('<prosody rate="-30%">Deni għoli</prosody>');
+  });
+  it("adds few pauses, since Microsoft counts them", () => {
+    expect(speechMarkup("a, ".repeat(66) + "a", "slow").length).toBeLessThan(450);
+  });
+  it("lets no markup through", () => {
+    expect(speechMarkup('</voice><audio src="x"/>&amp;', "normal")).not.toMatch(/[<>&](?!#34;)/);
+  });
+});
+
+describe("the start of each word", () => {
+  // as Microsoft sent them on 31 December 2026
+  const nista: Mark[] = [["Nista", 0.175], ["'", 0.4125], ["nħallas", 0.4125], ["bil-karta", 0.825]].map(([text, at]) => ({ text, at }) as Mark);
+  it("joins a word the voice splits", () => expect(wordTimes("Nista' nħallas bil-karta?", nista)).toEqual([0.175, 0.4125, 0.825]));
+  it("tells apart a word that comes twice", () =>
+    expect(wordTimes("Le, le", [{ text: "Le", at: 0.1 }, { text: "le", at: 0.6 }])).toEqual([0.1, 0.6]));
+  it("finds letters typed as a letter and a dot", () => {
+    const t = "Il-ġurnata sabiħa ż-żejda".normalize("NFD");
+    expect(wordTimes(t, [{ text: "Il-ġurnata", at: 0.1 }, { text: "sabiħa", at: 0.5 }, { text: "ż-żejda", at: 0.9 }])).toEqual([0.1, 0.5, 0.9]);
+    expect(speechMarkup(t, "normal")).toBe("Il-ġurnata sabiħa ż-żejda".normalize("NFC"));
+  });
+  it("fills in a word without a time", () => {
+    expect(wordTimes("a b c", [{ text: "a", at: 1 }, { text: "c", at: 2 }])).toEqual([1, 1.5, 2]);
+    expect(wordTimes("a b", [])).toEqual([0, 0]);
+    expect(wordTimes("a b", [{ text: "zz", at: 1 }, { text: "b", at: 2 }])).toEqual([2, 2]);
+  });
+});
+
+describe("the limits", () => {
+  const now = Date.UTC(2027, 0, 31, 23, 59),
+    start = () => turn(emptyLedger(), now, () => "salt1");
+  it("stops before Microsoft's free allowance, and starts again next month", () => {
+    const full = { ...start(), chars: LIMITS.charsAMonth - 10 };
+    expect(book(full, now, "a", 10).why).toBeNull();
+    expect(book(full, now, "a", 11).why).toBe("resting");
+    expect(turn(full, now + 120_000, () => "salt2").chars).toBe(0);
+    expect(LIMITS.charsAMonth).toBeLessThan(500_000);
+  });
+  it("keeps one day from using up the month", () => {
+    const l = { ...start(), today: LIMITS.charsADay };
+    expect(book(l, now, "a", 1).why).toBe("resting");
+    expect(turn(l, now + 120_000, () => "").today).toBe(0);
+  });
+  it("gives back what was never used", () => {
+    const l = start();
+    expect(giveBack(book(l, now, "a", 9).ledger, "a", 9)).toMatchObject({ chars: 0, today: 0, visitors: { a: 0 } });
+  });
+  it("holds back after 18 in a minute, for a minute", () => {
+    let l = start();
+    for (let i = 0; i < LIMITS.newAMinute; i++) l = book(l, now, `v${i}`, 1).ledger;
+    expect(book(l, now, "x", 1).why).toBe("busy");
+    expect(book(turn(l, now + 60_000, () => ""), now + 60_000, "x", 1).why).toBeNull();
+  });
+  it("gives each visitor a day's share, then forgets them", () => {
+    const l = { ...start(), visitors: { a: LIMITS.newAVisitorADay } };
+    expect(book(l, now, "a", 1).why).toBe("visitor");
+    expect(book(l, now, "b", 1).why).toBeNull();
+    const next = turn(l, now + 120_000, () => "salt2");
+    expect([next.visitors, next.salt]).toEqual([{}, "salt2"]);
+  });
+  it("counts one household as one visitor", () => {
+    expect(visitorOf("1.2.3.4")).toBe("1.2.3.4");
+    expect(visitorOf("2001:db8:1:2:3:4:5:6")).toBe("2001:db8:1:2");
+    expect(visitorOf("2001:db8::6")).toBe("2001:db8:0:0");
+  });
+});
+
+/** A stand-in for Microsoft's voice: answers the last message with these. */
+class FakeSocket extends EventTarget {
+  binaryType = "";
+  sent: string[] = [];
+  constructor(private replies: (string | ArrayBuffer)[]) {
+    super();
+  }
+  accept() {}
+  close() {}
+  send(m: string) {
+    this.sent.push(m);
+    if (/Path: ssml/.test(m)) queueMicrotask(() => this.replies.forEach((data) => this.dispatchEvent(new MessageEvent("message", { data }))));
+  }
+}
+const audio = (body: number[]) => {
+  const head = new TextEncoder().encode("X-RequestId:1\r\nPath:audio\r\n");
+  return new Uint8Array([0, head.length, ...head, ...body]).buffer;
+};
+const mark = (Text: string, Offset: number, BoundaryType = "WordBoundary") =>
+  `Path:audio.metadata\r\n\r\n${JSON.stringify({ Metadata: [{ Type: "WordBoundary", Data: { Offset, text: { Text, BoundaryType } } }] })}`;
+const GOOD = ["Path:turn.start\r\n\r\n{}", mark("Bonġu", 1_000_000), mark("!", 9_000_000, "PunctuationBoundary"), audio([1, 2]), audio([3]), "Path:turn.end\r\n\r\n{}"];
+
+function setup(replies: (string | ArrayBuffer)[] = GOOD, status = 101) {
+  const socket = new FakeSocket(replies),
+    voice = vi.fn(async (_url: string, _init: { headers: Record<string, string> }) => ({ status, webSocket: status === 101 ? socket : null }));
+  vi.stubGlobal("fetch", voice);
+  const store = new Map<string, { value: ArrayBuffer; metadata: unknown }>(),
+    memory = new Map<string, unknown>(),
+    gate = new Gate({ storage: { get: async (k) => memory.get(k), put: async (k, v) => void memory.set(k, v) } }),
+    env = {
+      SPEECH_KEY: "secret",
+      SPEECH_HOST: "voice.example",
+      ORIGINS: "https://kelmtejn.mt https://www.kelmtejn.mt",
+      SOUNDS: {
+        getWithMetadata: async (k: string) => store.get(k) ?? { value: null, metadata: null },
+        put: async (k: string, value: ArrayBuffer, o: { metadata: unknown }) => void store.set(k, { value, metadata: o.metadata }),
+      },
+      GATE: { idFromName: (n: string) => n, get: () => ({ fetch: (url: string, init: RequestInit) => gate.fetch(new Request(url, init)) }) },
+    },
+    ask = (text: string, { speed = "normal", origin = "https://kelmtejn.mt", method = "POST" } = {}) =>
+      service.fetch(
+        new Request(`https://listen.example/?speed=${speed}`, { method, headers: { Origin: origin, "CF-Connecting-IP": "1.2.3.4" }, ...(method === "POST" && { body: text }) }),
+        env as unknown as Parameters<typeof service.fetch>[1],
+        { waitUntil() {} },
+      ),
+    ledger = () => memory.get("ledger") as ReturnType<typeof emptyLedger>;
+  return { ask, voice, socket, store, ledger };
+}
+
+describe("the service", () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  it("gives the sound and the times, and saves them", async () => {
+    const { ask, voice, socket, store, ledger } = setup();
+    for (let i = 0; i < 2; i++) {
+      const r = await ask("Bonġu!");
+      expect([r.status, r.headers.get("X-Words"), r.headers.get("Access-Control-Allow-Origin")]).toEqual([200, "0.1", "https://kelmtejn.mt"]);
+      expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([1, 2, 3]);
+    }
+    expect(voice).toHaveBeenCalledTimes(1);
+    expect(socket.sent[2]).toContain(">Bonġu!</voice>");
+    expect(ledger().chars).toBe(6);
+    // nothing about the text or the visitor is kept in the open
+    expect(JSON.stringify([...store.keys()])).toMatch(/^\["[0-9a-f]{64}"\]$/);
+    expect(JSON.stringify([ledger(), [...store]])).not.toMatch(/Bonġu|1\.2\.3\.4/);
+  });
+  it("keeps slow and normal apart", async () => {
+    const { ask, voice } = setup();
+    await ask("Bonġu!");
+    await ask("Bonġu!", { speed: "slow" });
+    expect(voice).toHaveBeenCalledTimes(2);
+  });
+  it("answers only the site, and only what can be read", async () => {
+    const { ask, voice } = setup();
+    expect((await ask("Bonġu!", { origin: "https://other.example" })).status).toBe(403);
+    expect((await ask("", { method: "GET" })).status).toBe(405);
+    expect(await (await ask("a".repeat(201))).json()).toEqual({ why: "long" });
+    expect(await (await ask("ħ".repeat(3000))).json()).toEqual({ why: "long" });
+    expect(await (await ask("👋")).json()).toEqual({ why: "text" });
+    expect(voice).not.toHaveBeenCalled();
+  });
+  it("uses up nothing when Microsoft can't be reached", async () => {
+    const { ask, ledger } = setup(GOOD, 401);
+    expect(await (await ask("Bonġu!")).json()).toEqual({ why: "offline" });
+    await vi.waitFor(() => expect(ledger()).toMatchObject({ chars: 0, today: 0 }));
+    const { ask: ask2 } = setup(GOOD, 429);
+    expect(await (await ask2("Bonġu!")).json()).toEqual({ why: "busy" });
+  });
+  it("saves nothing when no sound comes back", async () => {
+    const { ask, store } = setup(["Path:turn.end\r\n\r\n{}"]);
+    expect(await (await ask("Bonġu!")).json()).toEqual({ why: "offline" });
+    expect(store.size).toBe(0);
+  });
+});
+
+describe("the page's side", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.doUnmock("../lib/site");
+    vi.resetModules();
+  });
+  const load = async (LISTEN_URL: string) => {
+    vi.resetModules();
+    vi.doMock("../lib/site", () => ({ LISTEN_URL }));
+    return import("../lib/listen");
+  };
+
+  it("says there is no Listen until the service has an address", async () => {
+    const { canListen, listen } = await load("");
+    expect([canListen, await listen("Bonġu")]).toEqual([false, { ok: false, why: "offline" }]);
+  });
+  it("places each word in the text, and asks once for the same one", async () => {
+    const ask = vi.fn(async () => new Response(new Uint8Array(6000), { headers: { "X-Words": "0.1,0.5" } }));
+    vi.stubGlobal("fetch", ask);
+    const { listen } = await load("https://listen.example/");
+    for (let i = 0; i < 2; i++) {
+      const r = await listen("Bonġu, Marija!");
+      expect(r).toMatchObject({ ok: true, seconds: 1, words: [{ start: 0, end: 5, at: 0.1 }, { start: 7, end: 13, at: 0.5 }] });
+      if (r.ok) URL.revokeObjectURL(r.url);
+    }
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+  it("passes on why, and throws only when stopped", async () => {
+    const { listen } = await load("https://listen.example/");
+    vi.stubGlobal("fetch", async () => Response.json({ why: "resting" }, { status: 503 }));
+    expect(await listen("Bonġu")).toEqual({ ok: false, why: "resting" });
+    vi.stubGlobal("fetch", async () => new Response("<html>", { status: 500 }));
+    expect(await listen("Bonġu")).toEqual({ ok: false, why: "offline" });
+    vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("no network")));
+    expect(await listen("Bonġu")).toEqual({ ok: false, why: "offline" });
+    await expect(listen("Bonġu", "normal", AbortSignal.abort(new Error("stop")))).rejects.toThrow("stop");
+  });
+});

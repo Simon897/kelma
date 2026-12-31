@@ -1,0 +1,196 @@
+/**
+ * The Listen service: reads one Maltese sentence aloud. A Cloudflare Worker, because the voice needs a secret key and
+ * the site is only files. README.md here says how it is set up. The page calls it through lib/listen.ts.
+ *
+ * POST / with the text as the body, and ?speed=slow for the slow recording. The answer is an mp3, with the start of each
+ * word in seconds in the X-Words header, in the order of wordSpans(). Or {why} with a 4xx or 5xx status.
+ *
+ * Nothing here logs the text. A saved sound is filed under a fingerprint of its text, never the text itself.
+ */
+import { type Mark, type Speed, speechMarkup, spokenText, textProblem, wordTimes } from "../../lib/listen-text.ts";
+import { type Ledger, book, emptyLedger, giveBack, turn } from "./gate.ts";
+
+// The few Cloudflare types used, so the site needs no extra package.
+type Kv = {
+  getWithMetadata(key: string, type: "arrayBuffer"): Promise<{ value: ArrayBuffer | null; metadata: unknown }>;
+  put(key: string, value: ArrayBuffer, options: { expirationTtl: number; metadata: unknown }): Promise<void>;
+};
+type Stub = { fetch(url: string, init: { method: string; body: string }): Promise<Response> };
+type Env = { SPEECH_KEY: string; SPEECH_HOST: string; ORIGINS: string; SOUNDS: Kv; GATE: { idFromName(name: string): unknown; get(id: unknown): Stub } };
+type Context = { waitUntil(p: Promise<unknown>): void };
+type Socket = WebSocket & { accept(): void };
+
+/** Raise this when speechMarkup changes, so that no sentence is answered with a sound made the old way. */
+const VERSION = 1;
+const KEEP_SECONDS = 90 * 24 * 3600;
+const WAIT_MS = 15_000;
+
+const id = () => crypto.randomUUID().replaceAll("-", "").toUpperCase();
+const hex = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+/** Who is asking, for the daily limit: the address, or for IPv6 the part one household shares. */
+export function visitorOf(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.split("::"),
+    h = head ? head.split(":") : [],
+    t = tail ? tail.split(":") : [];
+  const full = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t];
+  return full.slice(0, 4).join(":");
+}
+
+export class Gate {
+  private storage: { get(key: string): Promise<unknown>; put(key: string, value: unknown): Promise<void> };
+  constructor(state: { storage: Gate["storage"] }) {
+    this.storage = state.storage;
+  }
+  async fetch(request: Request): Promise<Response> {
+    const ask = (await request.json()) as { ip: string; chars: number; giveBack?: boolean },
+      now = Date.now();
+    let l = turn(((await this.storage.get("ledger")) as Ledger | undefined) ?? emptyLedger(), now, id);
+    const visitor = (await hex(l.salt + ask.ip)).slice(0, 16);
+    let why: string | null = null;
+    if (ask.giveBack) l = giveBack(l, visitor, ask.chars);
+    else ({ ledger: l, why } = book(l, now, visitor, ask.chars));
+    await this.storage.put("ledger", l);
+    return Response.json({ why });
+  }
+}
+
+class VoiceError extends Error {
+  constructor(
+    readonly why: "busy" | "offline",
+    /** True when Microsoft never got the text, so nothing was used up. */
+    readonly unused: boolean,
+  ) {
+    super(why);
+  }
+}
+
+/** Asks Microsoft's voice, Grace, for the sound and the start of each word. Only the WebSocket gives the times. */
+async function speak(env: Env, markup: string): Promise<{ sound: ArrayBuffer; marks: Mark[] }> {
+  const opened = await fetch(`https://${env.SPEECH_HOST}/tts/cognitiveservices/websocket/v1`, {
+    headers: { Upgrade: "websocket", "Ocp-Apim-Subscription-Key": env.SPEECH_KEY, "X-ConnectionId": id() },
+    signal: AbortSignal.timeout(WAIT_MS),
+  }).catch(() => null);
+  const ws = (opened as { webSocket?: Socket | null } | null)?.webSocket;
+  if (!ws) throw new VoiceError(opened?.status === 429 ? "busy" : "offline", true);
+  ws.binaryType = "arraybuffer";
+  ws.accept();
+  const parts: Uint8Array<ArrayBuffer>[] = [],
+    marks: Mark[] = [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const done = new Promise<void>((ok, no) => {
+    const fail = () => no(new VoiceError("offline", false));
+    timer = setTimeout(fail, WAIT_MS);
+    ws.addEventListener("close", fail);
+    ws.addEventListener("error", fail);
+    ws.addEventListener("message", ({ data }: MessageEvent<string | ArrayBuffer>) => {
+      try {
+        if (typeof data !== "string") {
+          const head = new DataView(data).getUint16(0);
+          if (/path:\s*audio\b/i.test(new TextDecoder().decode(new Uint8Array(data, 2, head)))) parts.push(new Uint8Array(data, 2 + head));
+          return;
+        }
+        const cut = data.indexOf("\r\n\r\n"),
+          path = /path:\s*(\S+)/i.exec(data.slice(0, cut))?.[1];
+        if (path === "audio.metadata") {
+          type Item = { Type: string; Data: { Offset: number; text?: { Text: string; BoundaryType: string } } };
+          for (const { Type, Data } of (JSON.parse(data.slice(cut + 4)) as { Metadata: Item[] }).Metadata)
+            if (Type === "WordBoundary" && Data.text?.BoundaryType === "WordBoundary") marks.push({ text: Data.text.Text, at: Data.Offset / 1e7 });
+        }
+        if (path === "turn.end") ok();
+      } catch {
+        fail();
+      }
+    });
+  });
+  done.catch(() => {}); // sending can fail before anyone waits for it
+  const turnId = id(),
+    send = (path: string, type: string, body: string) =>
+      ws.send(`X-Timestamp: ${new Date().toISOString()}\r\nPath: ${path}\r\nX-RequestId: ${turnId}\r\nContent-Type: ${type}\r\n\r\n${body}`);
+  try {
+    send("speech.config", "application/json", JSON.stringify({ context: { system: { name: "SpeechSDK", version: "1.53.0", build: "JavaScript", lang: "JavaScript" } } }));
+    const metadataOptions = { punctuationBoundaryEnabled: true, sessionEndEnabled: true, wordBoundaryEnabled: true };
+    send("synthesis.context", "application/json", JSON.stringify({ synthesis: { audio: { metadataOptions, outputFormat: "audio-24khz-48kbitrate-mono-mp3" } } }));
+    send("ssml", "application/ssml+xml", `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="mt-MT"><voice name="mt-MT-GraceNeural">${markup}</voice></speak>`);
+    await done;
+  } catch (e) {
+    throw e instanceof VoiceError ? e : new VoiceError("offline", false);
+  } finally {
+    clearTimeout(timer);
+    try {
+      ws.close();
+    } catch {}
+  }
+  if (!parts.length) throw new VoiceError("offline", false);
+  return { sound: await new Blob(parts).arrayBuffer(), marks };
+}
+
+const STATUS = { long: 413, text: 422, busy: 429, visitor: 429, resting: 503, offline: 502 } as const;
+
+/** The body as text, or null when it is far longer than any text the service reads. */
+async function bodyText(request: Request): Promise<string | null> {
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if ((size += value.length) > 4000) {
+      await reader.cancel();
+      return null;
+    }
+    parts.push(value);
+  }
+  return new Blob(parts).text();
+}
+
+async function answer(request: Request, env: Env, ctx: Context): Promise<Response> {
+  const no = (why: keyof typeof STATUS) => Response.json({ why }, { status: STATUS[why] });
+  const yes = (sound: ArrayBuffer, times: number[]) =>
+    new Response(sound, { headers: { "Content-Type": "audio/mpeg", "X-Words": times.map((t) => +t.toFixed(3)).join(",") } });
+
+  const text = await bodyText(request);
+  if (text === null) return no("long");
+  const problem = textProblem(text);
+  if (problem) return no(problem);
+  const speed: Speed = new URL(request.url).searchParams.get("speed") === "slow" ? "slow" : "normal",
+    key = await hex(`${VERSION}|${speed}|${spokenText(text)}`);
+
+  // the free plan reads and saves a limited number a day: past that, the service works on without its store
+  const saved = await env.SOUNDS.getWithMetadata(key, "arrayBuffer").catch(() => null);
+  if (saved?.value) return yes(saved.value, (saved.metadata as { times: number[] }).times);
+
+  const markup = speechMarkup(text, speed),
+    gate = env.GATE.get(env.GATE.idFromName("gate")),
+    ask = { ip: visitorOf(request.headers.get("CF-Connecting-IP") ?? ""), chars: [...markup].length },
+    tell = async (body: object) => ((await (await gate.fetch("https://gate/", { method: "POST", body: JSON.stringify(body) })).json()) as { why: "busy" | "visitor" | "resting" | null }).why;
+  const why = await tell(ask);
+  if (why) return no(why);
+  try {
+    const { sound, marks } = await speak(env, markup),
+      times = wordTimes(text, marks).map((t) => +t.toFixed(3));
+    ctx.waitUntil(env.SOUNDS.put(key, sound, { expirationTtl: KEEP_SECONDS, metadata: { times } }).catch(() => {}));
+    return yes(sound, times);
+  } catch (e) {
+    if (!(e instanceof VoiceError)) throw e;
+    if (e.unused) ctx.waitUntil(tell({ ...ask, giveBack: true }).catch(() => {}));
+    return no(e.why);
+  }
+}
+
+const service = {
+  async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
+    // Only the site may ask. A program can pretend to be the site; the limits in gate.ts are what hold.
+    const origin = request.headers.get("Origin") ?? "";
+    if (!env.ORIGINS.split(" ").includes(origin)) return new Response(null, { status: 403 });
+    if (request.method !== "POST") return new Response(null, { status: 405 });
+    const r = await answer(request, env, ctx).catch(() => Response.json({ why: "offline" }, { status: 502 }));
+    r.headers.set("Access-Control-Allow-Origin", origin);
+    r.headers.set("Access-Control-Expose-Headers", "X-Words");
+    r.headers.set("Vary", "Origin");
+    r.headers.set("Cache-Control", "no-store");
+    return r;
+  },
+};
+export default service;
