@@ -16,5 +16,5 @@
   "kv_namespaces": [{ "binding": "SOUNDS" }],
   "durable_objects": { "bindings": [{ "name": "GATE", "class_name": "Gate" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Gate"] }]
-  // SPEECH_KEY is a secret: typed into Cloudflare, never written here
+  // SPEECH_KEY and TRANSLATE_KEY are secrets: typed into Cloudflare, never written here
 }
