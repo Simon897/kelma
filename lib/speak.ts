@@ -80,9 +80,10 @@ export function stopSpeaking() {
 
 /**
  * Reads `text`. `starts` holds where each word begins in it. `heard` is called with a word's number when it is heard, and with -1
- * when all is over or stopped. Resolves with why not, if it couldn't be read. Call it straight from a tap: Safari lets only a tap start a sound.
+ * when all is over or stopped. Resolves with why not, if it couldn't be read. `from`: a place in the text; whole pieces before it are left out.
+ * Call it straight from a tap: Safari lets only a tap start a sound.
  */
-export async function speak(text: string, starts: readonly number[], speed: Speed, heard: (word: number) => void, begun: () => void): Promise<Why | undefined> {
+export async function speak(text: string, starts: readonly number[], speed: Speed, heard: (word: number) => void, begun: () => void, from = 0): Promise<Why | undefined> {
   stopSpeaking();
   hush();
   let over = false;
@@ -137,10 +138,10 @@ export async function speak(text: string, starts: readonly number[], speed: Spee
     const at = slow ? example.slow! : example.at;
     if (!(await play({ url: asset(`/media/sentences/${example.sound}${slow ? "-slow" : ""}.mp3`), words: at.map((s, i) => [starts[i] ?? 0, s]) }))) why = "offline";
   } else {
-    const parts = pieces(text);
+    const parts = pieces(text).filter(([, to]) => to > from);
     if (!parts.length) why = "text";
-    for (const [n, [from, to]] of parts.entries()) {
-      const sound = await Promise.race([fetchPiece(text.slice(from, to), speed), stopped]);
+    for (const [n, [start, end]] of parts.entries()) {
+      const sound = await Promise.race([fetchPiece(text.slice(start, end), speed), stopped]);
       if (over || !sound) break;
       if (typeof sound === "string") {
         why = sound;
@@ -148,7 +149,7 @@ export async function speak(text: string, starts: readonly number[], speed: Spee
       }
       const next = parts[n + 1];
       if (next) void fetchPiece(text.slice(...next), speed);
-      if (!(await play({ url: sound.url, words: sound.words.map(([at, s]) => [at + from, s]) }))) {
+      if (!(await play({ url: sound.url, words: sound.words.map(([at, s]) => [at + start, s]) }))) {
         why = "offline";
         break;
       }
