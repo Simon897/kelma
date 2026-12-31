@@ -82,6 +82,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   reports one wrong item made by a machine, ALWAYS check every item with the same pattern before calling it fixed.
 - A fault noted as a small weakness goes live anyway (jekk jogħġbok "please" was shown as "if / it pleases you"; Claude had seen it, the user had objected, and
   their answers on that page never arrived): NEVER release a meaning that is wrong in its own sentence, and ALWAYS ask when the user says they answered but no answers are found.
+- A sentence can sound unfinished though every word in it is right (the voice went up at the end of *rieqda*, and it went live unheard): NEVER put a new
+  recording on the site before the user has heard it, and ALWAYS measure that the pitch ends low in each sentence that isn't a question.
 
 ## Guides
 

@@ -136,6 +136,8 @@ English to Maltese. "The most important thing is that users can instantly unders
 - **The voice** (`lib/speak.ts`) reads the ready examples from their own files (`public/media/sentences/`, the same computer voice as the dictionary,
   each one heard and approved by the user), and any other text through `lib/listen.ts`, in pieces of at most 200 characters. "Slow" is a second
   recording by the voice, never the first one played slower. The page says that the voice is a computer's and when the text is sent to it.
+  A sentence in a ready example must sound finished: the voice went up on the last *a* of *rieqda* (the user, 2026-12-31). They chose the version with
+  *rieqda* said 15% slower and falling by 35% (`<prosody rate="-15%" contour="…">` on the word), and each sentence recorded alone, 0.6 seconds apart (0.8 at the slow speed).
 - **The Slow switch is an iPhone's** (the user, 2026-12-31: "exactly like a switch designed by Apple"): `components/malti/Switch.tsx`, with its size,
   widening knob and sliding, in the logo's green (`--color-brand`; the user, the same day) with a thin light edge, since the page is green too. It works at once: a text being read goes on at the new speed. The square style of the rest of the site stays.
 - **The whole text in English** stands under its words (the user, 2026-12-31, after "jien jisimni baqra" gave "I name cow"): `Whole.tsx`, by Google's
