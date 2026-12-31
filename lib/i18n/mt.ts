@@ -407,7 +407,11 @@ export const mt = {
   mlAnother: "Eżempju ieħor", // approved 2026-12-31
   mlNew: "Sentenza ġdida", // approved 2026-12-31
   mlTap: "Agħfas kelma biex tara aktar dwarha.", // approved 2026-12-31
-  mlVoice: "Il-leħen huwa ta' kompjuter. Il-kitba tiegħek tintbagħat biss meta tagħfas Isma'.", // approved 2026-12-31
+  mlVoice: "Il-leħen u s-sentenza bl-Ingliż isirhom kompjuter. Il-kitba tiegħek tintbagħat lil Google biex tiġi tradotta, u lil-leħen biss meta tagħfas Isma'.", // REVIEW
+  mlWhole: "Is-sentenza sħiħa", // REVIEW
+  mlAuto: "Traduzzjoni awtomatika. Jaf tkun żbaljata.", // REVIEW
+  mlNoEnglish: "Bħalissa s-sentenza sħiħa ma tistax tiġi tradotta. It-tifsiriet għadhom jaħdmu.", // REVIEW
+  mlLongEnglish: "Tista' tiġi tradotta kitba sa 500 ittra biss.", // REVIEW
   mlAdded: (n: number) => `Irranġajt l-ittri Maltin ${n === 1 ? "f'kelma waħda" : `fi ${counted(n, "kelmiet", "kelma")}`}.`, // approved 2026-12-31
   mlUndo: "Erġa' lura", // approved 2026-12-31
   mlWrote: (w: string) => `Inti ktibt “${w}”.`, // approved 2026-12-31

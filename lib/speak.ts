@@ -13,6 +13,8 @@ export type Why = "long" | "text" | "busy" | "visitor" | "resting" | "offline";
 
 interface Example {
   text: string;
+  /** the whole sentence in English */
+  english: string;
   sound: string;
   /** when each word or phrase starts, in seconds, at each speed */
   at: number[];

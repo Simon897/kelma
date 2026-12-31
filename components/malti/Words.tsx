@@ -6,12 +6,14 @@ import { firstMeaning } from "@/lib/my-words";
 import type { Entry, ReadWord } from "@/lib/read-words";
 import type { Spelt } from "@/lib/reader-letters";
 import { canSpeak, speak, stopSpeaking, type Speed, type Why } from "@/lib/speak";
+import { canTranslate } from "@/lib/translate";
 import { wordHref } from "@/lib/word-href";
 import { Cat, type CatHandle } from "../cat/Cat";
 import { SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
 import { NextIcon, PlayIcon, PrevIcon, StopIcon } from "./icons";
 import { Switch } from "./Switch";
+import { Whole } from "./Whole";
 import s from "./malti.module.css";
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -139,6 +141,7 @@ export function Words({ text, lines, spelt, spell, listen, lang, onNew, onExampl
           </ul>
         ))}
       </div>
+      {canTranslate && <Whole text={text} lang={lang} />}
       <div ref={foot} className={s.foot}>
         <div className={s.controls}>
           {canSpeak(text, speed) && (
