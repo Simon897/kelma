@@ -1,7 +1,7 @@
 [
   {"text": "Irrid nagħmel appuntament mat-tabib għal għada filgħodu.", "sound": "appuntament", "at": [0.26, 0.56, 0.78, 1.4, 1.92, 2.04, 2.26], "slow": [0.38, 0.8, 1.12, 2.02, 2.76, 2.92, 3.24]},
   {"text": "Kemm jiswa dan, jekk jogħġbok?", "sound": "kemm-jiswa", "at": [0.2, 0.36, 0.7, 0.98], "slow": [0.28, 0.56, 1, 1.4]},
-  {"text": "X'ħin jiftaħ l-uffiċċju tal-posta?", "sound": "posta", "at": [0.2, 0.42, 0.78, 1.2]},
+  {"text": "X'ħin jiftaħ l-uffiċċju tal-posta?", "sound": "posta", "at": [0.2, 0.42, 0.78]},
   {"text": "Nista' nħallas bil-karta?", "sound": "karta", "at": [0.2, 0.5, 0.88]},
   {"text": "Il-ħanut jagħlaq fis-sebgħa ta' filgħaxija.", "sound": "hanut", "at": [0.18, 0.68, 1, 1.42, 1.56]},
   {"text": "Ix-xita waqfet, ejja noħorġu.", "sound": "xita", "at": [0.16, 0.54, 1.48, 1.72]}
