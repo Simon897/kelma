@@ -219,6 +219,10 @@ recordings, cut into pieces to build the other words, came out badly.
 - **A g at the end of a word can turn into ġ too** (*lag*, *illoggja*), with the same cure. A double g at the end (*magg*, *plagg*)
   must sound harsher than a single one, and still be a g: a kk ending was wrong. The user chose the gg of *aggressur*, and asked for the end
   to last a little longer.
+- **Some short words stress their last a** (*liba* heard as "lijba", the user, 31 December 2026: "as if it had an accented a"; *wita*, *xaba* and
+  *ħala* have the same fault, and *nida* had it): the voice stresses and drags the first vowel instead. Writing the word with an accent and an
+  apostrophe (*libà'*), and taking about 30 ms out of the i, fixed *liba*; *wità* was enough for *wita*. The user approved both by ear. Ġabra doesn't
+  mark stress, so ask the user which words are said this way.
 - **The sounds** are in `public/sounds`, a dozen words to a file, packed by `scripts/build-sounds.mjs`. A new word has no
   button until its sound is made; `scripts/rebuild-dictionary.mjs` renews the list of those.
 
