@@ -14,7 +14,7 @@ export type Why = "long" | "text" | "busy" | "visitor" | "resting" | "offline";
 interface Example {
   text: string;
   sound: string;
-  /** when each word starts, in seconds, at each speed */
+  /** when each word or phrase starts, in seconds, at each speed */
   at: number[];
   slow?: number[];
 }

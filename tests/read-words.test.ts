@@ -11,15 +11,29 @@ import { EXAMPLES, PIECE, pieces } from "../lib/speak";
 
 const reader = new Reader(words as unknown as WordRow[], forms as string[], tags as string[], first as Record<string, string>);
 const read = (text: string) => readLines(reader, tidyText(text));
-const under = (text: string) => read(text).flat().map((w) => w.entries[0]?.short ?? w.kind);
+const under = (text: string) => read(text).flat().map((w) => w.phrase ?? w.entries[0]?.short ?? w.kind);
 
 describe("the words of a text, each with its meaning", () => {
   it("says what each word means in its form", () => {
-    expect(under("Kemm jiswa dan, jekk jogħġbok?")).toEqual(["how much", "he/it costs", "this", "if", "he/it pleases you"]);
+    expect(under("Kemm jiswa dan, jekk jogħġbok?")).toEqual(["how much", "he/it costs", "this", "please"]);
     expect(under("Nista' nħallas bil-karta?")).toEqual(["I am able", "I pay", "with the paper"]);
     expect(under("Il-kotba tiegħi u l-ktieb")).toEqual(["the book (plural)", "my", "and", "the book"]);
     expect(under("It-tfal u żewġt itfal")).toEqual(["the children", "and", "two", "children"]);
     expect(under("bil-Malti")).toEqual(["with the Maltese language"]);
+  });
+  it("gives words that belong together the meaning they have together", () => {
+    const text = "Kafè, “jekk  jogħġbok”!";
+    const [, please] = read(text).flat();
+    expect([please.pre, please.text, please.post, please.phrase]).toEqual(["“", "jekk  jogħġbok", "”!", "please"]);
+    expect(text.slice(please.start, please.end)).toBe(please.text);
+    expect(please.entries.map((e) => e.w)).toEqual(["jekk", "għoġob"]);
+    expect(under("Jekk joghgbok ejja")).toHaveLength(2);
+    expect(under("jekk, jogħġbok")).toHaveLength(2);
+    expect(under("jekk jogħġbok")).toEqual(["please"]);
+    expect(under("jekk\njogħġbok")).toEqual(["if", "he/it pleases you"]);
+    // the letters may be missing, but not the words between
+    expect(under("Jekk joghgbok")).toEqual(["please"]);
+    expect(under("jekk dan jogħġbok")).toHaveLength(3);
   });
   it("keeps an article and punctuation with their word, and nothing of the text is lost", () => {
     const text = "“Il-ħanut (il-ġdid) magħluq!”\r\nMela, ejja — nimxu...\n\nBonġu.";
@@ -46,9 +60,11 @@ describe("the ready examples", () => {
       }
     }
   });
-  it("includes the home page's sentence", () => {
-    const home = [...readFileSync("components/malti/HomeMalti.tsx", "utf8").matchAll(/^ {2}\["(.+?)", ".+?"\],$/gm)].map((m) => m[1]).join(" ");
-    expect(EXAMPLES.map((e) => e.text)).toContain(home);
+  it("includes the home page's sentence, which means the same there as on the page", () => {
+    const home = [...readFileSync("components/malti/HomeMalti.tsx", "utf8").matchAll(/^ {2}\["(.+?)", "(.+?)"\],$/gm)];
+    const text = home.map((m) => m[1]).join(" ");
+    expect(EXAMPLES.map((e) => e.text)).toContain(text);
+    expect(home.map((m) => m[2])).toEqual(under(text).map((x) => x.replace("he/it", "it")));
   });
 });
 

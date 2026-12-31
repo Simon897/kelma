@@ -10,13 +10,12 @@ import { Cat, type CatHandle } from "../cat/Cat";
 import { PlayIcon, StopIcon } from "./icons";
 import s from "./home-malti.module.css";
 
-/** The one sentence, with what each word means in it. Its sound is one of the ready examples (data/source/listen-examples.json). */
+/** The one sentence, with what each word or phrase means in it (tests/read-words.test.ts compares it with the page's own answer). Its sound is one of the ready examples (data/source/listen-examples.json). */
 const WORDS = [
   ["Kemm", "how much"],
   ["jiswa", "it costs"],
   ["dan,", "this"],
-  ["jekk", "if"],
-  ["jogħġbok?", "it pleases you"],
+  ["jekk jogħġbok?", "please"],
 ] as const;
 const SENTENCE = WORDS.map(([w]) => w).join(" ");
 const STARTS = WORDS.map((_, i) => WORDS.slice(0, i).reduce((n, [w]) => n + w.length + 1, 0));
