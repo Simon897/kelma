@@ -84,8 +84,8 @@ const head = (id: string) => `<g data-k="head"><path d="M-27.500-112C-31-107-28-
 <g data-k="e1"><ellipse data-e="d" fill="${LINE}"/><ellipse data-e="w" fill="url(#e${id})"/><g clip-path="url(#q${id})"><ellipse data-e="p" fill="#24170c"/></g><path data-e="l" fill="none" stroke="${DARK}" stroke-width="2.600" stroke-linecap="round"/></g>
 <ellipse data-k="muzd" fill="${LINE}"/><ellipse data-k="muz" fill="#f5e7d4"/></g><path data-k="nose" fill="#d88f8d" stroke="#d88f8d" stroke-width=".800" stroke-linejoin="round"/></g>`;
 
-/** What moves, and how quickly it follows: her eyes first, then her head, then her body. */
-const SPEED = { px: 15, py: 15, turn: 6.2, pitch: 6, tilt: 4.6, lean: 3.4, lift: 3.4 };
+/** What moves, and how quickly it follows: her eyes first, then her head, then her body. doze: asleep; perk: ears up, eyes wide; peek: one eye open in her sleep. */
+const SPEED = { px: 15, py: 15, turn: 6.2, pitch: 6, tilt: 4.6, lean: 3.4, lift: 3.4, doze: 4, perk: 13, peek: 9 };
 type Part = keyof typeof SPEED;
 const PARTS = Object.keys(SPEED) as Part[];
 let ids = 0;
@@ -106,6 +106,7 @@ export class SeatedCat {
   private twitch = 0;
   private ear = 0;
   private nextFlick = 5;
+  private calm = Infinity;
 
   /** `host` is a square, 256 of her units wide, with her feet at the middle, 224 down. */
   constructor(private host: HTMLElement) {
@@ -133,11 +134,11 @@ export class SeatedCat {
     if (this.visible && !this.motion.matches) this.frame = requestAnimationFrame(this.tick);
   };
 
-  private aim(to: Record<Part, number>) {
-    for (const n of PARTS) this.v[n].to = to[n];
+  private aim(to: Partial<Record<Part, number>>) {
+    for (const n of PARTS) this.v[n].to = to[n] ?? this.v[n].to;
     // reduced motion: only her eyes move, and at once
     if (this.motion.matches) {
-      for (const n of PARTS) this.v[n].x = n === "px" || n === "py" ? to[n] : 0;
+      for (const n of PARTS) this.v[n].x = n === "px" || n === "py" || n === "doze" ? this.v[n].to : 0;
       this.draw();
     }
   }
@@ -161,6 +162,29 @@ export class SeatedCat {
     this.nextBlink = this.t + 5;
   }
 
+  /** Falls asleep where she sits, or wakes. `already`: she was asleep before anyone saw her. */
+  sleep(asleep = true, already = false) {
+    this.blinking = undefined;
+    if (asleep) this.look();
+    this.aim({ doze: asleep ? 1 : 0, peek: 0 });
+    if (!already) return;
+    this.v.doze.x = this.v.doze.to;
+    this.draw();
+  }
+  /** Something stirs her: her ears flick, and one eye opens a little for a moment. */
+  stir() {
+    this.flicking = 0;
+    this.aim({ peek: 1 });
+    this.calm = this.t + 0.9;
+  }
+  /** Ears up and eyes wide, for `seconds`. */
+  perk(seconds = 0.9) {
+    this.blinking = undefined;
+    this.nextBlink = this.t + seconds + 0.6;
+    this.aim({ perk: 1 });
+    this.calm = this.t + seconds;
+  }
+
   private tick = (now: number) => {
     const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0;
     this.last = now;
@@ -172,6 +196,11 @@ export class SeatedCat {
         s.v += (w * w * (s.to - s.x) - 2 * w * s.v) * h;
         s.x += s.v * h;
       }
+    if (this.t > this.calm) {
+      this.calm = Infinity;
+      this.aim({ perk: 0, peek: 0 });
+    }
+    if (this.v.doze.to) this.nextBlink = this.t + 2;
     if (this.t > this.nextBlink && !this.blinking) {
       this.blinking = { t: 0, seconds: 0.24, slow: false };
       this.nextBlink = this.t + 2.8 + Math.random() * 3;
@@ -205,7 +234,9 @@ export class SeatedCat {
     };
     const t = v.turn.x;
     const pitch = v.pitch.x;
-    const breath = Math.sin(this.t * 1.9);
+    const doze = clamp(v.doze.x, 0, 1);
+    const perk = v.perk.x;
+    const breath = Math.sin(this.t * 1.9) * (1 + doze);
     const ears = [0, 1].map((i) => (i === this.ear ? this.twitch * 3 : 0));
 
     // the outline of her head, down one side and up the other
@@ -213,7 +244,7 @@ export class SeatedCat {
     sides.forEach((q, i) => {
       for (const j of [1, 2, 3]) {
         q[j][0] += (i ? 1 : -1) * ears[i];
-        q[j][1] += Math.abs(ears[i]) * 0.8 - pitch * 1.2;
+        q[j][1] += Math.abs(ears[i]) * 0.8 - pitch * 1.2 - perk * 5 + doze * 3;
       }
     });
     const [a, b] = sides;
@@ -228,27 +259,29 @@ export class SeatedCat {
       .map((side, i) => {
         const q = pairs(side);
         q[0][0] += (i ? 1 : -1) * ears[i] * 0.9;
-        q[0][1] += Math.abs(ears[i]) * 0.7;
+        q[0][1] += Math.abs(ears[i]) * 0.7 - perk * 5 + doze * 3;
         return `M${q.map((z) => `${r2(z[0])} ${r2(z[1] - pitch)}`).join("L")}Z`;
       })
       .join("");
     g.pink.setAttribute("d", pink);
     g.pinkd.setAttribute("d", pink);
 
-    [left("eye", t), right("eye", t)].forEach(([x, y0, rx, ry, tilt], i) => {
+    [left("eye", t), right("eye", t)].forEach(([x, y0, rx0, ry0, tilt], i) => {
       const y = y0 + up;
-      const open = 1 - this.shut;
+      const [rx, ry] = [rx0, ry0].map((n) => n * (1 + perk * 0.12));
+      const shut = Math.max(this.shut, doze * (i ? 1 - clamp(v.peek.x, 0, 1) * 0.55 : 1));
+      const open = 1 - shut;
       const h = Math.max(0.01, ry * open);
       const eye = g[`e${i}`];
       const part = (n: string) => eye.querySelector(`[data-e=${n}]`)!;
-      const white = { cx: r2(x), cy: r2(y + ry * 0.25 * this.shut), rx: r2(rx), ry: r2(h) };
+      const white = { cx: r2(x), cy: r2(y + ry * 0.25 * shut), rx: r2(rx), ry: r2(h) };
       eye.setAttribute("transform", `rotate(${r2(tilt)} ${r2(x)} ${r2(y)})`);
       set(part("d"), { cx: r2(x + 0.3), cy: r2(white.cy + 0.6), rx: r2(rx + 0.9), ry: r2(h + 0.9 * open) });
       set(part("w"), white);
       set(g[`p${i}`], white);
       const wide = rx / 9.4;
-      set(part("p"), { cx: r2(x + clamp(v.px.x * wide, 3.2 - rx, rx - 3.2)), cy: r2(y + v.py.x), rx: r2(2.85 * wide), ry: 7.8 });
-      set(part("l"), { d: `M${r2(x - rx * 0.86)} ${r2(y - 3)}Q${r2(x)} ${r2(y + 2.5)} ${r2(x + rx * 0.86)} ${r2(y - 3)}`, opacity: r2(clamp((this.shut - 0.75) * 4, 0, 1)) });
+      set(part("p"), { cx: r2(x + clamp(v.px.x * wide, 3.2 - rx, rx - 3.2)), cy: r2(y + v.py.x), rx: r2(2.85 * wide * (1 + perk * 0.7)), ry: 7.8 });
+      set(part("l"), { d: `M${r2(x - rx * 0.86)} ${r2(y - 3)}Q${r2(x)} ${r2(y + 2.5)} ${r2(x + rx * 0.86)} ${r2(y - 3)}`, opacity: r2(clamp((shut - 0.75) * 4, 0, 1)) });
     });
     const m = middle("muzzle", t);
     for (const [n, o] of [["muzd", 0.9], ["muz", 0]] as const)
@@ -256,8 +289,8 @@ export class SeatedCat {
     g.nose.setAttribute("d", `M${pairs(middle("nose", t)).map(([x, y]) => `${r2(x)} ${r2(y + up)}`).join("L")}Z`);
 
     // body, breath and tail
-    g.body.setAttribute("transform", `translate(0 -14) skewX(${r2(-v.lean.x)}) scale(${(1 + breath * 0.004).toFixed(4)} ${(1 + breath * 0.006 + v.lift.x * 0.006).toFixed(4)}) translate(0 14)`);
-    g.head.setAttribute("transform", `translate(${r2(Math.tan((v.lean.x * Math.PI) / 180) * 92)} ${r2(-breath * 0.6 - v.lift.x)}) rotate(${r2(v.tilt.x)} 0 -106)`);
+    g.body.setAttribute("transform", `translate(0 -14) skewX(${r2(-v.lean.x)}) scale(${(1 + breath * 0.004).toFixed(4)} ${(1 + breath * 0.006 + (v.lift.x + perk * 1.4 - doze * 2) * 0.006).toFixed(4)}) translate(0 14)`);
+    g.head.setAttribute("transform", `translate(${r2(Math.tan((v.lean.x * Math.PI) / 180) * 92)} ${r2(-breath * 0.6 - v.lift.x - perk * 2.2 + doze * 6)}) rotate(${r2(v.tilt.x + doze * 5)} 0 -106)`);
     const lift = Math.max(0, (Math.sin(this.t * 0.9) + 0.45 * Math.sin(this.t * 1.7 + 1)) * 2.4);
     const end = [-36, -10.3 - lift * 0.5];
     g.tail.setAttribute("d", `M-44,-29${curve([[-44, -29], [-56, -25], [-57, -14], [-47, -10.5], end])}`);

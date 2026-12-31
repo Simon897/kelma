@@ -128,8 +128,9 @@ English to Maltese. "The most important thing is that users can instantly unders
 
 - **The look, chosen from three layouts:** "Word by word" on the dictionary's green. Every word stands over its meaning; a tap opens its card with the
   word's sound, what it means here, the dictionary's word and a link to its page. The names are the user's choice: "Read and hear Maltese" and "Aqra u isma' bil-Malti".
-- **The home page's section, chosen from three:** "She listens" (`HomeMalti.tsx`), between the newest words and the footer. The words light up as they
-  are said and the cat's head follows. It plays once without sound, then with the voice on "Hear it". It replaces the "Learning Maltese?" line.
+- **The home page's section, chosen from three:** the cat with one sentence (`HomeMalti.tsx`), between the newest words and the footer. The user then asked
+  for a sentence about her, and that she reacts to Play. They chose "Il-qattusa rieqda. Tqajjimhiex!" from three: she sleeps where she sits, "Hear it" makes
+  her open one eye, the last word wakes her, and she falls asleep again. So nothing plays by itself. The words light up as they are said.
 - **The cat moves in "one smooth animation"** (the user; swapping two drawings looked jerky). `components/cat/seated-cat.ts` is traced from the site's
   own seated drawings, and her head turns through every position: eyes first, then head, then body. She is calm and curious. Use it wherever she sits.
 - **The voice** (`lib/speak.ts`) reads the ready examples from their own files (`public/media/sentences/`, the same computer voice as the dictionary,
@@ -144,7 +145,7 @@ English to Maltese. "The most important thing is that users can instantly unders
 - With a long text, Listen and the cat stay at the foot of the screen, and the page follows the word being said.
 - **Words that mean something else together are shown as one** (the user, 2026-12-31: jekk jogħġbok is "please"): `data/source/phrases.json`, used by
   the reader through `lib/phrases.ts`. One box, one meaning, lit up together, and the card still gives each word's own entry.
-  Where the same words can also be plain, the file says how to tell: kull ħadd "everyone" but kull Ħadd "every Sunday"; bil-karta "by card" only after ħallas. A new phrase needs the user's yes to its
+  Where the same words can also be plain, the file says how to tell: kull ħadd "everyone" but kull Ħadd "every Sunday"; tqajjimhiex "don't wake her" but ma tqajjimhiex "you don't wake her"; bil-karta "by card" only after ħallas. A new phrase needs the user's yes to its
   meaning. The home page's sentence is tested against the reader, so the two can't differ.
 - The words are worked out on the reader's device (`lib/read-words.ts`, `lib/reader.ts`, `lib/verb-meaning.ts`), and the text is not saved.
 - **Articles and prepositions typed without their hyphen are found** (the user, after trying "it tiegiega ma kelliex bajd illum"): it, fit, tal, b
