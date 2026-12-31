@@ -1,0 +1,33 @@
+/* "Read and hear Maltese" on the home page (HomeMalti.tsx): the dictionary's green, edge to edge */
+.band { overflow: hidden; background: var(--color-book); color: var(--color-limestone-50); }
+.band :focus-visible { outline-color: var(--color-limestone-50); }
+.in { display: grid; gap: 1.75rem; max-width: 75rem; margin-inline: auto; padding: 2.5rem 1rem 2.75rem; text-align: center; }
+.title { font-size: clamp(1.75rem, 8vw, 3rem); line-height: 1; text-wrap: balance; }
+.sub { margin-top: 0.6rem; color: #dde5d2; font-size: 1.125rem; font-weight: 500; line-height: 1.45; text-wrap: balance; }
+.stage { position: relative; padding-bottom: 9.25rem; }
+.sentence { font: 500 clamp(2rem, 9.6vw, 3.5rem)/1.16 var(--font-plex-serif-medium), serif; text-wrap: balance; }
+.sentence > span > span { display: inline-block; margin-inline: -0.02em; padding-inline: 0.1em; transition: background-color 120ms, color 120ms; }
+.sentence [data-on] { background: var(--color-tile-present); color: var(--color-tile-present-fg); }
+.meaning { height: 2rem; margin-top: 0.6rem; font-size: 1.375rem; font-weight: 700; }
+/* her feet are seven eighths of the way down her box */
+.cat { left: 50%; bottom: 6px; width: 10.5rem; translate: -50% 12.5%; }
+.go { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.go a, .go button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.5rem 1rem; border: 2px solid var(--color-ink); font-size: 1.1875rem; font-weight: 700; line-height: 1.15; }
+.go .hear { background: var(--color-limestone-50); color: var(--color-ink); }
+.go .own { border-color: currentColor; }
+@media (hover: hover) {
+  .go .own:hover { background: var(--color-book-deep); }
+}
+.go svg { width: 1.5rem; height: 1.5rem; flex: none; fill: currentColor; }
+.note { width: 100%; font-weight: 700; }
+.note:empty { display: none; }
+@media (min-width: 60rem) {
+  .in { grid-template-columns: 23rem 1fr; grid-template-rows: 1fr auto auto 1fr; gap: 0 4rem; padding: 3rem 2rem 0; }
+  .intro { grid-area: 2 / 1; text-align: left; }
+  .sub { font-size: 1.25rem; }
+  .go { grid-area: 3 / 1; align-content: start; justify-content: flex-start; margin-top: 1.75rem; }
+  .go a, .go button { padding-inline: 1.375rem; }
+  .stage { grid-area: 1 / 2 / -1; padding-bottom: 11.5rem; }
+  .meaning { height: 2.25rem; font-size: 1.625rem; }
+  .cat { bottom: 0; width: 13.125rem; }
+}

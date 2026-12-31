@@ -2,153 +2,171 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { plexSerif } from "@/lib/fonts-serif";
+import { plexSerifBold, plexSerifMedium } from "@/lib/fonts-serif-word";
 import { t, type Lang } from "@/lib/i18n";
 import { loadReader } from "@/lib/reader-data";
-import type { Reader } from "@/lib/reader";
+import { readLines, tidyText, type ReadWord } from "@/lib/read-words";
 import { href } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
-import { KEYS, readJSON } from "@/lib/storage";
-import { cleanBook, commas } from "@/lib/word-test";
+import { SiteFooter } from "../SiteFooter";
+import { canListen } from "@/lib/listen";
+import { EXAMPLES, canSpeak, stopSpeaking } from "@/lib/speak";
+import { Cat, type CatHandle } from "../cat/Cat";
 import { LangToggle } from "../LangToggle";
 import { Logo } from "../Logo";
 import { MyWordsMenu } from "../mywords/Ribbon";
-import { PaperStage } from "./PaperStage";
-import { Reading } from "./Reading";
+import { PlayIcon, WordsIcon } from "./icons";
+import { Words } from "./Words";
 import s from "./malti.module.css";
 
-/** Marks the reading in the address, so that Back returns to the box. */
+/** Marks the words in the address, so that Back returns to the box. */
 const READING = "#aqra";
 
 /**
- * "Your Maltese" (/malti, /en/maltese): the word test, and a box to paste a Maltese text into (the user, 2026-12-26: a page of its own
- * for both, reached by one line at the foot of the home page, and only pasted text in the reader for now). A pasted text opens in the
- * same page (Reading.tsx) and is never sent or saved.
+ * "Read and hear Maltese" (/malti, /en/maltese), "Word by word" in the dictionary's green (chosen by the user from three, 2026-12-31): a box to
+ * paste a sentence into, which turns into its words, each standing over its meaning (Words.tsx). The words are looked up on the reader's
+ * device; the text leaves it only for the voice, when Listen is pressed.
  */
 export function MaltiPage({ lang }: { lang: Lang }) {
   const d = t(lang);
   const field = useRef<HTMLTextAreaElement>(null);
+  const cat = useRef<CatHandle>(null);
   const [text, setText] = useState("");
-  const [reader, setReader] = useState<Reader | null>(null);
-  const [reading, setReading] = useState(false);
+  const [read, setRead] = useState<{ text: string; lines: ReadWord[][]; listen: boolean; n: number } | null>(null);
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"listen" | "words" | "example" | null>(null);
+  const example = useRef(0);
   const wasReading = useRef(false);
+  const reading = !!read;
 
-  const read = async (now: string) => {
-    if (!now.trim()) {
+  const open = async (raw: string, how: "listen" | "words" | "example") => {
+    const now = tidyText(raw);
+    if (!/[\p{L}]/u.test(now)) {
       setNote(d.rdEmpty);
       return field.current?.focus();
     }
     setNote("");
-    setBusy(true);
+    // a quick answer shouldn't flash another label
+    const slow = setTimeout(() => setBusy(how), 250);
     try {
-      setReader(await loadReader());
-      setReading(true);
-      window.history.pushState(null, "", READING);
+      const lines = readLines(await loadReader(), now);
+      setText(raw);
+      setRead((r) => ({ text: now, lines, listen: how === "listen", n: (r?.n ?? 0) + 1 }));
+      if (window.location.hash !== READING) window.history.pushState(null, "", READING);
       window.scrollTo(0, 0);
     } catch {
-      setNote(d.wtFailed);
+      setNote(d.rdFailed);
     }
-    setBusy(false);
+    clearTimeout(slow);
+    setBusy(null);
   };
+  const nextExample = () => open(EXAMPLES[example.current++ % EXAMPLES.length].text, "example");
+
   useEffect(() => {
     // an address copied while reading has no text with it
     if (window.location.hash === READING) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    const onMove = () => {
+      stopSpeaking();
+      if (window.location.hash !== READING) setRead(null);
+    };
+    window.addEventListener("popstate", onMove);
+    return () => {
+      window.removeEventListener("popstate", onMove);
+      stopSpeaking();
+    };
   }, []);
   useEffect(() => {
-    const onMove = () => setReading(window.location.hash === READING && !!reader && !!text.trim());
-    window.addEventListener("popstate", onMove);
-    return () => window.removeEventListener("popstate", onMove);
-  }, [reader, text]);
-  useEffect(() => {
-    // back from reading, the text is selected: typing or pasting replaces it, a tap puts the cursor in it
+    // back from the words, the text is selected: typing or pasting replaces it, a tap puts the cursor in it
     if (wasReading.current && !reading) field.current?.select();
     wasReading.current = reading;
   }, [reading]);
   const back = useCallback(() => window.history.back(), []);
 
+  /** She watches the writing: roughly where the line has got to. */
+  const watch = () => {
+    const el = field.current!;
+    const r = el.getBoundingClientRect();
+    const letter = parseFloat(getComputedStyle(el).fontSize) * 0.54;
+    const across = Math.max(8, Math.floor((r.width - 40) / letter));
+    cat.current?.look(r.left + 20 + (el.selectionEnd % across) * letter, r.top + 30);
+  };
+
   return (
-    <div className={`${s.root} ${plexSerif.variable}`}>
+    <div className={`${s.root} ${plexSerifBold.variable} ${plexSerifMedium.variable}`}>
       <header className={s.header}>
         <Link href={href("home", lang)} aria-label={d.homeAria} className="mr-auto inline-flex min-h-11 items-center gap-2">
           <Logo className="size-9" />
           <span className="display-caps logo-caps text-xl max-[359px]:sr-only">{SITE_NAME}</span>
         </Link>
         <MyWordsMenu lang={lang} />
-        <LangToggle lang={lang} page="malti" />
+        <LangToggle lang={lang} page="malti" className="bg-limestone-50" />
       </header>
-      {reading && reader ? (
-        <Reading text={text} reader={reader} lang={lang} onBack={back} />
-      ) : (
-        <>
-          <h1 className={`display-caps logo-caps ${s.title}`}>{d.mlTitle}</h1>
-          <main className={s.halves}>
-            <TestHalf lang={lang} />
-            <section className={s.read} aria-labelledby="aqra">
-              <PaperStage scene="text" />
-              <form
-                className={s.words}
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  read(text);
+      <main className={s.page}>
+        <h1 className={`display-caps logo-caps ${s.title}`}>{d.mlTitle}</h1>
+        <p className={s.sub}>{d.mlSub}</p>
+        {read ? (
+          <Words key={read.n} text={read.text} lines={read.lines} listen={read.listen} lang={lang} onNew={back} onExample={nextExample} />
+        ) : (
+          <>
+            <form
+              className={s.sheet}
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                const how = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
+                open(text, how === "listen" ? "listen" : "words");
+              }}
+            >
+              <Cat ref={cat} className={s.catOnBox} />
+              <textarea
+                ref={field}
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setNote("");
+                  watch();
                 }}
-              >
-                <h2 id="aqra">{d.rdTitle}</h2>
-                <p id="aqra-info">{d.rdInfo}</p>
-                <textarea
-                  ref={field}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  onFocus={() => void loadReader().catch(() => {})}
-                  aria-label={d.rdField}
-                  aria-describedby="aqra-info aqra-private"
-                  placeholder={d.rdField}
-                  rows={2}
-                  maxLength={20000}
-                  lang="mt"
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  className={s.field}
-                />
-                <button type="submit" className={`btn-block ${s.button}`} aria-busy={busy}>
-                  {busy ? d.dictLoading : d.rdGo}
+                onFocus={() => void loadReader().catch(() => {})}
+                onBlur={() => cat.current?.look()}
+                aria-label={d.mlField}
+                aria-describedby={canListen ? "malti-voice" : undefined}
+                placeholder={d.mlField}
+                rows={3}
+                maxLength={5000}
+                lang="mt"
+                spellCheck={false}
+                autoCapitalize="off"
+                className={s.field}
+              />
+              <div className={s.buttons}>
+                {canSpeak(text) && (
+                  <button name="do" value="listen" className={`btn-block ${s.button} ${s.main}`} aria-busy={busy === "listen"}>
+                    <PlayIcon />
+                    {busy === "listen" ? d.mlWait : d.mlListen}
+                  </button>
+                )}
+                <button name="do" value="words" className={s.button} aria-busy={busy === "words"}>
+                  <WordsIcon />
+                  {busy === "words" ? d.mlWait : d.mlExplain}
                 </button>
-                <p role="alert" className={s.note}>
-                  {note}
-                </p>
-                <p id="aqra-private" className={s.small}>
-                  {d.rdPrivate}
-                </p>
-              </form>
-            </section>
-          </main>
-        </>
-      )}
+              </div>
+              <p role="alert" className={s.note}>
+                {note}
+              </p>
+            </form>
+            <p className={s.under}>
+              <button type="button" onClick={nextExample} aria-busy={busy === "example"}>
+                {busy === "example" ? d.mlWait : d.mlExample}
+              </button>
+            </p>
+            {canListen && (
+              <p id="malti-voice" className={s.voice}>
+                {d.mlVoice}
+              </p>
+            )}
+          </>
+        )}
+      </main>
+      <SiteFooter lang={lang} />
     </div>
-  );
-}
-
-/** The word test's half, with the reader's own number once there is one. */
-function TestHalf({ lang }: { lang: Lang }) {
-  const d = t(lang);
-  const [n, setN] = useState<number>();
-  useEffect(() => {
-    const read = () => setN(cleanBook(readJSON(KEYS.wordTest)).rounds.at(-1)?.n);
-    read();
-    window.addEventListener("pageshow", read);
-    return () => window.removeEventListener("pageshow", read);
-  }, []);
-  return (
-    <section className={s.test} aria-labelledby="kemm">
-      <PaperStage scene="cards" />
-      <div className={s.words}>
-        <h2 id="kemm">{n === undefined ? d.wtTitle : d.wtKnown(commas(n))}</h2>
-        <p>{d.wtTag}</p>
-        <Link href={`${href("wordTest", lang)}?ibda`} className={`btn-block ${s.button} ${s.green}`}>
-          {n === undefined ? d.wtStart : d.wtRound}
-        </Link>
-      </div>
-    </section>
   );
 }
