@@ -23,6 +23,8 @@
 .sheet .note { padding: 0 1.125rem 1rem; color: var(--color-luzzu-deep); }
 .under { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin-top: 1rem; }
 .under button { min-height: 2.75rem; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.left { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 1rem; margin-top: 0.75rem; color: #dde5d2; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.left b { color: var(--color-limestone-50); font-weight: 700; }
 .voice { max-width: 34rem; margin: 0.75rem auto 0; color: #dde5d2; font-size: 0.9375rem; text-align: center; text-wrap: balance; }
 
 .added { margin-top: 1.75rem; font-weight: 600; text-align: center; }

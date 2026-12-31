@@ -2,6 +2,7 @@
  * Reading a Maltese sentence aloud, for the learners page. The sound comes from the Listen service (services/listen/),
  * which holds the voice's key. Text goes in the request's body, so it never becomes part of an address.
  */
+import { askingLeft } from "./left";
 import { type Span, type Speed, textProblem, wordSpans } from "./listen-text";
 import { LISTEN_URL } from "./site";
 
@@ -34,8 +35,10 @@ export async function listen(text: string, speed: Speed = "normal", signal?: Abo
   const key = `${speed} ${text}`;
   let got = kept.get(key);
   if (!got) {
+    const note = askingLeft();
     try {
       const r = await fetch(`${LISTEN_URL}?speed=${speed}`, { method: "POST", body: text, signal });
+      note(r.headers.get("X-Left"));
       if (!r.ok) {
         const { why } = (await r.json()) as { why: string };
         return { ok: false, why: WHYS.includes(why) ? (why as ListenProblem) : "offline" };

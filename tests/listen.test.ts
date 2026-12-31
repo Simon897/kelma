@@ -80,6 +80,10 @@ describe("the limits", () => {
     expect(book(l, now, "x", 1).why).toBe("busy");
     expect(book(turn(l, now + 60_000, () => ""), now + 60_000, "x", 1).why).toBeNull();
   });
+  it("refuses when a count is broken, instead of having no limit", () => {
+    expect(book({ ...emptyLedger(), chars: NaN }, 0, "a", 10).why).toBe("resting");
+    expect(book(emptyLedger(), 0, "a", undefined as unknown as number).why).toBe("resting");
+  });
   it("gives each visitor a day's share, then forgets them", () => {
     const l = { ...start(), visitors: { a: LIMITS.newAVisitorADay } };
     expect(book(l, now, "a", 1).why).toBe("visitor");
@@ -160,6 +164,15 @@ describe("the service", () => {
     expect(JSON.stringify([...store.keys()])).toMatch(/^\["[0-9a-f]{64}"\]$/);
     expect(JSON.stringify([ledger(), [...store]])).not.toMatch(/Bonġu|1\.2\.3\.4/);
   });
+  it("says how many the visitor has left, and doesn't count a saved sound", async () => {
+    const { ask, ledger } = setup();
+    expect((await ask("Bonġu!")).headers.get("X-Left")).toBe("listen=39");
+    expect((await ask("Bonġu!")).headers.get("X-Left")).toBeNull();
+    const l = ledger();
+    for (const v of Object.keys(l.visitors)) l.visitors[v] = LIMITS.newAVisitorADay;
+    const r = await ask("Bonġu!", { speed: "slow" });
+    expect([r.status, r.headers.get("X-Left")]).toEqual([429, "listen=0"]);
+  });
   it("keeps slow and normal apart", async () => {
     const { ask, voice } = setup();
     await ask("Bonġu!");
@@ -193,11 +206,12 @@ describe("translation", () => {
   afterEach(() => void vi.unstubAllGlobals());
 
   /** The service with a stand-in for Google. Each ledger, by its name, has a memory of its own, as at Cloudflare. */
-  function google(reply: () => Response | Promise<Response>, key: string | undefined = "secret") {
+  function google(reply: () => Response | Promise<Response>, key: string | undefined = "secret", voiceGate?: () => Promise<Response>) {
     const asked = vi.fn(async (_url: string, _init: { headers: Record<string, string>; body: string }) => reply());
     vi.stubGlobal("fetch", asked);
     const ledgers: Record<string, Map<string, unknown>> = {};
     const get = (name: string) => {
+      if (voiceGate && name === "gate") return { fetch: voiceGate };
       const memory = (ledgers[name] ??= new Map()),
         gate = new Gate({ storage: { get: async (k) => memory.get(k), put: async (k, v) => void memory.set(k, v) } });
       return { fetch: (url: string, init: RequestInit) => gate.fetch(new Request(url, init)) };
@@ -222,8 +236,19 @@ describe("translation", () => {
     expect(init.headers["X-Goog-Api-Key"]).toBe("secret");
     expect(JSON.parse(init.body)).toEqual({ q: "jien jisimni baqra", source: "mt", target: "en", format: "text", model: "nmt" });
     expect(ledger().chars).toBe(18);
-    expect(Object.keys(ledgers)).toEqual(["translate"]);
+    // the voice's ledger is only looked at
+    expect(ledgers.gate.size).toBe(0);
+    expect(r.headers.get("X-Left")).toBe("listen=40;translate=59");
     expect(JSON.stringify(ledger())).not.toMatch(/baqra|1\.2\.3\.4/);
+  });
+  it("doesn't need the voice's counter, and can't use it up through a Gate from before the change", async () => {
+    // such a Gate books whatever it is sent: more than any limit is refused
+    expect(book(emptyLedger(), 0, "a", 1e9).why).toBe("resting");
+    for (const stuck of [() => new Promise<Response>(() => {}), () => Promise.reject(new Error("down")), async () => Response.json({ why: "resting" })]) {
+      const { ask } = google(english("hello"), "secret", stuck);
+      const r = await ask("Bonġu");
+      expect([r.status, r.headers.get("X-Left")]).toEqual([200, "translate=59"]);
+    }
   });
   it("works on without a key, asking Google nothing", async () => {
     const { ask, asked } = google(english("x"), "");
@@ -261,7 +286,8 @@ describe("translation", () => {
     memory.set("ledger", { ...l, chars: TRANSLATE_LIMITS.charsAMonth - 4 });
     expect(await (await ask("Bonġu")).json()).toEqual({ why: "resting" });
     memory.set("ledger", { ...l, visitors: Object.fromEntries(Object.keys(l.visitors).map((v) => [v, TRANSLATE_LIMITS.newAVisitorADay])) });
-    expect(await (await ask("Bonġu")).json()).toEqual({ why: "visitor" });
+    const stopped = await ask("Bonġu");
+    expect([await stopped.json(), stopped.headers.get("X-Left")]).toEqual([{ why: "visitor" }, "listen=40;translate=0"]);
     expect((await ask("Bonġu", "5.6.7.8")).status).toBe(200);
     expect(asked).toHaveBeenCalledTimes(2);
   });

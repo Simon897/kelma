@@ -12,6 +12,7 @@ import { Cat, type CatHandle } from "../cat/Cat";
 import { SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
 import { NextIcon, PlayIcon, PrevIcon, StopIcon } from "./icons";
+import { LeftToday } from "./LeftToday";
 import { Switch } from "./Switch";
 import { Whole } from "./Whole";
 import s from "./malti.module.css";
@@ -179,6 +180,7 @@ export function Words({ text, lines, spelt, spell, listen, lang, onNew, onExampl
           {d.mlAnother}
         </button>
       </p>
+      <LeftToday lang={lang} />
     </>
   );
 }

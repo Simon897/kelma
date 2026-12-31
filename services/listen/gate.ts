@@ -41,11 +41,15 @@ export function turn(l: Ledger, now: number, newSalt: () => string): Ledger {
 /** Books one new recording, or says why not. `l` has been through turn(). */
 export function book(l: Ledger, now: number, visitor: string, chars: number, limits: Limits = LIMITS): { ledger: Ledger; why: Refusal | null } {
   const used = l.visitors[visitor] ?? 0;
+  // written so that a count that isn't a number refuses too
   const why: Refusal | null =
-    l.chars + chars > limits.charsAMonth || l.today + chars > limits.charsADay ? "resting" : used >= limits.newAVisitorADay ? "visitor" : l.recent.length >= limits.newAMinute ? "busy" : null;
+    !(l.chars + chars <= limits.charsAMonth && l.today + chars <= limits.charsADay) ? "resting" : used >= limits.newAVisitorADay ? "visitor" : l.recent.length >= limits.newAMinute ? "busy" : null;
   if (why) return { ledger: l, why };
   return { ledger: { ...l, chars: l.chars + chars, today: l.today + chars, visitors: { ...l.visitors, [visitor]: used + 1 }, recent: [...l.recent, now] }, why };
 }
+
+/** How many more this visitor may ask for today. */
+export const leftFor = (l: Ledger, visitor: string, limits: Limits = LIMITS): number => Math.max(0, limits.newAVisitorADay - (l.visitors[visitor] ?? 0));
 
 /** Undoes book() when the text was never used. The minute's count stays, so that an outage isn't hammered. */
 export function giveBack(l: Ledger, visitor: string, chars: number): Ledger {

@@ -427,6 +427,10 @@ export const mt = {
   mlOffline: "Il-leħen mhux jaħdem bħalissa. Ara l-konnessjoni u erġa' pprova.", // approved 2026-12-31
   mlBusy: "Bħalissa qed jisimgħu ħafna nies. Erġa' pprova aktar tard.", // the user, 2026-12-31
   mlEnough: "Wasalt fil-limitu tal-lum. Erġa' pprova għada.", // approved 2026-12-31
+  mlLeft: "Fadallek illum", // approved 2026-12-31
+  mlListens: "Smigħ", // the user, 2026-12-31
+  mlTranslation: "Traduzzjoni", // approved 2026-12-31
+  mlAgain: (time: string) => `Erġa' pprova wara l-${time}.`, // approved 2026-12-31
   mlResting: "Il-leħen qed jistrieħ. Erġa' pprova aktar tard. It-tifsiriet għadhom jaħdmu.", // approved 2026-12-31
   // the learners page and its reader
   rdEmpty: "L-ewwel ikteb xi ħaġa bil-Malti.", // the user's yes, 2026-12-26
