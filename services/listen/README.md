@@ -28,8 +28,9 @@ It is a Cloudflare Worker, because Microsoft's voice needs a secret key and the 
 3. In the new Worker's *Settings* → *Variables and Secrets*, add a **Secret** named `SPEECH_KEY` and paste the key there. Never put
    it in the repository or in a chat.
 4. In *Settings* → *Build*, set the watch paths to `services/listen/*` and `lib/listen-text.ts`, so other changes don't redeploy it.
-5. **Google, for translation:** in Google Cloud, a project with billing and the *Cloud Translation API* on, and its quota of characters a
-   day set to 40,000. Create an API key that may use only that API, and add it to the Worker as a **Secret** named `TRANSLATE_KEY`.
+5. **Google, for translation:** in Google Cloud, a project with billing and the *Cloud Translation API* on.
+   Its quota of characters a day should be 40,000, but Google allows that change only after the free trial (it ends around 31 March 2027,
+   when the account must be activated or translation stops). Create an API key that may use only that API, and add it to the Worker as a **Secret** named `TRANSLATE_KEY`.
    No page may ask for a translation before the privacy page names Google.
 
 The privacy page must say what happens to the text before the service is switched on. Then `LISTEN_URL` becomes `https://listen.kelmtejn.mt/`. From then on, a merge to `main` that touches those files redeploys the service.

@@ -51,6 +51,12 @@
 .line button[data-on] { border-color: var(--color-tile-present); background: var(--color-tile-present); color: var(--color-tile-present-fg); }
 .line button[data-on] span { color: inherit; }
 
+/* the whole text in English */
+.whole { padding-block: 0.25rem 0.75rem; }
+.english { font-size: clamp(1.25rem, 5.4vw, 1.625rem); font-weight: 700; line-height: 1.3; text-wrap: pretty; white-space: pre-line; }
+.by { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; color: #dde5d2; font-size: 0.9375rem; font-weight: 500; }
+.by a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 4px; }
+
 /* Listen, Slow and the cat. With a long text they stay at the foot of the screen while the words are read */
 .foot { position: sticky; bottom: 0; z-index: 2; background: var(--color-book); box-shadow: 0 -10px 12px var(--color-book); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.6rem; min-height: 8.4rem; padding: 1.15rem 4.5rem 1.5rem 0; }
