@@ -193,6 +193,11 @@ recordings, cut into pieces to build the other words, came out badly.
   The cure is a hard g copied from another of its own words (*girwiel*, *tgerrem*) and joined to the word's vowel, which needs neither the
   paid voice nor the user's computer. A speech-recognition model checks the result. The user approved 31 by ear (31 December 2026); 37 more
   made the same way went live on the model's check alone. *Ixxengel*, *mxengel* and *ringiela* were right already.
+- **An unstressed -ola needs a quick o** ("not doola, dola", the user, 31 December 2026): the voice makes the o of *girandola* or *virgola* too long.
+  Taking whole pitch periods out of the o, down to 70 to 90 ms, fixes it; the user approved 19 such words. A stressed one
+  (*skola*, *pistola*, *stola*, *kazzola*, *fażola*, *mazzola*, *aċċola*) is right as she says it, and so are *gabirjola* and *nannakola*.
+- **A g at the end of a word can turn into ġ too** (*lag*, *illoggja*), with the same cure. A double g at the end (*magg*, *plagg*)
+  must sound harsher than a single one.
 - **The sounds** are in `public/sounds`, a dozen words to a file, packed by `scripts/build-sounds.mjs`. A new word has no
   button until its sound is made; `scripts/rebuild-dictionary.mjs` renews the list of those.
 
