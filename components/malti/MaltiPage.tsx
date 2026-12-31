@@ -16,6 +16,7 @@ import { Cat, type CatHandle } from "../cat/Cat";
 import { LangToggle } from "../LangToggle";
 import { Logo } from "../Logo";
 import { MyWordsMenu } from "../mywords/Ribbon";
+import { LeftToday } from "./LeftToday";
 import { PlayIcon, WordsIcon } from "./icons";
 import { Words } from "./Words";
 import s from "./malti.module.css";
@@ -184,6 +185,7 @@ export function MaltiPage({ lang }: { lang: Lang }) {
                 {busy === "example" ? d.mlWait : d.mlExample}
               </button>
             </p>
+            <LeftToday lang={lang} />
             {canListen && (
               <p id="malti-voice" className={s.voice}>
                 {d.mlVoice}

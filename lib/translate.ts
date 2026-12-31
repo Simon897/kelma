@@ -3,6 +3,7 @@
  * which holds the key. Text goes in the request's body, so it never becomes part of an address.
  */
 import { plainText, translateProblem } from "../services/listen/translate-text";
+import { askingLeft } from "./left";
 import { EXAMPLES } from "./speak";
 import { TRANSLATE_URL } from "./site";
 
@@ -32,8 +33,10 @@ export async function translate(raw: string, signal?: AbortSignal): Promise<Tran
   if (!canTranslate) return { ok: false, why: "offline" };
   let english = kept.get(text);
   if (!english) {
+    const note = askingLeft();
     try {
       const r = await fetch(TRANSLATE_URL, { method: "POST", body: text, signal });
+      note(r.headers.get("X-Left"));
       const got = (await r.json()) as { english?: string; why?: string };
       if (!r.ok || !got.english) return { ok: false, why: WHYS.includes(got.why ?? "") ? (got.why as TranslateWhy) : "offline" };
       english = got.english;

@@ -7,10 +7,12 @@
  *
  * POST /translate with the text as the body gives {english}, or {why} in the same way (translate.ts).
  *
+ * X-Left says how many the visitor has left today, as "listen=37;translate=52": both with a translation, the first with a new sound.
+ *
  * Nothing here logs the text. A saved sound is filed under a fingerprint of its text, never the text itself.
  */
 import { type Mark, type Speed, speechMarkup, spokenText, textProblem, wordTimes } from "../../lib/listen-text.ts";
-import { type Ledger, LIMITS, TRANSLATE_LIMITS, book, emptyLedger, giveBack, turn } from "./gate.ts";
+import { type Ledger, LIMITS, TRANSLATE_LIMITS, book, emptyLedger, giveBack, leftFor, turn } from "./gate.ts";
 import { TranslateError, toEnglish } from "./translate.ts";
 import { plainText, translateProblem } from "./translate-text.ts";
 
@@ -49,15 +51,17 @@ export class Gate {
     this.storage = state.storage;
   }
   async fetch(request: Request): Promise<Response> {
-    const ask = (await request.json()) as { ip: string; chars: number; giveBack?: boolean; translate?: boolean },
+    const ask = (await request.json()) as { ip: string; chars: number; giveBack?: boolean; translate?: boolean; /** only asks how many are left, and books nothing */ look?: boolean },
+      limits = ask.translate ? TRANSLATE_LIMITS : LIMITS,
       now = Date.now();
     let l = turn(((await this.storage.get("ledger")) as Ledger | undefined) ?? emptyLedger(), now, id);
     const visitor = (await hex(l.salt + ask.ip)).slice(0, 16);
+    if (ask.look) return Response.json({ why: null, left: leftFor(l, visitor, limits) });
     let why: string | null = null;
     if (ask.giveBack) l = giveBack(l, visitor, ask.chars);
-    else ({ ledger: l, why } = book(l, now, visitor, ask.chars, ask.translate ? TRANSLATE_LIMITS : LIMITS));
+    else ({ ledger: l, why } = book(l, now, visitor, ask.chars, limits));
     await this.storage.put("ledger", l);
-    return Response.json({ why });
+    return Response.json({ why, left: leftFor(l, visitor, limits) });
   }
 }
 
@@ -153,7 +157,19 @@ async function bodyText(request: Request): Promise<string | null> {
 /** Tells a ledger what is wanted, and says why not when it is over a limit. The voice and translation each have a ledger, by name. */
 const gateOf = (env: Env, name: "gate" | "translate") => {
   const gate = env.GATE.get(env.GATE.idFromName(name));
-  return async (body: object) => ((await (await gate.fetch("https://gate/", { method: "POST", body: JSON.stringify(body) })).json()) as { why: "busy" | "visitor" | "resting" | null }).why;
+  return async (body: object) => ((await (await gate.fetch("https://gate/", { method: "POST", body: JSON.stringify(body) })).json()) as { why: "busy" | "visitor" | "resting" | null; left: number });
+};
+
+/**
+ * How many recordings the visitor has left, or null: translation never waits long for the voice's counter. While a deployment
+ * spreads, a Gate from before `look` can get this and would book it, so it asks for more than any limit allows.
+ */
+const lookAt = (env: Env, ip: string) =>
+  Promise.race([gateOf(env, "gate")({ look: true, ip, chars: 1e9 }).then((r) => (r.why ? null : r), () => null), new Promise<null>((ok) => setTimeout(ok, 300, null))]);
+
+const withLeft = (r: Response, left: string) => {
+  r.headers.set("X-Left", left);
+  return r;
 };
 
 async function translation(request: Request, env: Env, ctx: Context): Promise<Response> {
@@ -165,10 +181,12 @@ async function translation(request: Request, env: Env, ctx: Context): Promise<Re
   if (!env.TRANSLATE_KEY) return no("offline");
   const ask = { translate: true, ip: visitorOf(request.headers.get("CF-Connecting-IP") ?? ""), chars: [...plainText(text)].length },
     tell = gateOf(env, "translate");
-  const why = await tell(ask);
-  if (why) return no(why);
+  // the page learns both counts here, so that it needs no request of its own for them
+  const [{ why, left }, listens] = await Promise.all([tell(ask), lookAt(env, ask.ip)]);
+  const leftNow = [...(listens ? [`listen=${listens.left}`] : []), `translate=${left}`].join(";");
+  if (why) return why === "visitor" ? withLeft(no(why), leftNow) : no(why);
   try {
-    return Response.json({ english: await toEnglish(env.TRANSLATE_KEY, text) });
+    return withLeft(Response.json({ english: await toEnglish(env.TRANSLATE_KEY, text) }), leftNow);
   } catch (e) {
     if (!(e instanceof TranslateError)) throw e;
     if (e.unused) ctx.waitUntil(tell({ ...ask, giveBack: true }).catch(() => {}));
@@ -195,13 +213,13 @@ async function answer(request: Request, env: Env, ctx: Context): Promise<Respons
   const markup = speechMarkup(text, speed),
     ask = { ip: visitorOf(request.headers.get("CF-Connecting-IP") ?? ""), chars: [...markup].length },
     tell = gateOf(env, "gate");
-  const why = await tell(ask);
-  if (why) return no(why);
+  const { why, left } = await tell(ask);
+  if (why) return why === "visitor" ? withLeft(no(why), "listen=0") : no(why);
   try {
     const { sound, marks } = await speak(env, markup),
       times = wordTimes(text, marks).map((t) => +t.toFixed(3));
     ctx.waitUntil(env.SOUNDS.put(key, sound, { expirationTtl: KEEP_SECONDS, metadata: { times } }).catch(() => {}));
-    return yes(sound, times);
+    return withLeft(yes(sound, times), `listen=${left}`);
   } catch (e) {
     if (!(e instanceof VoiceError)) throw e;
     if (e.unused) ctx.waitUntil(tell({ ...ask, giveBack: true }).catch(() => {}));
@@ -217,7 +235,7 @@ const service = {
     if (request.method !== "POST") return new Response(null, { status: 405 });
     const r = await (new URL(request.url).pathname === "/translate" ? translation : answer)(request, env, ctx).catch(() => Response.json({ why: "offline" }, { status: 502 }));
     r.headers.set("Access-Control-Allow-Origin", origin);
-    r.headers.set("Access-Control-Expose-Headers", "X-Words");
+    r.headers.set("Access-Control-Expose-Headers", "X-Words, X-Left");
     r.headers.set("Vary", "Origin");
     r.headers.set("Cache-Control", "no-store");
     return r;
