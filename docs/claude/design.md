@@ -138,6 +138,9 @@ whole sentences and no microphone. "The most important thing is that users can i
 - **The Slow switch is an iPhone's** (the user, 2026-12-31: "exactly like a switch designed by Apple"): `components/malti/Switch.tsx`, with its size,
   green, widening knob and sliding. It works at once: a text being read goes on at the new speed. The square style of the rest of the site stays.
 - With a long text, Listen and the cat stay at the foot of the screen, and the page follows the word being said.
+- **Words that mean something else together are shown as one** (the user, 2026-12-31: jekk jogħġbok is "please"): `data/source/phrases.json`, used by
+  the reader through `lib/phrases.ts`. One box, one meaning, lit up together, and the card still gives each word's own entry. A new phrase needs the user's yes to its
+  meaning. The home page's sentence is tested against the reader, so the two can't differ.
 - The words are worked out on the reader's device (`lib/read-words.ts`, `lib/reader.ts`, `lib/verb-meaning.ts`), and the text is not saved.
 - **Articles and prepositions typed without their hyphen are found** (the user, after trying "it tiegiega ma kelliex bajd illum"): it, fit, tal, b
   or f before a word gives its entry and "Usually written “it-”". Correctly written text reads as before.

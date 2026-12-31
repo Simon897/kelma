@@ -80,6 +80,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   a person or animal against the door or window beside it, and keep that size in every shot.
 - One wrong recording is rarely alone (*gilda* was said with ġ, and so were about 50 other words with g before e or i): when the user
   reports one wrong item made by a machine, ALWAYS check every item with the same pattern before calling it fixed.
+- A fault noted as a small weakness goes live anyway (jekk jogħġbok "please" was shown as "if / it pleases you"; Claude had seen it, the user had objected, and
+  their answers on that page never arrived): NEVER release a meaning that is wrong in its own sentence, and ALWAYS ask when the user says they answered but no answers are found.
 
 ## Guides
 

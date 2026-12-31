@@ -105,7 +105,9 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
                     onClick={() => pick(i)}
                   >
                     <b lang="mt">{word.pre + word.text + word.post}</b>
-                    {word.entries.length ? (
+                    {word.phrase ? (
+                      <span lang="en">{word.phrase}</span>
+                    ) : word.entries.length ? (
                       <span lang="en">{word.entries[0].short + (word.kind === "guess" ? " ?" : "")}</span>
                     ) : (
                       <span className={s.unknown}>{word.kind === "name" ? d.mlName : d.mlNone}</span>
@@ -164,7 +166,7 @@ function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number
     <>
       <div className={s.top}>
         <h2 lang="mt">{word.text}</h2>
-        {first && (
+        {first && !word.phrase && (
           // a word being said ends the sentence
           <span className={s.listen} onClickCapture={stopSpeaking}>
             <SayButton w={first.w} d={d} look="plain" />
@@ -178,7 +180,16 @@ function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number
           <NextIcon />
         </button>
       </div>
-      {first ? (
+      {word.phrase ? (
+        <>
+          <p lang="en" className={s.here}>
+            {word.phrase}
+          </p>
+          {word.entries.map((e) => (
+            <Meaning key={`${e.w} ${e.hn}`} entry={e} word={word} d={d} part />
+          ))}
+        </>
+      ) : first ? (
         <>
           <Meaning entry={first} word={word} d={d} guess={word.kind === "guess"} />
           {others.length > 0 && (
@@ -197,20 +208,22 @@ function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number
   );
 }
 
-/** What the word means here, then the dictionary's own word and all it can mean. */
-function Meaning({ entry, word, d, guess }: { entry: Entry; word: ReadWord; d: Dict; guess?: boolean }) {
+/** What the word means here, then the dictionary's own word and all it can mean. `part`: a word of a phrase, which only has the second. */
+function Meaning({ entry, word, d, guess, part }: { entry: Entry; word: ReadWord; d: Dict; guess?: boolean; part?: boolean }) {
   const pos = d.dictLegend.find(([k]) => k === entry.pos)?.[1] ?? entry.pos;
   const own = word.text.replace(/[’‘]/g, "'").toLowerCase() === entry.w.toLowerCase();
   const here = entry.said.slice(0, 2).join(" / ") || entry.short;
   return (
     <div className={s.meaning}>
-      <div className={s.top}>
-        <p lang="en" className={s.here}>
-          {here}
-        </p>
-        <span className={s.gap} />
-        <SaveRibbon w={entry.w} hn={entry.hn} pos={entry.pos} gloss={firstMeaning(entry.full)} d={d} />
-      </div>
+      {!part && (
+        <div className={s.top}>
+          <p lang="en" className={s.here}>
+            {here}
+          </p>
+          <span className={s.gap} />
+          <SaveRibbon w={entry.w} hn={entry.hn} pos={entry.pos} gloss={firstMeaning(entry.full)} d={d} />
+        </div>
+      )}
       {entry.written && <p className={s.how}>{d.rdWritten(entry.written)}.</p>}
       {guess && <p className={s.how}>{d.mlGuess}</p>}
       {own && here === entry.full ? (
@@ -219,12 +232,19 @@ function Meaning({ entry, word, d, guess }: { entry: Entry; word: ReadWord; d: D
         </p>
       ) : (
         <p className={s.how}>
-          {!own && `${d.mlFrom} `}
-          <b lang="mt">{entry.w}</b> <i>{pos}</i>: <span lang="en">{entry.full}</span>
+          {!own && !part && `${d.mlFrom} `}
+          <b lang="mt">{entry.w}</b>
+          {pos && (
+            <>
+              {" "}
+              <i>{pos}</i>
+            </>
+          )}
+          : <span lang="en">{entry.full}</span>
         </p>
       )}
       {/* a plain link: word pages are built without Next's navigation files (lib/word-href.ts) */}
-      <a href={wordHref(entry.w, entry.hn)}>{d.mlPage}</a>
+      <a href={wordHref(entry.w, entry.hn)} aria-label={part ? `${d.mlPage}: ${entry.w}` : undefined}>{d.mlPage}</a>
     </div>
   );
 }

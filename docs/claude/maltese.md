@@ -96,6 +96,7 @@ learn from it.
 
 | Date | Was | Is | Pattern |
 |---|---|---|---|
+| 2026-12-31 | jekk jogħġbok "if / it pleases you" (home page, reader) | "please" | Words together can mean something else than one by one. Read each shown sentence as a whole. |
 | 2026-12-25 | 12 punti, 14 rotot | 12-il punt, 14-il rotta, 25 punt | The noun is plural from 2 to 10, then singular, with -il from 11 to 19. Use `counted` in `lib/counted.ts`. |
 | 2026-12-25 | Tbiddel l-ebda ittra | Ma tbiddel l-ebda ittra | l-ebda needs ma. |
 | 2026-12-25 | ma sibtiex, ma qtajtiex | ma sibthiex, ma qtajthiex | The h of -ha stays in the negative (sibtha, qtajtha). |

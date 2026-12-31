@@ -4,6 +4,7 @@
  */
 import sensitiveWords from "../data/source/sensitive-words.json";
 import { firstMeaning } from "./my-words";
+import { phraseAt } from "./phrases";
 import { formNotes, type Hit, type Look, type Reader, type Token } from "./reader";
 import { sensitive } from "./sensitive-words";
 import { readings } from "./verb-meaning";
@@ -37,6 +38,8 @@ export interface ReadWord {
   kind: Look["kind"];
   /** the likeliest first; empty for a name or a word that isn't found */
   entries: Entry[];
+  /** what several words mean together (please); `entries` then holds each word's own */
+  phrase?: string;
 }
 
 const bare = (s: string) => s.replace(/\s*\([^)]*\)/g, "").trim();
@@ -64,6 +67,21 @@ function entry(reader: Reader, hit: Hit, small: string): Entry {
 
 /** The text as the page keeps it: positions are counted in this. */
 export const tidyText = (text: string) => text.normalize("NFC").replace(/\r\n?/g, "\n");
+
+/** Puts the words of a phrase together, where only spaces are between them. */
+function joinPhrases(line: ReadWord[], text: string): ReadWord[] {
+  const out: ReadWord[] = [];
+  for (let i = 0; i < line.length; ) {
+    let to = i + 1;
+    while (to < line.length && !line[to - 1].post && !line[to].pre) to++;
+    const phrase = phraseAt(line.slice(i, to).map((w) => w.text));
+    const words = line.slice(i, i + (phrase?.words ?? 1));
+    const [first, last] = [words[0], words.at(-1)!];
+    out.push(phrase ? { pre: first.pre, text: text.slice(first.start, last.end), post: last.post, start: first.start, end: last.end, kind: "sure", entries: words.flatMap((w) => w.entries.slice(0, 1)), phrase: phrase.en } : first);
+    i += words.length;
+  }
+  return out;
+}
 
 /** Lines of words. `text` must already be tidy. */
 export function readLines(reader: Reader, text: string): ReadWord[][] {
@@ -105,5 +123,5 @@ export function readLines(reader: Reader, text: string): ReadWord[][] {
       between(token.t);
     }
   }
-  return lines.filter((l) => l.length);
+  return lines.filter((l) => l.length).map((l) => joinPhrases(l, text));
 }
