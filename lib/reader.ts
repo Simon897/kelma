@@ -181,12 +181,16 @@ export class Reader {
   /** the same spellings without Maltese letters */
   private folded = new Map<string, string[]>();
   private first: Map<string, string>;
+  private forms: readonly string[];
+  private tags: readonly string[];
   private at = new Map<string, number>();
 
   /** `forms` and `tags` are forms.json and form-tags.json, in step with `rows`; `first` is form-first.json. */
   constructor(rows: readonly WordRow[], forms: readonly string[], tags: readonly string[], first: Record<string, string>) {
     this.rows = rows;
     this.first = new Map(Object.entries(first));
+    this.forms = forms;
+    this.tags = tags;
     const put = (f: string, i: number, own: string[], head: boolean) => {
       let a = this.map.get(f);
       if (!a) {
@@ -311,7 +315,7 @@ export class Reader {
     // rajtu: the verb with "him" as well as "you saw"; wiċċu: the face, not the rare verb
     const own = this.own(hits);
     const ended = this.ended(w).filter((e) => !hits.some((h) => h.i === e.i) && !(own && this.mainWord(this.rows[e.i][0])));
-    if (direct) for (const e of ended) e.cost = e.cost! + (hits.some((h) => h.head) ? 2.5 : 0.5);
+    if (direct) for (const e of ended) e.cost = e.cost! + (hits.some((h) => h.head || (this.little(h.i) && w.endsWith(NEG))) ? 2.5 : 0.5); // għadux: "no longer", not "say"
     // klinik: a slip for klinika, far likelier than "your rosemary", an uncommon noun that happens to fit with an ending
     const odd = !direct && ended.length > 0 && ended.every((e) => this.noun(e.i) && this.rows[e.i][4] >= RARE);
     if (odd) for (const e of ended) e.cost = e.cost! + 1;
@@ -345,7 +349,7 @@ export class Reader {
       const sense = (h: Hit) => this.rows[h.i][2].split(/[;,(]/)[0].trim();
       const fits: Hit[] = [];
       for (const h of hits) if (h.score! > top - 5.5 && !fits.some((k) => sense(k) === sense(h)) && !(fits[0]?.head && this.rows[h.i][0] === "huwa")) fits.push(h);
-      hits = fits.slice(0, 5);
+      hits = fits.slice(0, 5).map((h) => this.negative(h));
       if ((odd || cut.length) && hits[0].near) return { kind: "guess", hits: hits.slice(0, 3) };
       return { kind: hits.length > 1 ? "many" : "sure", hits };
     }
@@ -356,7 +360,39 @@ export class Reader {
     // Marija at the start of a sentence: a name, not a slip for "marida"
     // but Issottomejt is too long, and too like issottomettejt, to be one
     if (cap && !(near.length && near[0].far! <= (ctx.start ? (w.length > 8 ? 0.14 * w.length : 0.6) : 0.3))) return { kind: "name", hits: [] };
-    return near.length ? { kind: "guess", hits: near } : { kind: "none", hits: [] };
+    return near.length ? { kind: "guess", hits: near.map((h) => this.negative(h)) } : { kind: "none", hits: [] };
+  }
+
+  /**
+   * The dictionary lists most negative forms (stajtx) under their verb without saying what they are. This says so: "not", and whose form it is
+   * where the verb has the same form without the -x (stajt). Without it, the card would teach the opposite.
+   */
+  private negative(h: Hit): Hit {
+    const [head] = this.rows[h.i];
+    // the verb itself is "he", in the past (jistħoqq "he deserves" has no past)
+    const he = /^ji?[^aeiou]/.test(head) ? "I3sm" : "P3sm";
+    if (h.head && h.parts?.includes("not") && this.verb(h.i)) return { ...h, head: false, tags: [he] };
+    if (h.head || h.parts || h.tags.length || !h.form.endsWith(NEG)) return h;
+    const b = h.form.slice(0, -1);
+    const not = (form: string, tags: string[], parts = ["not"]): Hit => ({ ...h, form, tags, parts, ...(h.near && { written: h.form }) });
+    if (!this.verb(h.i)) return h;
+    // every form with a person
+    const own = this.tags[h.i]?.split(" ") ?? [];
+    const all: [string, string[]][] = [[head, [he]]];
+    (this.forms[h.i] ?? "").split(" ").forEach((f, k) => /^[PI]/.test(own[k] ?? "") && all.push([f, own[k].split(".").filter((t) => t[0] !== "M")]));
+    // the -x moves the stress, so the vowels before it change: kienet, kinitx; jista', jistax; konna, konniex
+    const heard = (f: string) => f.replace(/'/g, "").replace(/ie|e/g, "i").replace(/^i(?=[^aiou])/, "");
+    const a = b.endsWith("ie") ? b.slice(0, -2) + "a" : b;
+    // the present in j- is written with i- too: ikunx, jkunx
+    const as = [b, /^i[^aeiou]/.test(a) ? "j" + a.slice(1) : a, a, a.replace(/^j(?=[^aeiou])/, "i")];
+    let found: typeof all = [];
+    as.forEach((x, k) => { if (!found.length) found = all.filter(([f]) => (k ? heard(f) === heard(x) && !(a !== b && f.endsWith("'")) : f === x)); });
+    if (found.length) return not(found[0][0], [...new Set(found.flatMap(([, t]) => t))]);
+    // stajnhiex: "it" as well as "not"
+    const [ended] = this.ended(h.form).filter((e) => e.i === h.i && e.parts!.includes("not") && (e.head || e.tags.length)).sort((x, y) => x.cost! - y.cost!);
+    if (ended) return not(ended.form, ended.head ? [he] : ended.tags.filter((t) => t[0] !== "M"), ended.parts);
+    // fittex and other verbs that end in x have forms that only look negative
+    return head.endsWith(NEG) ? h : not(h.form, []);
   }
 
   private score(h: Hit, raw: string, w: string, ctx: Context): number {

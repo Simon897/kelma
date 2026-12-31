@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { isOffered } from "@/lib/carousel";
 import { monthName } from "@/lib/day-index";
 import { FORM_LABEL } from "@/lib/dizzjunarju-book";
 import type { GameKey } from "@/lib/game-days";
@@ -12,9 +13,9 @@ import { canSay } from "@/lib/say";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
 import { azHref } from "@/lib/az-href";
 import { reportHref } from "@/lib/suggest-link";
-import { wordHref } from "@/lib/word-href";
+import { englishHref, wordHref } from "@/lib/word-href";
 import type { Day, SpellingPageData, WordPageData, WordRef } from "@/lib/word-page";
-import { ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
+import { answerLead, ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
 import { MyWordsMenu, SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
 import { WordSearch } from "./WordSearch";
@@ -30,12 +31,35 @@ import { WordSearch } from "./WordSearch";
  * are plain <a>, since word pages are built without Next's client-side navigation files.
  */
 
-/** The reader's language: Maltese for the first render (as built), then their saved choice. */
+/** Set while the visit came through the site's Maltese pages, so that word after word stays in Maltese. */
+const CAME_IN_MALTESE = "kelma:word-pages-mt";
+
+/** Whether a reader with no saved choice came here from a Maltese page of the site. */
+export function cameInMaltese(): boolean {
+  try {
+    const from = document.referrer ? new URL(document.referrer) : null;
+    const path = from?.origin === location.origin ? from.pathname.slice(BASE_PATH.length) : null;
+    // these pages serve both languages, and the pages of English words have no Maltese version
+    if (path?.startsWith("/dizzjunarju/") || path?.startsWith("/en/in-maltese/")) return sessionStorage.getItem(CAME_IN_MALTESE) === "1";
+    const mt = path !== null && path !== "/en" && !path.startsWith("/en/");
+    if (mt) sessionStorage.setItem(CAME_IN_MALTESE, "1");
+    else sessionStorage.removeItem(CAME_IN_MALTESE);
+    return mt;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The reader's language: English for the first render (as built, and as Google reads it), then their saved choice,
+ * or Maltese if they came from a Maltese page (the user, 2026-12-28).
+ */
 export function useLang(): [Lang, (l: Lang) => void] {
-  const [lang, setLang] = useState<Lang>("mt");
+  const [lang, setLang] = useState<Lang>("en");
   useEffect(() => {
     const chosen = readJSON<Lang>(KEYS.lang);
     if (chosen === "en" || chosen === "mt") setLang(chosen);
+    else if (cameInMaltese()) setLang("mt");
   }, []);
   return [
     lang,
@@ -188,7 +212,8 @@ const gameName = (d: Dict, g: GameKey) => (g === "wordOfDay" ? d.wordOfDayTitle 
 const ORDER: GameKey[] = ["kelma", "wordOfDay", "sellum", "gherq", "fil"];
 
 /** "On Kelmtejn": the past days the word was in a game, game by game, oldest first. */
-function Days({ days, d, lang }: { days: Day[]; d: Dict; lang: Lang }) {
+function Days({ days: all, d, lang }: { days: Day[]; d: Dict; lang: Lang }) {
+  const days = all.filter(([g]) => g === "wordOfDay" || isOffered(g)); // not Kobba while the site doesn't offer it
   if (!days.length) return null;
   const date = (iso: string) => {
     const [y, m, day] = iso.split("-").map(Number);
@@ -238,6 +263,8 @@ export function WordPage({ data }: { data: WordPageData }) {
   const legend = new Map(d.dictLegend as [string, string][]);
   const formName = (k: string) => (k === "pl" ? d.wordPlural : k === "f" ? d.wordFeminine : k === "other" ? d.wordOtherForms : (FORM_LABEL[k] ?? k));
   const wide = data.family.length > 0 || data.sameMeaning.length > 0 || data.near.length > 0;
+  // the columns the verb has: past, present, imperative, future (kellu has no imperative, and the only future)
+  const tenses = [0, 1, 2, 3].filter((n) => data.verb.some((row) => row[n + 1]));
   // "from 1 (an everyday word) to 5 (a rare word)", the book's legend
   const levelNote = (d.dictLegendNotes as [string, string][]).at(-1)?.[1];
   const here: [string, number] = [data.w, data.hn];
@@ -246,6 +273,18 @@ export function WordPage({ data }: { data: WordPageData }) {
       <h1 lang="mt" className="wp-h1">
         <Word w={data.w} hn={data.hn} />
       </h1>
+      {data.english && (
+        <p lang="en" className="wp-in">
+          {answerLead(data.english)} <span lang="mt">{data.w}</span>.
+        </p>
+      )}
+      {data.oneOf.map(([en, n]) => (
+        <p key={en} lang="en">
+          <a href={englishHref(en)} className="wp-a">
+            {en[0].toUpperCase() + en.slice(1)} in Maltese: {n} answers
+          </a>
+        </p>
+      ))}
       <p className="wp-pos">
         {data.pos && (
           <>
@@ -356,9 +395,11 @@ export function WordPage({ data }: { data: WordPageData }) {
                   <thead>
                     <tr>
                       <td />
-                      <th scope="col">{d.wordPast}</th>
-                      <th scope="col">{d.wordPresent}</th>
-                      <th scope="col">{d.wordImperative}</th>
+                      {tenses.map((n) => (
+                        <th key={n} scope="col">
+                          {[d.wordPast, d.wordPresent, d.wordImperative, d.wordFuture][n]}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody lang="mt">
@@ -367,12 +408,12 @@ export function WordPage({ data }: { data: WordPageData }) {
                         <th scope="row" lang={lang}>
                           {d.wordPersons[who] ?? who}
                         </th>
-                        {forms.map((f, i) => (
-                          <td key={i}>
+                        {tenses.map((n) => (
+                          <td key={n}>
                             {/* a form spelt two ways (jipprovaw / jippruvaw): one under the other */}
-                            {f.split(" / ").map((x, n) => (
+                            {forms[n].split(" / ").map((x, k) => (
                               <Fragment key={x}>
-                                {n > 0 && <br />}
+                                {k > 0 && <br />}
                                 {x}
                               </Fragment>
                             ))}

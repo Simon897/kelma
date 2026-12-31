@@ -193,7 +193,7 @@ export function GameCarousel({ lang }: { lang: Lang }) {
     requestAnimationFrame(() => go(start, true));
 
     // The games are below the dictionary, so nothing plays or nudges until they are on screen.
-    // On wide screens all four show at once: no nudge needed.
+    // On wide screens all of them show at once: no nudge needed.
     allShowing.current = window.matchMedia("(min-width: 1024px)").matches;
     let nudge = 0;
     const seen = new IntersectionObserver(
@@ -226,7 +226,7 @@ export function GameCarousel({ lang }: { lang: Lang }) {
     return () => window.removeEventListener(NEW_DAY_EVENT, refresh);
   }, []);
 
-  // Phones and tablets: the card in view plays. Wide screens show all four, so cards play on
+  // Phones and tablets: the card in view plays. Wide screens show every game, so cards play on
   // hover or focus instead (below) and nothing moves by itself on load.
   useEffect(() => {
     if (ready && !allShowing.current) play(GAMES[active]);
@@ -361,8 +361,8 @@ export function GameCarousel({ lang }: { lang: Lang }) {
           className="snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] md:[mask-image:linear-gradient(to_right,transparent,black_18%,black_82%,transparent)] lg:overflow-visible lg:[mask-image:none] [&::-webkit-scrollbar]:hidden"
         >
           {/* Centred slides, so both neighbours peek in at the sides (fading out under the arrows on
-              tablets); on wide screens, one row of four. */}
-          <div ref={rail} className="flex w-max gap-3 px-[calc(50vw-min(38vw,10.5rem))] py-2 md:px-[calc(50vw-13rem)] lg:grid lg:w-full lg:grid-cols-4 lg:gap-4 lg:px-4">
+              tablets); on wide screens, one row. */}
+          <div ref={rail} className="flex w-max gap-3 px-[calc(50vw-min(38vw,10.5rem))] py-2 md:px-[calc(50vw-13rem)] lg:grid lg:w-full lg:auto-cols-fr lg:grid-flow-col lg:gap-4 lg:px-4">
             {GAMES.map((g, i) => (
               <div
                 key={g}
@@ -384,7 +384,7 @@ export function GameCarousel({ lang }: { lang: Lang }) {
         </div>
       </div>
 
-      {/* Labelled dots (names on every screen, so all four games are named), done and started marks.
+      {/* Labelled dots (names on every screen, so every game is named), done and started marks.
           The slides themselves still announce "game 2 of 3" to screen readers. */}
       <div className="mt-1 flex items-center justify-center gap-1 lg:hidden">
         {GAMES.map((g, i) => (

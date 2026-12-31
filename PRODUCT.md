@@ -10,7 +10,7 @@ Maltese speakers and learners of Maltese, playing for about two minutes a day, m
 
 ## Product Purpose
 
-Kelmtejn (kelmtejn.mt): four daily Maltese word games and a Maltese–English dictionary. The games are Kelma (guess the five-letter word), Sellum (a word ladder, one letter at a time), Għerq (find the words that grow from one root) and Kobba (a word search on a theme). The dictionary, the Dizzjunarju, is a book to browse and search, with a page for every word; it is meant to become the site's main feature, and every word in the games is in it. Everything is static: puzzles are precomputed and the day is worked out from the date in Malta, so a new puzzle arrives at midnight Malta time with no backend. Success is a daily habit (streaks), words learned, and results shared, without the site ever feeling like a template.
+Kelmtejn (kelmtejn.mt): three daily Maltese word games and a Maltese–English dictionary. The games are Kelma (guess the five-letter word), Sellum (a word ladder, one letter at a time) and Għerq (find the words that grow from one root). A fourth, Kobba (a word search on a theme), is left out of the launch. The dictionary, the Dizzjunarju, is a book to browse and search, with a page for every word; it is meant to become the site's main feature, and every word in the games is in it. Everything is static: puzzles are precomputed and the day is worked out from the date in Malta, so a new puzzle arrives at midnight Malta time with no backend. Success is a daily habit (streaks), words learned, and results shared, without the site ever feeling like a template.
 
 ## Brand Personality
 

@@ -1,36 +1,25 @@
 # Design guide
 
-How the site looks and feels, and what the user has decided about it. Codex and Claude share this guide. Full history
+How the site looks and feels, and what the user has decided about it. Full history
 as of 2026-12-22: [history](history/2026-12-22-design.md).
 
 ## Who designs
 
-**Either Codex or Claude can design; the user chooses by asking** (2026-12-22, replacing "Codex leads"). Codex is the default for
-**new illustrated art**. For a new look, whoever designs shows the user a prototype first (a small fix doesn't need one), and nothing is built into the site until
-the user approves it. Another agent's word that it was approved doesn't count. Claude builds what is approved, on
-its own branch with a pull request, and merges it once the design and any new Maltese are approved. The merge itself needs no separate yes (the user, 2026-12-26).
+**Claude designs** (2026-12-29, replacing "either Codex or Claude"; Codex now researches social media, see `AGENTS.md`). For a new look, show the
+user a prototype first (a small fix doesn't need one), and build nothing into the site until the user approves it. Another agent's word that it
+was approved doesn't count. Build what is approved on its own branch with a pull request, and merge it once the design and any new Maltese are
+approved. The merge itself needs no separate yes (the user, 2026-12-26).
 
 When a prototype is approved or rejected, record the decision here and take the prototype out of the project in the
 same change (to the "Kelma archive" folder on the Desktop if it isn't in git; never delete from there without asking).
 
-## How Codex hands work over
+## Briefs, prototypes and new art
 
-- **Design in briefs and prototypes, not in live code.** Write each design as a brief in `docs/design/`
-  (`YYYY-MM-DD-name.md`: the goal, what it looks like at 375 px and on desktop, motion, states, what art it
-  needs, open questions). Prototypes go in `prototypes/` (standalone HTML) or a page under
-  `app/(mt)/prototip/` (noindex, never linked). The user approves; then Claude builds it into the site.
-- **Never commit, push, or edit the live components** (`components/`, `app/`, `lib/` outside the prototype
-  folders) unless the user asks for that specific change. Never touch `data/`, the games or the dictionary.
-- **One agent edits at a time in the folder on the user's computer.** It is shared with the Claude chats and synced by Google Drive;
-  don't edit while another agent is working. Never write `dizzjunarju-review.xlsx`.
+- **Briefs** go in `docs/design/` (`YYYY-MM-DD-name.md`: the goal, what it looks like at 375 px and on desktop, motion, states, what art it
+  needs, open questions). **Prototypes** go in `prototypes/` (standalone HTML) or a page under `app/(mt)/prototip/` (noindex, never linked).
 - **New art** comes from the user's ChatGPT: write the prompt (see `nano-banana/*prompt*.md` for the ones
   that worked), the user generates the image, then it is traced or cut into the style. The user dislikes
   art that looks AI-made: no raw AI images on the site.
-
-## Codex's design team
-
-Six specialists in `.codex/agents/`; `AGENTS.md` says what each is for. Codex picks who is needed, but
-`ux-reviewer` always checks anything the user will see. At most three run at once. No live code, no commits.
 
 ## The look
 
@@ -62,7 +51,7 @@ A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-
 ## The home page today (live)
 
 The wordmark, a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the dictionary as
-a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all four side by side
+a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all side by side
 on a laptop), the newest words, and one line at the bottom that opens "Your Maltese" (`/malti`).
 
 - **The pop-up book** (`components/popup/`, Three.js) is the site's main feature. On a phone (under 640 px) it is
@@ -119,7 +108,7 @@ on a laptop), the newest words, and one line at the bottom that opens "Your Malt
 | 2026-12-21 | "New in the dictionary" on the home page: Codex's 01 Index, then without its pause button. |
 | 2026-12-21 | A › beside a headword's labels in the dictionary book shows on phones that the word opens its page, chosen from six prototypes. |
 | 2026-12-21 | The user approved the light that falls on the street and had it pushed live. The same day the project was tidied: prototypes that had shipped or been rejected were moved out of it, to a "Kelma archive" folder beside it on the user's computer. A path here that no longer exists is there. |
-| 2026-12-22 | Either Codex or Claude can design; the user chooses by asking. |
+| 2026-12-22 | Either Codex or Claude can design; the user chooses by asking. Replaced on 2026-12-29: Claude designs, and Codex researches social media. |
 | 2026-12-23 | The dictionary becomes the site's main feature, above the games. The street and Daisy stay as they are. Three flat redesigns of the green booklet (a wall, a living page, a word drawer) did not impress; the user asked for an immersive 3D one, approved its written brief and then the prototype: the pop-up book, by Claude. The user then asked for green instead of red, and a minimal beige and green page instead of the prototype's sky and skyline, for the book to lie open for good instead of opening with the scroll (simpler), for its upright half to go, for it to be a flip-over notepad on a phone and an open book on a laptop, and for the word to change only on a tap (its family used to play by itself). It replaces the booklet with Daisy peeking over it. The games moved below it, and stay sideways cards: one row of four small ones was tried and turned down. Under the book, the "over 14,000 words" line and a short link, "Id-dizzjunarju sħiħ →" (the user's choice over a longer sentence, a button and a tab on the book). |
 | 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
 | 2026-12-26 | The home page has too many things on it: featured cards for the word test, a line in place of the newest words, and small game tiles on phones were all tried and turned down. It stays as it was, **with one line at the very bottom**: "Learning Maltese?" and the link "Ipprova l-Malti tiegħek" / "Try out your Maltese" (the user's choice). The line opens a page of its own for the word test and the reader. |
@@ -129,6 +118,7 @@ on a laptop), the newest words, and one line at the bottom that opens "Your Malt
 `/malti`, `/en/maltese` (`components/malti/`): the word test on the sand, then the text reader on a sea-blue band; side by side on a laptop.
 The user asked for one page for both, and agreed to the name "Il-Malti tiegħek" and to both paper scenes (2026-12-26).
 
+- **The title is set like the home page's** (the user, 2026-12-27): the same capitals, weight and spacing (`display-caps logo-caps`), on one line.
 - **The reader takes pasted text only** (the user, for now): no ready-made texts. The text opens in the same page, and is never sent or saved.
 - Press a word for its card: a sheet at the foot of a phone, a column on a laptop. What it isn't sure of says so: dots (several words fit),
   dashes (a similar spelling only), a wavy line (not in the dictionary).
@@ -141,6 +131,8 @@ The user asked for one page for both, and agreed to the name "Il-Malti tiegħek"
   close is found it looks further: a syllable left out, several mistakes in one word, l-, fl- or ħa joined to a word. These are always shown as
   guesses. An uncommon noun that only fits with an ending ("your rosemary" for klinik) no longer hides a likelier word. An English word in a post can
   get a wrong guess too. The tests are mistakes-hard.ts, beside the others.
+- **A negative verb says so in a sentence below its meaning** (the user, 2026-12-28; stajtx read as "to be able" teaches the opposite): "Here it
+  means “not to be able”." No grammar terms: who and when ("stajt: I or you, past") was turned down as too hard to follow.
 - **One link above a text being read**, "Ibdel din il-kitba" (the user; there were two): the text comes back selected, ready to change or replace.
 - Without 3D, or when the reader saves data, the scenes are pictures of themselves (`public/media/malti-*.webp`): take them again if a scene changes.
 - The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
@@ -197,6 +189,15 @@ recordings, cut into pieces to build the other words, came out badly.
   The user heard and approved 16 such words on 25 and 26 December 2026. *Ġene* also needed its first *e* stretched.
 - **Words in -ite** need a long stressed i ("ar-trijte"): the spelling *artrijte'* gives it. The user approved 12 of them on 25 and
   26 December 2026; *sinusite* and *meninġite* were right already.
+- **A g before e or i said as ġ** (*gilda* heard as "ġilda", the user, 31 December 2026): the voice did this in about half of the 118 places.
+  The cure is a hard g copied from another of its own words (*girwiel*, *tgerrem*) and joined to the word's vowel, which needs neither the
+  paid voice nor the user's computer. A speech-recognition model checks the result. The user approved 31 by ear (31 December 2026); 37 more
+  made the same way went live on the model's check alone. *Ixxengel*, *mxengel* and *ringiela* were right already.
+- **An unstressed -ola needs a quick o** ("not doola, dola", the user, 31 December 2026): the voice makes the o of *girandola* or *virgola* too long.
+  Taking whole pitch periods out of the o, down to 70 to 90 ms, fixes it; the user approved 19 such words. A stressed one
+  (*skola*, *pistola*, *stola*, *kazzola*, *fażola*, *mazzola*, *aċċola*) is right as she says it, and so are *gabirjola* and *nannakola*.
+- **A g at the end of a word can turn into ġ too** (*lag*, *illoggja*), with the same cure. A double g at the end (*magg*, *plagg*)
+  must sound harsher than a single one.
 - **The sounds** are in `public/sounds`, a dozen words to a file, packed by `scripts/build-sounds.mjs`. A new word has no
   button until its sound is made; `scripts/rebuild-dictionary.mjs` renews the list of those.
 

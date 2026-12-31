@@ -266,6 +266,9 @@ async function main() {
     const list = forms.split(" ");
     return Object.fromEntries(Object.entries(CELLS).map(([aspect, cells]) => [aspect, cells.map((k) => [k, list.shift().replace("/", " / ")])]));
   };
+  /** Verbs that don't fit the 16 forms: only the tenses they have, each for its persons in order (kelli, għandi, se jkolli). */
+  const OWN_TABLES = readJson("source/verb-tables-built.json").own;
+  const ownTable = (t) => Object.fromEntries(Object.entries(t).map(([aspect, forms]) => [aspect, (CELLS[aspect] ?? CELLS.perf).map((k, n) => [k, forms[n]])]));
   /** One Ġabra verb's table for an entry, or why there is none. */
   function tableFor(e, t) {
     const out = {};
@@ -286,6 +289,10 @@ async function main() {
     if (e.label !== "v.") continue;
     if (VERB_TABLES[e.slug]) {
       count("verb tables from Wiktionary"), vbOf.set(e, VERB_TABLES[e.slug].vb);
+      continue;
+    }
+    if (OWN_TABLES[e.slug]) {
+      count("verb tables of their own shape"), vbOf.set(e, ownTable(OWN_TABLES[e.slug]));
       continue;
     }
     if (BUILT_TABLES[e.slug]) {

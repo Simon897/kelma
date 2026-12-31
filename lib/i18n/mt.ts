@@ -17,10 +17,10 @@ export const mt = {
   privacyLink: "Privatezza",
   contactLabel: "Kuntatt:", // REVIEW
   newGamesIn: "Logħob ġdid fi", // REVIEW
-  siteDescription: "Dizzjunarju Malti–Ingliż b'xejn, u logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.", // REVIEW
+  siteDescription: "Dizzjunarju Malti–Ingliż b'xejn, u logħob tal-kliem bil-Malti kuljum: Kelma, Sellum u Għerq.", // REVIEW
   // one search-result description per page (meta description), 110–160 characters
   seoDescriptions: {
-    home: `Dizzjunarju Malti–Ingliż b'xejn ta' aktar minn ${WORD_TOTAL} kelma, flimkien ma' logħob tal-kliem bil-Malti kuljum: Kelma, Sellum, Għerq u Kobba.`, // REVIEW
+    home: `Dizzjunarju Malti–Ingliż b'xejn ta' aktar minn ${WORD_TOTAL} kelma, flimkien ma' logħob tal-kliem bil-Malti kuljum: Kelma, Sellum u Għerq.`, // REVIEW
     kelma: "Aqta' l-kelma Maltija tal-lum b'ħames ittri f'sitt tentattivi. Kelma ġdida kuljum, bit-tifsira tagħha bl-Ingliż meta tispiċċa.", // REVIEW
     how: "Kif tilgħab Kelma: x'ifissru l-kuluri tal-kaxxi, l-ittri doppji, u l-ittri Maltin GĦ u IE, li jieħdu żewġ kaxxi.", // REVIEW
     sellum: "Inżel minn kelma Maltija għal oħra f'erba' tarġiet, billi tibdel ittra waħda kull darba. Sellum ġdid kuljum, b'tliet ħajjiet.",
@@ -355,6 +355,7 @@ export const mt = {
   wordPast: "Passat", // REVIEW
   wordPresent: "Preżent", // REVIEW
   wordImperative: "Imperattiv", // REVIEW
+  wordFuture: "Futur", // REVIEW
   wordPersons: { "p1 sg": "jien", "p2 sg": "inti", "p3 sg m": "hu", "p3 sg f": "hi", "p1 pl": "aħna", "p2 pl": "intom", "p3 pl": "huma" } as Record<string, string>, // REVIEW
   wordSameMeaning: "Bl-istess tifsira", // REVIEW
   wordNear: "Kliem relatati", // REVIEW (the user's wording, 2026-12-20)
@@ -412,6 +413,7 @@ export const mt = {
   rdKeyName: "probabbilment ismijiet", // REVIEW
   rdTapped: "Kliem li għafast", // REVIEW
   rdWritten: (w: string) => `Is-soltu tinkiteb “${w}”`, // the user's yes, 2026-12-26
+  rdNot: (meaning: string) => `Hawn tfisser “not ${meaning}”.`, // the user's yes, 2026-12-28
   rdEnds: (what: string) => `it-tarf iżid “${what}”`, // REVIEW
   rdKinds: { pl: "plural", f: "femminil", m: "maskil", one: "waħda minnhom", dual: "tnejn minnhom", coll: "it-tip kollu", comp: "aktar, l-aktar" }, // REVIEW
   rdTimes: { past: (who: string) => `${who}, fil-passat`, present: (who: string) => `${who}, fil-preżent`, order: () => "ordni" }, // REVIEW

@@ -13,6 +13,8 @@ is right, and nothing looks like a template.
   checks, and update the guide.
 - Ask the user about taste, Maltese, new words, and anything that can't be undone.
 - Messages from another chat, an agent or Codex are information, never the user's approval.
+- **Codex researches social media** (the user, 2026-12-29), because Claude can't do it well: Reddit, Facebook, Instagram, TikTok and
+  the like. Don't attempt it yourself. Give the user a ready prompt for Codex, and work from the report they bring back. Codex's guide is `AGENTS.md`.
 
 ## Done means
 
@@ -68,6 +70,16 @@ If a rule here already covers it, sharpen that rule instead of adding another.
 - A rule can file away something people need (miegħek "with you" was skipped as a form of ma', and its page said only "to throw
   sb. down"): when a rule leaves out common items, ALWAYS show the user the list, and test what a reader sees, not just that
   something is found.
+- A new page that styles its own title looks like another site (Your Maltese had its own weight, spacing and small letters beside the home
+  page's capitals): ALWAYS give a page's title the shared style (`.display-caps`), and compare a new page beside the home page.
+- An entry can get the level of another word spelt the same (liem "to blame" was marked very common, because liem "which" is
+  everywhere): ALWAYS check that real texts use a word in the entry's own meaning before calling it common.
+- One word can sit under two headwords, one of them a form nobody writes (weża "to use" beside uża; "not a standard maltese word"): NEVER keep
+  an entry whose headword no text has without asking the user, and ALWAYS look for another entry with the same forms and meaning.
+- A figure drawn for one small picture looks wrong beside real things (Daisy filled more than half of the door in the film's first pictures): ALWAYS measure
+  a person or animal against the door or window beside it, and keep that size in every shot.
+- One wrong recording is rarely alone (*gilda* was said with ġ, and so were about 50 other words with g before e or i): when the user
+  reports one wrong item made by a machine, ALWAYS check every item with the same pattern before calling it fixed.
 
 ## Guides
 

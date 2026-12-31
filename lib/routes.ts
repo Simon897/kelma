@@ -1,3 +1,4 @@
+import { isOffered } from "./carousel";
 import type { Lang } from "./i18n";
 
 export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about" | "privacy" | "history" | "myWords" | "malti" | "wordTest";
@@ -32,5 +33,5 @@ export function alternates(page: PageKey, lang: Lang) {
   };
 }
 
-/** The pages search engines should find, in sitemap order (both languages of each). */
-export const INDEXED: PageKey[] = ["home", "kelma", "sellum", "gherq", "fil", "malti", "wordTest", "dizzjunarju", "how", "sellumHow", "gherqHow", "about", "privacy"];
+/** The pages search engines should find, in sitemap order (both languages of each). Kobba only while the site offers it. */
+export const INDEXED: PageKey[] = ["home", "kelma", "sellum", "gherq", ...(isOffered("fil") ? (["fil"] as const) : []), "malti", "wordTest", "dizzjunarju", "how", "sellumHow", "gherqHow", "about", "privacy"];

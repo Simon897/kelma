@@ -72,7 +72,7 @@ function English() {
       <div className="space-y-4">
         <h1 className="display-caps text-4xl">About</h1>
         <p className="leading-relaxed">
-          Kelmtejn is a free Maltese–English dictionary of over {WORD_TOTAL} words, with four daily word games in
+          Kelmtejn is a free Maltese–English dictionary of over {WORD_TOTAL} words, with three daily word games in
           Maltese. Its name means &ldquo;a couple of words&rdquo;, as in {w("ngħidu kelmtejn")}. There is
           nothing to sign up for.
         </p>
@@ -132,9 +132,6 @@ function English() {
           </Game>
           <Game name="Għerq" page="gherq" lang={lang}>
             Find the family of words that grows from one root.
-          </Game>
-          <Game name="Kobba" page="fil" lang={lang}>
-            A word search on a theme, where every letter belongs to a word.
           </Game>
         </ul>
       </Section>
@@ -242,9 +239,10 @@ function Maltese() {
     <>
       <div className="space-y-4">
         <h1 className="display-caps text-4xl">Dwar Kelmtejn</h1>
+        {/* REVIEW: "tliet logħbiet" (2026-12-28) */}
         <p className="leading-relaxed">
           Kelmtejn huwa dizzjunarju Malti–Ingliż b&rsquo;xejn, b&rsquo;aktar minn {WORD_TOTAL} kelma, flimkien ma&rsquo;
-          erba&rsquo; logħbiet tal-kliem bil-Malti, kuljum. Ismu ġej minn {w("ngħidu kelmtejn")}. M&rsquo;hemmx għalfejn
+          tliet logħbiet tal-kliem bil-Malti, kuljum. Ismu ġej minn {w("ngħidu kelmtejn")}. M&rsquo;hemmx għalfejn
           tirreġistra.
         </p>
       </div>
@@ -303,9 +301,6 @@ function Maltese() {
           </Game>
           <Game name="Għerq" page="gherq" lang={lang}>
             Sib il-familja ta&rsquo; kliem li tikber minn għerq wieħed.
-          </Game>
-          <Game name="Kobba" page="fil" lang={lang}>
-            Tfittxija tal-kliem fuq tema, fejn kull ittra tagħmel parti minn kelma.
           </Game>
         </ul>
       </Section>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import added from "../data/source/dizzjunarju-added.json";
-import { recentWords } from "../lib/recent-words";
+import { homeWords, recentWords, SHOWCASE } from "../lib/recent-words";
 
 describe("the home page's new words", () => {
   it("shows the word that was added, not an older one spelt the same", () => {
@@ -13,5 +13,13 @@ describe("the home page's new words", () => {
     expect(recent.find((w) => w.word === "mela")?.meaning).toBe("so");
     const wrong = recent.filter((w) => meanings.has(w.word) && !meanings.get(w.word)!.includes(w.meaning));
     expect(wrong).toEqual([]);
+  });
+
+  it("shows the showcase words only until a later word is added", () => {
+    const newest = recentWords();
+    const until = { ...newest[0], word: SHOWCASE.until };
+    expect(homeWords([until]).map((w) => w.word)).toEqual(SHOWCASE.words);
+    const later = [{ ...newest[0], word: "kelma ġdida" }, until];
+    expect(homeWords(later)).toBe(later);
   });
 });

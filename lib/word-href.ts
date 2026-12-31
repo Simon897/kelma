@@ -19,6 +19,10 @@ export const wordSlug = (w: string, hn = 0) => (hn ? `${w}-${hn}` : w);
  */
 export const wordHref = (w: string, hn = 0) => `${BASE_PATH}/dizzjunarju/${encodeURIComponent(wordSlug(w, hn))}`;
 
+/** The page of an English word with several answers (lib/english-page.ts): "/en/in-maltese/light". Permanent too. */
+export const englishPath = (en: string) => `/en/in-maltese/${encodeURIComponent(en)}`;
+export const englishHref = (en: string) => BASE_PATH + englishPath(en);
+
 /** A slug back to its spelling and number, or null when it doesn't have the shape of one. */
 export function parseWordSlug(slug: string): [string, number] | null {
   if (!slug) return null;

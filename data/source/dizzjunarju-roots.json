@@ -145,5 +145,7 @@
   {"word":"tisġir","root":"s-ġ-r","why":"the root of its verb or word family, already in the dictionary"},
   {"word":"tagħsir","root":"għ-s-r","why":"the root of its verb or word family, already in the dictionary"},
   {"word":"għexur","root":"għ-x-r","why":"the root of its verb or word family, already in the dictionary"},
-  {"word":"waħdani","root":"w-ħ-d","why":"the root of its verb or word family, already in the dictionary"}
+  {"word":"waħdani","root":"w-ħ-d","why":"the root of its verb or word family, already in the dictionary"},
+  {"word": "ftiehem", "root": "f-h-m", "why": "the root of ftehem, now the same entry"},
+  {"word": "uża", "root": "w-ż-j", "why": "the root of weża, now the same entry"}
 ]

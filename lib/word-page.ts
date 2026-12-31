@@ -10,6 +10,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import words from "../data/dizzjunarju/words.json";
 import formRows from "../data/dizzjunarju/forms.json";
+import englishPages from "../data/source/english-pages.json";
+import englishLists from "../data/source/english-answers.json";
 import added from "../data/source/dizzjunarju-added.json";
 import moved from "../data/source/moved-addresses.json";
 import review from "../data/source/dizzjunarju-review.json";
@@ -18,10 +20,11 @@ import { attachForms, buildEntries, type Entry, type WordRow } from "./dizzjunar
 import { nearRows, parseVectors, type Vectors } from "./dizzjunarju-related";
 import { maltaDateParts } from "./day-index";
 import { getEntry } from "./answers";
+import { englishAnswers } from "./english-answers";
 import { gameDaysFor, type GameDay } from "./game-days";
 import { sensitive } from "./sensitive-words";
 import { wordSlug } from "./word-href";
-import { posName, spellingTitle, wordTitle } from "./word-seo";
+import { answerTitle, posName, spellingTitle, wordTitle } from "./word-seo";
 
 /* ---------- what a page gets ---------- */
 
@@ -29,8 +32,8 @@ import { posName, spellingTitle, wordTitle } from "./word-seo";
 export type WordRef = [w: string, hn: number, pos: string, meaning: string];
 /** A kind of form ("pl", "f", "comp", … or "other") and its forms. */
 export type FormGroup = [kind: string, forms: string[]];
-/** One person of a verb: [who ("p1 sg" … "p3 pl"), past, present, imperative]. A missing form is "". */
-export type VerbRow = [who: string, perf: string, impf: string, imp: string];
+/** One person of a verb: [who ("p1 sg" … "p3 pl"), past, present, imperative, future]. A missing form is ""; only kellu has a future of its own. */
+export type VerbRow = [who: string, perf: string, impf: string, imp: string, fut: string];
 /**
  * A game day, compact: [game, number or 0 when the game has none, Malta date YYYY-MM-DD], and for Kelma
  * the answer as the game spelt it (KITBA; it can differ from the page's word: ĦUT counts for ħuta).
@@ -45,6 +48,10 @@ export type WordPageData = {
   pos: string;
   /** level, 1 (an everyday word) to 5 (a rare word), as the book shows it; 0 if none */
   tier: number;
+  /** the English word it answers on its own, for "Water in Maltese is ilma"; null for most words */
+  english: string | null;
+  /** the English words with several answers that it is one of: [word, how many answers], for links to their pages */
+  oneOf: [en: string, answers: number][];
   meanings: string[];
   /** Ġabra's example sentences, by index into `meanings` */
   examples: [meaning: number, text: string][];
@@ -102,7 +109,7 @@ type Extra = {
   ex?: [number, string][];
   fm?: [string, string][];
   vn?: string;
-  vb?: { perf?: [string, string][]; impf?: [string, string][]; imp?: [string, string][] };
+  vb?: { perf?: [string, string][]; impf?: [string, string][]; imp?: [string, string][]; fut?: [string, string][] };
 };
 
 type Index = {
@@ -219,6 +226,24 @@ function vecs(): Vectors | null {
   return vectors;
 }
 
+let answers: Map<number, string> | undefined;
+/** The English word each entry answers, for "Water in Maltese is ilma" (lib/english-answers.ts). The commonest English
+    words, in order, are the first column of the search's own table. */
+function english(): Map<number, string> {
+  if (answers) return answers;
+  const table = readFileSync(join(process.cwd(), "public/dizzjunarju-search/english.txt"), "utf8");
+  const common = table.split("\n").slice(1).map((l) => l.split(" ", 1)[0]).filter(Boolean);
+  return (answers = englishAnswers(idx().ents, common, englishLists, rule.never));
+}
+
+/** The everyday words (levels 1 to 3) with this English word among their meanings, commonest first: [word, number, part of speech, meanings]. */
+export function hasMeaning(en: string): [string, number, string, string][] {
+  return idx()
+    .ents.filter((e) => e.tier <= 3 && !e.archaic && !rule.never(e.w) && meaningsOf(e.gloss).some((m) => m.toLowerCase().replace(/^to /, "") === en))
+    .sort((a, b) => a.tier - b.tier)
+    .map((e) => [e.w, e.hn, e.pos, meaningsOf(e.gloss).join("; ")]);
+}
+
 /* ---------- addresses ---------- */
 
 /**
@@ -269,7 +294,8 @@ export function pageSlugs(env: Record<string, string | undefined> = process.env)
 }
 
 /**
- * Every page's title, worked out once: the word and its first meanings; words spelt the same whose titles
+ * Every page's title, worked out once: "ilma: water in Maltese" for a word that answers an English one
+ * (lib/english-answers.ts), otherwise the word and its first meanings; words spelt the same whose titles
  * would be identical add their part of speech, and if still identical their number (eżatt: exact). A
  * spelling page says how many words it lists, so it never matches one of them.
  */
@@ -282,7 +308,7 @@ export function titleOf(slug: string): string | undefined {
       for (const t of from) count.set(t, (count.get(t) ?? 0) + 1);
       return ents.map((e, i) => (count.get(from[i])! > 1 ? wordTitle(e.w, meaningsOf(e.gloss), tag(e)) : from[i]));
     };
-    const plain = ents.map((e) => wordTitle(e.w, meaningsOf(e.gloss)));
+    const plain = ents.map((e, i) => (english().has(i) ? answerTitle(e.w, english().get(i)!) : wordTitle(e.w, meaningsOf(e.gloss))));
     const withPos = pass((e) => posName(e.pos) || undefined, plain);
     const withNumber = pass((e) => [posName(e.pos), String(e.hn)].filter(Boolean).join(", "), withPos);
     titles = new Map(ents.map((e, i) => [wordSlug(e.w, e.hn), withNumber[i]]));
@@ -342,7 +368,8 @@ function wordData(i: number, today: string): WordPageData {
   // the verb's table: on the verb's own entry, or a verbal noun's verb's
   const verbOf = typeof x.vn === "string" ? bySlug.get(x.vn) : undefined;
   const vb = verbOf != null ? extras[x.vn!]?.vb : x.vb;
-  const verb: VerbRow[] = (vb?.perf ?? []).map(([who, perf]) => [who, perf, vb?.impf?.find(([w]) => w === who)?.[1] ?? "", vb?.imp?.find(([w]) => w === who)?.[1] ?? ""]);
+  const of = (cells: [string, string][] | undefined, who: string) => cells?.find(([w]) => w === who)?.[1] ?? "";
+  const verb: VerbRow[] = (vb?.impf ?? []).map(([who, impf]) => [who, of(vb?.perf, who), impf, of(vb?.imp, who), of(vb?.fut, who)]);
 
   // forms: the book's, then the search's others with Ġabra's labels, each kind once (miktub, miktuba, miktubin).
   // Not for verbs: their search forms include object endings and other stems' forms (sab has nsab's nstab),
@@ -389,6 +416,8 @@ function wordData(i: number, today: string): WordPageData {
     hn: e.hn,
     pos: e.pos,
     tier: e.tier,
+    english: english().get(i) ?? null,
+    oneOf: Object.entries(englishPages.pages).flatMap(([en, list]): [string, number][] => (list.some(([w, hn]) => w === e.w && hn === e.hn) ? [[en, list.length]] : [])),
     meanings,
     examples: (x.ex ?? []).filter(([m, s]) => Number.isInteger(m) && m >= 0 && m < meanings.length && typeof s === "string" && s.trim() !== "" && !rule.never(e.w) && !rule.isSensitive(e.w, meanings[m])),
     forms,

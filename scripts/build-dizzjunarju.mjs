@@ -85,7 +85,7 @@ const ADDED = JSON.parse(readFileSync(new URL("../data/source/dizzjunarju-added.
  *   meaning  changes the meaning of the entry `of` (pos optional): `add` appends senses it doesn't have,
  *            `replace` replaces it; label and newPos? correct its part of speech or gender; archaic marks it ark.
  *   respell  the entry `of` is spelt `to` from now on; the old spelling stays searchable
- *   remove   the entry `of` goes, for the reason in `note`
+ *   remove   the entry `of` goes, for the reason in `note`; `to` names the entry it is now one with
  *            (meaning, respell and remove: was? is the start of the entry's meaning until then, to pick one of
  *            two spelt the same; exact: was is the whole meaning, for ħruq "burn" beside "burning; …")
  *   skip, held   nothing (held rows wait for an answer to `question`)
@@ -453,7 +453,7 @@ const kindOf = (f, lex, pos) => {
 const PAGES = new URL("../data/dizzjunarju/word-pages.json", import.meta.url);
 const pages = existsSync(PAGES) ? JSON.parse(readFileSync(PAGES, "utf8")).words : {};
 /** Loan verbs' forms for the search only: they have no table on their page (the user, 2026-12-26). */
-const LOAN_FORMS = JSON.parse(readFileSync(new URL("../data/source/verb-tables-built.json", import.meta.url), "utf8")).search;
+const { search: LOAN_FORMS, own: OWN_TABLES } = JSON.parse(readFileSync(new URL("../data/source/verb-tables-built.json", import.meta.url), "utf8"));
 function tableForms(r) {
   if (r.pos !== "VERB") return [];
   const slug = r.number ? `${r.lemma}-${r.number}` : r.lemma;
@@ -461,8 +461,9 @@ function tableForms(r) {
   if (!vb) return LOAN_FORMS[slug]?.split(" ") ?? [];
   const he = vb.perf.find(([who]) => who === "p3 sg m")?.[1];
   // the pages are built separately: a table left at an address that is now another verb's is not used
-  if (he !== r.lemma.toLocaleLowerCase("mt")) return [];
-  return [...vb.perf, ...vb.impf, ...vb.imp].flatMap(([, form]) => form.split(/[ /,]+/));
+  if (!OWN_TABLES[slug] && he !== r.lemma.toLocaleLowerCase("mt")) return [];
+  // of a form in two words (se jkolli), the search has the second
+  return [vb.perf, vb.impf, vb.imp, vb.fut].flatMap((cells) => cells ?? []).flatMap(([, form]) => form.split(/ ?[/,] ?/)).map((form) => form.split(" ").at(-1));
 }
 let withShown = 0;
 let searchable = 0;

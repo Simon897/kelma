@@ -15,7 +15,7 @@ type Extra = {
   ex?: [number, string][];
   fm?: [string, string][];
   vn?: string;
-  vb?: { perf: Cell[]; impf: Cell[]; imp: Cell[] };
+  vb?: { perf: Cell[]; impf: Cell[]; imp: Cell[]; fut?: Cell[] };
 };
 const data = file as unknown as { v: number; source: string; words: Record<string, Extra> };
 const entries = buildEntries(words as WordRow[]);
@@ -96,6 +96,12 @@ describe("word-pages.json", () => {
       expect(confirmed.has(slug), `${slug}: in both lists`).toBe(false);
       expect(data.words[slug]?.vb, slug).toEqual(given[slug].vb);
     }
+    const own = builtTables.own as Record<string, Record<string, string[]>>;
+    for (const [slug, t] of Object.entries(own)) {
+      expect(slug in builtTables.tables || slug in given || confirmed.has(slug), `${slug}: in two lists`).toBe(false);
+      const vb = data.words[slug]?.vb as Record<string, Cell[]>;
+      expect(Object.fromEntries(Object.entries(vb).map(([a, cells]) => [a, cells.map(([, f]) => f)])), slug).toEqual(t);
+    }
     const built = builtTables.tables as Record<string, string>;
     for (const [slug, forms] of Object.entries(built)) {
       expect(confirmed.has(slug) || slug in given, `${slug}: in two lists`).toBe(false);
@@ -103,7 +109,7 @@ describe("word-pages.json", () => {
       expect(vb && [...vb.perf, ...vb.impf, ...vb.imp].map(([, f]) => f.replace(" / ", "/")).join(" "), slug).toBe(forms);
     }
     for (const [slug, x] of all) {
-      if (!x.vb) continue;
+      if (!x.vb || slug in own) continue;
       expect(confirmed.has(slug) || slug in given || slug in built, `${slug}: table not confirmed`).toBe(true);
       const e = bySlug.get(slug)!;
       expect(e.pos, slug).toBe("v.");
@@ -119,7 +125,7 @@ describe("word-pages.json", () => {
     const found = new Map(entries.map((e) => [wordSlug(e.w, e.hn), new Set([e.w.toLocaleLowerCase("mt"), ...searchForms[e.ri].split(" ")])]));
     const missing: string[] = [];
     const look = (slug: string, forms: string[]) => forms.forEach((f) => found.get(slug)?.has(f) || missing.push(`${slug}: ${f}`));
-    for (const [slug, x] of all) if (x.vb) look(slug, [...x.vb.perf, ...x.vb.impf, ...x.vb.imp].flatMap(([, f]) => f.split(" / ")));
+    for (const [slug, x] of all) if (x.vb) look(slug, [...x.vb.perf, ...x.vb.impf, ...(x.vb.imp ?? []), ...(x.vb.fut ?? [])].flatMap(([, f]) => f.split(" / ")).map((f) => f.split(" ").at(-1)!));
     for (const [slug, forms] of Object.entries(builtTables.search as Record<string, string>)) look(slug, forms.split(" "));
     expect(missing).toEqual([]);
   });
