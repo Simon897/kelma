@@ -2,7 +2,7 @@
 
 A daily Maltese word game: five letters, six guesses, one word a day for everyone at `/kelma`. (It had two modes, Normali and Diffiċli, until 2026-12-08; their old pages forward to `/kelma`.)
 
-There is no backend. All puzzle data is static JSON in `data/kelma/`, and the browser picks today's entry from the date in `Europe/Malta` (`lib/day-index.ts`). One build serves every day until the data runs out.
+There is no backend, with one exception: the Listen service (`services/listen/README.md`), which reads a sentence aloud and is off while `LISTEN_URL` in `lib/site.ts` is empty. All puzzle data is static JSON in `data/kelma/`, and the browser picks today's entry from the date in `Europe/Malta` (`lib/day-index.ts`). One build serves every day until the data runs out.
 
 ## Commands
 
