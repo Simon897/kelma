@@ -38,7 +38,7 @@ export interface ReadWord {
   kind: Look["kind"];
   /** the likeliest first; empty for a name or a word that isn't found */
   entries: Entry[];
-  /** what it means here, where that isn't what its words mean one by one (please). Several words together have one entry each. */
+  /** what it means here, where that isn't what its words mean one by one (please); an English word or name, as it is. Several words together have one entry each. */
   phrase?: string;
 }
 
@@ -69,6 +69,33 @@ function entry(reader: Reader, hit: Hit, small: string): Entry {
 
 /** The text as the page keeps it: positions are counted in this. */
 export const tidyText = (text: string) => text.normalize("NFC").replace(/\r\n?/g, "\n");
+
+const CAPITAL = /^\p{Lu}/u;
+/** Puts a name of several words together (South Africa, New York) where one of them is an English word, and gives English words themselves as their meaning. */
+function joinEnglish(line: ReadWord[], smalls: Map<ReadWord, Part["small"]>, text: string): ReadWord[] {
+  const own = (w: ReadWord) => w.text.slice(smalls.get(w)?.t.length ?? 0);
+  const capital = (w?: ReadWord) => !!w && (w.kind === "name" || w.kind === "english") && CAPITAL.test(own(w));
+  const out: ReadWord[] = [];
+  for (let i = 0; i < line.length; ) {
+    let n = 1;
+    while (capital(line[i]) && !line[i + n - 1].post && !line[i + n]?.pre && !smalls.get(line[i + n]) && capital(line[i + n])) n++;
+    const words = line.slice(i, i + n);
+    i += n;
+    if (!words.some((w) => w.kind === "english")) {
+      out.push(...words);
+      continue;
+    }
+    const [first, end] = [words[0], words.at(-1)!];
+    const small = smalls.get(first);
+    const as = text.slice(first.start + (small?.t.length ?? 0), end.end);
+    // is-South Africa: a name in English has no "the"
+    const means = small && (capital(first) ? small.m.replace(/\bthe\b/, "").trim() : small.m);
+    const word: ReadWord = { ...first, text: text.slice(first.start, end.end), post: end.post, end: end.end, kind: n > 1 ? "name" : "english", entries: n > 1 ? [] : first.entries, phrase: `${means ?? ""} ${as}`.trim() };
+    if (small) smalls.set(word, small);
+    out.push(word);
+  }
+  return out;
+}
 
 /** Puts the words of a phrase together, where only spaces are between them. */
 function joinPhrases(line: ReadWord[], smalls: Map<ReadWord, Part["small"]>, text: string): ReadWord[] {
@@ -132,5 +159,5 @@ export function readLines(reader: Reader, text: string): ReadWord[][] {
       between(token.t);
     }
   }
-  return lines.filter((l) => l.length).map((l) => joinPhrases(l, smalls, text));
+  return lines.filter((l) => l.length).map((l) => joinPhrases(joinEnglish(l, smalls, text), smalls, text));
 }

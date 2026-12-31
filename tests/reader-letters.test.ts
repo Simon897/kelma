@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import english from "../data/dizzjunarju/english-words.json";
 import first from "../data/dizzjunarju/form-first.json";
 import tags from "../data/dizzjunarju/form-tags.json";
 import forms from "../data/dizzjunarju/forms.json";
@@ -7,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { Reader } from "../lib/reader";
 import { letters, spelt } from "../lib/reader-letters";
 
-const reader = new Reader(words as never, forms as never, tags as never, first as never);
+const reader = new Reader(words as never, forms as never, tags as never, first as never, english);
 const fix = (text: string, chosen = {}) => spelt(text, letters(reader, text), chosen);
 
 describe("Maltese letters left out", () => {

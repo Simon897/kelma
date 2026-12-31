@@ -186,12 +186,12 @@ export function Words({ text, lines, spelt, spell, listen, lang, onNew, onExampl
 function Card({ word, spellings, respell, d, at, last, pick }: { word: ReadWord; spellings: Spelt[]; respell: (picked: Record<number, string>) => void; d: Dict; at: number; last: number; pick: (i: number) => void }) {
   const [first, ...others] = word.entries;
   /** several words that mean one thing together */
-  const together = word.phrase && others.length > 0 && /\s/.test(word.text);
+  const together = word.kind !== "english" && word.phrase && others.length > 0 && /\s/.test(word.text);
   return (
     <>
       <div className={s.top}>
         <h2 lang="mt">{word.text}</h2>
-        {first && !together && (
+        {first && !together && word.kind !== "english" && (
           // a word being said ends the sentence
           <span className={s.listen} onClickCapture={stopSpeaking}>
             <SayButton w={first.w} d={d} look="plain" />
@@ -225,6 +225,11 @@ function Card({ word, spellings, respell, d, at, last, pick }: { word: ReadWord;
             <Meaning key={`${e.w} ${e.hn}`} entry={e} word={word} d={d} part />
           ))}
         </>
+      ) : word.kind === "english" ? (
+        <>
+          <p className={s.how}>{d.mlEnglish}</p>
+          {first && <Meaning entry={first} word={word} d={d} part from={d.mlInMaltese} />}
+        </>
       ) : first ? (
         <>
           <Meaning entry={first} means={word.phrase} word={word} d={d} guess={word.kind === "guess"} />
@@ -245,7 +250,7 @@ function Card({ word, spellings, respell, d, at, last, pick }: { word: ReadWord;
 }
 
 /** What the word means here, then the dictionary's own word and all it can mean. `part`: a word of a phrase, which only has the second. */
-function Meaning({ entry, means, word, d, guess, part }: { entry: Entry; /** what the word means in its phrase */ means?: string; word: ReadWord; d: Dict; guess?: boolean; part?: boolean }) {
+function Meaning({ entry, means, word, d, guess, part, from }: { entry: Entry; /** what the word means in its phrase */ means?: string; word: ReadWord; d: Dict; guess?: boolean; part?: boolean; /** what to say before the dictionary's word */ from?: string }) {
   const pos = d.dictLegend.find(([k]) => k === entry.pos)?.[1] ?? entry.pos;
   const own = word.text.replace(/[’‘]/g, "'").toLowerCase() === entry.w.toLowerCase();
   const here = means || entry.said.slice(0, 2).join(" / ") || entry.short;
@@ -268,7 +273,7 @@ function Meaning({ entry, means, word, d, guess, part }: { entry: Entry; /** wha
         </p>
       ) : (
         <p className={s.how}>
-          {!own && !part && `${d.mlFrom} `}
+          {from ? `${from} ` : !own && !part && `${d.mlFrom} `}
           <b lang="mt">{entry.w}</b>
           {pos && (
             <>

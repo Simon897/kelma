@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import english from "../data/dizzjunarju/english-words.json";
 import first from "../data/dizzjunarju/form-first.json";
 import tags from "../data/dizzjunarju/form-tags.json";
 import forms from "../data/dizzjunarju/forms.json";
@@ -7,9 +8,11 @@ import words from "../data/dizzjunarju/words.json";
 import type { WordRow } from "../lib/dizzjunarju-book";
 import { readLines, tidyText } from "../lib/read-words";
 import { Reader } from "../lib/reader";
+// @ts-expect-error a script, without types
+import { englishWords } from "../scripts/build-english-words.mjs";
 import { EXAMPLES, PIECE, pieces } from "../lib/speak";
 
-const reader = new Reader(words as unknown as WordRow[], forms as string[], tags as string[], first as Record<string, string>);
+const reader = new Reader(words as unknown as WordRow[], forms as string[], tags as string[], first as Record<string, string>, english);
 const read = (text: string) => readLines(reader, tidyText(text));
 const under = (text: string) => read(text).flat().map((w) => w.phrase ?? w.entries[0]?.short ?? w.kind);
 
@@ -67,6 +70,25 @@ describe("the words of a text, each with its meaning", () => {
     const [name, none] = read("Rajt lil Xqzwtrpl u blorbina").flat().filter((w) => !w.entries.length);
     expect([name.kind, none.kind]).toEqual(["name", "none"]);
   });
+});
+
+describe("English in a Maltese text", () => {
+  it("is known as English, also after an article, and a name stays in one piece", () => {
+    const text = "jien mort is-South Africa biex nara il-penguins";
+    expect(under(text)).toEqual(["I", "I went", "South Africa", "to", "I see", "the penguins"]);
+    const [, , name, , , birds] = read(text).flat();
+    expect([name.kind, name.text, birds.kind]).toEqual(["name", "is-South Africa", "english"]);
+    expect(text.slice(name.start, name.end)).toBe(name.text);
+    expect(birds.entries.map((e) => e.w)).toEqual(["pengwin"]);
+    expect(under("Il-boss tiegħi qalli sorry")).toEqual(["the boss", "my", "he/it said to me", "sorry"]);
+    expect(under("Insejt il-phone fl-office").slice(1)).toEqual(["the phone", "in the office"]);
+    expect(under("Grazzi, have a nice day!").slice(1)).toEqual(["have", "a", "nice", "day"]);
+  });
+  it("never takes a Maltese word, or one with a usual mistake", () => {
+    expect(read("Ilbieraħ kin hemm ħafna nies ax kien bnin. Il-park, il-film u l-bank.").flat().filter((w) => w.kind === "english")).toEqual([]);
+    for (const e of EXAMPLES) expect(read(e.text).flat().every((w) => w.kind !== "english"), e.text).toBe(true);
+  });
+  it("has the words of the search's English table", () => expect(english).toBe(englishWords()));
 });
 
 describe("the ready examples", () => {

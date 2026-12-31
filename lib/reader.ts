@@ -11,11 +11,11 @@ import { distance, respelt, sound } from "./reader-spelling";
 type Found = { /** row in words.json */ i: number; tags: string[]; /** the headword itself, not a form of it */ head: boolean; /** what the endings add, in English */ parts?: string[] };
 /** `near`: only a similar spelling. */
 export type Hit = Found & { form: string; /** how far the spelling is (reader-spelling.ts) */ far?: number; near?: boolean; /** how it is usually written, when the text left out its hyphen or apostrophe */ written?: string; cost?: number; score?: number };
-/** "sure" one word, "many" several with the likeliest first, "guess" a similar spelling only, "name" probably a name, "none" not in the dictionary. */
-export type Look = { kind: "sure" | "many" | "guess" | "name" | "none"; hits: Hit[] };
+/** "sure" one word, "many" several with the likeliest first, "guess" a similar spelling only, "name" probably a name, "none" not in the dictionary, "english" an English word (its hits: the Maltese for it, where that is spelt alike). */
+export type Look = { kind: "sure" | "many" | "guess" | "name" | "none" | "english"; hits: Hit[] };
 /** A piece of the text: a word (`w`, with what it was found to be), an article or a joined short word before one, or what is between. */
 export type Token = { t: string; w?: true; art?: string; join?: string; look?: Look };
-type Context = { prev?: string | null; art?: boolean; start?: boolean; /** the whole text has no Maltese letters: zejt may be żejt */ plain?: boolean };
+type Context = { prev?: string | null; art?: boolean; start?: boolean; /** the whole text has no Maltese letters: zejt may be żejt */ plain?: boolean; /** the word before is English */ english?: boolean };
 
 export const fold = (s: string) => s.replace(/ċ/g, "c").replace(/ġ/g, "g").replace(/ħ/g, "h").replace(/ż/g, "z").replace(/[àèìòù]/g, (c) => "aeiou"["àèìòù".indexOf(c)]).replace(/['-]/g, "");
 const V = "aeiouàèìòù";
@@ -152,6 +152,12 @@ const OFTEN = new Map(Object.entries({ ed: "qed", ija: "hija", uwa: "huwa", koll
 
 /** Spellings that Maltese hardly has: such a word is probably English, and a word far from it would only mislead. */
 const ENGLISH = /[ye]y|[^aeiou]y$|ck|oa|ou|ee|oo|ow$|ing$/;
+/** An English word less far than this from a common Maltese one may be that word with a mistake. */
+const ENGLISH_FROM = 0.4;
+/** The same for a word of two or three letters and an everyday Maltese one. */
+const SHORT = 0.6;
+/** Two spellings nearer than this differ only by Maltese letters. */
+const LETTERS_ONLY = 0.2;
 /** How far a word is from itself with a syllable left out. */
 const SYLLABLE = 1.2;
 /** Whether the word is this spelling with two or three letters in a row left out of the middle. */
@@ -181,12 +187,14 @@ export class Reader {
   /** the same spellings without Maltese letters */
   private folded = new Map<string, string[]>();
   private first: Map<string, string>;
+  private english: ReadonlySet<string>;
   private forms: readonly string[];
   private tags: readonly string[];
   private at = new Map<string, number>();
 
-  /** `forms` and `tags` are forms.json and form-tags.json, in step with `rows`; `first` is form-first.json. */
-  constructor(rows: readonly WordRow[], forms: readonly string[], tags: readonly string[], first: Record<string, string>) {
+  /** `forms` and `tags` are forms.json and form-tags.json, in step with `rows`; `first` is form-first.json, `english` english-words.json. */
+  constructor(rows: readonly WordRow[], forms: readonly string[], tags: readonly string[], first: Record<string, string>, english = "") {
+    this.english = new Set(english.split(" "));
     this.rows = rows;
     this.first = new Map(Object.entries(first));
     this.forms = forms;
@@ -294,11 +302,47 @@ export class Reader {
     return all.filter((h) => this.verb(h.i) && (h.head || h.tags.length > 0) && h.score! > best.score! - 5);
   }
 
+  /** Whether the first meaning of an entry is this English word. */
+  private means(i: number, word: string) { return this.rows[i][2].split(/[;,(]/)[0].replace(/^(an?|the|to) /, "").trim() === word; }
   /**
-   * One word in its place. Returns { kind, hits }: "sure" one word, "many" several with the likeliest first,
-   * "guess" a nearby spelling only, "name" probably a name, "none" not in the dictionary.
+   * Whether an English word, in a text typed without Maltese letters, is rather the Maltese word that it is without its letters. `of`: that
+   * word's entries. Hut is ħut "fish" and accident aċċident, but hat isn't the rare ħat "he sewed", and il-car can't be ċar "clear".
+   */
+  maltesed(english: string, of: readonly number[], art: boolean): boolean {
+    return of.some((i) => this.means(i, english) || (this.rows[i][4] < 3 && (!art || this.noun(i))));
+  }
+
+  /** The English word a spelling is, without its plural s (penguins, boxes, cities), or undefined. A single letter is one only `beside` another. */
+  englishWord(raw: string, beside = false): string | undefined {
+    const w = raw.toLowerCase();
+    const stems = [w, ...(w.length < 4 || w.endsWith("ss") || !w.endsWith("s") ? [] : [w.slice(0, -1), ...(w.endsWith("ies") ? [w.slice(0, -3) + "y"] : w.endsWith("es") ? [w.slice(0, -2)] : [])])];
+    return w.length > 1 || beside ? stems.find((s) => this.english.has(s)) : undefined;
+  }
+
+  /**
+   * One word in its place. A Maltese word is always Maltese, and so is one typed without its Maltese letters. An English word is English only where
+   * the dictionary has nothing but a likeness for it: phone is not poni "pony" (the user, 2026-12-31: people mix English into their Maltese).
    */
   look(raw: string, ctx: Context = {}): Look {
+    const got = this.maltese(raw, ctx);
+    const word = this.englishWord(raw, ctx.english);
+    if (!word) return got;
+    const [best] = got.hits;
+    // car is ċar only in a text typed without Maltese letters; kin and ax are more likely kien and għax with a mistake, unless more English is around
+    const level = best && this.rows[best.i][4];
+    const slip = got.kind === "guess" && (!!best.written || (best.far! < LETTERS_ONLY ? ctx.plain && this.maltesed(word, got.hits.map((h) => h.i), !!ctx.art) : (best.far! < ENGLISH_FROM && level < 3) || (raw.length < 4 && best.far! <= SHORT && level === 1 && !ctx.english)));
+    const likeness = got.kind === "guess" ? !slip : got.kind === "none" || got.kind === "name";
+    // il-boss: no verb follows an article; and flush, bush are not a noun with "your" on it
+    const misfit = !likeness && got.kind !== "guess" && got.hits.every((h) => (ctx.art && this.verb(h.i)) || (!!h.parts && !h.near));
+    if (!likeness && !misfit) return got;
+    return { kind: "english", hits: got.hits.filter((h) => this.means(h.i, word) || this.means(h.i, raw.toLowerCase())).map(({ i }) => ({ i, tags: [], head: true, form: this.rows[i][0] })) };
+  }
+
+  /**
+   * One word in its place, as Maltese. Returns { kind, hits }: "sure" one word, "many" several with the likeliest first,
+   * "guess" a nearby spelling only, "name" probably a name, "none" not in the dictionary.
+   */
+  private maltese(raw: string, ctx: Context): Look {
     const w = raw.replace(/[’‘`´]/g, "'").toLowerCase();
     if (w.length > 40) return { kind: "none", hits: [] }; // no word is so long, and looking for one like it would take seconds
     const cap = /^[A-ZÀ-ÞĊĠĦŻ]/.test(raw) && !(raw.length > 4 && raw === raw.toUpperCase());
@@ -616,6 +660,7 @@ export class Reader {
     let prev: string | null = null;
     let art = false;
     let start = true;
+    let english = false;
     const plain = !/[ċġħżĊĠĦŻ]/.test(text);
     for (const [n, t] of ts.entries()) {
       if (t.art) { art = true; prev = t.art; continue; }
@@ -627,7 +672,8 @@ export class Reader {
       }
       const next = /^(-?[ \u00a0]+|-)$/.test(ts[n + 1]?.t ?? "") ? ts.slice(n + 2, n + 4).find((x) => x.t !== "-") : undefined;
       const bare = this.bare(t.t, next?.w ? next.t : t.t.toLowerCase() === "min" && next?.art ? "Il" : undefined);
-      t.look = this.look(t.t, { prev, art, start, plain });
+      t.look = this.look(t.t, { prev, art, start, plain, english });
+      english = t.look.kind === "english";
       if (bare) {
         const own = t.look.kind === "sure" || t.look.kind === "many" ? t.look.hits.filter((h) => h.i !== bare.hit.i) : [];
         const hits = bare.first ? [bare.hit, ...own] : [...own, bare.hit];

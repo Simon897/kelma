@@ -397,6 +397,8 @@ export const en: Dict = {
   mlName: "a name",
   mlNone: "not found",
   mlFrom: "From",
+  mlEnglish: "This is an English word.",
+  mlInMaltese: "In Maltese:",
   mlGuess: "This is the nearest word in the dictionary. It may not be the one you mean.",
   mlPage: "See it in the dictionary",
   mlOffline: "The voice can't be reached. Check your connection and try again.",
