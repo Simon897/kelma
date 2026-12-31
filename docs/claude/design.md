@@ -121,7 +121,7 @@ the word test. The user aims it at foreigners in Malta, with few features of hig
 whole sentences and no microphone. "The most important thing is that users can instantly understand how to use the page."
 
 - **The look, chosen from three layouts:** "Word by word" on the dictionary's green. Every word stands over its meaning; a tap opens its card with the
-  word's sound, what it means here, the dictionary's word and a link to its page. The English name is the user's; the Maltese one waits for them.
+  word's sound, what it means here, the dictionary's word and a link to its page. The names are the user's choice: "Read and hear Maltese" and "Aqra u isma' bil-Malti".
 - **The home page's section, chosen from three:** "She listens" (`HomeMalti.tsx`), between the newest words and the footer. The words light up as they
   are said and the cat's head follows. It plays once without sound, then with the voice on "Hear it". It replaces the "Learning Maltese?" line.
 - **The cat moves in "one smooth animation"** (the user; swapping two drawings looked jerky). `components/cat/seated-cat.ts` is traced from the site's

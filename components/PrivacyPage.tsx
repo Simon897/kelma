@@ -17,7 +17,7 @@ const TEXT: Record<Lang, { title: string; body: string[]; ask: string }> = {
       "Is-sit ma jużax cookies. Il-logħob, ir-riżultati u l-kliem li żżomm jibqgħu fil-browser tiegħek.",
       "Iż-żjarat u r-riżultati tal-logħob jingħaddu mingħajr ma jinżamm min int.",
       "It-tfittxijiet li ma jsibu xejn, it-tentattivi li logħba ma taċċettax u dak li tibgħat fil-kaxxa tas-suġġerimenti jinżammu biex intejjeb is-sit.",
-      "Meta tagħfas Isma' fuq kitba tiegħek, din tgħaddi minn Cloudflare għand Microsoft, li tagħmel il-ħoss. Il-ħoss jinżamm sa 90 jum biex jerġa' jintuża, mingħajr il-kitba u mingħajr ma jinżamm min talbu.", // REVIEW
+      "Meta tagħfas Isma' fuq kitba tiegħek, din tgħaddi minn Cloudflare għand Microsoft, li tagħmel il-ħoss. Il-ħoss jinżamm sa 90 jum biex jerġa' jintuża, mingħajr il-kitba u mingħajr ma jinżamm min talbu.", // approved 2026-12-31
       "Kumpaniji oħra jħaddmu s-sit u jieħdu ħsieb dan l-għadd u l-messaġġi għalija. Bħal f’kull sit, jirċievu l-indirizz IP tiegħek.",
     ],
     ask: "Għandek mistoqsija? Ibgħatli email:",

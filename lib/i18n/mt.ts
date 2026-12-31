@@ -31,7 +31,7 @@ export const mt = {
     dizzjunarju: `Dizzjunarju Malti–Ingliż b'aktar minn ${WORD_TOTAL} kelma. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.`, // REVIEW
     about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
     privacy: "Il-privatezza fuq Kelmtejn: is-sit ma jużax cookies, u ż-żjarat u r-riżultati tal-logħob jingħaddu mingħajr ma jinżamm min int.", // REVIEW
-    malti: "Ikteb sentenza bil-Malti biex tismagħha tinqara, b'veloċità normali jew bil-mod, u tara xi tfisser kull kelma bl-Ingliż.", // REVIEW
+    malti: "Ikteb sentenza bil-Malti biex tismagħha tinqara, b'veloċità normali jew bil-mod, u tara xi tfisser kull kelma bl-Ingliż.", // approved 2026-12-31
   },
   // the home page's title
   homeTitle: "Kelmtejn · Dizzjunarju tal-Malti u logħob, kuljum", // REVIEW
@@ -384,30 +384,30 @@ export const mt = {
   gherqTodayRoot: (root: string) => `Illum: ${root}`, // REVIEW
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
   // --- the learners page (/malti) and its section of the home page ---
-  mlTitle: "Aqra u isma' bil-Malti", // REVIEW
-  mlSub: "Ikteb sentenza bil-Malti. Ismagħha, u ara xi tfisser kull kelma.", // REVIEW
-  mlHear: "Ismagħha", // REVIEW
-  mlOwn: "Ipprova waħda tiegħek", // REVIEW
+  mlTitle: "Aqra u isma' bil-Malti", // approved 2026-12-31
+  mlSub: "Ikteb sentenza bil-Malti. Ismagħha, u ara xi tfisser kull kelma.", // approved 2026-12-31
+  mlHear: "Ismagħha", // approved 2026-12-31
+  mlOwn: "Ipprova sentenza tiegħek", // the user, 2026-12-31
   mlField: "Ikteb bil-Malti", // the user's words, 2026-12-26
-  mlListen: "Isma'", // REVIEW
+  mlListen: "Isma'", // approved 2026-12-31
   mlStop: "Ieqaf",
-  mlWait: "Stenna ftit…", // REVIEW
-  mlSlow: "Bil-mod", // REVIEW
-  mlExplain: "Fisser il-kliem", // REVIEW
-  mlExample: "Ipprova eżempju", // REVIEW
-  mlAnother: "Eżempju ieħor", // REVIEW
-  mlNew: "Sentenza ġdida", // REVIEW
-  mlTap: "Agħfas kelma biex tara aktar dwarha.", // REVIEW
-  mlVoice: "Il-leħen huwa ta' kompjuter. Il-kitba tiegħek tintbagħat biss meta tagħfas Isma'.", // REVIEW
-  mlName: "isem", // REVIEW
-  mlNone: "ma nstabitx", // REVIEW
-  mlFrom: "Minn", // REVIEW
-  mlGuess: "Din hija l-eqreb kelma fid-dizzjunarju. Tista' ma tkunx dik li trid.", // REVIEW
-  mlPage: "Araha fid-dizzjunarju", // REVIEW
-  mlOffline: "Il-leħen mhux jaħdem bħalissa. Ara l-konnessjoni u erġa' pprova.", // REVIEW
-  mlBusy: "Bħalissa qed jisimgħu ħafna nies. Erġa' pprova wara minuta.", // REVIEW
-  mlEnough: "Wasalt fil-limitu tal-lum. Erġa' pprova għada.", // REVIEW
-  mlResting: "Il-leħen qed jistrieħ. Erġa' pprova aktar tard. It-tifsiriet għadhom jaħdmu.", // REVIEW
+  mlWait: "Stenna ftit…", // approved 2026-12-31
+  mlSlow: "Bil-mod", // approved 2026-12-31
+  mlExplain: "Fisser il-kliem", // approved 2026-12-31
+  mlExample: "Ipprova eżempju", // approved 2026-12-31
+  mlAnother: "Eżempju ieħor", // approved 2026-12-31
+  mlNew: "Sentenza ġdida", // approved 2026-12-31
+  mlTap: "Agħfas kelma biex tara aktar dwarha.", // approved 2026-12-31
+  mlVoice: "Il-leħen huwa ta' kompjuter. Il-kitba tiegħek tintbagħat biss meta tagħfas Isma'.", // approved 2026-12-31
+  mlName: "isem", // approved 2026-12-31
+  mlNone: "ma nstabitx", // approved 2026-12-31
+  mlFrom: "Minn", // approved 2026-12-31
+  mlGuess: "Din hija l-eqreb kelma fid-dizzjunarju. Jaf ma tkunx dik li trid.", // the user, 2026-12-31
+  mlPage: "Araha fid-dizzjunarju", // approved 2026-12-31
+  mlOffline: "Il-leħen mhux jaħdem bħalissa. Ara l-konnessjoni u erġa' pprova.", // approved 2026-12-31
+  mlBusy: "Bħalissa qed jisimgħu ħafna nies. Erġa' pprova aktar tard.", // the user, 2026-12-31
+  mlEnough: "Wasalt fil-limitu tal-lum. Erġa' pprova għada.", // approved 2026-12-31
+  mlResting: "Il-leħen qed jistrieħ. Erġa' pprova aktar tard. It-tifsiriet għadhom jaħdmu.", // approved 2026-12-31
   // the learners page and its reader
   rdEmpty: "L-ewwel ikteb xi ħaġa bil-Malti.", // the user's yes, 2026-12-26
   rdYours: "Il-kitba tiegħek", // REVIEW

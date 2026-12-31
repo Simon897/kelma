@@ -109,6 +109,9 @@ learn from it.
 | 2026-12-25 | kemm qrib inti, dan il-jum, tentattiv ħadt, naraw rotta | kemm int qrib, dakinhar, tentattiv għamilt, nuruk rotta | Don't copy the English order or verb. |
 | 2026-12-25 | ma jiswewx xejn (cost nothing), titħawwad (shakes), Neħħejt (removed), ma nfetaħx (a sound) | ma titlef xejn, titheżżeż, Tneħħiet, ma ħadimx | Check the word means what the English means. |
 | 2026-12-25 | Issettjar, Spelling, Kebbeb (drag), kliem relatat | Preferenzi, Kitba, Għaddi subgħajk, kliem relatati | The user's choice of word. |
+| 2026-12-31 | Tista' ma tkunx (it may not be) | Jaf ma tkunx | "It may be" is jaf, not tista'. |
+| 2026-12-31 | Erġa' pprova wara minuta | Erġa' pprova aktar tard | The user's wording. |
+| 2026-12-31 | Ipprova tiegħek, waħda tiegħek | Ipprova sentenza tiegħek | Name the thing. |
 | 2026-12-20 | anke, F'Mejju in Ġabra's example sentences on word pages | anki, F'mejju | Quoted sentences take the site's spellings too (the 2026-12-09 ones and small-letter months): `siteSpelling` in `scripts/build-word-pages.mjs`. |
 | 2026-12-13 | karretun | karrettun | Doubled consonants matter; the user's own search found it. |
 | 2026-12-13 | rinoċeronte | rinoċeront (f. rinoċeronta, pl. rinoċeronti) | Loans drop the Italian ending. |
