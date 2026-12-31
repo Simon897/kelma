@@ -1,6 +1,6 @@
-import noSound from "@/data/dizzjunarju/no-sound.json";
-import { asset } from "@/lib/site";
-import { soundIndex, soundKey, soundPack } from "@/lib/sound-pack";
+import noSound from "../data/dizzjunarju/no-sound.json";
+import { asset } from "./site";
+import { soundIndex, soundKey, soundPack } from "./sound-pack";
 
 /**
  * Says a dictionary word aloud, in Microsoft's Maltese voice Grace (scripts/build-sounds.mjs). A word's sound is
@@ -30,6 +30,11 @@ export function fetchSound(w: string): Promise<Map<string, string>> {
 
 let player: HTMLAudioElement | undefined;
 let stop: (() => void) | undefined;
+/** Stops the word being said, for something else that is about to speak. */
+export function hush() {
+  stop?.();
+  player?.pause();
+}
 // an eighth of a millisecond of nothing, for the first tap
 const NOTHING = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
 

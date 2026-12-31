@@ -13,6 +13,7 @@ import { ContactEmail } from "./ContactEmail";
 import { AllWordsLink } from "./AllWordsLink";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
+import { HomeMalti } from "./malti/HomeMalti";
 import { RecentWords } from "./RecentWords";
 import { homeWords } from "@/lib/recent-words";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
@@ -20,7 +21,7 @@ import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 /**
  * The home page opens on the street: the wordmark, then a strip of the street scene with Daisy on her doorstep.
  * Under its pavement is the dictionary, the site's main feature (the user, 2026-12-23): a pop-up book lying open on
- * the word of the day, with its search box on the first screen at 375×667. Then today's games.
+ * the word of the day, with its search box on the first screen at 375×667. Then today's games, the newest words, and the learners page's section.
  */
 const footerLink =
   "inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-limestone-200 focus-visible:outline-limestone-50";
@@ -76,16 +77,11 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
             <div className="mt-5 flex w-full justify-center">
               <RecentWords lang={lang} words={homeWords()} />
             </div>
-            {/* the way to the word test and the reader (the user, 2026-12-26: at the bottom, in these words) */}
-            <p className="mt-6 text-base">
-              <span className="block font-medium text-ink-soft">{d.homeMaltiAsk}</span>
-              <Link href={href("malti", lang)} className="inline-flex min-h-11 items-center text-lg font-bold text-book underline decoration-2 underline-offset-4 hover:text-book-deep">
-                {d.homeMaltiLink}
-              </Link>
-            </p>
           </div>
         </div>
       </main>
+      {/* the way to the learners page, a section of its own (the user, 2026-12-31) */}
+      <HomeMalti lang={lang} />
       <footer className="flex flex-wrap items-center justify-center gap-x-5 bg-ink px-4 py-5 text-center text-sm text-limestone-50">
         <Link href={href("about", lang)} className={footerLink}>
           {d.aboutLink}

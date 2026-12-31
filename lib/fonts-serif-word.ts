@@ -26,3 +26,11 @@ export const plexSerifBoldLazy = IBM_Plex_Serif({
   display: "swap",
   preload: false,
 });
+// The sentences on the learners page and in its section of the home page (components/malti/).
+export const plexSerifMedium = IBM_Plex_Serif({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500"],
+  variable: "--font-plex-serif-medium",
+  display: "swap",
+  preload: false,
+});

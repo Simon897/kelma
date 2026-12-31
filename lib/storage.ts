@@ -32,7 +32,7 @@ export const KEYS = {
   missedSent: "kelma:missed-sent",
   /** The dictionary words the reader has saved (lib/my-words.ts). Added 2026-12-24. */
   myWords: "kelma:my-words",
-  /** The word test: the reader's rounds and the words they missed (lib/word-test.ts). Added 2026-12-26. */
+  /** The word test, taken off the site on 2026-12-31. Nothing reads it now; never use the name for anything else. */
   wordTest: "kelma:word-test",
 } as const;
 

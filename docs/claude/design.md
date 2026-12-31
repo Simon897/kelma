@@ -52,7 +52,7 @@ A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-
 
 The wordmark, a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the dictionary as
 a pop-up book, today's games as sideways cards (`GameCarousel.tsx`: swiped on phones and tablets, all side by side
-on a laptop), the newest words, and one line at the bottom that opens "Your Maltese" (`/malti`).
+on a laptop), the newest words, and the section that opens "Read and hear Maltese" (`/malti`).
 
 - **The pop-up book** (`components/popup/`, Three.js) is the site's main feature. On a phone (under 640 px) it is
   a flip-over notepad: wire rings along the top, one page, and pages that flip up and over the rings. On anything
@@ -112,43 +112,36 @@ on a laptop), the newest words, and one line at the bottom that opens "Your Malt
 | 2026-12-23 | The dictionary becomes the site's main feature, above the games. The street and Daisy stay as they are. Three flat redesigns of the green booklet (a wall, a living page, a word drawer) did not impress; the user asked for an immersive 3D one, approved its written brief and then the prototype: the pop-up book, by Claude. The user then asked for green instead of red, and a minimal beige and green page instead of the prototype's sky and skyline, for the book to lie open for good instead of opening with the scroll (simpler), for its upright half to go, for it to be a flip-over notepad on a phone and an open book on a laptop, and for the word to change only on a tap (its family used to play by itself). It replaces the booklet with Daisy peeking over it. The games moved below it, and stay sideways cards: one row of four small ones was tried and turned down. Under the book, the "over 14,000 words" line and a short link, "Id-dizzjunarju sħiħ →" (the user's choice over a longer sentence, a button and a tab on the book). |
 | 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
 | 2026-12-26 | The home page has too many things on it: featured cards for the word test, a line in place of the newest words, and small game tiles on phones were all tried and turned down. It stays as it was, **with one line at the very bottom**: "Learning Maltese?" and the link "Ipprova l-Malti tiegħek" / "Try out your Maltese" (the user's choice). The line opens a page of its own for the word test and the reader. |
+| 2026-12-31 | The line at the bottom of the home page gives way to a section of its own, with the cat ("She listens"). The page it opens is now only for reading and hearing Maltese, "Word by word" on green, and the word test is off the site. See below. |
 
-## Your Maltese · 26 December 2026
+## Read and hear Maltese · 31 December 2026
 
-`/malti`, `/en/maltese` (`components/malti/`): the word test on the sand, then the text reader on a sea-blue band; side by side on a laptop.
-The user asked for one page for both, and agreed to the name "Il-Malti tiegħek" and to both paper scenes (2026-12-26).
+`/malti`, `/en/maltese` (`components/malti/`): one box to paste a Maltese sentence into, which turns into its words. It replaces "Your Maltese" and
+the word test. The user aims it at foreigners in Malta, with few features of high quality: **read it, hear it, understand it**. No translation of
+whole sentences and no microphone. "The most important thing is that users can instantly understand how to use the page."
 
-- **The title is set like the home page's** (the user, 2026-12-27): the same capitals, weight and spacing (`display-caps logo-caps`), on one line.
-- **The reader takes pasted text only** (the user, for now): no ready-made texts. The text opens in the same page, and is never sent or saved.
-- Press a word for its card: a sheet at the foot of a phone, a column on a laptop. What it isn't sure of says so: dots (several words fit),
-  dashes (a similar spelling only), a wavy line (not in the dictionary).
+- **The look, chosen from three layouts:** "Word by word" on the dictionary's green. Every word stands over its meaning; a tap opens its card with the
+  word's sound, what it means here, the dictionary's word and a link to its page. The English name is the user's; the Maltese one waits for them.
+- **The home page's section, chosen from three:** "She listens" (`HomeMalti.tsx`), between the newest words and the footer. The words light up as they
+  are said and the cat's head follows. It plays once without sound, then with the voice on "Hear it". It replaces the "Learning Maltese?" line.
+- **The cat moves in "one smooth animation"** (the user; swapping two drawings looked jerky). `components/cat/seated-cat.ts` is traced from the site's
+  own seated drawings, and her head turns through every position: eyes first, then head, then body. She is calm and curious. Use it wherever she sits.
+- **The voice** (`lib/speak.ts`) reads the ready examples from their own files (`public/media/sentences/`, the same computer voice as the dictionary,
+  each one heard and approved by the user), and any other text through `lib/listen.ts`, in pieces of at most 200 characters. "Slow" is a second
+  recording by the voice, never the first one played slower. The page says that the voice is a computer's and when the text is sent to it.
+- With a long text, Listen and the cat stay at the foot of the screen, and the page follows the word being said.
+- The words are worked out on the reader's device (`lib/read-words.ts`, `lib/reader.ts`, `lib/verb-meaning.ts`), and the text is not saved.
 - **Articles and prepositions typed without their hyphen are found** (the user, after trying "it tiegiega ma kelliex bajd illum"): it, fit, tal, b
   or f before a word gives its entry and "Usually written “it-”". Correctly written text reads as before.
-- **It must cope with learners' mistakes** (the user): a usual spelling mistake still finds the word, with dashes under it and "Spelt a little
-  differently in the dictionary". A word written correctly always stays first. The tests (26 kinds of mistake, 227 learner sentences) are in the
-  project files, word-test/reader-test/, and the mistakes are weighed in `lib/reader-spelling.ts`.
-- **It must recognise the misspellings of Facebook posts** (the user, 2026-12-27: klinik for klinika, issottomejt for issottomettejt). When nothing
-  close is found it looks further: a syllable left out, several mistakes in one word, l-, fl- or ħa joined to a word. These are always shown as
-  guesses. An uncommon noun that only fits with an ending ("your rosemary" for klinik) no longer hides a likelier word. An English word in a post can
-  get a wrong guess too. The tests are mistakes-hard.ts, beside the others.
-- **A negative verb says so in a sentence below its meaning** (the user, 2026-12-28; stajtx read as "to be able" teaches the opposite): "Here it
-  means “not to be able”." No grammar terms: who and when ("stajt: I or you, past") was turned down as too hard to follow.
-- **One link above a text being read**, "Ibdel din il-kitba" (the user; there were two): the text comes back selected, ready to change or replace.
-- Without 3D, or when the reader saves data, the scenes are pictures of themselves (`public/media/malti-*.webp`): take them again if a scene changes.
-- The rules are in `lib/reader.ts`. `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with
-  `scripts/build-form-tags.mjs` whenever `forms.json` changes (`npm run dictionary` does it).
-
-## The word test · 26 December 2026
-
-"Kemm-il kelma Maltija taf?" (`/kemm-taf`, `/en/how-many-words`; `components/wordtest/`, rules in `lib/word-test.ts`): a permanent feature,
-not a daily game, reached from Your Maltese.
-
-- The first test has **50 words** (the user: 80 is too many), 12 of them invented. Then short rounds of 24, in which missed words come back.
-- **The invented words** are in `data/source/word-test-invented.json`. The user's rule: leave out any with a doubt, after a search online.
-- **The end, in this order:** the number, the invented words that fooled the reader (large, with the words), the real words they didn't
-  know, a short round, and one small share button. No "Challenge someone" and no picture to share, for now.
-- The book is the home page's own (`popup-scene.ts` with `counter`), always a notepad, and gets thicker with the number.
-- Kliemi's "no scores" stands: the number stays in the word test.
+- **It must cope with learners' mistakes, and with the misspellings of Facebook posts** (the user, 2026-12-26 and 27): a usual mistake still finds the
+  word, shown as a guess with a question mark, and a word written correctly always stays first. When nothing close is found it looks further: a syllable
+  left out, several mistakes in one word, l-, fl- or ħa joined to a word. The tests (227 learner sentences, and mistakes-hard.ts) are in the project
+  files, word-test/reader-test/, and the mistakes are weighed in `lib/reader-spelling.ts`.
+- **A negative verb must not teach the opposite** (the user, 2026-12-28): stajtx says "I was not able", with no grammar terms.
+- `data/dizzjunarju/form-tags.json` says what each form is ("they, present"): rebuild it with `scripts/build-form-tags.mjs` whenever `forms.json`
+  changes (`npm run dictionary` does it).
+- **The word test** ("How many Maltese words do you know?", 26 to 31 December 2026) was taken off the site by the user. Its addresses forward here, and
+  its storage name, `kelma:word-test`, is never used again.
 
 ## My words (Kliemi) · 24 December 2026
 

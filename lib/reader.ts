@@ -1,5 +1,5 @@
 /**
- * Finds the dictionary word behind each word of a Maltese text, for the reader on /malti: articles, pronoun endings,
+ * Finds the dictionary word behind each word of a Maltese text, for the learners page, /malti: articles, pronoun endings,
  * the negative -x, and the words around it. No DOM and no data in here. Measured on 2026-12-26 on three texts it wasn't
  * tuned on: 406 of 436 words found, about 4 with the wrong meaning first (judged by Claude, not a native speaker). With one usual mistake put into
  * each of 14,000 places in Ġabra's sentences, it finds the word 97% of the time (reader-spelling.ts). With a harder one (a letter or a syllable
