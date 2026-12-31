@@ -145,6 +145,12 @@ whole sentences and no microphone. "The most important thing is that users can i
 - The words are worked out on the reader's device (`lib/read-words.ts`, `lib/reader.ts`, `lib/verb-meaning.ts`), and the text is not saved.
 - **Articles and prepositions typed without their hyphen are found** (the user, after trying "it tiegiega ma kelliex bajd illum"): it, fit, tal, b
   or f before a word gives its entry and "Usually written “it-”". Correctly written text reads as before.
+- **Missing Maltese letters are put back** (the user, 2026-12-31: most pasted text has g for ġ), in `lib/reader-letters.ts`: a word is corrected only when
+  it isn't a word as typed and exactly one spelling is. The dotted line marks it, and one tap puts the typed word back, for one word or all. A word that is
+  right both ways (sigriet, siġriet) stays, and its card asks "Did you mean siġriet?". What stands around it can settle that (the user asked for context the
+  same day): in a text without one Maltese letter the everyday word wins over a rare one (liġi, ġara), and after an article gara stays, because ġara is a verb.
+  Names stay, but **surnames are corrected so that the voice says them right** (the user): only those they have agreed to, in `NAMES`, now Żammit. The voice reads the corrected text. Measured on Ġabra's 1,489
+  example sentences typed without the letters: 97% of 5,186 words come back, none as another word.
 - **It must cope with learners' mistakes, and with the misspellings of Facebook posts** (the user, 2026-12-26 and 27): a usual mistake still finds the
   word, shown as a guess with a question mark, and a word written correctly always stays first. When nothing close is found it looks further: a syllable
   left out, several mistakes in one word, l-, fl- or ħa joined to a word. The tests (227 learner sentences, and mistakes-hard.ts) are in the project

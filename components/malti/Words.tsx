@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { t, type Dict, type Lang } from "@/lib/i18n";
 import { firstMeaning } from "@/lib/my-words";
 import type { Entry, ReadWord } from "@/lib/read-words";
+import type { Spelt } from "@/lib/reader-letters";
 import { canSpeak, speak, stopSpeaking, type Speed, type Why } from "@/lib/speak";
 import { wordHref } from "@/lib/word-href";
 import { Cat, type CatHandle } from "../cat/Cat";
@@ -17,9 +18,15 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const why = (d: Dict, w: Why) => ({ long: d.mlOffline, text: d.rdEmpty, busy: d.mlBusy, visitor: d.mlEnough, resting: d.mlResting, offline: d.mlOffline })[w];
 
 /** The words of a text, each over its meaning. Listen lights them up as they are said, and a tapped word opens its card. */
-export function Words({ text, lines, listen, lang, onNew, onExample }: { text: string; lines: ReadWord[][]; listen: boolean; lang: Lang; onNew: () => void; onExample: () => void }) {
+export function Words({ text, lines, spelt, spell, listen, lang, onNew, onExample }: { text: string; lines: ReadWord[][]; spelt: Spelt[]; spell: (picked: Record<number, string>) => void; listen: boolean; lang: Lang; onNew: () => void; onExample: () => void }) {
   const d = t(lang);
   const words = lines.flat();
+  const spellings = (w: ReadWord) => spelt.filter((x) => x.start >= w.start && x.start < w.end);
+  const added = spelt.filter((x) => x.now !== x.typed);
+  const respell = (picked: Record<number, string>) => {
+    stopSpeaking();
+    spell(picked);
+  };
   const [chosen, setChosen] = useState(-1);
   const [heard, setHeard] = useState(-1);
   const [voice, setVoice] = useState<"idle" | "wait" | "on">("idle");
@@ -88,11 +95,20 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
   let n = 0;
   return (
     <>
+      {added.length > 0 && (
+        <p className={s.added}>
+          {d.mlAdded(added.length)}{" "}
+          <button type="button" onClick={() => respell(Object.fromEntries(added.map((x) => [x.key, x.typed])))}>
+            {d.mlUndo}
+          </button>
+        </p>
+      )}
       <div ref={list} tabIndex={-1} role="group" aria-label={d.rdYours} className={s.words} onKeyDown={onKey}>
         {lines.map((line, k) => (
           <ul key={k} className={s.line}>
             {line.map((word) => {
               const i = n++;
+              const other = spellings(word)[0];
               return (
                 <li key={i}>
                   <button
@@ -104,11 +120,15 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
                     data-on={heard === i || undefined}
                     onClick={() => pick(i)}
                   >
-                    <b lang="mt">{word.pre + word.text + word.post}</b>
+                    <b lang="mt">
+                      {word.pre}
+                      <span data-added={(other && other.now !== other.typed) || undefined}>{word.text}</span>
+                      {word.post}
+                    </b>
                     {word.phrase ? (
                       <span lang="en">{word.phrase}</span>
                     ) : word.entries.length ? (
-                      <span lang="en">{word.entries[0].short + (word.kind === "guess" ? " ?" : "")}</span>
+                      <span lang="en">{word.entries[0].short + (word.kind === "guess" || (other && other.now === other.typed) ? " ?" : "")}</span>
                     ) : (
                       <span className={s.unknown}>{word.kind === "name" ? d.mlName : d.mlNone}</span>
                     )}
@@ -146,7 +166,7 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
         <Cat ref={cat} className={s.catOnCard} />
       </div>
       <div ref={card} aria-live="polite" className={s.card}>
-        {chosen < 0 ? <p className={s.hint}>{d.mlTap}</p> : <Card word={words[chosen]} d={d} at={chosen} last={words.length - 1} pick={pick} />}
+        {chosen < 0 ? <p className={s.hint}>{d.mlTap}</p> : <Card word={words[chosen]} spellings={spellings(words[chosen])} respell={respell} d={d} at={chosen} last={words.length - 1} pick={pick} />}
       </div>
       <p className={s.under}>
         <button type="button" onClick={onNew}>
@@ -160,7 +180,7 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
   );
 }
 
-function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number; last: number; pick: (i: number) => void }) {
+function Card({ word, spellings, respell, d, at, last, pick }: { word: ReadWord; spellings: Spelt[]; respell: (picked: Record<number, string>) => void; d: Dict; at: number; last: number; pick: (i: number) => void }) {
   const [first, ...others] = word.entries;
   /** several words that mean one thing together */
   const together = word.phrase && others.length > 0 && /\s/.test(word.text);
@@ -182,6 +202,17 @@ function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number
           <NextIcon />
         </button>
       </div>
+      {spellings.map((spelling) => (
+        <p key={spelling.key} className={s.spelling}>
+          {spelling.now === spelling.typed ? d.mlMean : d.mlWrote(spelling.typed)}
+          {(spelling.now === spelling.typed ? spelling.ways : [spelling.typed]).map((w) => (
+            <button key={w} type="button" lang={spelling.now === spelling.typed ? "mt" : undefined} onClick={() => respell({ [spelling.key]: w })}>
+              {spelling.now === spelling.typed ? w : d.mlKeep}
+            </button>
+          ))}
+          {spelling.now === spelling.typed && <span className={s.ask}>?</span>}
+        </p>
+      ))}
       {together ? (
         <>
           <p lang="en" className={s.here}>

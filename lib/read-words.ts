@@ -49,7 +49,9 @@ function entry(reader: Reader, hit: Hit, small: string): Entry {
   const [w, pos, gloss, , , hn] = reader.rows[hit.i];
   const full = w === "il-" ? "the" : rule.clean(w, gloss) || gloss;
   const verb = pos === "v.";
-  const said = verb && (!hit.head || hit.parts?.length || hit.tags.length) ? readings(full, hit.tags, hit.parts ?? []).map((r) => r.text + (r.note ? ` (${r.note})` : "")) : [];
+  // the dictionary's own form of a verb is "he", in the past (ġara "it happened"), or in the present where it begins as one (jismu)
+  const tags = hit.head && !hit.tags.length ? [/^ji?[^aeiou]/.test(w) ? "I3sm" : "P3sm"] : hit.tags;
+  const said = verb ? readings(full, tags, hit.parts ?? []).map((r) => r.text + (r.note ? ` (${r.note})` : "")) : [];
   // tifel's meaning names its own plural: "boy; ...; (plural tfal) children"
   const [, many, children] = full.match(/\(plural (\S+)\) ([^;,]+)/) ?? [];
   const plural = !hit.head && !!many && hit.form.replace(/^i(?=t)/, "") === many.replace(/^i(?=t)/, "");

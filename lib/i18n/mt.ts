@@ -408,6 +408,11 @@ export const mt = {
   mlNew: "Sentenza ġdida", // approved 2026-12-31
   mlTap: "Agħfas kelma biex tara aktar dwarha.", // approved 2026-12-31
   mlVoice: "Il-leħen huwa ta' kompjuter. Il-kitba tiegħek tintbagħat biss meta tagħfas Isma'.", // approved 2026-12-31
+  mlAdded: (n: number) => `Irranġajt l-ittri Maltin ${n === 1 ? "f'kelma waħda" : `fi ${counted(n, "kelmiet", "kelma")}`}.`, // approved 2026-12-31
+  mlUndo: "Erġa' lura", // approved 2026-12-31
+  mlWrote: (w: string) => `Inti ktibt “${w}”.`, // approved 2026-12-31
+  mlKeep: "Ħalliha kif ktibtha", // approved 2026-12-31
+  mlMean: "Ridt tgħid", // approved 2026-12-31
   mlName: "isem", // approved 2026-12-31
   mlNone: "ma nstabitx", // approved 2026-12-31
   mlFrom: "Minn", // approved 2026-12-31
