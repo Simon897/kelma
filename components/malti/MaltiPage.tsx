@@ -8,6 +8,7 @@ import { loadReader } from "@/lib/reader-data";
 import { readLines, tidyText, type ReadWord } from "@/lib/read-words";
 import { href } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
+import { SiteFooter } from "../SiteFooter";
 import { canListen } from "@/lib/listen";
 import { EXAMPLES, canSpeak, stopSpeaking } from "@/lib/speak";
 import { Cat, type CatHandle } from "../cat/Cat";
@@ -165,6 +166,7 @@ export function MaltiPage({ lang }: { lang: Lang }) {
           </>
         )}
       </main>
+      <SiteFooter lang={lang} />
     </div>
   );
 }

@@ -19,7 +19,8 @@ import { cameInMaltese, Frame, Word } from "./WordPage";
 
 const d = t("en");
 
-function toMaltese() {
+/** An English-only page's MT button: to the dictionary, in Maltese. */
+export function toMaltese() {
   writeJSON(KEYS.lang, "mt");
   location.assign(BASE_PATH + href("dizzjunarju", "mt"));
 }

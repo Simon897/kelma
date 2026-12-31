@@ -1,0 +1,64 @@
+/* "100 common Maltese words" (CommonWordsPage.tsx), on top of word-page.css and english-page.css. */
+.cw-in {
+  max-width: 62ch;
+}
+.cw-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wp .cw-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--color-sea-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cw-group {
+  margin-top: 28px;
+  scroll-margin-top: 16px;
+}
+.cw-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-limestone-300);
+}
+.cw-list li {
+  display: grid;
+  min-height: 56px;
+  grid-template-columns: 46% minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-limestone-200);
+  font-size: 17px;
+}
+.wp .cw-list a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-sea-deep);
+}
+.wp .cw-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 760px) {
+  .cw-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+}
+/* on the line of the larger Maltese word beside it */
+.cw-list a + span {
+  padding-top: 4px;
+}

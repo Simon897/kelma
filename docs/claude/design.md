@@ -48,6 +48,12 @@ on her doorstep) is the master; other scenes reuse her. Drawings of her: `nano-b
 
 A redraw as a faithful copy of the real cat was tried and **scrapped** (2026-12-21): the site's Daisy stays as she is.
 
+## The footer
+
+One footer (`components/SiteFooter.tsx`, the user, 2026-12-31, after yellow.com.mt): the name, tagline and full email over a line, then links
+in four columns: Dictionary, Games, Learn, Kelmtejn. The user chose it over one with a fifth column of popular words, and wanted
+the link to the common words here so that the home page stays uncluttered. The games and the privacy page have no footer.
+
 ## The home page today (live)
 
 The wordmark, a strip of the street (`components/StreetScene.tsx`, through `HomeStreet.tsx`), the dictionary as

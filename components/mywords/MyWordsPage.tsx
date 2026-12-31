@@ -9,7 +9,7 @@ import { asSaved, dropWords, findWords, keepWords, myWords, noWords, type MyWord
 import { href } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
 import { wordHref } from "@/lib/word-href";
-import { AllWordsFooter } from "../AllWordsLink";
+import { SiteFooter } from "../SiteFooter";
 import { CloseIcon } from "../Icons";
 import { IosTip } from "../IosTip";
 import { LangToggle } from "../LangToggle";
@@ -356,7 +356,7 @@ export function MyWordsPage({ lang }: { lang: Lang }) {
         {failed && <p className={s.failed}>{d.homeFailed}</p>}
         {list && <Cards list={list} d={d} lang={lang} />}
       </main>
-      <AllWordsFooter lang={lang} />
+      <SiteFooter lang={lang} />
     </div>
   );
 }

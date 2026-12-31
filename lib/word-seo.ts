@@ -13,9 +13,10 @@ import { SITE_NAME, SITE_URL } from "./site";
 import { wordPageUrl } from "./metadata";
 import type { SpellingPageData, WordPageData } from "./word-page";
 import { azUrl, letterLabel } from "./az-href";
+import type { CommonGroup } from "./common-words";
 import type { EnglishPageData } from "./english-page";
 import type { AzLetter, AzPageData } from "./word-index";
-import { englishPath, wordSlug } from "./word-href";
+import { COMMON_PATH, englishPath, wordSlug } from "./word-href";
 
 /** Every word page's title ends so: what the site is, in the words people search for (the user, 2026-12-26), then its name. */
 const SUFFIX = ` · Maltese dictionary · ${SITE_NAME}`;
@@ -176,6 +177,23 @@ export function englishJsonLd(d: EnglishPageData) {
         const at = wordPageUrl(wordSlug(a.w, a.hn));
         return { "@type": "DefinedTerm", "@id": `${at}#term`, name: a.w, description: a.meanings.join("; "), url: at, inDefinedTermSet: set };
       }),
+    ],
+  };
+}
+
+export const COMMON_TITLE = `100 common Maltese words, with sound · ${SITE_NAME}`;
+export const COMMON_DESCRIPTION = "Everyday Maltese words with their meanings in English and how they sound: grazzi (thank you), bonġu (good morning), ilma (water) and 97 more, in groups.";
+
+/** The page of common words: the page, its trail, and its words as a list, each at its own page. */
+export function commonJsonLd(groups: CommonGroup[]) {
+  const url = SITE_URL + COMMON_PATH;
+  const words = groups.flatMap((g) => g.words);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "@id": url, url, name: COMMON_TITLE, description: COMMON_DESCRIPTION, inLanguage: "en", breadcrumb: { "@id": `${url}#breadcrumb` } },
+      breadcrumb(url, "100 common words"),
+      { "@type": "ItemList", numberOfItems: words.length, itemListElement: words.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: `${x.w}: ${x.en}`, url: wordPageUrl(wordSlug(x.of ?? x.w, x.hn)) })) },
     ],
   };
 }

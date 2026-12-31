@@ -79,6 +79,11 @@ export function englishPageMetadata({ word, title, description }: { word: string
   return outsideRoutes(SITE_URL + englishPath(word), "en_GB", title, description);
 }
 
+/** The same for a page of its own in English only (/en/common-maltese-words). */
+export function englishOnlyMetadata({ path, title, description }: { path: string; title: string; description: string }): Metadata {
+  return outsideRoutes(SITE_URL + path, "en_GB", title, description);
+}
+
 function outsideRoutes(url: string, locale: string, title: string, description: string): Metadata {
   const image = shareImage("dizzjunarju");
   return {
