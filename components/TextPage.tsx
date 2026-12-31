@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { href, type PageKey } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
-import { AllWordsFooter } from "./AllWordsLink";
+import { SiteFooter } from "./SiteFooter";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
 
@@ -25,7 +25,7 @@ export function TextPage({ lang, page, children }: { lang: Lang; page: PageKey; 
         <LangToggle lang={lang} page={page} />
       </header>
       <main className="mx-auto max-w-[40rem] space-y-8 px-4 pb-16 pt-4 text-lg">{children}</main>
-      {page !== "privacy" && <AllWordsFooter lang={lang} />}
+      {page !== "privacy" && <SiteFooter lang={lang} />}
     </div>
   );
 }

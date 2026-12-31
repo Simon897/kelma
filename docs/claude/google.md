@@ -17,6 +17,9 @@ The user approved these on 2026-12-26, before the launch.
   `data/source/english-pages.json` (words and headings), `lib/english-page.ts`, `EnglishPage.tsx`. The rest of the page comes from the
   dictionary. The user approves each new word and its headings. Google warns against pages mass-produced for searches, so see in
   Search Console whether these are indexed (their own sitemap file, `sitemaps/english.xml`) before making more.
+- **100 common Maltese words** (`/en/common-maltese-words`, the user, 2026-12-31): one English page that leads from the footer to the word pages
+  that matter most. Words, groups and English: `data/source/common-words.json`, each approved by the user. It left out *nbid* (also spelt
+  *inbid*), *ħmar* (not common enough) and *dispjaċut*: sorry as an apology is *skużani*.
 - **The site's name** for Google is the `WebSite` data on `/` only (`siteJsonLd`): Google reads it from the root address.
 - **Sitemap dates are real or absent.** `scripts/after-build.mjs` compares each page's text and links with the published
   `/page-dates.json` and gives a page a new day only when they changed. A page whose last change isn't known has no date. The first

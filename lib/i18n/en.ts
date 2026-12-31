@@ -11,6 +11,15 @@ export const en: Dict = {
   aboutLink: "About Kelmtejn",
   privacyLink: "Privacy",
   contactLabel: "Contact:",
+  // the footer's columns (components/SiteFooter.tsx)
+  footLabel: "Site pages",
+  footDictionary: "Dictionary",
+  footSearch: "Search a word",
+  footAllWords: "All words, A to Z",
+  footGames: "Games",
+  footLearn: "Learn",
+  footCommon: "100 common words",
+  footAbout: "About",
   newGamesIn: "New games in",
   siteDescription: "A free Maltese–English dictionary, and daily word games in Maltese: Kelma, Sellum and Għerq.",
   seoDescriptions: {

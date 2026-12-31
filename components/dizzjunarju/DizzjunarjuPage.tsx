@@ -1,6 +1,5 @@
 "use client";
 
-import { AllWordsLink } from "@/components/AllWordsLink";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { plexSerif } from "@/lib/fonts-serif";
@@ -8,6 +7,7 @@ import { t, type Lang } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { GABRA_URL, SITE_NAME } from "@/lib/site";
 import { Logo } from "../Logo";
+import { SiteFooter } from "../SiteFooter";
 import { ArrowIcon } from "../Icons";
 import { LangToggle } from "../LangToggle";
 import { MyWordsMenu } from "../mywords/Ribbon";
@@ -80,20 +80,15 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
 
         <SuggestBox d={d} lang={lang} />
 
-        <footer className="mt-6 flex flex-col items-center px-4 text-center text-sm leading-relaxed text-ink-soft">
+        <div className="mt-6 flex flex-col items-center px-4 text-center text-sm leading-relaxed text-ink-soft">
           <p className="max-w-[60ch]">{d.dictCredit}</p>
           <a href={GABRA_URL} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2">
             {d.howSourceLink}
             <ArrowIcon className="size-4" />
           </a>
-          <span className="flex flex-wrap justify-center gap-x-5">
-            <AllWordsLink lang={lang} className="inline-flex min-h-11 items-center font-bold text-sea-deep underline underline-offset-2" />
-            <Link href={href("privacy", lang)} className="inline-flex min-h-11 items-center font-bold text-sea-deep underline underline-offset-2">
-              {d.privacyLink}
-            </Link>
-          </span>
-        </footer>
+        </div>
       </main>
+      <SiteFooter lang={lang} />
     </div>
   );
 }

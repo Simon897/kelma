@@ -317,8 +317,8 @@ describe("sitemap", () => {
     const all = sitemapEntries(true, slugs);
     const urls = all.map((e) => e.url);
     expect(new Set(urls).size).toBe(urls.length);
-    // the site's pages in both languages, the A–Z index and its letter pages, and the word pages
-    expect(all.length).toBe(INDEXED.length * 2 + ENGLISH_WORDS.length + 1 + azPages().length + slugs.filter(isCanonical).length);
+    // the site's pages in both languages, the page of common words, the A–Z index and its letter pages, and the word pages
+    expect(all.length).toBe(INDEXED.length * 2 + 1 + ENGLISH_WORDS.length + 1 + azPages().length + slugs.filter(isCanonical).length);
     expect(urls).toContain(`${SITE_URL}/en/in-maltese/light`);
     expect(urls).toContain(`${SITE_URL}/dizzjunarju/a-z`);
     expect(urls).toContain(`${SITE_URL}/dizzjunarju/a-z/g%C4%A7`);

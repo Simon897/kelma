@@ -3,7 +3,7 @@ import { INDEXED, href } from "./routes";
 import { SITE_URL } from "./site";
 import { wordPageUrl } from "./metadata";
 import { ENGLISH_WORDS } from "./english-page";
-import { englishPath } from "./word-href";
+import { COMMON_PATH, englishPath } from "./word-href";
 import { isCanonical, pageSlugs } from "./word-page";
 import { azPages, azUrl } from "./word-index";
 
@@ -34,7 +34,8 @@ export function sitemapEntries(launched: boolean, slugs: string[] = pageSlugs())
   const words = slugs.filter(isCanonical).map((slug) => ({ url: xml(wordPageUrl(slug)), ...monthly }));
   const index = [azUrl(), ...azPages().map(([letter, page]) => azUrl(letter, page))].map((u) => ({ url: xml(u), ...monthly }));
   const english = ENGLISH_WORDS.map((en) => ({ url: xml(SITE_URL + englishPath(en)), ...monthly }));
-  const all = [...pages, ...english, ...index, ...words];
+  const common = { url: SITE_URL + COMMON_PATH, changeFrequency: "monthly" as const, priority: 0.8 };
+  const all = [...pages, common, ...english, ...index, ...words];
   if (all.length > SITEMAP_MAX) throw new Error(`The sitemap has ${all.length} addresses, over the ${SITEMAP_MAX} a sitemap may hold: split it (generateSitemaps).`);
   return all;
 }
