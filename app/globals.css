@@ -36,6 +36,8 @@
   --color-book: #275430;
   --color-book-deep: #1d4226;
 
+  /* the logo's green, the same in high contrast too */
+  --color-brand: #427a35;
   --color-tile-correct: #427a35;
   --color-tile-present: #d9a527;
   --color-tile-absent: #746954;

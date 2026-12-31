@@ -136,7 +136,7 @@ whole sentences and no microphone. "The most important thing is that users can i
   each one heard and approved by the user), and any other text through `lib/listen.ts`, in pieces of at most 200 characters. "Slow" is a second
   recording by the voice, never the first one played slower. The page says that the voice is a computer's and when the text is sent to it.
 - **The Slow switch is an iPhone's** (the user, 2026-12-31: "exactly like a switch designed by Apple"): `components/malti/Switch.tsx`, with its size,
-  green, widening knob and sliding. It works at once: a text being read goes on at the new speed. The square style of the rest of the site stays.
+  widening knob and sliding, in the logo's green (`--color-brand`; the user, the same day) with a thin light edge, since the page is green too. It works at once: a text being read goes on at the new speed. The square style of the rest of the site stays.
 - With a long text, Listen and the cat stay at the foot of the screen, and the page follows the word being said.
 - **Words that mean something else together are shown as one** (the user, 2026-12-31: jekk jogħġbok is "please"): `data/source/phrases.json`, used by
   the reader through `lib/phrases.ts`. One box, one meaning, lit up together, and the card still gives each word's own entry.
