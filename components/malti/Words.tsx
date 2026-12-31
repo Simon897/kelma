@@ -162,11 +162,13 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
 
 function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number; last: number; pick: (i: number) => void }) {
   const [first, ...others] = word.entries;
+  /** several words that mean one thing together */
+  const together = word.phrase && others.length > 0 && /\s/.test(word.text);
   return (
     <>
       <div className={s.top}>
         <h2 lang="mt">{word.text}</h2>
-        {first && !word.phrase && (
+        {first && !together && (
           // a word being said ends the sentence
           <span className={s.listen} onClickCapture={stopSpeaking}>
             <SayButton w={first.w} d={d} look="plain" />
@@ -180,7 +182,7 @@ function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number
           <NextIcon />
         </button>
       </div>
-      {word.phrase ? (
+      {together ? (
         <>
           <p lang="en" className={s.here}>
             {word.phrase}
@@ -191,7 +193,7 @@ function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number
         </>
       ) : first ? (
         <>
-          <Meaning entry={first} word={word} d={d} guess={word.kind === "guess"} />
+          <Meaning entry={first} means={word.phrase} word={word} d={d} guess={word.kind === "guess"} />
           {others.length > 0 && (
             <details key={at}>
               <summary>{d.rdOthers(others.length)}</summary>
@@ -209,10 +211,10 @@ function Card({ word, d, at, last, pick }: { word: ReadWord; d: Dict; at: number
 }
 
 /** What the word means here, then the dictionary's own word and all it can mean. `part`: a word of a phrase, which only has the second. */
-function Meaning({ entry, word, d, guess, part }: { entry: Entry; word: ReadWord; d: Dict; guess?: boolean; part?: boolean }) {
+function Meaning({ entry, means, word, d, guess, part }: { entry: Entry; /** what the word means in its phrase */ means?: string; word: ReadWord; d: Dict; guess?: boolean; part?: boolean }) {
   const pos = d.dictLegend.find(([k]) => k === entry.pos)?.[1] ?? entry.pos;
   const own = word.text.replace(/[’‘]/g, "'").toLowerCase() === entry.w.toLowerCase();
-  const here = entry.said.slice(0, 2).join(" / ") || entry.short;
+  const here = means || entry.said.slice(0, 2).join(" / ") || entry.short;
   return (
     <div className={s.meaning}>
       {!part && (

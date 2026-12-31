@@ -4,7 +4,7 @@
  */
 import sensitiveWords from "../data/source/sensitive-words.json";
 import { firstMeaning } from "./my-words";
-import { phraseAt } from "./phrases";
+import { phraseAt, type Part } from "./phrases";
 import { formNotes, type Hit, type Look, type Reader, type Token } from "./reader";
 import { sensitive } from "./sensitive-words";
 import { readings } from "./verb-meaning";
@@ -38,7 +38,7 @@ export interface ReadWord {
   kind: Look["kind"];
   /** the likeliest first; empty for a name or a word that isn't found */
   entries: Entry[];
-  /** what several words mean together (please); `entries` then holds each word's own */
+  /** what it means here, where that isn't what its words mean one by one (please). Several words together have one entry each. */
   phrase?: string;
 }
 
@@ -69,15 +69,19 @@ function entry(reader: Reader, hit: Hit, small: string): Entry {
 export const tidyText = (text: string) => text.normalize("NFC").replace(/\r\n?/g, "\n");
 
 /** Puts the words of a phrase together, where only spaces are between them. */
-function joinPhrases(line: ReadWord[], text: string): ReadWord[] {
+function joinPhrases(line: ReadWord[], smalls: Map<ReadWord, Part["small"]>, text: string): ReadWord[] {
+  const parts = line.map((w): Part => ({ text: w.text, small: smalls.get(w), w: w.entries[0]?.w, pos: w.entries[0]?.pos }));
   const out: ReadWord[] = [];
   for (let i = 0; i < line.length; ) {
-    let to = i + 1;
-    while (to < line.length && !line[to - 1].post && !line[to].pre) to++;
-    const phrase = phraseAt(line.slice(i, to).map((w) => w.text));
+    let last = i;
+    while (last + 1 < line.length && !line[last].post && !line[last + 1].pre) last++;
+    // fil-ħdax-il: a hyphen goes on with the word
+    const phrase = line[i].post.startsWith("-") ? undefined : phraseAt(parts, i, last);
     const words = line.slice(i, i + (phrase?.words ?? 1));
-    const [first, last] = [words[0], words.at(-1)!];
-    out.push(phrase ? { pre: first.pre, text: text.slice(first.start, last.end), post: last.post, start: first.start, end: last.end, kind: "sure", entries: words.flatMap((w) => w.entries.slice(0, 1)), phrase: phrase.en } : first);
+    const [first, end] = [words[0], words.at(-1)!];
+    if (!phrase) out.push(first);
+    else if (words.length === 1) out.push({ ...first, kind: "sure", phrase: phrase.en });
+    else out.push({ pre: first.pre, text: text.slice(first.start, end.end), post: end.post, start: first.start, end: end.end, kind: "sure", entries: words.flatMap((w) => w.entries.slice(0, 1)), phrase: phrase.en });
     i += words.length;
   }
   return out;
@@ -86,6 +90,7 @@ function joinPhrases(line: ReadWord[], text: string): ReadWord[] {
 /** Lines of words. `text` must already be tidy. */
 export function readLines(reader: Reader, text: string): ReadWord[][] {
   const lines: ReadWord[][] = [[]];
+  const smalls = new Map<ReadWord, Part["small"]>();
   let small: Token | undefined;
   let smallAt = 0;
   let pre = "";
@@ -114,7 +119,9 @@ export function readLines(reader: Reader, text: string): ReadWord[][] {
       const means = small ? bare(reader.small(small).m).split(";")[0] : "";
       const { kind, hits } = token.look!;
       const known = kind !== "name" && kind !== "none";
-      lines.at(-1)!.push({ pre, text: (small?.t ?? "") + token.t, post: "", start: small ? smallAt : start, end: at, kind, entries: known ? hits.map((h) => entry(reader, h, means)) : [] });
+      const word: ReadWord = { pre, text: (small?.t ?? "") + token.t, post: "", start: small ? smallAt : start, end: at, kind, entries: known ? hits.map((h) => entry(reader, h, means)) : [] };
+      if (small) smalls.set(word, { t: small.t, m: means });
+      lines.at(-1)!.push(word);
       small = undefined;
       pre = "";
     } else {
@@ -123,5 +130,5 @@ export function readLines(reader: Reader, text: string): ReadWord[][] {
       between(token.t);
     }
   }
-  return lines.filter((l) => l.length).map((l) => joinPhrases(l, text));
+  return lines.filter((l) => l.length).map((l) => joinPhrases(l, smalls, text));
 }

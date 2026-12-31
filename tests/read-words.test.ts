@@ -16,7 +16,7 @@ const under = (text: string) => read(text).flat().map((w) => w.phrase ?? w.entri
 describe("the words of a text, each with its meaning", () => {
   it("says what each word means in its form", () => {
     expect(under("Kemm jiswa dan, jekk jogħġbok?")).toEqual(["how much", "he/it costs", "this", "please"]);
-    expect(under("Nista' nħallas bil-karta?")).toEqual(["I am able", "I pay", "with the paper"]);
+    expect(under("Nista' nħallas bil-karta?")).toEqual(["I am able", "I pay", "by card"]);
     expect(under("Il-kotba tiegħi u l-ktieb")).toEqual(["the book (plural)", "my", "and", "the book"]);
     expect(under("It-tfal u żewġt itfal")).toEqual(["the children", "and", "two", "children"]);
     expect(under("bil-Malti")).toEqual(["with the Maltese language"]);
@@ -34,6 +34,25 @@ describe("the words of a text, each with its meaning", () => {
     // the letters may be missing, but not the words between
     expect(under("Jekk joghgbok")).toEqual(["please"]);
     expect(under("jekk dan jogħġbok")).toHaveLength(3);
+  });
+  it("tells a phrase from the same words with their plain meaning", () => {
+    expect(under("X'ħin jiftaħ l-uffiċċju tal-posta?").at(-1)).toBe("the post office");
+    expect(under("Uffiċċju tal-posta")).toEqual(["post office"]);
+    expect(under("fuq il-karta, bil-karta")).toContain("with the paper");
+    expect(under("Kull ħadd")).toEqual(["everyone"]);
+    expect(under("Kull Ħadd")).toEqual(["every Sunday"]);
+    expect(under("XI ĦADD")).toEqual(["someone"]);
+    expect(under("xi Ħadd")).toHaveLength(2);
+    expect(under("Ġie mill-ewwel.").at(-1)).toBe("straight away");
+    expect(under("mill-ewwel, ta")[0]).toBe("straight away");
+    for (const t of ["mill-ewwel darba", "mill-ewwel ta' Jannar", "mill-ewwel wieħed"]) expect(under(t)[0], t).toBe("from the first");
+    expect(under("Nitilqu fl-erbgħa.")[1]).toBe("at four o'clock");
+    expect(under("Nitilqu fl-erbgħa u nofs")[1]).toBe("at four");
+    expect(under("fl-Erbgħa")[0]).not.toContain("o'clock");
+    expect(under("fil-ħdax-il sena")[0]).not.toContain("o'clock");
+    expect(under("Jien jisimni Simon")[1]).toBe("my name is");
+    expect(under("X’jismek?")).toEqual(["what's your name"]);
+    expect(under("Għandek raġun, tajjeb ħafna")).toEqual(["you are right", "very good"]);
   });
   it("keeps an article and punctuation with their word, and nothing of the text is lost", () => {
     const text = "“Il-ħanut (il-ġdid) magħluq!”\r\nMela, ejja — nimxu...\n\nBonġu.";
