@@ -138,7 +138,8 @@ English to Maltese. "The most important thing is that users can instantly unders
 - **The Slow switch is an iPhone's** (the user, 2026-12-31: "exactly like a switch designed by Apple"): `components/malti/Switch.tsx`, with its size,
   widening knob and sliding, in the logo's green (`--color-brand`; the user, the same day) with a thin light edge, since the page is green too. It works at once: a text being read goes on at the new speed. The square style of the rest of the site stays.
 - **The whole text in English** stands under its words (the user, 2026-12-31, after "jien jisimni baqra" gave "I name cow"): `Whole.tsx`, by Google's
-  standard model through `lib/translate.ts`, chosen in a blind test of 20 sentences. It is always called automatic and carries Google's own badge,
+  standard model through `lib/translate.ts`, chosen in a blind test of 20 sentences. It comes by itself, without a button (the user approved the look and
+  the wording the same day). It is always called automatic and carries Google's own badge,
   unchanged, as Google's rules ask; the ready examples have English of our own. If it can't come, one line says so and the words stay.
 - With a long text, Listen and the cat stay at the foot of the screen, and the page follows the word being said.
 - **Words that mean something else together are shown as one** (the user, 2026-12-31: jekk jogħġbok is "please"): `data/source/phrases.json`, used by
