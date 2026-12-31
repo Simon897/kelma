@@ -53,6 +53,7 @@ step("related words: meanings", "build-dizzjunarju-embeddings.mjs");
 step("related words: the home page", "build-dizzjunarju-home.mjs");
 if (englishMatches()) console.log("ok     related words: English (already matches)");
 else step("related words: English", "build-dizzjunarju-english.mjs");
+step("English words in a Maltese text", "build-english-words.mjs");
 // Tomorrow's puzzle stays too: the change may be published after midnight, when people are playing it.
 step("Kobba: meanings, and bonus words from the day after tomorrow", "build-fil.mjs", "--from", String(filPuzzleIndex() + 2));
 step("Sellum: meanings", "build-sellum-glosses.mjs");

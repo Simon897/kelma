@@ -420,6 +420,8 @@ export const mt = {
   mlName: "isem", // approved 2026-12-31
   mlNone: "ma nstabitx", // approved 2026-12-31
   mlFrom: "Minn", // approved 2026-12-31
+  mlEnglish: "Din hija kelma bl-Ingliż.", // REVIEW
+  mlInMaltese: "Bil-Malti:", // REVIEW
   mlGuess: "Din hija l-eqreb kelma fid-dizzjunarju. Jaf ma tkunx dik li trid.", // the user, 2026-12-31
   mlPage: "Araha fid-dizzjunarju", // approved 2026-12-31
   mlOffline: "Il-leħen mhux jaħdem bħalissa. Ara l-konnessjoni u erġa' pprova.", // approved 2026-12-31

@@ -69,6 +69,9 @@ export function letters(reader: Reader, text: string): Letters[] {
     let or = all.filter(({ k }) => k && k.how !== "ending");
     // a listed word (tagħna) is likelier than one that only an ending could explain
     if (!or.length && !typed) or = all.filter(({ k }) => k);
+    // hat is English in a text that has its Maltese letters, and think isn't tħink: an ending explains too much
+    const english = typed ? undefined : reader.englishWord(w);
+    if (english) or = or.filter(({ k }) => k!.how !== "ending");
     // the dictionary lists a few forms without their letters (kawza, under kawża): they are the same word
     const listed = typed && typed.how !== "ending" && !(or.length === 1 && !/[àèìòù]$/.test(or[0].s) && typed.of.every((i) => or[0].k!.of.includes(i)));
     if (listed && (typed.how === "small" || !plain)) or = [];
@@ -79,7 +82,7 @@ export function letters(reader: Reader, text: string): Letters[] {
     const level = (of: number[]) => Math.min(...of.map((i) => reader.rows[i][4]));
     // a last apostrophe or accent is no such sign: sema "sky" is as likely as sema' "he heard"
     const rare = listed && or.length === 1 && /[a-zċġħż]$/.test(or[0].s) && level(typed.of) >= 3 && level(or[0].k!.of) === 1;
-    const sure = or.length === 1 && (!listed || rare) && (!name || or[0].k!.how === "name" || DAYS.has(or[0].s));
+    const sure = or.length === 1 && (!listed || rare) && !(english && !(plain && reader.maltesed(english, or[0].k!.of, small >= 0))) && (!name || or[0].k!.how === "name" || DAYS.has(or[0].s));
     const to = (t.t[0] !== w[0] ? NAMES[w] && like(t.t, NAMES[w]) : undefined) ?? (sure ? like(t.t, or[0].s) : undefined);
     if (small >= 0) {
       const was = ts[small].t.replace(/-$/, "");

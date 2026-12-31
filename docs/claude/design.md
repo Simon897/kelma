@@ -156,6 +156,10 @@ English to Maltese. "The most important thing is that users can instantly unders
   same day): in a text without one Maltese letter the everyday word wins over a rare one (liġi, ġara), and after an article gara stays, because ġara is a verb.
   Names stay, but **surnames are corrected so that the voice says them right** (the user): only those they have agreed to, in `NAMES`, now Żammit. The voice reads the corrected text. Measured on Ġabra's 1,489
   example sentences typed without the letters: 97% of 5,186 words come back, none as another word.
+- **English words in a Maltese text are known as English** (the user, 2026-12-31, after "jien mort is-South Africa biex nara il-penguins"): the word itself stands
+  under it, with its article ("the penguins"), a name of several words is one box, and the card gives the Maltese where the dictionary has it spelt alike (pengwin).
+  Before, the reader took the nearest Maltese word: sorry was soru "nun". A Maltese word always comes first, and so does a usual mistake (kin, ax).
+  In a text typed without Maltese letters, hut is still ħut. The words are `data/dizzjunarju/english-words.json` (`scripts/build-english-words.mjs`).
 - **It must cope with learners' mistakes, and with the misspellings of Facebook posts** (the user, 2026-12-26 and 27): a usual mistake still finds the
   word, shown as a guess with a question mark, and a word written correctly always stays first. When nothing close is found it looks further: a syllable
   left out, several mistakes in one word, l-, fl- or ħa joined to a word. The tests (227 learner sentences, and mistakes-hard.ts) are in the project
