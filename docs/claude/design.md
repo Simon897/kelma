@@ -189,6 +189,9 @@ recordings, cut into pieces to build the other words, came out badly.
   The user heard and approved 16 such words on 25 and 26 December 2026. *Ġene* also needed its first *e* stretched.
 - **Words in -ite** need a long stressed i ("ar-trijte"): the spelling *artrijte'* gives it. The user approved 12 of them on 25 and
   26 December 2026; *sinusite* and *meninġite* were right already.
+- **A stressed -è can be lost too** (*kafè* heard as "kaf", the user, 31 December 2026; *kanapè*, *parkè* and *rosè* the same): it comes back when the
+  word is written with an h ("kafeh") and the breath after the vowel is cut off. The user approved these by ear, and asked for the e of *kafè* to be a little
+  longer. Listen to the end of every new word in -è or -ù: seven in -ù (*virtù*, *tabù* and others) seem to have the same fault.
 - **A g before e or i said as ġ** (*gilda* heard as "ġilda", the user, 31 December 2026): the voice did this in about half of the 118 places.
   The cure is a hard g copied from another of its own words (*girwiel*, *tgerrem*) and joined to the word's vowel, which needs neither the
   paid voice nor the user's computer. A speech-recognition model checks the result. The user approved 31 by ear (31 December 2026); 37 more
