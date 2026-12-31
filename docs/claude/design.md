@@ -191,8 +191,8 @@ recordings, cut into pieces to build the other words, came out badly.
   26 December 2026; *sinusite* and *meninġite* were right already.
 - **A g before e or i said as ġ** (*gilda* heard as "ġilda", the user, 31 December 2026): the voice did this in about half of the 118 places.
   The cure is a hard g copied from another of its own words (*girwiel*, *tgerrem*) and joined to the word's vowel, which needs neither the
-  paid voice nor the user's computer. A speech-recognition model checks the result. The user approved the first seven by ear; 37 more
-  made the same way went live on the model's check alone.
+  paid voice nor the user's computer. A speech-recognition model checks the result. The user approved 31 by ear (31 December 2026); 37 more
+  made the same way went live on the model's check alone. *Ixxengel*, *mxengel* and *ringiela* were right already.
 - **The sounds** are in `public/sounds`, a dozen words to a file, packed by `scripts/build-sounds.mjs`. A new word has no
   button until its sound is made; `scripts/rebuild-dictionary.mjs` renews the list of those.
 
