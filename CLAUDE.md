@@ -78,6 +78,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   an entry whose headword no text has without asking the user, and ALWAYS look for another entry with the same forms and meaning.
 - A figure drawn for one small picture looks wrong beside real things (Daisy filled more than half of the door in the film's first pictures): ALWAYS measure
   a person or animal against the door or window beside it, and keep that size in every shot.
+- One wrong recording is rarely alone (*gilda* was said with ġ, and so were about 50 other words with g before e or i): when the user
+  reports one wrong item made by a machine, ALWAYS check every item with the same pattern before calling it fixed.
 
 ## Guides
 
