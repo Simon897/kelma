@@ -42,7 +42,7 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   only search forms of the main word. "You" says "(one person)" or "(several people)".
 - **Other inflected forms are search forms, not entries:** forms of verbs, nouns and adjectives (ktibtlu, kelbi, plurals), and
   participles of a verb already in. A form gets its own entry only if its main word isn't in the dictionary. The user wants
-  each one found **and explained** ("I wrote to him", not just "to write"): still to be built, on top of the verb tables.
+  each one found **and explained** ("I wrote to him", not just "to write"): see "Explaining a verb form" below.
   Exception: everyday participles used as adjectives that the user approved, such as nieżel, tiela', maqful, miksur and
   misruq (2026-12-25), like dieħel. Give each its verb's root in `data/source/dizzjunarju-roots.json`.
 - **Archaic words (`ark.`, level 5) only when a reliable source verifies them:** today, a verified archaic Ġabra
@@ -104,6 +104,19 @@ A full run on 2026-12-24 would also have dropped or moved 43 older examples and 
   changes, run `build-word-pages.mjs`, then `build-dizzjunarju.mjs`. A test fails if a form is missing.
   Where the o of a loan verb loses its stress, texts often write u (jippruvaw, jivvutaw): a u spelling found in texts is a search form too.
 - After a big change, rerun the [benchmark](../dictionary-benchmark.md) and add a row to its history.
+
+## Explaining a verb form
+
+- Typing a verb's form shows what it means under its verb, in the three search boxes (the book, the home page, the word pages):
+  ktibt is “I wrote” or “you wrote” (one person). It is made from the verb's **first** meaning (`lib/verb-meaning.ts`) and the form's
+  tags (`form-tags.json`, rebuilt whenever `forms.json` changes), by `explainForm` in `lib/dizzjunarju-book.ts`. Nothing is stored.
+- "he/it" and "she/it", because Maltese has no separate "it". The headword is explained too (kiteb, “he/it wrote”).
+- A form without tags, a misspelling and a meaning that doesn't start with "to" get no explanation, never a guess.
+- After changing a verb's first meaning to one that starts with an irregular English verb, check its past in `lib/verb-meaning.ts`.
+- **Forms with endings** (ktibtlu “I wrote to/for him”, jridhiex “he/it does not want her/it”; the user, 2026-12-27) are worked out as they are
+  typed, by the text reader's rules (`endings` in `lib/reader.ts`, `searchBook` in `lib/dizzjunarju-book.ts`), so no list is stored. They matched
+  Ġabra's own reading for 97% of 5,928 such forms seen in real texts (the rules were tuned on that list). Of 200 others picked at random, about 3 in 100 were wrong, judged by
+  Claude, not a native speaker. Where English has no sure place for the pronoun, nothing is explained.
 
 ## The book page
 

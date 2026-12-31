@@ -1,4 +1,4 @@
-import { normalise, searchExact, type Entry, type ExactResult } from "./dizzjunarju-book";
+import { normalise, searchBook, type Entry, type ExactResult } from "./dizzjunarju-book";
 import { wordHref } from "./word-href";
 
 /** One suggestion under a word page's search box. */
@@ -9,15 +9,17 @@ export interface Found {
   gloss: string;
   /** the form that was typed, where it isn't the headword (kotba, for ktieb) */
   via?: string;
+  /** what the verb form that was typed means: “I wrote” or “you wrote” (one person), for ktibt */
+  means?: string;
 }
 
 /** What a word page's search box offers for what was typed (components/dizzjunarju/WordSearch.tsx). */
 export function findWords(ents: Entry[], typed: string, limit = 5): { found: Found[]; guess: boolean; r: ExactResult } {
-  const r = searchExact(ents, typed, limit);
+  const r = searchBook(ents, typed, limit);
   const guess = !r.hits.length && !!r.vowel?.length;
   const found = (guess ? r.vowel! : r.hits).map((i) => {
     const { w, hn, pos, gloss } = ents[i];
-    return { w, hn, pos, gloss, via: r.via[i] };
+    return { w, hn, pos, gloss, via: r.via[i], means: r.means?.[i] };
   });
   return { found, guess, r };
 }

@@ -15,6 +15,8 @@ export interface HomeWord {
   meanings: string[];
   forms: [kind: string, forms: string][];
   root: string;
+  /** a verb form the reader typed, and what it means: ktibt, “I wrote” or “you wrote” (one person) */
+  typed?: { form: string; means: string };
   /** the other words from the same root */
   family: WordKey[];
   /** for a word with no family: words close to it in meaning */

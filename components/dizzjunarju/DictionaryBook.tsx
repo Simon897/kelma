@@ -2,7 +2,7 @@
 
 import { Component, createRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import sensitiveWords from "@/data/source/sensitive-words.json";
-import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchExact, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
+import { ALPHABET, ARCHAIC_LABEL, FORM_LABEL, FORMS_H, GROUP_H, loadEntries, loadForms, paginate, ROW_GAP, OPENER_H, searchBook, wantsRelated, type Entry, type ExactResult, type Layout, type PageRow } from "@/lib/dizzjunarju-book";
 import { fromTable, loadNear, loadRelated } from "@/lib/dizzjunarju-related";
 import type { Dict, Lang } from "@/lib/i18n";
 import { MISSED_DELAY_MS, missedWord, reportMissed } from "@/lib/missed-searches";
@@ -277,7 +277,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
       const forms = loadForms(ents).then(() => {
         this.formsIn = true;
         if (!this.mounted || !this.q) return;
-        this.exact = searchExact(ents, this.q);
+        this.exact = searchBook(ents, this.q);
         this.redraw();
       });
       // Sent from the home page: once the cover is open (and the forms are in), go to the word.
@@ -636,7 +636,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     if (!this.ents || !this.layout) return;
     if (a.random) return this.openRandom();
     if (this.q !== a.q) return; // the reader has already typed something else
-    const found = searchExact(this.ents, a.q!);
+    const found = searchBook(this.ents, a.q!);
     if (found.isMaltese && found.malteseTop && found.hits.length) return this.pickWord(found.hits[0]);
     this.setQuery(a.q!, true);
     this.redraw();
@@ -752,7 +752,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     this.q = q;
     this.sugOpen = open;
     this.sugIdx = 0;
-    this.exact = this.ents ? searchExact(this.ents, q) : { raw: "", hits: [], isMaltese: false, malteseTop: false, via: {} };
+    this.exact = this.ents ? searchBook(this.ents, q) : { raw: "", hits: [], isMaltese: false, malteseTop: false, via: {} };
     if (open && wantsRelated(this.exact) && this.related?.q !== this.exact.raw) this.wantRelated(this.exact.raw);
     else if (open && this.exact.same?.length && this.related?.q !== this.exact.raw && this.nearState !== "off") this.wantNear(this.exact.raw, this.exact.same);
     if (open) this.watchMissed();
@@ -1315,15 +1315,22 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
 
   private suggestion(i: number, k: number) {
     const e = this.ents![i];
+    const means = this.exact.means?.[i];
     return (
-      <button key={`${i}`} type="button" className="dict-sug" onClick={() => this.pickWord(i)} style={{ display: "flex", alignItems: "baseline", gap: 12, minHeight: 44, padding: "8px 12px", background: k === this.sugIdx ? "var(--color-limestone-200)" : "transparent", border: 0, borderRadius: 2, textAlign: "left", cursor: "pointer", color: INK }}>
+      <button key={`${i}`} type="button" className="dict-sug" onClick={() => this.pickWord(i)} style={{ display: "flex", flexWrap: means ? "wrap" : undefined, alignItems: "baseline", columnGap: 12, minHeight: 44, padding: "8px 12px", background: k === this.sugIdx ? "var(--color-limestone-200)" : "transparent", border: 0, borderRadius: 2, textAlign: "left", cursor: "pointer", color: INK }}>
         <span lang="mt" style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 18, whiteSpace: "nowrap" }}>
           {e.w}
           {e.hn > 0 && <span style={{ position: "relative", top: -6, marginLeft: 1, fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 11, color: SOFT }}>{e.hn}</span>}
           {/* found through another form of the word: say which, so "kotba" landing on ktieb makes sense */}
-          {this.exact.via[i] && <span style={{ ...label, marginLeft: 8, fontSize: 14, color: SOFT }}>({this.exact.via[i]})</span>}
+          {this.exact.via[i] && !means && <span style={{ ...label, marginLeft: 8, fontSize: 14, color: SOFT }}>({this.exact.via[i]})</span>}
         </span>
-        <span style={{ fontSize: 14, lineHeight: "20px", color: SOFT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.gloss}</span>
+        <span style={{ fontSize: 14, lineHeight: "20px", color: SOFT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...(means && { flex: "1 1 0", minWidth: 0 }) }}>{e.gloss}</span>
+        {/* what the form itself says, under its verb: ktibt, “I wrote” or “you wrote” */}
+        {means && (
+          <span lang="en" style={{ flexBasis: "100%", fontSize: 15, lineHeight: "20px", fontWeight: 600 }}>
+            <span lang="mt">{this.exact.via[i] ?? e.w}</span>: {means}
+          </span>
+        )}
       </button>
     );
   }
