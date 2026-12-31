@@ -9,6 +9,7 @@
   {"mt": "kull Ħadd", "en": "every Sunday", "case": true},
   {"mt": "xi ħadd", "en": "someone", "case": true},
   {"mt": "mill-ewwel", "en": "straight away", "alone": true},
+  {"mt": "tqajjimhiex", "en": "don't wake her", "without": "ma"},
   {"mt": "tajjeb ħafna", "en": "very good"},
   {"mt": "għandi raġun", "en": "I am right"},
   {"mt": "għandek raġun", "en": "you are right"},

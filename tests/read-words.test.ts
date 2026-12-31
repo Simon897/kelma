@@ -52,6 +52,8 @@ describe("the words of a text, each with its meaning", () => {
     expect(under("fil-ħdax-il sena")[0]).not.toContain("o'clock");
     expect(under("Jien jisimni Simon")[1]).toBe("my name is");
     expect(under("X’jismek?")).toEqual(["what's your name"]);
+    expect(under("Il-qattusa rieqda. Tqajjimhiex!")).toEqual(["the cat", "asleep", "don't wake her"]);
+    expect(under("Ma tqajjimhiex.").at(-1)).toBe("you do not wake her/it");
     expect(under("Għandek raġun, tajjeb ħafna")).toEqual(["you are right", "very good"]);
   });
   it("keeps an article and punctuation with their word, and nothing of the text is lost", () => {

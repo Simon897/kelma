@@ -22,7 +22,7 @@ export function Cat({ ref, className }: { ref?: Ref<CatHandle>; className: strin
       look: (x, y) => cat.current?.look(x, y),
       lookAt: (el) => cat.current?.lookAt(el),
       content: () => cat.current?.content(),
-      sleep: (asleep) => cat.current?.sleep(asleep),
+      sleep: (asleep, already) => cat.current?.sleep(asleep, already),
       stir: () => cat.current?.stir(),
       perk: (seconds) => cat.current?.perk(seconds),
     }),

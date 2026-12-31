@@ -4,5 +4,6 @@
   {"text": "X'ħin jiftaħ l-uffiċċju tal-posta?", "english": "What time does the post office open?", "sound": "posta", "at": [0.2, 0.42, 0.78]},
   {"text": "Nista' nħallas bil-karta?", "english": "Can I pay by card?", "sound": "karta", "at": [0.2, 0.5, 0.88]},
   {"text": "Il-ħanut jagħlaq fis-sebgħa ta' filgħaxija.", "english": "The shop closes at seven in the evening.", "sound": "hanut", "at": [0.18, 0.68, 1, 1.42, 1.56]},
-  {"text": "Ix-xita waqfet, ejja noħorġu.", "english": "The rain has stopped, let's go out.", "sound": "xita", "at": [0.16, 0.54, 1.48, 1.72]}
+  {"text": "Ix-xita waqfet, ejja noħorġu.", "english": "The rain has stopped, let's go out.", "sound": "xita", "at": [0.16, 0.54, 1.48, 1.72]},
+  {"text": "Il-qattusa rieqda. Tqajjimhiex!", "english": "The cat is asleep. Don't wake her!", "sound": "cat-asleep", "at": [0.16, 0.71, 2.18], "slow": [0.23, 1.02, 3.11]}
 ]

@@ -162,11 +162,14 @@ export class SeatedCat {
     this.nextBlink = this.t + 5;
   }
 
-  /** Falls asleep where she sits, or wakes. */
-  sleep(asleep = true) {
+  /** Falls asleep where she sits, or wakes. `already`: she was asleep before anyone saw her. */
+  sleep(asleep = true, already = false) {
     this.blinking = undefined;
     if (asleep) this.look();
     this.aim({ doze: asleep ? 1 : 0, peek: 0 });
+    if (!already) return;
+    this.v.doze.x = this.v.doze.to;
+    this.draw();
   }
   /** Something stirs her: her ears flick, and one eye opens a little for a moment. */
   stir() {

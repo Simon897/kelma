@@ -14,6 +14,8 @@ interface Phrase {
   case?: boolean;
   /** only after this dictionary word: bil-karta is "by card" where somebody pays */
   after?: string;
+  /** not after this word: tqajjimhiex, don't wake her; ma tqajjimhiex, you don't wake her */
+  without?: string;
   /** not before a noun, a number or ta': mill-ewwel darba, from the first time */
   alone?: boolean;
 }
@@ -43,6 +45,7 @@ export function phraseAt(words: Part[], at: number, last: number): { en: string;
     if (!p.words.every((w, i) => key(w) === key(texts[i]))) continue;
     if (p.case && capital(texts.join(" ")) !== capital(p.mt)) continue;
     if (p.after && !words.slice(0, at).some((w) => w.w === p.after)) continue;
+    if (p.without && at && key(words[at - 1].text) === key(p.without)) continue;
     const next = at + p.words.length <= last ? words[at + p.words.length] : undefined;
     if (p.alone && next && (/^(n\.|num)/.test(next.pos ?? "") || /^(ta'|wieħed)$/.test(next.w ?? ""))) continue;
     // fis-sebgħa u nofs: "at seven", "and", "half"
