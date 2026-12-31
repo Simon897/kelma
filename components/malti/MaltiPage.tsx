@@ -8,6 +8,7 @@ import { loadReader } from "@/lib/reader-data";
 import { readLines, tidyText, type ReadWord } from "@/lib/read-words";
 import { href } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
+import { canListen } from "@/lib/listen";
 import { EXAMPLES, canSpeak, stopSpeaking } from "@/lib/speak";
 import { Cat, type CatHandle } from "../cat/Cat";
 import { LangToggle } from "../LangToggle";
@@ -126,7 +127,7 @@ export function MaltiPage({ lang }: { lang: Lang }) {
                 onFocus={() => void loadReader().catch(() => {})}
                 onBlur={() => cat.current?.look()}
                 aria-label={d.mlField}
-                aria-describedby="malti-voice"
+                aria-describedby={canListen ? "malti-voice" : undefined}
                 placeholder={d.mlField}
                 rows={3}
                 maxLength={5000}
@@ -156,9 +157,11 @@ export function MaltiPage({ lang }: { lang: Lang }) {
                 {busy === "example" ? d.mlWait : d.mlExample}
               </button>
             </p>
-            <p id="malti-voice" className={s.voice}>
-              {d.mlVoice}
-            </p>
+            {canListen && (
+              <p id="malti-voice" className={s.voice}>
+                {d.mlVoice}
+              </p>
+            )}
           </>
         )}
       </main>
