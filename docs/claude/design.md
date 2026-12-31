@@ -207,7 +207,8 @@ recordings, cut into pieces to build the other words, came out badly.
   *debboli*, *idolu* and *partikola* included. 21 more in -oli and -olu were shortened the same way without their ear. A stressed one
   (*skola*, *pistola*, *stola*, *kazzola*, *fażola*, *mazzola*, *aċċola*) is right as she says it, and so are *gabirjola* and *nannakola*.
 - **A g at the end of a word can turn into ġ too** (*lag*, *illoggja*), with the same cure. A double g at the end (*magg*, *plagg*)
-  must sound harsher than a single one, and still be a g: a kk ending was wrong.
+  must sound harsher than a single one, and still be a g: a kk ending was wrong. The user chose the gg of *aggressur*, and asked for the end
+  to last a little longer.
 - **The sounds** are in `public/sounds`, a dozen words to a file, packed by `scripts/build-sounds.mjs`. A new word has no
   button until its sound is made; `scripts/rebuild-dictionary.mjs` renews the list of those.
 
