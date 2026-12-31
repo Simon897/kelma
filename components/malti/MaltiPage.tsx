@@ -6,6 +6,7 @@ import { plexSerifBold, plexSerifMedium } from "@/lib/fonts-serif-word";
 import { t, type Lang } from "@/lib/i18n";
 import { loadReader } from "@/lib/reader-data";
 import { readLines, tidyText, type ReadWord } from "@/lib/read-words";
+import { letters, spelt, type Letters, type Spelt } from "@/lib/reader-letters";
 import { href } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site";
 import { SiteFooter } from "../SiteFooter";
@@ -22,6 +23,18 @@ import s from "./malti.module.css";
 /** Marks the words in the address, so that Back returns to the box. */
 const READING = "#aqra";
 
+/** What is being read: the text as typed, the letters it lacks, the spellings picked, and what came of them. */
+interface Read {
+  typed: string;
+  found: Letters[];
+  chosen: Record<number, string>;
+  text: string;
+  words: Spelt[];
+  lines: ReadWord[][];
+  listen: boolean;
+  n: number;
+}
+
 /**
  * "Read and hear Maltese" (/malti, /en/maltese), "Word by word" in the dictionary's green (chosen by the user from three, 2026-12-31): a box to
  * paste a sentence into, which turns into its words, each standing over its meaning (Words.tsx). The words are looked up on the reader's
@@ -32,7 +45,7 @@ export function MaltiPage({ lang }: { lang: Lang }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const cat = useRef<CatHandle>(null);
   const [text, setText] = useState("");
-  const [read, setRead] = useState<{ text: string; lines: ReadWord[][]; listen: boolean; n: number } | null>(null);
+  const [read, setRead] = useState<Read | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<"listen" | "words" | "example" | null>(null);
   const example = useRef(0);
@@ -49,9 +62,12 @@ export function MaltiPage({ lang }: { lang: Lang }) {
     // a quick answer shouldn't flash another label
     const slow = setTimeout(() => setBusy(how), 250);
     try {
-      const lines = readLines(await loadReader(), now);
+      const reader = await loadReader();
+      const found = letters(reader, now);
+      const spelling = spelt(now, found);
+      const lines = readLines(reader, spelling.text);
       setText(raw);
-      setRead((r) => ({ text: now, lines, listen: how === "listen", n: (r?.n ?? 0) + 1 }));
+      setRead((r) => ({ typed: now, found, chosen: {}, ...spelling, lines, listen: how === "listen", n: (r?.n ?? 0) + 1 }));
       if (window.location.hash !== READING) window.history.pushState(null, "", READING);
       window.scrollTo(0, 0);
     } catch {
@@ -59,6 +75,16 @@ export function MaltiPage({ lang }: { lang: Lang }) {
     }
     clearTimeout(slow);
     setBusy(null);
+  };
+  /** Another spelling for some of the words, by their keys. */
+  const spell = async (picked: Record<number, string>) => {
+    const reader = await loadReader();
+    setRead((r) => {
+      if (!r) return r;
+      const chosen = { ...r.chosen, ...picked };
+      const spelling = spelt(r.typed, r.found, chosen);
+      return { ...r, chosen, ...spelling, lines: readLines(reader, spelling.text) };
+    });
   };
   const nextExample = () => open(EXAMPLES[example.current++ % EXAMPLES.length].text, "example");
 
@@ -105,7 +131,7 @@ export function MaltiPage({ lang }: { lang: Lang }) {
         <h1 className={`display-caps logo-caps ${s.title}`}>{d.mlTitle}</h1>
         <p className={s.sub}>{d.mlSub}</p>
         {read ? (
-          <Words key={read.n} text={read.text} lines={read.lines} listen={read.listen} lang={lang} onNew={back} onExample={nextExample} />
+          <Words key={read.n} text={read.text} lines={read.lines} spelt={read.words} spell={spell} listen={read.listen} lang={lang} onNew={back} onExample={nextExample} />
         ) : (
           <>
             <form

@@ -425,6 +425,18 @@ export class Reader {
     return [{ ...(all.find((h) => h.head) ?? all[0]), near: true, far: 0.5 }];
   }
 
+  /**
+   * Whether a spelling is right as it stands: "word" when the dictionary lists it ("name" when it can be a word with a capital, Ingliż; "small"
+   * when it is an everyday small word, hu), "ending" when it is a listed form with a pronoun or -x on it. `of`: the entries it belongs to.
+   */
+  knows(raw: string): { how: "word" | "name" | "small" | "ending"; of: number[] } | null {
+    const w = raw.replace(/[’‘`´]/g, "'").toLowerCase();
+    const own = this.exact(w);
+    const of = own.map((h) => h.i);
+    if (own.length) return { of, how: this.mainWord(w) ? "small" : own.some((h) => /^[A-ZĊĠĦŻ]/.test(this.rows[h.i][0])) ? "name" : "word" };
+    return w.length > 3 && w.length <= 40 && this.ended(w).length ? { how: "ending", of } : null;
+  }
+
   /** What each spelling sounds like, for the first word that isn't found. */
   private sounds?: Map<string, string[]>;
   private alike(w: string, most: number, wide = false, ok: (x: Found) => boolean = () => true): Hit[] {
