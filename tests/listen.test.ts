@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Mark, MAX_CHARS, readable, speechMarkup, textProblem, wordSpans, wordTimes } from "../lib/listen-text";
-import { LIMITS, book, emptyLedger, giveBack, turn } from "../services/listen/gate";
+import { LIMITS, TRANSLATE_LIMITS, book, emptyLedger, giveBack, turn } from "../services/listen/gate";
+import { MAX_TRANSLATE, plainText, translateProblem } from "../services/listen/translate-text";
 import service, { Gate, visitorOf } from "../services/listen/worker";
 
 const words = (t: string) => wordSpans(t).map((s) => t.slice(s.start, s.end));
@@ -185,6 +186,84 @@ describe("the service", () => {
     const { ask, store } = setup(["Path:turn.end\r\n\r\n{}"]);
     expect(await (await ask("Bonġu!")).json()).toEqual({ why: "offline" });
     expect(store.size).toBe(0);
+  });
+});
+
+describe("translation", () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  /** The service with a stand-in for Google. Each ledger, by its name, has a memory of its own, as at Cloudflare. */
+  function google(reply: () => Response | Promise<Response>, key: string | undefined = "secret") {
+    const asked = vi.fn(async (_url: string, _init: { headers: Record<string, string>; body: string }) => reply());
+    vi.stubGlobal("fetch", asked);
+    const ledgers: Record<string, Map<string, unknown>> = {};
+    const get = (name: string) => {
+      const memory = (ledgers[name] ??= new Map()),
+        gate = new Gate({ storage: { get: async (k) => memory.get(k), put: async (k, v) => void memory.set(k, v) } });
+      return { fetch: (url: string, init: RequestInit) => gate.fetch(new Request(url, init)) };
+    };
+    const env = { TRANSLATE_KEY: key, ORIGINS: "https://kelmtejn.mt", GATE: { idFromName: (n: string) => n, get } };
+    const ask = (body: string, ip = "1.2.3.4") =>
+      service.fetch(
+        new Request("https://listen.example/translate", { method: "POST", headers: { Origin: "https://kelmtejn.mt", "CF-Connecting-IP": ip }, body }),
+        env as unknown as Parameters<typeof service.fetch>[1],
+        { waitUntil() {} },
+      );
+    return { ask, asked, ledgers, ledger: () => ledgers.translate?.get("ledger") as ReturnType<typeof emptyLedger> };
+  }
+  const english = (translatedText: string) => () => Response.json({ data: { translations: [{ translatedText }] } });
+
+  it("gives the English, from the standard model, on a ledger of its own", async () => {
+    const { ask, asked, ledgers, ledger } = google(english("my name is cow"));
+    const r = await ask("  jien   jisimni baqra ");
+    expect([r.status, r.headers.get("Cache-Control"), await r.json()]).toEqual([200, "no-store", { english: "my name is cow" }]);
+    const [url, init] = asked.mock.calls[0];
+    expect(url).not.toMatch(/secret|baqra/);
+    expect(init.headers["X-Goog-Api-Key"]).toBe("secret");
+    expect(JSON.parse(init.body)).toEqual({ q: "jien jisimni baqra", source: "mt", target: "en", format: "text", model: "nmt" });
+    expect(ledger().chars).toBe(18);
+    expect(Object.keys(ledgers)).toEqual(["translate"]);
+    expect(JSON.stringify(ledger())).not.toMatch(/baqra|1\.2\.3\.4/);
+  });
+  it("works on without a key, asking Google nothing", async () => {
+    const { ask, asked } = google(english("x"), "");
+    expect(await (await ask("Bonġu")).json()).toEqual({ why: "offline" });
+    expect(asked).not.toHaveBeenCalled();
+  });
+  it("takes one short text, and only text", async () => {
+    const { ask, asked } = google(english("x"));
+    expect(await (await ask("ħ".repeat(MAX_TRANSLATE + 1))).json()).toEqual({ why: "long" });
+    expect(await (await ask("👋 123")).json()).toEqual({ why: "text" });
+    expect(asked).not.toHaveBeenCalled();
+    expect((await ask("ħ".repeat(MAX_TRANSLATE))).status).toBe(200);
+    expect(translateProblem(" ".repeat(900) + "iva")).toBeNull();
+    expect(plainText(" Bonġu \n\n  kif  int ".normalize("NFD"))).toBe("Bonġu\nkif int");
+  });
+  it("counts what Google used, and only that", async () => {
+    const refused = google(() => new Response("{}", { status: 403 }));
+    expect(await (await refused.ask("Bonġu")).json()).toEqual({ why: "offline" });
+    await vi.waitFor(() => expect(refused.ledger()).toMatchObject({ chars: 0, today: 0 }));
+    const busy = google(() => new Response("{}", { status: 429 }));
+    expect(await (await busy.ask("Bonġu")).json()).toEqual({ why: "busy" });
+    for (const reply of [() => new Response("{}", { status: 500 }), () => new Response("<html>"), () => Promise.reject(new TypeError("lost"))]) {
+      const lost = google(reply);
+      expect(await (await lost.ask("Bonġu")).json()).toEqual({ why: "offline" });
+      expect(lost.ledger().chars).toBe(5);
+    }
+  });
+  it("stops before Google would charge", async () => {
+    // Google's month ends some hours after ours, so a day's worth can fall on top
+    expect(TRANSLATE_LIMITS.charsAMonth + TRANSLATE_LIMITS.charsADay).toBeLessThan(500_000);
+    const { ask, asked, ledgers } = google(english("x"));
+    await ask("Bonġu");
+    const memory = ledgers.translate,
+      l = memory.get("ledger") as ReturnType<typeof emptyLedger>;
+    memory.set("ledger", { ...l, chars: TRANSLATE_LIMITS.charsAMonth - 4 });
+    expect(await (await ask("Bonġu")).json()).toEqual({ why: "resting" });
+    memory.set("ledger", { ...l, visitors: Object.fromEntries(Object.keys(l.visitors).map((v) => [v, TRANSLATE_LIMITS.newAVisitorADay])) });
+    expect(await (await ask("Bonġu")).json()).toEqual({ why: "visitor" });
+    expect((await ask("Bonġu", "5.6.7.8")).status).toBe(200);
+    expect(asked).toHaveBeenCalledTimes(2);
   });
 });
 

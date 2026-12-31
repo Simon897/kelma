@@ -5,10 +5,14 @@
  * POST / with the text as the body, and ?speed=slow for the slow recording. The answer is an mp3, with the start of each
  * word in seconds in the X-Words header, in the order of wordSpans(). Or {why} with a 4xx or 5xx status.
  *
+ * POST /translate with the text as the body gives {english}, or {why} in the same way (translate.ts).
+ *
  * Nothing here logs the text. A saved sound is filed under a fingerprint of its text, never the text itself.
  */
 import { type Mark, type Speed, speechMarkup, spokenText, textProblem, wordTimes } from "../../lib/listen-text.ts";
-import { type Ledger, book, emptyLedger, giveBack, turn } from "./gate.ts";
+import { type Ledger, LIMITS, TRANSLATE_LIMITS, book, emptyLedger, giveBack, turn } from "./gate.ts";
+import { TranslateError, toEnglish } from "./translate.ts";
+import { plainText, translateProblem } from "./translate-text.ts";
 
 // The few Cloudflare types used, so the site needs no extra package.
 type Kv = {
@@ -16,7 +20,8 @@ type Kv = {
   put(key: string, value: ArrayBuffer, options: { expirationTtl: number; metadata: unknown }): Promise<void>;
 };
 type Stub = { fetch(url: string, init: { method: string; body: string }): Promise<Response> };
-type Env = { SPEECH_KEY: string; SPEECH_HOST: string; ORIGINS: string; SOUNDS: Kv; GATE: { idFromName(name: string): unknown; get(id: unknown): Stub } };
+/** TRANSLATE_KEY is missing until the user adds it: translation then answers "offline", and the voice works on. */
+type Env = { TRANSLATE_KEY?: string; SPEECH_KEY: string; SPEECH_HOST: string; ORIGINS: string; SOUNDS: Kv; GATE: { idFromName(name: string): unknown; get(id: unknown): Stub } };
 type Context = { waitUntil(p: Promise<unknown>): void };
 type Socket = WebSocket & { accept(): void };
 
@@ -44,13 +49,13 @@ export class Gate {
     this.storage = state.storage;
   }
   async fetch(request: Request): Promise<Response> {
-    const ask = (await request.json()) as { ip: string; chars: number; giveBack?: boolean },
+    const ask = (await request.json()) as { ip: string; chars: number; giveBack?: boolean; translate?: boolean },
       now = Date.now();
     let l = turn(((await this.storage.get("ledger")) as Ledger | undefined) ?? emptyLedger(), now, id);
     const visitor = (await hex(l.salt + ask.ip)).slice(0, 16);
     let why: string | null = null;
     if (ask.giveBack) l = giveBack(l, visitor, ask.chars);
-    else ({ ledger: l, why } = book(l, now, visitor, ask.chars));
+    else ({ ledger: l, why } = book(l, now, visitor, ask.chars, ask.translate ? TRANSLATE_LIMITS : LIMITS));
     await this.storage.put("ledger", l);
     return Response.json({ why });
   }
@@ -145,6 +150,32 @@ async function bodyText(request: Request): Promise<string | null> {
   return new Blob(parts).text();
 }
 
+/** Tells a ledger what is wanted, and says why not when it is over a limit. The voice and translation each have a ledger, by name. */
+const gateOf = (env: Env, name: "gate" | "translate") => {
+  const gate = env.GATE.get(env.GATE.idFromName(name));
+  return async (body: object) => ((await (await gate.fetch("https://gate/", { method: "POST", body: JSON.stringify(body) })).json()) as { why: "busy" | "visitor" | "resting" | null }).why;
+};
+
+async function translation(request: Request, env: Env, ctx: Context): Promise<Response> {
+  const no = (why: keyof typeof STATUS) => Response.json({ why }, { status: STATUS[why] });
+  const text = await bodyText(request);
+  if (text === null) return no("long");
+  const problem = translateProblem(text);
+  if (problem) return no(problem);
+  if (!env.TRANSLATE_KEY) return no("offline");
+  const ask = { translate: true, ip: visitorOf(request.headers.get("CF-Connecting-IP") ?? ""), chars: [...plainText(text)].length },
+    tell = gateOf(env, "translate");
+  const why = await tell(ask);
+  if (why) return no(why);
+  try {
+    return Response.json({ english: await toEnglish(env.TRANSLATE_KEY, text) });
+  } catch (e) {
+    if (!(e instanceof TranslateError)) throw e;
+    if (e.unused) ctx.waitUntil(tell({ ...ask, giveBack: true }).catch(() => {}));
+    return no(e.why);
+  }
+}
+
 async function answer(request: Request, env: Env, ctx: Context): Promise<Response> {
   const no = (why: keyof typeof STATUS) => Response.json({ why }, { status: STATUS[why] });
   const yes = (sound: ArrayBuffer, times: number[]) =>
@@ -162,9 +193,8 @@ async function answer(request: Request, env: Env, ctx: Context): Promise<Respons
   if (saved?.value) return yes(saved.value, (saved.metadata as { times: number[] }).times);
 
   const markup = speechMarkup(text, speed),
-    gate = env.GATE.get(env.GATE.idFromName("gate")),
     ask = { ip: visitorOf(request.headers.get("CF-Connecting-IP") ?? ""), chars: [...markup].length },
-    tell = async (body: object) => ((await (await gate.fetch("https://gate/", { method: "POST", body: JSON.stringify(body) })).json()) as { why: "busy" | "visitor" | "resting" | null }).why;
+    tell = gateOf(env, "gate");
   const why = await tell(ask);
   if (why) return no(why);
   try {
@@ -185,7 +215,7 @@ const service = {
     const origin = request.headers.get("Origin") ?? "";
     if (!env.ORIGINS.split(" ").includes(origin)) return new Response(null, { status: 403 });
     if (request.method !== "POST") return new Response(null, { status: 405 });
-    const r = await answer(request, env, ctx).catch(() => Response.json({ why: "offline" }, { status: 502 }));
+    const r = await (new URL(request.url).pathname === "/translate" ? translation : answer)(request, env, ctx).catch(() => Response.json({ why: "offline" }, { status: 502 }));
     r.headers.set("Access-Control-Allow-Origin", origin);
     r.headers.set("Access-Control-Expose-Headers", "X-Words");
     r.headers.set("Vary", "Origin");

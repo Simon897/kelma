@@ -11,6 +11,11 @@ It is a Cloudflare Worker, because Microsoft's voice needs a secret key and the 
   and the minute sit just under Microsoft's free plan, so the voice must be on the free plan (F0): there it can't cost anything.
 - **Privacy:** the text is never logged or stored. A sound is filed under a hash of its text for 90 days. Visitors are counted under
   a hash that changes every day. If this changes, the privacy page (`components/PrivacyPage.tsx`) must change too.
+- **Translation** (`/translate`, `translate.ts`): one text of up to 500 characters from Maltese to English, by Google's standard model
+  (the user's choice after a blind test of 20 sentences, 31 December 2026). It has its own count: 450,000 characters a month, 40,000 a
+  day, 60 translations a minute and 60 a visitor a day. Google charges the card past 500,000 a month, so the month's
+  limit plus one day's must stay under it, and nothing else may translate on that Google account. Google's own quota only slows a leaked key.
+  The text is not logged and the English is not saved. Without its key it answers "offline", and the voice isn't touched.
 - **Tests:** `tests/listen.test.ts`, with a stand-in for Microsoft. To check the settings file: `npx wrangler deploy --dry-run` here.
 
 ## Setting it up (once, by the user)
@@ -23,5 +28,8 @@ It is a Cloudflare Worker, because Microsoft's voice needs a secret key and the 
 3. In the new Worker's *Settings* → *Variables and Secrets*, add a **Secret** named `SPEECH_KEY` and paste the key there. Never put
    it in the repository or in a chat.
 4. In *Settings* → *Build*, set the watch paths to `services/listen/*` and `lib/listen-text.ts`, so other changes don't redeploy it.
+5. **Google, for translation:** in Google Cloud, a project with billing and the *Cloud Translation API* on, and its quota of characters a
+   day set to 40,000. Create an API key that may use only that API, and add it to the Worker as a **Secret** named `TRANSLATE_KEY`.
+   No page may ask for a translation before the privacy page names Google.
 
 The privacy page must say what happens to the text before the service is switched on. Then `LISTEN_URL` becomes `https://listen.kelmtejn.mt/`. From then on, a merge to `main` that touches those files redeploys the service.
