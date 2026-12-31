@@ -9,11 +9,10 @@ import { GameCarousel } from "./GameCarousel";
 import { HomeLangRedirect } from "./HomeClient";
 import { HomeStreet } from "./HomeStreet";
 import { LangToggle } from "./LangToggle";
-import { ContactEmail } from "./ContactEmail";
-import { AllWordsLink } from "./AllWordsLink";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
 import { RecentWords } from "./RecentWords";
+import { SiteFooter } from "./SiteFooter";
 import { homeWords } from "@/lib/recent-words";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
@@ -22,9 +21,6 @@ import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
  * Under its pavement is the dictionary, the site's main feature (the user, 2026-12-23): a pop-up book lying open on
  * the word of the day, with its search box on the first screen at 375×667. Then today's games.
  */
-const footerLink =
-  "inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-limestone-200 focus-visible:outline-limestone-50";
-
 /**
  * `redirect` off: stay on this page whatever language the player chose (the prototypes use it).
  */
@@ -86,20 +82,7 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           </div>
         </div>
       </main>
-      <footer className="flex flex-wrap items-center justify-center gap-x-5 bg-ink px-4 py-5 text-center text-sm text-limestone-50">
-        <Link href={href("about", lang)} className={footerLink}>
-          {d.aboutLink}
-        </Link>
-        <AllWordsLink lang={lang} className={footerLink} />
-        <Link href={href("privacy", lang)} className={footerLink}>
-          {d.privacyLink}
-        </Link>
-        {/* the contact, in full: easier to find than on the about page alone (the user, 2026-12-12) */}
-        <span className="inline-flex min-h-11 items-center gap-1.5">
-          {d.contactLabel}
-          <ContactEmail className={footerLink} />
-        </span>
-      </footer>
+      <SiteFooter lang={lang} />
     </div>
   );
 }

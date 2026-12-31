@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { AllWordsFooter, AllWordsLink } from "../components/AllWordsLink";
+import { SiteFooter } from "../components/SiteFooter";
 import { ALPHABET } from "../lib/dizzjunarju-book";
 import { AZ, AZ_PER_PAGE, azHref, azLetters, azPage, azPages, azSlug, azUrl, letterOf } from "../lib/word-index";
 import { wordHref, wordSlug } from "../lib/word-href";
@@ -82,8 +82,8 @@ describe("the A–Z index", () => {
   });
 
   it("is linked from the footer, as a plain link, in both languages", () => {
-    expect(renderToStaticMarkup(createElement(AllWordsLink, { lang: "mt" }))).toBe('<a href="/dizzjunarju/a-z">Il-kliem kollu</a>');
-    expect(renderToStaticMarkup(createElement(AllWordsFooter, { lang: "en" }))).toContain('href="/dizzjunarju/a-z"');
+    expect(renderToStaticMarkup(createElement(SiteFooter, { lang: "mt" }))).toContain('<a href="/dizzjunarju/a-z">Il-kliem kollu</a>');
+    expect(renderToStaticMarkup(createElement(SiteFooter, { lang: "en" }))).toContain('href="/dizzjunarju/a-z"');
     expect(wordHref("għajn")).toBe("/dizzjunarju/g%C4%A7ajn");
   });
 });

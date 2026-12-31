@@ -16,6 +16,15 @@ export const mt = {
   aboutLink: "Dwar Kelmtejn", // REVIEW
   privacyLink: "Privatezza",
   contactLabel: "Kuntatt:", // REVIEW
+  // the footer's columns (components/SiteFooter.tsx)
+  footLabel: "Il-paġni tas-sit", // REVIEW ("the site's pages"; heard by screen readers only)
+  footDictionary: "Dizzjunarju",
+  footSearch: "Fittex kelma", // the user's yes, 2026-12-31
+  footAllWords: "Il-kliem kollu", // the user's yes, 2026-12-31
+  footGames: "Logħob", // the user's yes, 2026-12-31
+  footLearn: "Tgħallem", // the user's yes, 2026-12-31
+  footCommon: "100 common words", // not shown: the page is in English only
+  footAbout: "Dwar Kelmtejn", // the user's yes, 2026-12-31
   newGamesIn: "Logħob ġdid fi", // REVIEW
   siteDescription: "Dizzjunarju Malti–Ingliż b'xejn, u logħob tal-kliem bil-Malti kuljum: Kelma, Sellum u Għerq.", // REVIEW
   // one search-result description per page (meta description), 110–160 characters

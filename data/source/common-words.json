@@ -1,0 +1,16 @@
+{
+  "note": "The words of /en/common-maltese-words, [word, its number among words spelt the same, the English shown]. Chosen by the user, 2026-12-31. A fourth item is the dictionary word whose page a form is on: skużani, \"sorry\", is on the page of skuża, to excuse.",
+  "groups": [
+    ["Greetings and manners", [["grazzi", 0, "thank you"], ["bonġu", 0, "good morning"], ["merħba", 0, "welcome"], ["ċaw", 0, "bye"], ["saħħa", 0, "goodbye"], ["iva", 0, "yes"], ["le", 0, "no"], ["prosit", 0, "congratulations"], ["skużani", 2, "sorry", "skuża"]]],
+    ["People and love", [["omm", 0, "mother"], ["missier", 0, "father"], ["ħu", 0, "brother"], ["oħt", 0, "sister"], ["nanna", 0, "grandmother"], ["nannu", 0, "grandfather"], ["ħabib", 0, "friend"], ["raġel", 0, "man"], ["mara", 0, "woman"], ["tifel", 0, "boy"], ["tifla", 0, "girl"], ["tarbija", 0, "baby"], ["mħabba", 0, "love"]]],
+    ["Food and drink", [["ikel", 0, "food"], ["ilma", 0, "water"], ["ħobż", 0, "bread"], ["ħalib", 0, "milk"], ["kafè", 0, "coffee"], ["te", 0, "tea"], ["birra", 0, "beer"], ["ħuta", 0, "fish"], ["laħam", 0, "meat"], ["ġobon", 0, "cheese"], ["tuffieħa", 0, "apple"]]],
+    ["Animals", [["kelb", 0, "dog"], ["qattus", 0, "cat"], ["għasfur", 0, "bird"], ["żiemel", 0, "horse"], ["baqra", 0, "cow"], ["fenek", 0, "rabbit"]]],
+    ["Around town", [["dar", 1, "house"], ["triq", 0, "street"], ["karozza", 0, "car"], ["xarabank", 0, "bus"], ["knisja", 0, "church"], ["skola", 0, "school"], ["ħanut", 0, "shop"], ["belt", 0, "city"], ["raħal", 0, "village"], ["ajruport", 0, "airport"]]],
+    ["Weather and nature", [["xemx", 0, "sun"], ["xita", 2, "rain"], ["riħ", 0, "wind"], ["baħar", 0, "sea"], ["qamar", 0, "moon"], ["stilla", 0, "star"], ["siġra", 0, "tree"], ["fjura", 0, "flower"], ["gżira", 0, "island"]]],
+    ["Colours", [["aħmar", 0, "red"], ["blu", 0, "blue"], ["aħdar", 0, "green"], ["isfar", 1, "yellow"], ["iswed", 0, "black"], ["abjad", 0, "white"], ["kannella", 2, "brown"], ["roża", 0, "pink"]]],
+    ["Numbers", [["wieħed", 0, "one"], ["tnejn", 1, "two"], ["tlieta", 1, "three"], ["erbgħa", 1, "four"], ["ħamsa", 0, "five"], ["sitta", 0, "six"], ["sebgħa", 0, "seven"], ["tmienja", 0, "eight"], ["disgħa", 0, "nine"], ["għaxra", 0, "ten"]]],
+    ["Days and time", [["illum", 0, "today"], ["għada", 0, "tomorrow"], ["ilbieraħ", 0, "yesterday"], ["issa", 0, "now"], ["ġurnata", 0, "day"], ["lejl", 0, "night"], ["ġimgħa", 1, "week"], ["xahar", 0, "month"], ["sena", 0, "year"]]],
+    ["Question words", [["fejn", 0, "where"], ["xiex", 0, "what"], ["min", 0, "who"], ["meta", 0, "when"], ["għaliex", 0, "why"], ["kif", 0, "how"], ["kemm", 1, "how much"]]],
+    ["Describing words", [["tajjeb", 1, "good"], ["sabiħ", 0, "beautiful"], ["kbir", 0, "big"], ["żgħir", 0, "small"], ["ġdid", 0, "new"], ["sħun", 0, "hot"], ["kiesaħ", 0, "cold"], ["ferħan", 0, "happy"]]]
+  ]
+}

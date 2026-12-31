@@ -11,11 +11,11 @@ import { href } from "@/lib/routes";
 import { asset, BASE_PATH, SITE_NAME } from "@/lib/site";
 import { canSay } from "@/lib/say";
 import { KEYS, readJSON, writeJSON } from "@/lib/storage";
-import { azHref } from "@/lib/az-href";
 import { reportHref } from "@/lib/suggest-link";
 import { englishHref, wordHref } from "@/lib/word-href";
 import type { Day, SpellingPageData, WordPageData, WordRef } from "@/lib/word-page";
 import { answerLead, ldJson, spellingJsonLd, wordJsonLd } from "@/lib/word-seo";
+import { SiteFooter } from "../SiteFooter";
 import { MyWordsMenu, SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
 import { WordSearch } from "./WordSearch";
@@ -70,7 +70,7 @@ export function useLang(): [Lang, (l: Lang) => void] {
   ];
 }
 
-const page = (key: "home" | "dizzjunarju" | "privacy", lang: Lang) => BASE_PATH + href(key, lang);
+const page = (key: "home" | "dizzjunarju", lang: Lang) => BASE_PATH + href(key, lang);
 
 /** A breadcrumb after Kelmtejn → Dizzjunarju: a link, or, last, the page itself. Its text is Maltese. */
 export type Crumb = { label: ReactNode; href?: string };
@@ -157,18 +157,8 @@ export function Frame({
         {save && <SaveRibbon {...save} d={d} large className={wide ? "wp-save wp-save-cols" : "wp-save"} />}
       </div>
       <main>{children}</main>
-      <footer className="wp-foot">
-        <p>
-          <a href={azHref()} className="wp-a">
-            {d.allWords}
-          </a>
-          {" · "}
-          <a href={page("privacy", lang)} className="wp-a">
-            {d.privacyLink}
-          </a>
-        </p>
-        {handWritten && <p>{d.wordHandWritten}</p>}
-      </footer>
+      {handWritten && <p className="wp-foot">{d.wordHandWritten}</p>}
+      <SiteFooter lang={lang} />
     </div>
   );
 }

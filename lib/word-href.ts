@@ -23,6 +23,9 @@ export const wordHref = (w: string, hn = 0) => `${BASE_PATH}/dizzjunarju/${encod
 export const englishPath = (en: string) => `/en/in-maltese/${encodeURIComponent(en)}`;
 export const englishHref = (en: string) => BASE_PATH + englishPath(en);
 
+/** "100 common Maltese words" (lib/common-words.ts), in English only. Permanent too. */
+export const COMMON_PATH = "/en/common-maltese-words";
+
 /** A slug back to its spelling and number, or null when it doesn't have the shape of one. */
 export function parseWordSlug(slug: string): [string, number] | null {
   if (!slug) return null;
