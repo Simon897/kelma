@@ -10,6 +10,7 @@ import { Cat, type CatHandle } from "../cat/Cat";
 import { SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
 import { NextIcon, PlayIcon, PrevIcon, StopIcon } from "./icons";
+import { Switch } from "./Switch";
 import s from "./malti.module.css";
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,7 +34,7 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
   const rest = useRef(-1);
 
   const play = useCallback(
-    async (at: Speed) => {
+    async (at: Speed, from = 0) => {
       const mine = ++turn.current;
       setNote("");
       setVoice("wait");
@@ -52,6 +53,7 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
           if (r.top < 0 || r.bottom > foot.current!.getBoundingClientRect().top) el.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
         },
         () => mine === turn.current && setVoice("on"),
+        from,
       );
       if (mine !== turn.current) return;
       setVoice("idle");
@@ -124,19 +126,16 @@ export function Words({ text, lines, listen, lang, onNew, onExample }: { text: s
             </button>
           )}
           {canSpeak(text, "slow") && (
-            <button
-              type="button"
-              role="switch"
-              aria-checked={speed === "slow"}
-              className={s.slow}
-              onClick={() => {
-                stopSpeaking();
-                setSpeed(speed === "slow" ? "normal" : "slow");
+            <Switch
+              on={speed === "slow"}
+              label={d.mlSlow}
+              // it works at once: a text being read goes on at the new speed, from the sentence that was reached
+              set={(slow) => {
+                const at = slow ? "slow" : "normal";
+                setSpeed(at);
+                if (voice !== "idle") play(at, words[Math.max(0, heard)].start);
               }}
-            >
-              <span aria-hidden />
-              {d.mlSlow}
-            </button>
+            />
           )}
         </div>
         <p role="alert" className={s.note}>
