@@ -26,6 +26,7 @@ import { IosTip } from "./IosTip";
 import { LangToggle } from "./LangToggle";
 import { Logo } from "./Logo";
 import { GAME_NAME } from "./PlayNext";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 const FILL: Record<HistoryGame, string> = { gherq: "bg-soil", kelma: "bg-tile-correct", sellum: "bg-sea", fil: "bg-luzzu" };
 const RING: Record<HistoryGame, string> = { gherq: "border-soil", kelma: "border-tile-correct", sellum: "border-sea", fil: "border-luzzu" };
@@ -184,7 +185,7 @@ function GameDay({ lang, game, date, h, today }: { lang: Lang; game: HistoryGame
       <>
         <Tiles letters={letters(p.kelma.word)} tone={o === "won" ? "correct" : o === "tried" ? "absent" : "plain"} size="md" />
         <p>
-          <DictLink word={p.kelma.word} lang={lang} />: {p.kelma.gloss}
+          <DictLink word={p.kelma.word} lang={lang} />: {plainMeaning(p.kelma.gloss)}
         </p>
       </>
     );
@@ -216,7 +217,7 @@ function GameDay({ lang, game, date, h, today }: { lang: Lang; game: HistoryGame
         <ul className="space-y-1">
           {words.map((w) => (
             <li key={w.word} className={found.has(w.word) || !day?.gherq ? "" : "text-ink-soft"}>
-              <DictLink word={w.word} lang={lang} className={found.has(w.word) || !day?.gherq ? "" : "font-semibold"} />: {w.gloss}
+              <DictLink word={w.word} lang={lang} className={found.has(w.word) || !day?.gherq ? "" : "font-semibold"} />: {plainMeaning(w.gloss)}
             </li>
           ))}
         </ul>

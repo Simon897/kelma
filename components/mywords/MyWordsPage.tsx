@@ -17,6 +17,7 @@ import { Logo } from "../Logo";
 import { SayButton } from "../SayButton";
 import s from "./my-words.module.css";
 import { Ribbon, useMyWords } from "./Ribbon";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 /**
  * "My words" (/kliemi, /en/my-words): the words the reader has saved, as thick paper cards to turn over and leaf
@@ -39,7 +40,7 @@ const Num = ({ hn }: { hn: number }) => (hn > 0 ? <sup className={s.num}>{hn}</s
 /** One flashcard: two printed sides and a cut edge, so it has a thickness while it turns. */
 function Flashcard({ e, back, english, d }: { e: MyWord; back: boolean; english: boolean; d: Dict }) {
   const size = Math.min(4, 17 / (e.w.length * 0.62));
-  const senses = onCard(e.gloss);
+  const senses = onCard(plainMeaning(e.gloss));
   const forms = e.forms.find((f) => f[0] === "pl") ?? e.forms[0];
   const maltese = (
     <>
@@ -197,7 +198,7 @@ function Cards({ list, d, lang }: { list: MyWord[]; d: Dict; lang: Lang }) {
   const said = (
     <span role="status" className="sr-only">
       {gone && `${d.myRemoved} ${gone.e.w}`}
-      {back && now && <span lang={english ? "mt" : "en"}>{english ? now.w : now.gloss || d.myGone}</span>}
+      {back && now && <span lang={english ? "mt" : "en"}>{english ? now.w : plainMeaning(now.gloss) || d.myGone}</span>}
     </span>
   );
   const empty = !now && (
@@ -325,7 +326,7 @@ function Word({ e, d }: { e: MyWord; d: Dict }) {
         </strong>{" "}
         <small lang="mt">{e.pos}</small>
       </span>
-      {e.gone ? <span>{d.myGone}</span> : <span lang="en">{e.gloss}</span>}
+      {e.gone ? <span>{d.myGone}</span> : <span lang="en">{plainMeaning(e.gloss)}</span>}
     </>
   );
   return e.gone ? <div>{text}</div> : <a href={wordHref(e.w, e.hn)}>{text}</a>;

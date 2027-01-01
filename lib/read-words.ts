@@ -8,6 +8,7 @@ import { phraseAt, type Part } from "./phrases";
 import { formNotes, type Hit, type Look, type Reader, type Token } from "./reader";
 import { sensitive } from "./sensitive-words";
 import { readings } from "./verb-meaning";
+import { plainMeaning } from "./plain-meaning";
 
 const rule = sensitive(sensitiveWords);
 
@@ -57,11 +58,11 @@ function entry(reader: Reader, hit: Hit, small: string): Entry {
   const plural = !hit.head && !!many && hit.form.replace(/^i(?=t)/, "") === many.replace(/^i(?=t)/, "");
   const first = plural ? children : bare(firstMeaning(full)).split(";")[0].split(", ")[0].replace(/\s+or\s+sth\.?.*$/, "");
   const owner = verb ? undefined : hit.parts?.[0]?.split(",")[0];
-  let short = first;
+  let short = plainMeaning(first);
   if (said.length) short = said[0].replace(/ \([^)]*\)$/, "");
   else if (/^particle /.test(first)) short = "(grammar word)";
-  else if (owner && OWNER.test(owner)) short = `${owner} ${first}`;
-  else if (small) short = `${small} ${first.replace(/^(an?|the) /, "")}`;
+  else if (owner && OWNER.test(owner)) short = `${owner} ${short}`;
+  else if (small) short = `${small} ${short.replace(/^(an?|the) /, "")}`;
   // kotba is "books", not "book": said beside the meaning, since English plurals can't be made safely from it
   if (!plural && pos.startsWith("n.") && !hit.head && formNotes(hit.tags).some((n) => n.kind === "pl") && !formNotes(hit.tags).some((n) => n.kind === "one")) short += " (plural)";
   return { w, hn, pos, full, said, short, ...(hit.written && { written: hit.written }) };

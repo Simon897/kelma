@@ -37,6 +37,7 @@ import { Switch } from "./Switch";
 import { Tile, stateLabel } from "./Tile";
 import { PlayNext } from "./PlayNext";
 import { WordEntry } from "./WordEntry";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 type Panel = "none" | "help" | "stats" | "settings";
 
@@ -410,7 +411,7 @@ function ResultBar({
           <p className="display-caps text-3xl leading-tight" lang="mt">
             {entry.word}
           </p>
-          <p className="line-clamp-2 text-sm leading-snug">{entry.gloss}</p>
+          <p className="line-clamp-2 text-sm leading-snug">{plainMeaning(entry.gloss)}</p>
         </div>
         <div className="mt-2 flex items-end justify-between gap-3">
           <p className="text-xs font-semibold text-ink-soft">

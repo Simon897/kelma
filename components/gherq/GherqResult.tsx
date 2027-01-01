@@ -22,6 +22,7 @@ import { WordLink, linkedWord } from "../WordLink";
 import { CarobScene } from "./Art";
 import { PlayNext } from "../PlayNext";
 import { PodIcon, Pods, PointsBadge, RootTiles, Stars } from "./Parts";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 const POS_ORDER = ["VERB", "NOUN", "ADJ"];
 
@@ -138,7 +139,7 @@ export function GherqResult({
                             {w.word}
                           </span>
                           {missed && <span className="ml-1.5 rounded-tile border border-ink-soft px-1 text-xs font-semibold">{d.missed}</span>}
-                          <span className="block text-sm leading-snug">{w.gloss}</span>
+                          <span className="block text-sm leading-snug">{plainMeaning(w.gloss)}</span>
                         </span>
                         {g.bonus ? <PodIcon filled={got} /> : <PointsBadge points={w.points} d={d} muted={!got} />}
                       </WordLink>
