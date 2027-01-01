@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SpellingPage, WordPage } from "@/components/dizzjunarju/WordPage";
 import { plexSerifBold, plexSerifRegular } from "@/lib/fonts-serif-word";
+import { IDIOMS, idiomWord } from "@/lib/idioms";
 import { wordPageMetadata } from "@/lib/metadata";
+import { DRAFTS } from "@/lib/site";
 import { pageOf, pageSlugs } from "@/lib/word-page";
 import { spellingDescription, wordDescription } from "@/lib/word-seo";
 import { wordSlug } from "@/lib/word-href";
@@ -20,7 +22,9 @@ export function generateStaticParams() {
   // The dev server compares the address as the browser sends it (għajn-2 as g%C4%A7ajn-2) with this list,
   // so in development the encoded spelling is listed too. The build writes the files as spelt (għajn-2.html).
   const dev = process.env.NODE_ENV === "development";
-  return pageSlugs().flatMap((slug) => (dev && encodeURIComponent(slug) !== slug ? [slug, encodeURIComponent(slug)] : [slug])).map((slug) => ({ slug }));
+  // the test site has a sample of them too, and those its expressions link to
+  const linked = DRAFTS ? IDIOMS.flatMap(({ words }) => words.map((w) => idiomWord(w)!)).map(({ w, hn }) => wordSlug(w, hn)) : [];
+  return [...new Set([...pageSlugs(), ...linked])].flatMap((slug) => (dev && encodeURIComponent(slug) !== slug ? [slug, encodeURIComponent(slug)] : [slug])).map((slug) => ({ slug }));
 }
 
 /** The page at an address part, as it arrives (encoded in development, as spelt in the build). */
