@@ -30,7 +30,7 @@ export const LAUNCHED = true;
 
 /**
  * The test site shows work that is waiting for the user's yes (expressions in data/source/idioms.json), marked as a draft, and asks search
- * engines to stay away. Off unless the build is told otherwise, so nothing unapproved can reach kelmtejn.mt.
+ * engines to stay away. Nothing done there is counted in the statistics. Off unless the build is told otherwise, so nothing unapproved can reach kelmtejn.mt.
  */
 export const DRAFTS = process.env.NEXT_PUBLIC_DRAFTS === "1";
 
