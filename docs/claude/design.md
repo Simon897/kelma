@@ -186,9 +186,9 @@ section or these pages ("they look low quality"), and no button that hides the m
 - **Her bowl** (`components/cat/bowl.ts`) is always full and never moves, and the food is a high heap of biscuits. She stops short of it and walks up, so no leg passes over it.
 - **For the next section:** one real object from the cat's day, in her own flat colours and soft gradients, light from above, no outlines or shine marks, sized against her.
 - **The expressions** are in `data/source/idioms.json`. The expression is anybody's, but meanings, literal translations, examples and notes are written here, never copied
-  from a collection. Each was found in real Maltese texts first. `approved` stays false until the user says yes to it. Running or building the site with
-  `NEXT_PUBLIC_DRAFTS=1` shows them all, marked as a draft and closed to search engines: that is the test site. The live site shows only approved ones. With the first
-  one approved, set `IDIOMS_ON` in `lib/site.ts` to true (a test fails until then). An address (`slug`) is permanent once it is live.
+  from a collection. Each was looked up in real Maltese texts first. `approved` stays false until the user says yes to it. Running or building the site with
+  `NEXT_PUBLIC_DRAFTS=1` shows them all, marked as a draft and closed to search engines: that is the test site. The live site shows only approved ones. The first nine
+  were approved on 2027-01-01. An address (`slug`) is permanent once it is live.
 
 ## My words (Kliemi) · 24 December 2026
 

@@ -90,6 +90,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   from every state of a movement, and check the direction as well as the place.
 - Pictures from different sources look like different characters once they move (the cat changed when she ran, sat and ate): ALWAYS animate a character from one
   drawing, and NEVER swap between styles.
+- A few real uses show that an expression exists, not what it means ("ġab il-boċċa ħdejn il-likk" was explained as suiting yourself, guessed from two articles; it means
+  getting it exactly right): ALWAYS take a meaning from someone who explains it, and where nobody does, ask the user instead of writing a guess as if it were finished.
 
 ## Guides
 

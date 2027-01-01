@@ -34,8 +34,8 @@ export const LAUNCHED = true;
  */
 export const DRAFTS = process.env.NEXT_PUBLIC_DRAFTS === "1";
 
-/** Whether the site has "Idjomi u Qwiel": its home section, footer link and place in the sitemap. True everywhere once the user has approved some (tests/idioms.test.ts). */
-export const IDIOMS_ON = DRAFTS;
+/** Whether the site has "Idjomi u Qwiel": its home section, footer link and place in the sitemap. The user has approved some (2027-01-01); false only while there are none (tests/idioms.test.ts). */
+export const IDIOMS_ON: boolean = true;
 
 /** Prefix a public/ file path with the base path. next/link and next/font do this themselves. */
 export function asset(path: string): string {
