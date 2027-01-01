@@ -1228,7 +1228,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
   private sideTabs(current: string, shown: number, dx: number, still = false) {
     const { W, H } = this.geo;
     return (
-      <nav aria-label={this.props.d.dictJump} style={{ position: "absolute", left: LEFT + 2 * W + BULK.dx - 1, top: BULK.over + BULK.dy, height: H - BULK.dy, display: "flex", flexDirection: "column", gap: 1, transition: shown === 1 ? "transform .3s" : undefined, opacity: shown, transform: `translateX(${(dx - BULK.dx - (still ? 0 : 10 * (1 - shown))).toFixed(1)}px)`, visibility: shown > 0 ? "visible" : "hidden" }}>
+      <nav aria-label={this.props.d.dictJump} style={{ position: "absolute", left: LEFT + 2 * W + BULK.dx - 1, top: BULK.over + BULK.dy, height: H, display: "flex", flexDirection: "column", transition: shown === 1 ? "transform .3s" : undefined, opacity: shown, transform: `translateX(${(dx - BULK.dx - (still ? 0 : 10 * (1 - shown))).toFixed(1)}px)`, visibility: shown > 0 ? "visible" : "hidden" }}>
         {ALPHABET.map((l) => this.letterTab(l, current, true))}
       </nav>
     );
@@ -1303,7 +1303,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
     const empty = this.layout != null && this.layout.letterPage[l] == null;
     const common: CSSProperties = { display: "flex", alignItems: "center", background: on ? this.c.book : PAPER, color: on ? PAPER : INK, border: `1px solid ${INK}`, fontSize: 12, fontWeight: 700, lineHeight: 1, textTransform: "uppercase", cursor: empty ? "default" : "pointer", opacity: empty ? 0.35 : 1 };
     return side ? (
-      <button key={l} type="button" lang="mt" className="dict-tab" onClick={go} aria-label={d.dictLetter(l.toUpperCase())} aria-current={on || undefined} style={{ ...common, flex: "1 1 0", minHeight: 0, width: on ? 52 : 40, padding: "0 8px 0 0", justifyContent: "flex-end", borderLeft: 0, borderRadius: "0 2px 2px 0" }}>
+      <button key={l} type="button" lang="mt" className="dict-tab" onClick={go} aria-label={d.dictLetter(l.toUpperCase())} aria-current={on || undefined} style={{ ...common, flex: "1 1 0", minHeight: 0, marginTop: l === ALPHABET[0] ? 0 : -1, width: on ? 52 : 40, padding: "0 8px 0 0", justifyContent: "flex-end", borderLeft: 0, borderRadius: "0 2px 2px 0" }}>
         {l}
       </button>
     ) : (

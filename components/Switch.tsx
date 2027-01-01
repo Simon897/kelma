@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
-import s from "./malti.module.css";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import s from "./switch.module.css";
 
 /**
  * An iPhone's switch (the user, 2026-12-31): a tap turns it over, and so does sliding a finger across it, which can still be slid back
  * before letting go. The knob widens while it is pressed. `set` is called once, on letting go.
+ * With `row` it is a setting: the label on the left, the switch at the end of the row.
  */
-export function Switch({ on, set, label }: { on: boolean; set: (on: boolean) => void; label: string }) {
+export function Switch({ on, set, label, row }: { on: boolean; set: (on: boolean) => void; label: ReactNode; row?: boolean }) {
   const [held, setHeld] = useState<boolean | null>(null);
   const from = useRef(0);
   const slid = useRef(false);
@@ -26,7 +27,7 @@ export function Switch({ on, set, label }: { on: boolean; set: (on: boolean) => 
       type="button"
       role="switch"
       aria-checked={on}
-      className={s.switch}
+      className={row ? `${s.switch} ${s.row}` : s.switch}
       data-on={shown || undefined}
       data-held={held !== null || undefined}
       onPointerDown={(e) => {
@@ -53,7 +54,7 @@ export function Switch({ on, set, label }: { on: boolean; set: (on: boolean) => 
         set(!on);
       }}
     >
-      <span aria-hidden />
+      <span aria-hidden className={s.track} />
       {label}
     </button>
   );

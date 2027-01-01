@@ -119,6 +119,18 @@ on a laptop), the newest words, and the section that opens "Read and hear Maltes
 | 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
 | 2026-12-26 | The home page has too many things on it: featured cards for the word test, a line in place of the newest words, and small game tiles on phones were all tried and turned down. It stays as it was, **with one line at the very bottom**: "Learning Maltese?" and the link "Ipprova l-Malti tiegħek" / "Try out your Maltese" (the user's choice). The line opens a page of its own for the word test and the reader. |
 | 2026-12-31 | The line at the bottom of the home page gives way to a section of its own, with the cat ("She listens"). The page it opens is now only for reading and hearing Maltese, "Word by word" on green, and the word test is off the site. See below. |
+| 2027-01-01 | The interface was reviewed against Apple's guidelines, and the user approved all four steps of the plan ("happy to do all 4 steps"): polish, not a redesign. See below. |
+
+## Polish after Apple's guidelines · 1 January 2027
+
+The user asked what Apple's Human Interface Guidelines could improve, and approved the plan's four steps from pictures. The look stays: no glass,
+Apple fonts or Apple icons, and no dark version for now.
+
+- **Keys look like keys:** the unused ones are as light as the tiles, with an edge. Before, they were almost the page's own colour (1.02 to 1).
+- **The home page's search keeps the word that was searched**, with an × to clear it. A tap on the box selects it, so the next word can be typed
+  straight over it. The dice, or another word of the family, empties it.
+- **One kind of switch** (`components/Switch.tsx`): the iPhone's, for Slow and for Kelma's settings.
+- **The book's letter tabs** are at least 24 px high on a computer.
 
 ## Read and hear Maltese · 31 December 2026
 
@@ -138,7 +150,7 @@ English to Maltese. "The most important thing is that users can instantly unders
   recording by the voice, never the first one played slower. The page says that the voice is a computer's and when the text is sent to it.
   A sentence in a ready example must sound finished: the voice went up on the last *a* of *rieqda* (the user, 2026-12-31). They chose the version with
   *rieqda* said 15% slower and falling by 35% (`<prosody rate="-15%" contour="…">` on the word), and each sentence recorded alone, 0.6 seconds apart (0.8 at the slow speed).
-- **The Slow switch is an iPhone's** (the user, 2026-12-31: "exactly like a switch designed by Apple"): `components/malti/Switch.tsx`, with its size,
+- **The Slow switch is an iPhone's** (the user, 2026-12-31: "exactly like a switch designed by Apple"): `components/Switch.tsx`, with its size,
   widening knob and sliding, in the logo's green (`--color-brand`; the user, the same day) with a thin light edge, since the page is green too. It works at once: a text being read goes on at the new speed. The square style of the rest of the site stays.
 - **The whole text in English** stands under its words (the user, 2026-12-31, after "jien jisimni baqra" gave "I name cow"): `Whole.tsx`, by Google's
   standard model through `lib/translate.ts`, chosen in a blind test of 20 sentences. It comes by itself, without a button (the user approved the look and
