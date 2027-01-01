@@ -28,6 +28,15 @@ export const WORD_TOTAL = "20,000";
  */
 export const LAUNCHED = true;
 
+/**
+ * The test site shows work that is waiting for the user's yes (expressions in data/source/idioms.json), marked as a draft, and asks search
+ * engines to stay away. Off unless the build is told otherwise, so nothing unapproved can reach kelmtejn.mt.
+ */
+export const DRAFTS = process.env.NEXT_PUBLIC_DRAFTS === "1";
+
+/** Whether the site has "Idjomi u Qwiel": its home section, footer link and place in the sitemap. True everywhere once the user has approved some (tests/idioms.test.ts). */
+export const IDIOMS_ON = DRAFTS;
+
 /** Prefix a public/ file path with the base path. next/link and next/font do this themselves. */
 export function asset(path: string): string {
   return `${BASE_PATH}${path}`;

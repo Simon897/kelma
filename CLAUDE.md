@@ -84,6 +84,12 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   their answers on that page never arrived): NEVER release a meaning that is wrong in its own sentence, and ALWAYS ask when the user says they answered but no answers are found.
 - A sentence can sound unfinished though every word in it is right (the voice went up at the end of *rieqda*, and it went live unheard): NEVER put a new
   recording on the site before the user has heard it, and ALWAYS measure that the pitch ends low in each sentence that isn't a question.
+- A fault in a movement hides between the moments looked at (the cat's leg passed over her bowl, and only still pictures had been checked): ALWAYS check every
+  frame where two moving things come near each other.
+- An action tried from one state can fail from another (the cat walked backwards when the reader went back while she was eating): ALWAYS try every way of leaving
+  from every state of a movement, and check the direction as well as the place.
+- Pictures from different sources look like different characters once they move (the cat changed when she ran, sat and ate): ALWAYS animate a character from one
+  drawing, and NEVER swap between styles.
 
 ## Guides
 

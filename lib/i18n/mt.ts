@@ -40,6 +40,7 @@ export const mt = {
     dizzjunarju: `Dizzjunarju Malti–Ingliż b'aktar minn ${WORD_TOTAL} kelma. Fittex bil-Malti jew bl-Ingliż, u ara l-għeruq u l-forom ta' kull kelma.`, // REVIEW
     about: "Kif sar id-dizzjunarju ta' Kelmtejn u minn fejn ġej, l-idea wara kull logħba, u min hu wara s-sit.", // REVIEW
     privacy: "Il-privatezza fuq Kelmtejn: is-sit ma jużax cookies, u ż-żjarat u r-riżultati tal-logħob jingħaddu mingħajr ma jinżamm min int.", // REVIEW
+    idioms: "Idjomi u qwiel Maltin, kull wieħed bit-tifsira, bit-traduzzjoni kelma b'kelma u b'eżempju. Fittex bil-Malti jew bl-Ingliż.", // REVIEW
     malti: "Ikteb sentenza bil-Malti biex tismagħha tinqara, b'veloċità normali jew bil-mod, u tara xi tfisser kull kelma bl-Ingliż.", // approved 2026-12-31
   },
   // the home page's title
@@ -392,6 +393,38 @@ export const mt = {
   nextGame: "Il-logħba li jmiss", // REVIEW
   gherqTodayRoot: (root: string) => `Illum: ${root}`, // REVIEW
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
+  // --- "Idjomi u Qwiel" (/idjomi) and its section of the home page. All new on 2027-01-01 ---
+  idTitle: "Idjomi u Qwiel", // the user's name for it, 2026-12-31
+  idSub: "Dak li jgħidu l-Maltin, u x'iridu jfissru.", // REVIEW
+  idAll: "Ara l-idjomi u l-qwiel", // REVIEW
+  idFind: "Fittex idjoma jew tifsira", // REVIEW
+  idTry: "Ipprova:", // REVIEW
+  idEvery: "Kollha", // REVIEW
+  idIdioms: "Idjomi",
+  idProverbs: "Qwiel",
+  idIdiom: "idjoma",
+  idProverb: "qawl",
+  idTopic: "Suġġett", // REVIEW
+  idAnyTopic: "Kull suġġett", // REVIEW
+  idTopics: { feelings: "Sentimenti", people: "Nies", family: "Familja", character: "Karattru", looks: "Dehra u kulur", speech: "Kliem", work: "Xogħol", money: "Flus", trouble: "Inkwiet", wisdom: "Għerf", time: "Żmien", weather: "Temp u baħar" }, // REVIEW
+  idCount: (n: number) => counted(n, "espressjonijiet", "espressjoni"), // REVIEW
+  idNone: "Ma nstab xejn.", // REVIEW
+  idClear: "Ara kollha", // REVIEW
+  idMeaning: "Tifsira",
+  idLiteral: "Kelma b'kelma", // REVIEW
+  idWords: "Kliem mid-dizzjunarju", // REVIEW
+  idExample: "Eżempju",
+  idEnglish: "Bl-Ingliż tgħid", // REVIEW
+  idAlso: "Mod ieħor kif tgħidha", // REVIEW
+  idPersons: "Tinbidel mal-persuna", // REVIEW
+  idFrom: "Aktar dwarha", // REVIEW
+  idSource: "Sors:", // REVIEW
+  idSimilar: "Espressjonijiet simili", // REVIEW
+  idNext: "Li jmiss", // REVIEW
+  idSeoTitle: (e: string) => `${e}: xi tfisser`, // REVIEW
+  idSeo: (e: string, means: string) => `Xi tfisser “${e}”? ${means} Ara t-tifsira kelma b'kelma u eżempju bil-Malti u bl-Ingliż.`, // REVIEW
+  idDraft: "Abbozz: dawn l-espressjonijiet għadhom ma ġewx approvati.", // REVIEW (the test site only)
+
   // --- the learners page (/malti) and its section of the home page ---
   mlTitle: "Aqra u isma' bil-Malti", // approved 2026-12-31
   mlSub: "Ikteb sentenza bil-Malti. Ismagħha, u ara xi tfisser kull kelma.", // approved 2026-12-31

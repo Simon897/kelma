@@ -1,7 +1,8 @@
 import { isOffered } from "./carousel";
 import type { Lang } from "./i18n";
+import { IDIOMS_ON } from "./site";
 
-export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about" | "privacy" | "history" | "myWords" | "malti";
+export type PageKey = "home" | "kelma" | "how" | "sellum" | "sellumHow" | "gherq" | "gherqHow" | "fil" | "dizzjunarju" | "about" | "privacy" | "history" | "myWords" | "malti" | "idioms";
 
 const PATHS: Record<PageKey, Record<Lang, string>> = {
   home: { mt: "/", en: "/en" },
@@ -17,6 +18,7 @@ const PATHS: Record<PageKey, Record<Lang, string>> = {
   privacy: { mt: "/privatezza", en: "/en/privacy" },
   history: { mt: "/storja", en: "/en/history" }, // the game history (personal, so not in INDEXED)
   malti: { mt: "/malti", en: "/en/maltese" }, // "Read and hear Maltese"
+  idioms: { mt: "/idjomi", en: "/en/idioms" }, // "Idjomi u Qwiel"; each expression has a page under it (lib/idioms.ts)
   myWords: { mt: "/kliemi", en: "/en/my-words" }, // the reader's saved words (personal too)
 };
 
@@ -33,4 +35,4 @@ export function alternates(page: PageKey, lang: Lang) {
 }
 
 /** The pages search engines should find, in sitemap order (both languages of each). Kobba only while the site offers it. */
-export const INDEXED: PageKey[] = ["home", "kelma", "sellum", "gherq", ...(isOffered("fil") ? (["fil"] as const) : []), "malti", "dizzjunarju", "how", "sellumHow", "gherqHow", "about", "privacy"];
+export const INDEXED: PageKey[] = ["home", "kelma", "sellum", "gherq", ...(isOffered("fil") ? (["fil"] as const) : []), "malti", ...(IDIOMS_ON ? (["idioms"] as const) : []), "dizzjunarju", "how", "sellumHow", "gherqHow", "about", "privacy"];

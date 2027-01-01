@@ -9,6 +9,7 @@ import type { PageKey } from "./routes";
 export const SEO_TITLES: Record<Lang, Partial<Record<PageKey, string>>> = {
   mt: {
     dizzjunarju: "Dizzjunarju Malti–Ingliż",
+    idioms: "Idjomi u qwiel Maltin, bit-tifsira", // REVIEW
     kelma: "Kelma: logħba tal-kliem bil-Malti kuljum",
     sellum: "Sellum: logħba tal-kliem bil-Malti kuljum",
     gherq: "Għerq: logħba tal-kliem bil-Malti kuljum",
@@ -16,6 +17,7 @@ export const SEO_TITLES: Record<Lang, Partial<Record<PageKey, string>>> = {
   },
   en: {
     dizzjunarju: "Maltese–English dictionary",
+    idioms: "Maltese idioms and sayings, with meanings",
     kelma: "Kelma: daily Maltese word game",
     sellum: "Sellum: daily Maltese word ladder",
     gherq: "Għerq: daily Maltese word roots game",

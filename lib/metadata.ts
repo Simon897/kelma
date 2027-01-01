@@ -3,7 +3,7 @@ import { t, type Lang } from "./i18n";
 import { alternates, type PageKey } from "./routes";
 import { SEO_TITLES } from "./seo-titles";
 import { englishPath } from "./word-href";
-import { LAUNCHED, SITE_NAME, SITE_URL, asset } from "./site";
+import { DRAFTS, LAUNCHED, SITE_NAME, SITE_URL, asset } from "./site";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -49,13 +49,19 @@ function shared(noindex: boolean): Metadata {
   return {
     metadataBase: new URL(SITE_URL),
     // before launch no page is indexed (lib/site.ts, LAUNCHED)
-    robots: noindex || !LAUNCHED ? { index: false, follow: true } : { index: true, follow: true },
+    robots: noindex || !LAUNCHED || DRAFTS ? { index: false, follow: true } : { index: true, follow: true },
     icons: { icon: [{ url: asset("/icon.svg"), type: "image/svg+xml" }, { url: asset("/favicon-32.png"), sizes: "32x32", type: "image/png" }, { url: asset("/icon-192.png"), sizes: "192x192", type: "image/png" }], apple: asset("/apple-touch-icon.png") },
     other: { google: "notranslate" },
     // "Add to home screen": the manifest's paths are relative to it, so it works under any base path.
     manifest: asset("/manifest.webmanifest"),
     appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
   };
+}
+
+/** The page of one expression (/idjomi/<slug>, /en/idioms/<slug>): the same page in both languages, so each names the other. */
+export function idiomMetadata(lang: Lang, slug: string, title: string, description: string): Metadata {
+  const at = (l: Lang) => `${SITE_URL}${alternates("idioms", l).canonical}/${slug}`;
+  return { ...outsideRoutes(at(lang), lang === "mt" ? "mt_MT" : "en_GB", title, description), alternates: { canonical: at(lang), languages: { mt: at("mt"), en: at("en"), "x-default": at("mt") } } };
 }
 
 /** A Dizzjunarju word page's address in full (link previews and canonicals need it absolute), percent-encoded. */

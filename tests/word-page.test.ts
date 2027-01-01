@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import words from "../data/dizzjunarju/words.json";
 import { getEntry } from "../lib/answers";
 import { azPages } from "../lib/word-index";
+import { IDIOMS } from "../lib/idioms";
 import { INDEXED } from "../lib/routes";
 import { LAUNCHED, SITE_URL } from "../lib/site";
 import { SITEMAP_MAX, sitemapEntries } from "../lib/sitemap";
@@ -318,7 +319,7 @@ describe("sitemap", () => {
     const urls = all.map((e) => e.url);
     expect(new Set(urls).size).toBe(urls.length);
     // the site's pages in both languages, the page of common words, the A–Z index and its letter pages, and the word pages
-    expect(all.length).toBe(INDEXED.length * 2 + 1 + ENGLISH_WORDS.length + 1 + azPages().length + slugs.filter(isCanonical).length);
+    expect(all.length).toBe(INDEXED.length * 2 + 1 + ENGLISH_WORDS.length + 1 + azPages().length + IDIOMS.length * 2 + slugs.filter(isCanonical).length);
     expect(urls).toContain(`${SITE_URL}/en/in-maltese/light`);
     expect(urls).toContain(`${SITE_URL}/dizzjunarju/a-z`);
     expect(urls).toContain(`${SITE_URL}/dizzjunarju/a-z/g%C4%A7`);

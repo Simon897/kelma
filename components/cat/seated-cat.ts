@@ -91,20 +91,20 @@ const PARTS = Object.keys(SPEED) as Part[];
 let ids = 0;
 
 export class SeatedCat {
-  private g: Record<string, SVGElement>;
-  private v = Object.fromEntries(PARTS.map((n) => [n, { x: 0, v: 0, to: 0 }])) as Record<Part, { x: number; v: number; to: number }>;
+  protected g: Record<string, SVGElement>;
+  protected v = Object.fromEntries(PARTS.map((n) => [n, { x: 0, v: 0, to: 0 }])) as Record<Part, { x: number; v: number; to: number }>;
   private motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private seen: IntersectionObserver;
   private visible = false;
   private frame = 0;
   private last = 0;
-  private t = 0;
-  private shut = 0;
+  protected t = 0;
+  protected shut = 0;
   private blinking?: { t: number; seconds: number; slow: boolean };
   private nextBlink = 2.2;
   private flicking?: number;
-  private twitch = 0;
-  private ear = 0;
+  protected twitch = 0;
+  protected ear = 0;
   private nextFlick = 5;
   private calm = Infinity;
 
@@ -227,7 +227,7 @@ export class SeatedCat {
     this.frame = requestAnimationFrame(this.tick);
   };
 
-  private draw() {
+  protected draw() {
     const { g, v } = this;
     const set = (e: Element, o: Record<string, string | number>) => {
       for (const n in o) e.setAttribute(n, String(o[n]));
