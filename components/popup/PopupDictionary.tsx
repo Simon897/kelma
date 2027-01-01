@@ -450,7 +450,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
               if (section.current!.getBoundingClientRect().top > 40) section.current!.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             }}
             onChange={(e) => look(e.target.value)}
-            className="h-14 w-full text-ellipsis rounded-tile border-2 border-ink bg-field pl-3 pr-23 text-base font-semibold text-ink shadow-[0_3px_0_rgb(46_38_24/0.35)] placeholder:font-medium placeholder:text-ink-soft sm:h-16 sm:pl-5 sm:pr-29 sm:text-xl [&::-webkit-search-cancel-button]:hidden"
+            className={`h-14 w-full text-ellipsis rounded-tile border-2 border-ink bg-field pl-3 ${q || kept ? "pr-23 sm:pr-29" : "pr-13 sm:pr-17" /* room for the × only while it shows, or the prompt is cut */} text-base font-semibold text-ink shadow-[0_3px_0_rgb(46_38_24/0.35)] placeholder:font-medium placeholder:text-ink-soft sm:h-16 sm:pl-5 sm:text-xl [&::-webkit-search-cancel-button]:hidden`}
           />
           {(q || kept) && (
             <button
