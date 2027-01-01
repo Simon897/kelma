@@ -32,7 +32,7 @@ export function CommonWordsPage({ groups }: { groups: CommonGroup[] }) {
   const first = FIRST.map((w) => groups.flatMap((g) => g.words).find((x) => x.w === w)!);
   const head = (
     <>
-      <h1 className="display-caps ew-h1">100 common Maltese words</h1>
+      <h1 className="display-caps page-title ew-h1">100 common Maltese words</h1>
       <p className="wp-in cw-in">
         {first.map((x, i) => (
           <span key={x.w}>

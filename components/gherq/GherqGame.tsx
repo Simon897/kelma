@@ -56,7 +56,7 @@ import { ClueCard, EntryRow, FoundCard, Pods, RootTiles, Stars } from "./Parts";
 import { plainMeaning } from "@/lib/plain-meaning";
 
 type Panel = "none" | "help" | "stats";
-const iconBtn = "inline-flex size-11 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
+const iconBtn = "inline-flex size-[44px] items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
 const SEEN_HELP = "kelma:gherq:seen-help";
 /** The end panel waits for the last leaf, the stars and the confetti, then about 1.2s more. */
 const RESULT_DELAY_MS = 900 + 1200;
@@ -423,7 +423,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
           </p>
         </div>
       )}
-      <div className="flex items-center gap-2 px-1 text-xs">
+      <div className="flex flex-wrap items-center gap-2 px-1 text-xs">
         <span className="font-bold">{bonusRound ? d.bonusCluesTitle(bonusFound, bonusCount) : d.cluesTitle(coreFound(puzzle, found), coreCount)}</span>
         {/* Hint sits on the clues it fills in, within thumb reach; the hit area is 44px tall. */}
         {!finished && (
@@ -431,7 +431,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
             type="button"
             onClick={takeHint}
             disabled={!hintLeft}
-            className="relative ml-auto inline-flex h-8 items-center gap-1 rounded-tile border-2 border-ink bg-limestone-50 px-2.5 text-sm font-bold text-ink shadow-block-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:bg-limestone-200 active:translate-y-px disabled:border-ink-soft/50 disabled:text-ink-soft disabled:shadow-none disabled:hover:bg-limestone-50"
+            className="relative ml-auto inline-flex min-h-8 items-center gap-1 rounded-tile border-2 border-ink bg-limestone-50 px-2.5 text-sm font-bold text-ink shadow-block-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:bg-limestone-200 active:translate-y-px disabled:border-ink-soft/50 disabled:text-ink-soft disabled:shadow-none disabled:hover:bg-limestone-50"
           >
             <HintIcon className="size-4" />
             {d.hint}
@@ -479,10 +479,10 @@ export function GherqGame({ lang }: { lang: Lang }) {
   } else {
     body = (
       <div className="flex min-h-0 flex-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:gap-4 phone-landscape:grid phone-landscape:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] phone-landscape:gap-3">
-        <div className="relative flex min-h-0 flex-1 flex-col md:justify-center">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col md:justify-center">
           <div className="relative flex min-h-0 flex-1 flex-col md:flex-none">
             {/* phones: the root and the stars in one strip, so the clues get the room */}
-            <div ref={barBox} className="flex flex-none items-center gap-3 border-b border-ink/15 px-3 py-2 md:hidden phone-landscape:hidden">
+            <div ref={barBox} className="flex flex-none flex-wrap items-center gap-x-3 gap-y-1 border-b border-ink/15 px-3 py-2 md:hidden phone-landscape:hidden">
               <div className="shrink-0">
                 <RootTiles root={puzzle.root} size="sm" onSoil />
               </div>
@@ -491,7 +491,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
                   <Stars stars={stars} d={d} />
                   <Pods found={bonusFound} total={bonusCount} d={d} />
                 </div>
-                <p className="truncate text-xs font-semibold leading-tight text-ink-soft">
+                <p className="text-right text-xs font-semibold leading-tight text-ink-soft">
                   {found.size === 0 ? d.firstStar : toNext === null ? d.allStars : d.nextStar(toNext)}
                 </p>
               </div>
@@ -598,18 +598,18 @@ export function GherqGame({ lang }: { lang: Lang }) {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="mx-auto flex h-14 w-full max-w-[900px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
+      <header className="mx-auto flex min-h-[56px] w-full max-w-[900px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
         <Link href={href("home", lang)} aria-label={d.homeAria} className={`${iconBtn} -ml-1`}>
-          <Logo className="size-8" />
+          <Logo className="size-[32px]" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
-          <span className="display-caps text-[0.85rem] tracking-normal">Għerq</span>
+          <span className="display-caps text-[min(0.875rem,5.6vw)] tracking-normal">Għerq</span>
         </h1>
         <button type="button" className={iconBtn} aria-label={d.helpAria} onClick={() => setPanel("help")}>
-          <HelpIcon className="size-6" />
+          <HelpIcon className="size-[24px]" />
         </button>
         <button type="button" className={iconBtn} aria-label={d.statsAria} onClick={() => setPanel("stats")}>
-          <StatsIcon className="size-6" />
+          <StatsIcon className="size-[24px]" />
         </button>
         <LangToggle lang={lang} page="gherq" />
       </header>

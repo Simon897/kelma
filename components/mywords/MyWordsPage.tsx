@@ -345,15 +345,15 @@ export function MyWordsPage({ lang }: { lang: Lang }) {
 
   return (
     <div className={`${plexSerif.variable} ${s.site}`} lang={lang}>
-      <header className="mx-auto flex h-16 w-full max-w-[1080px] items-center justify-between px-4">
+      <header className="mx-auto flex min-h-[64px] w-full max-w-[1080px] items-center justify-between px-4">
         <Link href={href("home", lang)} aria-label={d.homeAria} className="inline-flex min-h-11 items-center gap-2">
-          <Logo className="size-9" />
-          <span className="display-caps logo-caps text-xl">{SITE_NAME}</span>
+          <Logo className="size-[36px]" />
+          <span className="display-caps logo-caps text-[min(1.25rem,5.6vw)]">{SITE_NAME}</span>
         </Link>
         <LangToggle lang={lang} page="myWords" />
       </header>
       <main className={s.words}>
-        <h1 className="display-caps">{d.myTitle}</h1>
+        <h1 className="display-caps page-title">{d.myTitle}</h1>
         {failed && <p className={s.failed}>{d.homeFailed}</p>}
         {list && <Cards list={list} d={d} lang={lang} />}
       </main>

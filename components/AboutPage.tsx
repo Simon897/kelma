@@ -70,7 +70,7 @@ function English() {
   return (
     <>
       <div className="space-y-4">
-        <h1 className="display-caps text-4xl">About</h1>
+        <h1 className="display-caps page-title">About</h1>
         <p className="leading-relaxed">
           Kelmtejn is a free Maltese–English dictionary of over {WORD_TOTAL} words, with three daily word games in
           Maltese. Its name means &ldquo;a couple of words&rdquo;, as in {w("ngħidu kelmtejn")}. There is
@@ -238,7 +238,7 @@ function Maltese() {
   return (
     <>
       <div className="space-y-4">
-        <h1 className="display-caps text-4xl">Dwar Kelmtejn</h1>
+        <h1 className="display-caps page-title">Dwar Kelmtejn</h1>
         {/* REVIEW: "tliet logħbiet" (2026-12-28) */}
         <p className="leading-relaxed">
           Kelmtejn huwa dizzjunarju Malti–Ingliż b&rsquo;xejn, b&rsquo;aktar minn {WORD_TOTAL} kelma, flimkien ma&rsquo;

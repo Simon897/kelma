@@ -36,14 +36,16 @@
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid var(--color-limestone-200);
-  font-size: 17px;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
 }
 .wp .cw-list a {
+  min-width: 0;
   display: flex;
   min-height: 44px;
   align-items: center;
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--color-sea-deep);
 }

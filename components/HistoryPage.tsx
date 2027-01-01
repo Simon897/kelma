@@ -119,7 +119,7 @@ function Month({ lang, year, month, h, selected, today, onPick }: { lang: Lang; 
   const lead = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7; // Monday first
   const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return (
-    <div className="grid grid-cols-7 gap-1">
+    <div className="grid grid-cols-7 gap-[4px]">
       {d.historyWeekdays.map((w, i) => (
         <span key={i} aria-hidden className="pb-1 text-center text-xs font-bold text-ink-soft">
           {w}
@@ -141,7 +141,7 @@ function Month({ lang, year, month, h, selected, today, onPick }: { lang: Lang; 
             onClick={() => onPick(date)}
             aria-pressed={on}
             aria-label={d.historyDayAria(longDate(lang, date), played)}
-            className={`flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-tile border-2 transition-colors ${
+            className={`flex aspect-square min-w-0 flex-col items-center justify-center gap-1 rounded-tile border-2 transition-colors ${
               on ? "border-ink bg-limestone-50 shadow-block-sm" : date === today ? "border-ink/40 bg-limestone-50/60" : "border-transparent hover:border-ink/20"
             } ${future ? "opacity-30" : ""}`}
           >
@@ -251,7 +251,7 @@ function GameDay({ lang, game, date, h, today }: { lang: Lang; game: HistoryGame
         </h3>
         {p[game] && <span className="text-right text-xs font-semibold text-ink-soft">{result}</span>}
       </div>
-      <div className="mt-2 space-y-2 text-[15px] leading-snug">{body}</div>
+      <div className="mt-2 space-y-2 text-base leading-snug">{body}</div>
     </section>
   );
 }
@@ -292,8 +292,8 @@ function HistoryView({ lang }: { lang: Lang }) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-2">
-      <h1 className="display-caps text-4xl leading-none sm:text-5xl">{d.historyTitle}</h1>
-      {!dates.length && <p className="mt-3 max-w-prose text-[15px] text-ink-soft">{d.historyEmpty}</p>}
+      <h1 className="display-caps page-title">{d.historyTitle}</h1>
+      {!dates.length && <p className="mt-3 max-w-prose text-base text-ink-soft">{d.historyEmpty}</p>}
 
       {/* streaks: one stone block per game */}
       <h2 className="mt-5 text-xs font-bold uppercase tracking-wide text-ink-soft">{d.historyStreaks}</h2>
@@ -301,7 +301,7 @@ function HistoryView({ lang }: { lang: Lang }) {
         {HISTORY_GAMES.filter(isOffered).map((g) => (
           <div key={g} className={`stone border-2 border-ink border-t-[6px] ${RAIL[g]} px-1 py-2 text-center shadow-block-sm`}>
             <p className="text-2xl font-extrabold leading-none tabular-nums">{streak(h, g, today)}</p>
-            <p className="mt-1 text-[11px] font-bold uppercase leading-tight" lang="mt">
+            <p className="mt-1 text-[min(0.75rem,3.4vw)] font-bold uppercase leading-tight" lang="mt">
               {GAME_NAME[g]}
             </p>
           </div>
@@ -310,15 +310,15 @@ function HistoryView({ lang }: { lang: Lang }) {
       {dates.length > 0 && <p className="mt-2 text-center text-sm text-ink-soft">{d.historySummary(dates.length, wordsMet(h))}</p>}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
-        <section aria-labelledby="month" className="stone touch-pan-y border-2 border-ink p-2 shadow-block sm:p-3" {...monthSwipe}>
+        <section aria-labelledby="month" className="stone touch-pan-y border-2 border-ink p-[8px] shadow-block sm:p-3" {...monthSwipe}>
           <div className="mb-1 flex items-center justify-between">
-            <button type="button" onClick={() => move(-1)} disabled={atFirst} aria-label={d.historyPrevMonth} className="flex size-11 items-center justify-center disabled:opacity-30">
+            <button type="button" onClick={() => move(-1)} disabled={atFirst} aria-label={d.historyPrevMonth} className="flex size-[44px] shrink-0 items-center justify-center disabled:opacity-30">
               <ArrowIcon className="size-5 rotate-180" />
             </button>
             <h2 id="month" aria-live="polite" className="display-caps text-lg">
               {monthName(lang, ym.m)} {ym.y}
             </h2>
-            <button type="button" onClick={() => move(1)} disabled={atLatest} aria-label={d.historyNextMonth} className="flex size-11 items-center justify-center disabled:opacity-30">
+            <button type="button" onClick={() => move(1)} disabled={atLatest} aria-label={d.historyNextMonth} className="flex size-[44px] shrink-0 items-center justify-center disabled:opacity-30">
               <ArrowIcon className="size-5" />
             </button>
           </div>
@@ -338,13 +338,13 @@ function HistoryView({ lang }: { lang: Lang }) {
 
         <section ref={dayRef} aria-labelledby="day" className="scroll-mt-2 touch-pan-y" {...daySwipe}>
           <div className="flex items-center justify-between gap-2">
-            <button type="button" onClick={() => pick(addDays(selected, -1), false)} aria-label={d.historyPrevDay} className="flex size-11 items-center justify-center">
+            <button type="button" onClick={() => pick(addDays(selected, -1), false)} aria-label={d.historyPrevDay} className="flex size-[44px] shrink-0 items-center justify-center">
               <ArrowIcon className="size-5 rotate-180" />
             </button>
             <h2 id="day" aria-live="polite" className="text-center text-lg font-bold">
               {selected === today ? d.historyToday : longDate(lang, selected)}
             </h2>
-            <button type="button" onClick={() => pick(addDays(selected, 1), false)} disabled={selected >= today} aria-label={d.historyNextDay} className="flex size-11 items-center justify-center disabled:opacity-30">
+            <button type="button" onClick={() => pick(addDays(selected, 1), false)} disabled={selected >= today} aria-label={d.historyNextDay} className="flex size-[44px] shrink-0 items-center justify-center disabled:opacity-30">
               <ArrowIcon className="size-5" />
             </button>
           </div>
@@ -367,10 +367,10 @@ export function HistoryPage({ lang }: { lang: Lang }) {
   useEffect(() => setReady(true), []);
   return (
     <div className="min-h-svh" lang={lang}>
-      <header className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
+      <header className="mx-auto flex min-h-[64px] max-w-5xl items-center justify-between px-4">
         <Link href={href("home", lang)} aria-label={lang === "mt" ? "Lura għal Kelmtejn" : "Back to Kelmtejn"} className="inline-flex min-h-11 items-center gap-2">
-          <Logo className="size-9" />
-          <span className="display-caps logo-caps text-lg">{SITE_NAME}</span>
+          <Logo className="size-[36px]" />
+          <span className="display-caps logo-caps text-[min(1.25rem,5.6vw)]">{SITE_NAME}</span>
         </Link>
         <LangToggle lang={lang} page="history" />
       </header>

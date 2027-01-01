@@ -41,7 +41,7 @@ export function PrivacyPage({ lang }: { lang: Lang }) {
   const { title, body, ask } = TEXT[lang];
   return (
     <TextPage lang={lang} page="privacy">
-      <h1 className="display-caps text-4xl">{title}</h1>
+      <h1 className="display-caps page-title">{title}</h1>
       <div className="space-y-4 leading-relaxed">
         {body.map((p) => (
           <p key={p}>{p}</p>
