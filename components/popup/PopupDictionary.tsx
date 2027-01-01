@@ -98,6 +98,8 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
 
   const [mode, setMode] = useState<"waiting" | "3d" | "flat">("waiting");
   const [q, setQ] = useState("");
+  /** what was typed to find the word that stands: it stays in the box (the user, 2027-01-01), so that a slip can be put right */
+  const [kept, setKept] = useState("");
   /** today's word, and the date beside it */
   const [today, setToday] = useState(built);
   const [word, setWord] = useState<HomeWord>(built.word);
@@ -127,6 +129,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
       asking.current++;
       setTour(null);
       setQ("");
+      setKept("");
       asked.current = "";
       setHits([]);
       setFailed(false);
@@ -236,6 +239,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
     window.clearTimeout(swap.current);
     window.clearTimeout(missed.current);
     setQ(v);
+    setKept("");
     setFailed(false);
     setGuess(false);
     asked.current = v;
@@ -290,6 +294,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
   };
   const open = (w: HomeWord, typedAs: string) => {
     show(w, same(w.w, typedAs) ? "type" : "turn", w);
+    setKept(typedAs);
     input.current?.blur();
   };
   const submit = (e: FormEvent) => {
@@ -378,6 +383,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
       const at = key ? line.findIndex((o) => o.w === key[0] && o.hn === key[1]) : 1;
       if (!line[at]) return;
       setQ("");
+      setKept("");
       asked.current = "";
       setHits([]);
       setWord(of);
@@ -430,9 +436,11 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
             autoCapitalize="none"
             spellCheck={false}
             maxLength={40}
-            value={q}
+            value={q || kept}
             placeholder={d.dictSearch}
-            onFocus={() => {
+            onFocus={(e) => {
+              // the next word can be typed straight over the last one
+              if (kept) e.currentTarget.select();
               // asked for again when the reader types, if the connection is lost
               loadBook()
                 .then((all) => loadForms(all.entries))
@@ -441,8 +449,23 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
               if (section.current!.getBoundingClientRect().top > 40) section.current!.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             }}
             onChange={(e) => look(e.target.value)}
-            className="h-14 w-full text-ellipsis rounded-tile border-2 border-ink bg-field pl-3 pr-13 text-base font-semibold text-ink shadow-[0_3px_0_rgb(46_38_24/0.35)] placeholder:font-medium placeholder:text-ink-soft sm:h-16 sm:pl-5 sm:pr-17 sm:text-xl [&::-webkit-search-cancel-button]:hidden"
+            className="h-14 w-full text-ellipsis rounded-tile border-2 border-ink bg-field pl-3 pr-23 text-base font-semibold text-ink shadow-[0_3px_0_rgb(46_38_24/0.35)] placeholder:font-medium placeholder:text-ink-soft sm:h-16 sm:pl-5 sm:pr-29 sm:text-xl [&::-webkit-search-cancel-button]:hidden"
           />
+          {(q || kept) && (
+            <button
+              type="button"
+              aria-label={d.filClear}
+              onClick={() => {
+                look("");
+                input.current?.focus();
+              }}
+              className="absolute inset-y-0 right-12 flex w-11 items-center justify-center text-ink-soft hover:text-ink sm:right-16 sm:w-13"
+            >
+              <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" className="size-5">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          )}
           <button type="submit" aria-label={d.homeDictGo} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-tile border-2 border-ink bg-book text-limestone-50 hover:bg-book-deep sm:w-16">
             <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" className="size-6">
               <rect x="4" y="4" width="11" height="11" />

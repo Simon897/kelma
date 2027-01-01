@@ -6,7 +6,7 @@ import { BackspaceIcon } from "./Icons";
 import { StateMark, stateLabel } from "./Tile";
 
 const KEY_FILL: Record<LetterState | "unused", string> = {
-  unused: "bg-limestone-200 text-ink border-limestone-300 hover:bg-limestone-300",
+  unused: "bg-limestone-50 text-ink border-tile-absent hover:bg-limestone-200",
   correct: "bg-tile-correct text-tile-correct-fg border-tile-correct",
   present: "bg-tile-present text-tile-present-fg border-tile-present",
   absent: "bg-tile-absent text-tile-absent-fg border-tile-absent",
@@ -51,7 +51,7 @@ export function Keyboard({
                 aria-label={label}
                 aria-disabled={disabled || undefined}
                 onClick={() => onKey(key)}
-                className={`relative flex h-[50px] items-center justify-center rounded-tile border-b-[3px] font-bold leading-none transition-colors duration-150 active:translate-y-[2px] active:border-b-0 ${
+                className={`relative flex h-[50px] items-center justify-center rounded-tile border border-b-[3px] font-bold leading-none transition-colors duration-150 active:translate-y-[2px] active:border-b-0 ${
                   wide ? "col-span-3 text-[12px] tracking-wide" : "col-span-2 text-[17px]"
                 } ${wide ? KEY_FILL.unused : fill}`}
               >

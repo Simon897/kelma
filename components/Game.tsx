@@ -33,6 +33,7 @@ import { Keyboard } from "./Keyboard";
 import { HistoryLink } from "./HistoryLink";
 import { Modal } from "./Modal";
 import { StatsBlock } from "./StatsBlock";
+import { Switch } from "./Switch";
 import { Tile, stateLabel } from "./Tile";
 import { PlayNext } from "./PlayNext";
 import { WordEntry } from "./WordEntry";
@@ -360,23 +361,21 @@ export function Game({ lang }: { lang: Lang }) {
       </Modal>
 
       <Modal open={panel === "settings"} onClose={() => setPanel("none")} title={d.settingsTitle} closeLabel={d.close}>
-        <label className="flex cursor-pointer items-start justify-between gap-4">
-          <span>
-            <span className="block font-bold">{d.highContrast}</span>
-            <span className="mt-1 block text-sm text-ink-soft">{d.highContrastBody}</span>
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={settings.highContrast}
-            onChange={(e) => {
-              const s = { ...settings, highContrast: e.target.checked };
-              setSettings(s);
-              saveSettings(s);
-            }}
-            className="peer mt-1 size-6 shrink-0 cursor-pointer accent-sea"
-          />
-        </label>
+        <Switch
+          row
+          on={settings.highContrast}
+          set={(highContrast) => {
+            const s = { ...settings, highContrast };
+            setSettings(s);
+            saveSettings(s);
+          }}
+          label={
+            <span>
+              <span className="block font-bold">{d.highContrast}</span>
+              <span className="mt-1 block text-sm text-ink-soft">{d.highContrastBody}</span>
+            </span>
+          }
+        />
         <div className="mt-4 flex gap-1.5" aria-hidden>
           {(["correct", "present", "absent"] as const).map((s, i) => (
             <Tile key={s} letter={["K", "E", "L"][i]} state={s} lang={lang} className="size-11 text-xl" />
