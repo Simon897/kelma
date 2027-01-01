@@ -15,14 +15,10 @@
   flex: 1;
   padding: 0 16px 40px;
 }
-.words h1 {
-  font-size: 34px;
-  line-height: 1.1;
-}
 .failed {
   grid-column: 1 / -1;
   margin: 12px 0;
-  font-size: 17px;
+  font-size: 1.125rem;
 }
 
 /* ---------- the flashcards ---------- */
@@ -201,7 +197,7 @@
   font-size: 0.45em;
 }
 .pos {
-  font-size: 17px;
+  font-size: 1.125rem;
   color: var(--color-ink-soft);
 }
 .pos b {
@@ -211,7 +207,7 @@
 .meanings {
   display: grid;
   gap: 4px;
-  font-size: 25px;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.015em;
@@ -220,7 +216,7 @@
 .many {
   min-height: 0;
   overflow: hidden;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .many > span {
   display: -webkit-box;
@@ -240,7 +236,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 15px;
+  font-size: 1rem;
   color: var(--color-ink-soft);
 }
 .root > span {
@@ -269,7 +265,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--color-ink-soft);
 }
 .note b,
@@ -347,13 +343,13 @@
   max-width: 640px;
 }
 .list h2 {
-  font-size: 22px;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 .list ul + p {
   margin-top: 14px;
-  font-size: 15px;
+  font-size: 1rem;
   color: var(--color-ink-soft);
 }
 .row {
@@ -372,19 +368,19 @@
 }
 .row strong {
   font-family: var(--serif);
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .row > a:hover strong {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .row small {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--color-ink-soft);
 }
 .row > :first-child > span + span {
   overflow: hidden;
-  font-size: 16px;
+  font-size: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -412,12 +408,12 @@
 }
 .empty h2 {
   outline: none;
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 700;
 }
 .empty p {
   margin-top: 6px;
-  font-size: 17px;
+  font-size: 1.125rem;
 }
 
 .more {
@@ -425,7 +421,7 @@
   min-height: 44px;
   align-items: center;
   gap: 6px;
-  font-size: 17px;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--color-book);
 }
@@ -448,7 +444,6 @@
   }
   .words h1 {
     grid-column: 1 / -1;
-    font-size: 40px;
   }
   .cards {
     position: sticky;

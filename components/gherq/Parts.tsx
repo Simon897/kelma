@@ -18,11 +18,11 @@ export function RootTiles({ root, size = "md", onSoil = false }: { root: string[
       ? "h-7 min-w-7 px-1 text-sm"
       : size === "scene"
         ? "h-7 min-w-7 px-1 text-sm md:h-10 md:min-w-10 md:px-1.5 md:text-xl phone-landscape:h-6 phone-landscape:min-w-6 phone-landscape:text-xs"
-        : "h-10 min-w-10 px-1.5 text-xl";
+        : "h-10 min-w-10 px-[6px] text-xl";
   return (
-    <div role="img" aria-label={root.join("-")} className={`flex items-center justify-center gap-1 ${onSoil ? "mx-auto w-fit rounded-tile bg-soil px-2 py-1" : ""}`}>
+    <div role="img" aria-label={root.join("-")} className={`flex items-center justify-center gap-[4px] ${onSoil ? "mx-auto w-fit rounded-tile bg-soil px-[8px] py-1" : ""}`}>
       {root.map((r, i) => (
-        <span key={i} aria-hidden className="flex items-center gap-1">
+        <span key={i} aria-hidden className="flex items-center gap-[4px]">
           {i > 0 && <span className={`font-bold ${onSoil ? "text-limestone-50" : "text-ink"}`}>-</span>}
           <span className={`stone inline-flex items-center justify-center rounded-tile border-2 border-ink bg-limestone-50 font-bold leading-none text-ink shadow-block-sm ${box}`}>{r}</span>
         </span>

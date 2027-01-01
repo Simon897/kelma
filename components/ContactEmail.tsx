@@ -15,7 +15,7 @@ export function ContactEmail({ className }: { className: string }) {
   useEffect(() => setAddress(`${USER}@${DOMAIN}`), []);
   if (!address) return <span className="font-bold">{`${USER} [at] ${DOMAIN}`}</span>;
   return (
-    <a href={`mailto:${address}`} className={className}>
+    <a href={`mailto:${address}`} className={`[overflow-wrap:anywhere] ${className}`}>
       {address}
     </a>
   );

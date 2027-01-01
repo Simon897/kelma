@@ -23,16 +23,16 @@ export function GherqHowPage({ lang }: { lang: Lang }) {
   const d = t(lang);
   return (
     <div className="min-h-svh">
-      <header className="mx-auto flex h-16 max-w-[40rem] items-center justify-between px-4">
+      <header className="mx-auto flex min-h-[64px] max-w-[40rem] items-center justify-between px-4">
         <Link href={href("home", lang)} aria-label={d.homeAria} className="inline-flex min-h-11 items-center gap-2">
-          <Logo className="size-9" />
-          <span className="display-caps logo-caps text-xl">{SITE_NAME}</span>
+          <Logo className="size-[36px]" />
+          <span className="display-caps logo-caps text-[min(1.25rem,5.6vw)]">{SITE_NAME}</span>
         </Link>
         <LangToggle lang={lang} page="gherqHow" />
       </header>
 
       <main className="mx-auto max-w-[40rem] space-y-8 px-4 pb-16 pt-4">
-        <h1 className="display-caps text-4xl">{d.gherqHowTitle}</h1>
+        <h1 className="display-caps page-title">{d.gherqHowTitle}</h1>
 
         <Section title={d.gherqHowRootTitle}>
           <p>{d.gherqHowRoot}</p>

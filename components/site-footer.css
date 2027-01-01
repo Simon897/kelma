@@ -3,7 +3,7 @@
 .sf {
   background: var(--color-ink);
   color: var(--color-limestone-50);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.25;
 }
 .sf-in {
@@ -22,25 +22,27 @@
   color: var(--color-limestone-200);
 }
 .sf-name {
-  font-size: 26px;
+  font-size: 1.5rem;
   line-height: 1;
   color: var(--color-limestone-50);
 }
 .sf-mail {
   display: inline-flex;
   min-height: 44px;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 0 6px;
+  overflow-wrap: anywhere;
 }
 .sf-cols {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 22px 20px;
   padding-top: 22px;
 }
 .sf-cols h2 {
   margin: 0 0 2px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--color-ochre);
 }

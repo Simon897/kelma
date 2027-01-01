@@ -35,7 +35,7 @@ import { FilBoard } from "./FilBoard";
 import { plainMeaning } from "@/lib/plain-meaning";
 
 
-const iconBtn = "inline-flex size-11 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
+const iconBtn = "inline-flex size-[44px] items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
 const ctrl = "btn-block relative inline-flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-tile border-2 border-ink px-2 font-bold";
 
 /** Kobba (code name Fil): the daily theme word search. Only today's puzzle is shown. */
@@ -297,15 +297,15 @@ export function FilGame({ lang }: { lang: Lang }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex h-14 w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
+      <header className="mx-auto flex min-h-[56px] w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
         <Link href={href("home", lang)} aria-label={d.homeAria} className={`${iconBtn} -ml-1`}>
-          <Logo className="size-8" />
+          <Logo className="size-[32px]" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
-          <span className="display-caps text-[0.85rem] tracking-normal">Kobba</span>
+          <span className="display-caps text-[min(0.875rem,5.6vw)] tracking-normal">Kobba</span>
         </h1>
         <button type="button" className={iconBtn} aria-label={d.helpAria} onClick={() => setHelp(true)}>
-          <HelpIcon className="size-6" />
+          <HelpIcon className="size-[24px]" />
         </button>
         <LangToggle lang={lang} page="fil" />
       </header>

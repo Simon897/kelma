@@ -45,9 +45,9 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label={closeLabel}
-            className="-mr-2 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-tile text-ink hover:bg-limestone-200"
+            className="-mr-2 -mt-1 inline-flex size-[44px] shrink-0 items-center justify-center rounded-tile text-ink hover:bg-limestone-200"
           >
-            <CloseIcon className="size-6" />
+            <CloseIcon className="size-[24px]" />
           </button>
         </div>
         {children}

@@ -3,7 +3,7 @@
 .root :focus-visible { outline-color: var(--color-limestone-50); }
 .header { display: flex; align-items: center; gap: 0.5rem; max-width: 76rem; height: 3.5rem; margin-inline: auto; padding-inline: 1rem; --ribbon: var(--color-limestone-50); --ribbon-hover: var(--color-book-deep); }
 .page { max-width: 52rem; margin-inline: auto; padding: 1rem 1rem 4rem; }
-.title { font-size: clamp(1.75rem, 8.3vw, 3.5rem); line-height: 1; text-align: center; text-wrap: balance; }
+.title { text-align: center; text-wrap: balance; }
 .sub { margin: 0.6rem auto 0; color: #dde5d2; font-size: 1.125rem; font-weight: 500; line-height: 1.45; text-align: center; text-wrap: balance; }
 
 /* the box to write in, with the cat sitting on it */
@@ -14,7 +14,7 @@
 .field { display: block; width: 100%; padding: 1rem 1.125rem; background: none; color: var(--color-ink); font: 500 1.5rem/1.45 var(--font-plex-serif-medium), serif; resize: none; outline-offset: -3px; }
 .field::placeholder { color: var(--color-ink-soft); opacity: 1; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 0 1.125rem 1.125rem; }
-.button { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.5rem 1.375rem; border: 2px solid var(--color-ink); background: var(--color-field); color: var(--color-ink); font-size: 1.1875rem; font-weight: 700; line-height: 1.15; }
+.button { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.5rem 1.375rem; border: 2px solid var(--color-ink); background: var(--color-field); color: var(--color-ink); font-size: 1.125rem; font-weight: 700; line-height: 1.15; }
 .button svg, .step svg { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .button svg [data-fill] { fill: currentColor; }
 .main { background: var(--color-book); color: var(--color-limestone-50); }
@@ -23,15 +23,15 @@
 .sheet .note { padding: 0 1.125rem 1rem; color: var(--color-luzzu-deep); }
 .under { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin-top: 1rem; }
 .under button { min-height: 2.75rem; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
-.left { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 1rem; margin-top: 0.75rem; color: #dde5d2; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.left { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 1rem; margin-top: 0.75rem; color: #dde5d2; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .left b { color: var(--color-limestone-50); font-weight: 700; }
-.voice { max-width: 34rem; margin: 0.75rem auto 0; color: #dde5d2; font-size: 0.9375rem; text-align: center; text-wrap: balance; }
+.voice { max-width: 34rem; margin: 0.75rem auto 0; color: #dde5d2; font-size: 0.875rem; text-align: center; text-wrap: balance; }
 
 .added { margin-top: 1.75rem; font-weight: 600; text-align: center; }
 .added button, .spelling button { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .spelling { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.375rem; margin-block: 0.125rem; color: var(--color-ink-soft); font-weight: 600; }
 .spelling button { color: var(--color-book); }
-.spelling button[lang] { font: 500 1.375rem/1 var(--font-plex-serif-medium), serif; }
+.spelling button[lang] { font: 500 1.25rem/1 var(--font-plex-serif-medium), serif; }
 .ask { margin-left: -0.25rem; }
 
 /* the words, each over its meaning */
@@ -43,7 +43,7 @@
 .line b span { display: inline; margin: 0; color: inherit; font: inherit; }
 .line [data-added] { text-decoration: underline dotted var(--color-tile-present) 3px; text-underline-offset: 0.18em; text-decoration-skip-ink: none; }
 .line button[data-on] [data-added] { text-decoration-color: currentColor; }
-.line button > span { display: block; max-width: 11rem; margin-top: 0.15rem; color: #dde5d2; font-size: 1.0625rem; font-weight: 650; line-height: 1.2; }
+.line button > span { display: block; max-width: 11rem; margin-top: 0.15rem; color: #dde5d2; font-size: 1rem; font-weight: 650; line-height: 1.2; }
 .line .unknown { font-style: italic; font-weight: 500; }
 @media (hover: hover) {
   .line button:hover { background: var(--color-book-deep); }
@@ -55,24 +55,27 @@
 
 /* the whole text in English */
 .whole { padding-block: 0.25rem 0.75rem; }
-.english { font-size: clamp(1.25rem, 5.4vw, 1.625rem); font-weight: 700; line-height: 1.3; text-wrap: pretty; white-space: pre-line; }
-.by { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; color: #dde5d2; font-size: 0.9375rem; font-weight: 500; }
+.english { font-size: clamp(1.25rem, 5.4vw, 1.5rem); font-weight: 700; line-height: 1.3; text-wrap: pretty; white-space: pre-line; }
+.by { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; color: #dde5d2; font-size: 0.875rem; font-weight: 500; }
 .by a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Listen, Slow and the cat. With a long text they stay at the foot of the screen while the words are read */
 .foot { position: sticky; bottom: 0; z-index: 2; background: var(--color-book); box-shadow: 0 -10px 12px var(--color-book); }
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.6rem; min-height: 8.4rem; padding: 1.15rem 4.5rem 1.5rem 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0.6rem; min-height: min(8.4rem, 38vw); padding: 1.15rem 4.5rem 1.5rem 0; }
 .controls .button { flex: none; min-width: 8.4rem; padding-inline: 1.1rem; background: var(--color-limestone-50); }
 .foot .note { padding: 0 7.5rem 1.25rem 0; }
-.catOnCard { right: -1.1rem; bottom: -2px; width: 8rem; translate: 0 12.5%; }
+.catOnCard { right: -1.1rem; bottom: -2px; width: min(8rem, 36vw); translate: 0 12.5%; }
+
+/* a low screen, or text set much larger: it would cover the words, so it scrolls with them (em: the reader's own text size) */
+@media (max-height: 30em) { .foot { position: relative; } }
 
 /* what the chosen word means */
 .card { padding: 1rem 1.125rem 1.25rem; border: 2px solid var(--color-ink); background: var(--color-field); color: var(--color-ink); box-shadow: var(--shadow-block); scroll-margin-bottom: 1rem; }
 .hint { color: var(--color-ink-soft); font-weight: 600; }
-.top { display: flex; align-items: center; gap: 0.125rem; }
-.top h2 { min-width: 0; font: 700 1.75rem/1.2 var(--font-plex-serif), serif; overflow-wrap: anywhere; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem; }
+.top h2 { max-width: 100%; font: 700 1.5rem/1.2 var(--font-plex-serif), serif; overflow-wrap: break-word; }
 .listen { flex: none; margin-left: 0.75rem; }
-.step { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; }
+.step { display: grid; flex: none; place-items: center; width: 44px; height: 44px; }
 .step[aria-disabled="true"] { opacity: 0.35; }
 .gap { flex: 1; }
 .here { margin-top: 0.15rem; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
@@ -89,7 +92,7 @@
   .sub { font-size: 1.25rem; }
   .sheet { margin-top: 7.25rem; }
   .catOnBox { right: 1rem; width: 9rem; }
-  .field { height: 9rem; padding: 1.5rem 1.75rem 1.25rem; font-size: 1.75rem; }
+  .field { height: 9rem; padding: 1.5rem 1.75rem 1.25rem; font-size: 1.5rem; }
   .buttons { padding: 0 1.75rem 1.5rem; }
   .button { flex: none; }
   .sheet .note { padding-inline: 1.75rem; }

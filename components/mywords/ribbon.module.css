@@ -76,7 +76,7 @@
   justify-content: center;
   gap: 7px;
   padding-inline: 8px;
-  font-size: 17px;
+  font-size: 1.125rem;
   font-weight: 700;
   color: var(--ribbon, var(--color-ink));
 }

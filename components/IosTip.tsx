@@ -11,5 +11,5 @@ export function IosTip({ text }: { text: string }) {
     setIos(iOS && !nav.standalone && !window.matchMedia("(display-mode: standalone)").matches);
   }, []);
   if (!ios) return null;
-  return <p className="mt-8 max-w-prose border-t-2 border-ink/15 pt-4 text-[15px] text-ink-soft">{text}</p>;
+  return <p className="mt-8 max-w-prose border-t-2 border-ink/15 pt-4 text-base text-ink-soft">{text}</p>;
 }

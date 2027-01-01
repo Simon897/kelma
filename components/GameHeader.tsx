@@ -6,7 +6,7 @@ import { HelpIcon, SettingsIcon, StatsIcon } from "./Icons";
 import { LangToggle } from "./LangToggle";
 
 const iconBtn =
-  "inline-flex size-11 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
+  "inline-flex size-[44px] shrink-0 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
 
 export function GameHeader({
   lang,
@@ -22,21 +22,21 @@ export function GameHeader({
   onSettings: () => void;
 }) {
   return (
-    <header className="mx-auto flex h-14 w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
+    <header className="mx-auto flex min-h-[56px] w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
       <Link href={href("home", lang)} aria-label={d.homeAria} className={`${iconBtn} -ml-1`}>
-        <Logo className="size-8" />
+        <Logo className="size-[32px]" />
       </Link>
       <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
-        <span className="display-caps logo-caps text-base">Kelma</span>
+        <span className="display-caps logo-caps text-[min(1rem,6.6vw)]">Kelma</span>
       </h1>
       <button type="button" className={iconBtn} aria-label={d.helpAria} onClick={onHelp}>
-        <HelpIcon className="size-6" />
+        <HelpIcon className="size-[24px]" />
       </button>
       <button type="button" className={iconBtn} aria-label={d.statsAria} onClick={onStats}>
-        <StatsIcon className="size-6" />
+        <StatsIcon className="size-[24px]" />
       </button>
       <button type="button" className={iconBtn} aria-label={d.settingsAria} onClick={onSettings}>
-        <SettingsIcon className="size-6" />
+        <SettingsIcon className="size-[24px]" />
       </button>
       <LangToggle lang={lang} page="kelma" className="ml-1" />
     </header>

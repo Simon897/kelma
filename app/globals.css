@@ -110,6 +110,12 @@ html[data-contrast] {
     text-transform: uppercase;
     letter-spacing: 0.01em;
   }
+  /* Every page's title is one size: 36 px on a phone, 48 from a tablet up. The home page's name and a word's own page are larger. */
+  .page-title {
+    font-size: clamp(1.5rem, 9.6vw, 3rem);
+    line-height: 1.05;
+    overflow-wrap: break-word;
+  }
   /* The same capitals on a button, a step lighter. */
   .button-caps {
     font-family: var(--font-sans);

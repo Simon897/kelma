@@ -81,7 +81,7 @@ export function EnglishPage({ data }: { data: EnglishPageData }) {
   useEffect(() => void cameInMaltese(), []);
   const head = (
     <>
-      <h1 className="display-caps ew-h1">{data.en[0].toUpperCase() + data.en.slice(1)} in Maltese</h1>
+      <h1 className="display-caps page-title ew-h1">{data.en[0].toUpperCase() + data.en.slice(1)} in Maltese</h1>
       <Sentence data={data} />
     </>
   );
