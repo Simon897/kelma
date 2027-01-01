@@ -380,7 +380,7 @@ describe("dizzjunarju book: other forms of a word", () => {
       return rows.find((r) => r.kind === "entry" && ents[r.i] === e)!;
     };
     const a = row("ktieb");
-    const b = row("kiteb");
+    const b = row("raqad");
     expect(a.kind === "entry" && b.kind === "entry" && a.lines.length === 1 && b.lines.length === 1).toBe(true);
     if (a.kind === "entry" && b.kind === "entry") expect(a.h - b.h).toBe(19);
   });

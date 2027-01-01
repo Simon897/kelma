@@ -39,14 +39,45 @@
   border-bottom: 1px solid var(--color-limestone-400);
   background: var(--color-bg);
 }
+/* the logo, the search box and the buttons, above the band and the full width of the screen */
 .wp-bar {
-  margin-inline: auto;
+  --side: 20px;
   display: flex;
   flex-wrap: wrap;
-  max-width: 1120px;
   align-items: center;
   justify-content: space-between;
-  padding-inline: 20px;
+  border-bottom: 1px solid transparent;
+  background: var(--color-bg);
+  padding-inline: max(var(--side), calc(50% - 560px + var(--side)));
+}
+/* The bar stays while the page scrolls, so the next search is always at hand (the user, 2027-01-01): on a phone only
+   its second line, the search box. Not on a low screen (a phone on its side, a page zoomed in), which it would fill. */
+@media (min-height: 480px) {
+  .wp-bar {
+    position: sticky;
+    top: -58px;
+    z-index: 4;
+  }
+  /* the logo's line comes back for a reader who reaches it with the keyboard */
+  .wp-bar:has(.wp-logo:focus-visible, .wp-tools :focus-visible) {
+    top: 0;
+  }
+  html:has(.wp-bar) {
+    scroll-padding-top: 84px;
+  }
+  @supports (animation-timeline: scroll()) {
+    .wp-bar {
+      animation: wp-line linear both;
+      animation-timeline: scroll();
+      animation-range: 0 90px;
+    }
+  }
+}
+@keyframes wp-line {
+  60%,
+  100% {
+    border-color: var(--color-limestone-400);
+  }
 }
 .wp-logo {
   display: inline-flex;
@@ -74,7 +105,7 @@
   z-index: 3;
   order: 1;
   flex: 1 0 100%;
-  margin-block: 2px 6px;
+  margin-block: 2px 8px;
 }
 .wp-find input {
   display: block;
@@ -133,6 +164,9 @@
   border-radius: var(--radius-tile);
   background: var(--color-field);
   box-shadow: var(--shadow-block);
+  /* the bar stays on screen, so a long list scrolls in itself */
+  max-height: max(240px, calc(100dvh - 140px));
+  overflow-y: auto;
 }
 .wp-found p {
   margin: 0;
@@ -194,6 +228,7 @@
 }
 @media (min-width: 760px) {
   .wp-bar {
+    top: 0;
     flex-wrap: nowrap;
     gap: 32px;
   }
@@ -314,13 +349,6 @@
   display: inline;
   font-weight: 700;
   color: var(--color-ink);
-}
-.wp-pos abbr {
-  border-right: 1px solid var(--color-limestone-400);
-  padding-right: 10px;
-  font-weight: 700;
-  text-decoration: none;
-  color: var(--color-book);
 }
 .wp-meta > span {
   display: inline-flex;
@@ -710,9 +738,11 @@
 /* ---------- wider screens ---------- */
 
 @media (min-width: 560px) {
-  .wp-w,
-  .wp-bar {
+  .wp-w {
     padding-inline: 36px;
+  }
+  .wp-bar {
+    --side: 36px;
   }
   .wp-list a {
     font-size: 16px;

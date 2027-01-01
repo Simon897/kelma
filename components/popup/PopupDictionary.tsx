@@ -19,6 +19,7 @@ import ribbon from "../mywords/ribbon.module.css";
 import { SayButton } from "../SayButton";
 import { useStreetMood } from "../street-mood";
 import type { PopChange, Popup, PopWord } from "./popup-scene";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 /** The most letters that stand up; a longer word stands cut short, and whole on the page. */
 const MAX = 20;
@@ -529,7 +530,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
                     <span lang="mt">{shown.typed.form}</span>: {shown.typed.means}
                   </p>
                 )}
-                <p className={`mt-1 ${shown.typed ? "line-clamp-1" : "line-clamp-2"} text-[1.0625rem] font-medium leading-snug sm:mt-2 sm:text-xl lg:text-2xl`}>{shown.meanings.join("; ")}</p>
+                <p className={`mt-1 ${shown.typed ? "line-clamp-1" : "line-clamp-2"} text-[1.0625rem] font-medium leading-snug sm:mt-2 sm:text-xl lg:text-2xl`}>{plainMeaning(shown.meanings.join("; "))}</p>
                 {forms.length > 0 && <Forms forms={forms} className="mt-1 truncate max-sm:hidden" />}
               </>
             ) : (

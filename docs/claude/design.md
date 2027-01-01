@@ -131,6 +131,10 @@ Apple fonts or Apple icons, and no dark version for now.
   straight over it. The dice, or another word of the family, empties it.
 - **One kind of switch** (`components/Switch.tsx`): the iPhone's, for Slow and for Kelma's settings.
 - **The book's letter tabs** are at least 24 px high on a computer.
+- **Word pages and the A–Z lists keep the search box on screen** while they scroll: on a phone the search line only, on a computer the whole bar.
+  Not on a screen lower than 480 px, which it would fill.
+- **Plain words:** the page says "verb", not "v. | verb", and Ġabra's "sb." and "sth." are shown as "somebody" and "something" everywhere
+  (`lib/plain-meaning.ts`). Only the showing changes: the data, saved words and the games' files keep Ġabra's text, so compare that.
 
 ## Read and hear Maltese · 31 December 2026
 

@@ -4,6 +4,7 @@ import type { Dict } from "@/lib/i18n";
 import type { AnswerEntry } from "@/lib/validate-data";
 import { wordHref } from "@/lib/word-href";
 import { ArrowIcon } from "./Icons";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 /** Today's word as a small dictionary entry: the one moment the game teaches something. */
 export function WordEntry({
@@ -25,7 +26,7 @@ export function WordEntry({
       <p className="display-caps text-4xl leading-none" lang="mt">
         {entry.word}
       </p>
-      <p className="mt-2 text-base leading-snug">{entry.gloss}</p>
+      <p className="mt-2 text-base leading-snug">{plainMeaning(entry.gloss)}</p>
       {entry.root && (
         <p className="mt-1 text-sm font-medium text-ink-soft">
           {`${d.rootLabel}: `}

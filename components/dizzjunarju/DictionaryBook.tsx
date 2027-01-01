@@ -16,6 +16,7 @@ import { SaveRibbon } from "../mywords/Ribbon";
 import ribbon from "../mywords/ribbon.module.css";
 import { openSuggestBox } from "./SuggestBox";
 import { BULK, OpenBoard, OpenShadow, PageBlock, smallBulk, ThickBook } from "./ThickBook";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 /**
  * The Dizzjunarju as a book: pages that turn, letter tabs, a search that riffles to the word.
@@ -1324,7 +1325,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
           {/* found through another form of the word: say which, so "kotba" landing on ktieb makes sense */}
           {this.exact.via[i] && !means && <span style={{ ...label, marginLeft: 8, fontSize: 14, color: SOFT }}>({this.exact.via[i]})</span>}
         </span>
-        <span style={{ fontSize: 14, lineHeight: "20px", color: SOFT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...(means && { flex: "1 1 0", minWidth: 0 }) }}>{e.gloss}</span>
+        <span style={{ fontSize: 14, lineHeight: "20px", color: SOFT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...(means && { flex: "1 1 0", minWidth: 0 }) }}>{plainMeaning(e.gloss)}</span>
         {/* what the form itself says, under its verb: ktibt, “I wrote” or “you wrote” */}
         {means && (
           <span lang="en" style={{ flexBasis: "100%", fontSize: 15, lineHeight: "20px", fontWeight: 600 }}>

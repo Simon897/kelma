@@ -19,6 +19,7 @@ import { SiteFooter } from "../SiteFooter";
 import { MyWordsMenu, SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
 import { WordSearch } from "./WordSearch";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 /**
  * A Dizzjunarju word's own page (/dizzjunarju/<word>), from Codex's flat design
@@ -111,21 +112,21 @@ export function Frame({
       {/* structured data for search engines (lib/word-seo.ts), written here from the page's own data, so the
           build doesn't also send it in the page's React data */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
+      <header className="wp-bar">
+        <a href={page("home", lang)} aria-label={d.homeAria} className="wp-logo">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
+          <img src={asset("/icon.svg")} alt="" width={36} height={36} />
+          <span className="display-caps logo-caps">{SITE_NAME}</span>
+        </a>
+        <WordSearch lang={lang} d={d} />
+        <span className="wp-tools">
+          <MyWordsMenu lang={lang} />
+          <button type="button" lang={other} aria-label={d.switchLang} onClick={() => setLang(other)} className="wp-lang">
+            {d.langShort}
+          </button>
+        </span>
+      </header>
       <div className="wp-band">
-        <header className="wp-bar">
-          <a href={page("home", lang)} aria-label={d.homeAria} className="wp-logo">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
-            <img src={asset("/icon.svg")} alt="" width={36} height={36} />
-            <span className="display-caps logo-caps">{SITE_NAME}</span>
-          </a>
-          <WordSearch lang={lang} d={d} />
-          <span className="wp-tools">
-            <MyWordsMenu lang={lang} />
-            <button type="button" lang={other} aria-label={d.switchLang} onClick={() => setLang(other)} className="wp-lang">
-              {d.langShort}
-            </button>
-          </span>
-        </header>
         <div className={`${w} wp-head`}>
           <nav aria-label={d.wordCrumbs} className="wp-crumbs">
             <ol>
@@ -188,7 +189,7 @@ function WordList({ rows, here }: { rows: WordRef[]; here?: [string, number] }) 
                 </strong>{" "}
                 <small lang="mt">{pos}</small>
               </span>
-              <span lang="en">{meaning}</span>
+              <span lang="en">{plainMeaning(meaning)}</span>
             </a>
           </li>
         );
@@ -276,14 +277,8 @@ export function WordPage({ data }: { data: WordPageData }) {
         </p>
       ))}
       <p className="wp-pos">
-        {data.pos && (
-          <>
-            <abbr lang="mt" title={legend.get(data.pos)}>
-              {data.pos}
-            </abbr>
-            {legend.get(data.pos)}
-          </>
-        )}
+        {/* in words only: "v. | verb" said it twice (the user, 2027-01-01) */}
+        {data.pos && <span>{legend.get(data.pos) ?? data.pos}</span>}
         {data.archaic && <span>· {d.wordArchaic}</span>}
         {data.fromEnglish && <span>· {d.wordFromEnglish}</span>}
         {data.verbOf && (
@@ -345,7 +340,7 @@ export function WordPage({ data }: { data: WordPageData }) {
             <ol className={data.meanings.length > 1 ? "wp-ms wp-num" : "wp-ms"}>
               {data.meanings.map((m, i) => (
                 <li key={i}>
-                  <span lang="en">{m}</span>
+                  <span lang="en">{plainMeaning(m)}</span>
                   {data.examples
                     .filter(([k]) => k === i)
                     .map(([, text]) => (
@@ -507,7 +502,7 @@ export function SpellingPage({ data }: { data: SpellingPageData }) {
                   </strong>{" "}
                   <small lang="mt">{pos}</small>
                 </span>
-                <span lang="en">{gloss}</span>
+                <span lang="en">{plainMeaning(gloss)}</span>
               </a>
             </li>
           ))}

@@ -1,6 +1,7 @@
 import formFirst from "../data/dizzjunarju/form-first.json";
 import type { Reader } from "./reader";
 import { readingLine, readings } from "./verb-meaning";
+import { plainMeaning } from "./plain-meaning";
 
 /**
  * The Dizzjunarju book: entries in Maltese alphabetical order, laid out on pages, and the
@@ -225,7 +226,7 @@ export function paginate(ents: Entry[], size: PageSize, measure: (s: string) => 
       used += GROUP_H + ROW_GAP;
       lastGroup = e.group;
     }
-    const wr = wrapMeaning(e.gloss, size.lineWidth, measure);
+    const wr = wrapMeaning(plainMeaning(e.gloss), size.lineWidth, measure);
     const h = HEAD_H + (e.forms.length ? FORMS_H : 0) + LINE_H * wr.lines.length;
     if (used + h + ROW_GAP > size.rowsHeight) {
       newPage();

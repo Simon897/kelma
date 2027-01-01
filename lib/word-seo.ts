@@ -17,6 +17,7 @@ import type { CommonGroup } from "./common-words";
 import type { EnglishPageData } from "./english-page";
 import type { AzLetter, AzPageData } from "./word-index";
 import { COMMON_PATH, englishPath, wordSlug } from "./word-href";
+import { plainMeaning } from "./plain-meaning";
 
 /** Every word page's title ends so: what the site is, in the words people search for (the user, 2026-12-26), then its name. */
 const SUFFIX = ` · Maltese dictionary · ${SITE_NAME}`;
@@ -43,12 +44,12 @@ function clip(s: string, n: number): string {
 /** As many meanings as fit in `room` characters, joined with commas; always at least (part of) the first. */
 function fit(meanings: string[], room: number): string {
   let out = "";
-  for (const m of meanings) {
+  for (const m of meanings.map(plainMeaning)) {
     const next = out ? `${out}, ${m}` : m;
     if (next.length > room) break;
     out = next;
   }
-  return out || clip(meanings[0] ?? "", room);
+  return out || clip(plainMeaning(meanings[0] ?? ""), room);
 }
 
 /** Below this many characters a meaning says nothing, so a long word's title runs past TITLE_MAX instead. */
@@ -81,12 +82,12 @@ export function englishDescription(d: EnglishPageData): string {
 /** Meanings joined with semicolons (as the book prints them), as many as fit in `room`. */
 function meaningList(meanings: string[], room: number): string {
   let out = "";
-  for (const m of meanings) {
+  for (const m of meanings.map(plainMeaning)) {
     const next = out ? `${out}; ${m}` : m;
     if (next.length > room) break;
     out = next;
   }
-  return (out || clip(meanings[0] ?? "", room)).replace(/\.$/, "");
+  return (out || clip(plainMeaning(meanings[0] ?? ""), room)).replace(/\.$/, "");
 }
 
 /**
@@ -156,7 +157,7 @@ export function wordJsonLd(d: WordPageData) {
         "@type": "DefinedTerm",
         "@id": `${url}#term`,
         name: d.w,
-        description: d.meanings.join("; "),
+        description: plainMeaning(d.meanings.join("; ")),
         url,
         inDefinedTermSet: { "@type": "DefinedTermSet", "@id": `${DICT}#set`, name: "Dizzjunarju", url: DICT, inLanguage: ["mt", "en"] },
       },
@@ -175,7 +176,7 @@ export function englishJsonLd(d: EnglishPageData) {
       breadcrumb(url, d.en),
       ...d.answers.map((a) => {
         const at = wordPageUrl(wordSlug(a.w, a.hn));
-        return { "@type": "DefinedTerm", "@id": `${at}#term`, name: a.w, description: a.meanings.join("; "), url: at, inDefinedTermSet: set };
+        return { "@type": "DefinedTerm", "@id": `${at}#term`, name: a.w, description: plainMeaning(a.meanings.join("; ")), url: at, inDefinedTermSet: set };
       }),
     ],
   };

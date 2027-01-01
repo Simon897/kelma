@@ -53,6 +53,7 @@ import { Modal } from "../Modal";
 import { CarobScene } from "./Art";
 import { GherqResult } from "./GherqResult";
 import { ClueCard, EntryRow, FoundCard, Pods, RootTiles, Stars } from "./Parts";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 type Panel = "none" | "help" | "stats";
 const iconBtn = "inline-flex size-11 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
@@ -247,8 +248,8 @@ export function GherqGame({ lang }: { lang: Lang }) {
       setEntry([]);
       setFresh(w.word);
       if (intro) endIntro();
-      setAnnounce(d.wordFound(w.word, w.gloss, w.points));
-      if (isBonus(w)) showToast(d.bonusFound, d.wordFound(w.word, w.gloss, w.points));
+      setAnnounce(d.wordFound(w.word, plainMeaning(w.gloss), w.points));
+      if (isBonus(w)) showToast(d.bonusFound, d.wordFound(w.word, plainMeaning(w.gloss), w.points));
       const nextFound = new Set(next.found);
       const newStars = starsFor(starPoints(puzzle, nextFound), total, nextFound.size);
       if (newStars > stars) {
@@ -321,7 +322,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
     if (!w) return showToast(d.hintNone);
     commit({ ...state, hints: state.hints + 1, hinted: [...state.hinted, w.word] });
     const h = hintLetter(w.word, puzzle.root);
-    const msg = d.hintAnnounce(firstSense(w.gloss), h.index + 1, h.letter);
+    const msg = d.hintAnnounce(plainMeaning(firstSense(w.gloss)), h.index + 1, h.letter);
     showToast(msg, msg, 3200);
     showCard(w.word);
   }, [bonusRound, commit, d, finished, found, puzzle, showCard, showToast, state]);

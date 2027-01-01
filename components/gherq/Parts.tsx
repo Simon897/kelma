@@ -6,6 +6,7 @@ import type { GherqWord } from "@/lib/gherq/game";
 import { isBonus, tiles } from "@/lib/gherq/game";
 import type { Dict } from "@/lib/i18n";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 const EASE = [0.45, 0, 0.2, 1] as const;
 
@@ -169,7 +170,7 @@ function WordBadge({ word, d, got }: { word: GherqWord; d: Dict; got: boolean })
  * tablets up it is always in full. line-clamp is visual only, so screen readers get all of it.
  */
 function Gloss({ text, open, className = "" }: { text: string; open: boolean; className?: string }) {
-  return <span className={`block text-sm leading-snug ${open ? "" : "line-clamp-2 md:line-clamp-none"} ${className}`}>{text}</span>;
+  return <span className={`block text-sm leading-snug ${open ? "" : "line-clamp-2 md:line-clamp-none"} ${className}`}>{plainMeaning(text)}</span>;
 }
 
 /** A found word as a small dictionary entry: word in display caps, gloss beneath, points badge. */

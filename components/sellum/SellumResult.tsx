@@ -9,6 +9,7 @@ import type { SellumPuzzle } from "@/lib/sellum/validate";
 import { Countdown } from "../Countdown";
 import { PlayNext } from "../PlayNext";
 import { WordLink, linkedWord } from "../WordLink";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 type Glosses = { glosses: Record<string, SellumGloss>; numbers: LinkNumbers };
 
@@ -42,7 +43,7 @@ function WordList({ words, glosses, d }: { words: string[]; glosses: Glosses | n
               <span lang="mt" className={`font-bold tracking-wide ${link ? linkedWord : ""}`}>
                 {w}
               </span>
-              <span className="text-sm leading-snug text-ink-soft">{text}</span>
+              <span className="text-sm leading-snug text-ink-soft">{plainMeaning(text)}</span>
             </WordLink>
           </li>
         );

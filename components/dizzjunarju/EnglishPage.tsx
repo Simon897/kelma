@@ -10,6 +10,7 @@ import { wordHref } from "@/lib/word-href";
 import { answerLead, englishJsonLd, posName, senseInSentence } from "@/lib/word-seo";
 import { SayButton } from "../SayButton";
 import { cameInMaltese, Frame, Word } from "./WordPage";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 /**
  * "Light in Maltese": an English word with several answers (lib/english-page.ts), each under a heading that says which
@@ -57,7 +58,7 @@ function Answer({ a }: { a: EnglishAnswer }) {
         <SayButton w={a.w} d={d} />
       </div>
       <p className="ew-pos">{posName(a.pos)}</p>
-      <p className="ew-ms">{a.meanings.join("; ")}</p>
+      <p className="ew-ms">{plainMeaning(a.meanings.join("; "))}</p>
       {a.handWritten && <p className="ew-hand">{d.wordHandWritten}</p>}
       {forms.length > 0 && (
         <div className="wp-forms">
@@ -110,7 +111,7 @@ export function EnglishPage({ data }: { data: EnglishPageData }) {
                       </strong>{" "}
                       <small lang="mt">{pos}</small>
                     </span>
-                    <span>{meanings}</span>
+                    <span>{plainMeaning(meanings)}</span>
                   </a>
                 </li>
               ))}

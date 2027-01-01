@@ -32,6 +32,7 @@ import { HistoryLink } from "../HistoryLink";
 import { PlayNext } from "../PlayNext";
 import { WordLink, linkedWord } from "../WordLink";
 import { FilBoard } from "./FilBoard";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 
 const iconBtn = "inline-flex size-11 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
@@ -282,7 +283,7 @@ export function FilGame({ lang }: { lang: Lang }) {
                       <b lang="mt" className={`font-extrabold ${link ? linkedWord : ""}`}>
                         {w.word}
                       </b>
-                      <span className="text-right text-sm text-ink-soft">{w.gloss}</span>
+                      <span className="text-right text-sm text-ink-soft">{plainMeaning(w.gloss)}</span>
                     </WordLink>
                   </li>
                 );

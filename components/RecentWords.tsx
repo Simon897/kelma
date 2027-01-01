@@ -5,6 +5,7 @@ import { t, type Lang } from "@/lib/i18n";
 import type { RecentWord } from "@/lib/recent-words";
 import { wordHref } from "@/lib/word-href";
 import s from "./RecentWords.module.css";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 /**
  * "New in the dictionary" under the Dizzjunarju book on the home page: the five words added most recently
@@ -120,7 +121,7 @@ function Row({ words }: { words: RecentWord[] }) {
               <a href={wordHref(word, hn)} tabIndex={copy ? -1 : undefined}>
                 <strong lang="mt">{word}</strong>
                 <span className={s.gloss}>
-                  <i>{pos}</i> <span lang="en">{meaning}</span>
+                  <i>{pos}</i> <span lang="en">{plainMeaning(meaning)}</span>
                 </span>
               </a>
             </li>
