@@ -145,6 +145,9 @@ English to Maltese. "The most important thing is that users can instantly unders
   standard model through `lib/translate.ts`, chosen in a blind test of 20 sentences. It comes by itself, without a button (the user approved the look and
   the wording the same day). It is always called automatic and carries Google's own badge,
   unchanged, as Google's rules ask; the ready examples have English of our own. If it can't come, one line says so and the words stay.
+- **"Left today"** (the user, 2026-12-31, after reaching the limit): one quiet line under the links says how many new recordings and translations the visitor
+  has left, and when to try again once one has run out (`LeftToday.tsx`, `lib/left.ts`). The numbers come with the service's answers, so the line
+  appears after the first sentence of a visit; the ready examples don't count and show nothing.
 - With a long text, Listen and the cat stay at the foot of the screen, and the page follows the word being said.
 - **Words that mean something else together are shown as one** (the user, 2026-12-31: jekk jogħġbok is "please"): `data/source/phrases.json`, used by
   the reader through `lib/phrases.ts`. One box, one meaning, lit up together, and the card still gives each word's own entry.

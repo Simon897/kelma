@@ -9,6 +9,7 @@ It is a Cloudflare Worker, because Microsoft's voice needs a secret key and the 
   changing `speechMarkup`, raise `VERSION` in `worker.ts`, or people keep hearing the saved sounds.
 - **Limits** (`gate.ts`): 480,000 characters a month and 40,000 a day, 18 new recordings a minute, 40 a visitor a day. The month
   and the minute sit just under Microsoft's free plan, so the voice must be on the free plan (F0): there it can't cost anything.
+- **What is left:** answers carry `X-Left` ("listen=37;translate=52"), and the page shows it (`lib/left.ts`, `LeftToday.tsx`). The page never asks for it alone.
 - **Privacy:** the text is never logged or stored. A sound is filed under a hash of its text for 90 days. Visitors are counted under
   a hash that changes every day. If this changes, the privacy page (`components/PrivacyPage.tsx`) must change too.
 - **Translation** (`/translate`, `translate.ts`): one text of up to 500 characters from Maltese to English, by Google's standard model
