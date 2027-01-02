@@ -1,7 +1,9 @@
 /* the home page's sections side by side (HomeTabs.tsx). slide.ts sets --p (how far along it is) and --y (where the cat stands) */
-.tabs { display: flex; align-items: flex-end; gap: 0.375rem; padding-inline: 0.5rem; }
+/* the tabs reach the edges of the screen, and the other section's curves into its strip there (.edge::after) */
+.tabs { --r: 14px; display: flex; align-items: flex-end; }
 .tabs button { flex: 1; min-width: 0; min-height: 3rem; padding: 0.375rem 0.5rem; background: var(--color-book); color: var(--color-limestone-50); font-size: 1rem; font-weight: 700; line-height: 1.15; transition: min-height 250ms; }
-.tabs button:nth-child(2) { background: var(--color-tile-present); color: var(--color-tile-present-fg); }
+.tabs button:first-child { border-top-right-radius: var(--r); }
+.tabs button:nth-child(2) { border-top-left-radius: var(--r); background: var(--color-tile-present); color: var(--color-tile-present-fg); }
 .tabs button[aria-selected="true"] { min-height: 3.625rem; }
 .tabs button[aria-selected="false"]:hover { min-height: 3.3rem; }
 .duo { position: relative; overflow: hidden; background: color-mix(in oklab, var(--color-book), var(--color-tile-present) var(--p, 0%)); color: var(--color-limestone-50); }
@@ -23,20 +25,26 @@
 /* the next section showing at the edge */
 .edge { position: absolute; inset-block: 0; z-index: 3; width: 44px; touch-action: pan-y; }
 .edge::before { content: ""; position: absolute; inset-block: 0; width: 12px; background: var(--c); }
+/* the hollow corner between the tab above and the strip */
+.edge::after { content: ""; position: absolute; top: 0; width: 22px; height: 22px; background: radial-gradient(circle at var(--o) 100%, transparent 21.5px, var(--c) 22px); }
 .edge b { position: absolute; top: calc(var(--y, 300px) - 112px); display: grid; place-items: center; width: 40px; height: 92px; background: var(--c); color: var(--f); }
 .edge svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; }
 .edge em { display: none; font-size: 1rem; font-style: normal; font-weight: 700; white-space: nowrap; writing-mode: vertical-rl; }
-.right { right: 0; --c: var(--color-tile-present); --f: var(--color-tile-present-fg); }
-.left { left: 0; --c: var(--color-book); --f: var(--color-limestone-50); }
+.right { right: 0; --o: 0; --c: var(--color-tile-present); --f: var(--color-tile-present-fg); }
+.left { left: 0; --o: 100%; --c: var(--color-book); --f: var(--color-limestone-50); }
 .right::before, .right b { right: 0; }
 .left::before, .left b { left: 0; }
+.right::after { right: 11.5px; }
+.left::after { left: 11.5px; }
+.right b { border-radius: 14px 0 0 14px; }
+.left b { border-radius: 0 14px 14px 0; }
 .left svg { transform: scaleX(-1); }
 .edge[data-off] { visibility: hidden; pointer-events: none; }
 .edge[data-hint] b { animation: peek 1s 100ms cubic-bezier(0.3, 0, 0.2, 1); }
 @keyframes peek { 35%, 55% { width: 68px; } }
 @media (min-width: 60rem) {
   .tabs { justify-content: flex-start; padding-inline: max(2rem, calc(50vw - 35.5rem)); }
-  .tabs button { flex: none; padding-inline: 1.5rem; font-size: 1.125rem; }
+  .tabs button:nth-child(n) { flex: none; padding-inline: 1.5rem; border-radius: var(--r) var(--r) 0 0; font-size: 1.125rem; }
   .scroller { grid-template-rows: 1fr auto auto 1fr; }
   .panel { grid-template-columns: 23rem 1fr; gap: 0 4rem; padding: 2.6rem 4.5rem 0 2rem; }
   .gold { padding-inline: 4.5rem 2rem; }
@@ -44,7 +52,8 @@
   .means { min-height: 2.25rem; font-size: 1.5rem; }
   .cat, .bowl { width: 210px; }
   .edge { width: 3.5rem; }
-  .edge::before { width: 1rem; }
+  .edge::before { display: none; }
+  .edge::after { display: none; }
   .edge b { inset-block: 0; align-content: center; gap: 0.875rem; width: 3.25rem; height: auto; transition: width 200ms; }
   .edge em { display: block; }
   .edge:hover b { width: 3.875rem; }

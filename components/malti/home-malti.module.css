@@ -11,7 +11,8 @@
 .meaning { min-height: 2rem; margin-top: 0.6rem; font-size: 1.25rem; font-weight: 700; }
 /* her feet are seven eighths of the way down her box */
 .cat { left: 50%; bottom: 6px; width: 10.5rem; translate: -50% 12.5%; }
-.go { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+/* the sections beside each other share their rows, so one with fewer buttons must not stretch them */
+.go { display: flex; flex-wrap: wrap; align-content: start; justify-content: center; gap: 0.75rem; }
 .go a, .go button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.5rem 1rem; border: 2px solid var(--color-ink); font-size: 1.125rem; font-weight: 700; line-height: 1.15; }
 .go .hear { background: var(--color-limestone-50); color: var(--color-ink); }
 .go .own { border-color: currentColor; }

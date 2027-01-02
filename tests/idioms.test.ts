@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import raw from "../data/source/idioms.json";
 import { findIdioms } from "../lib/idiom-search";
-import { IDIOMS, idiomPage, idiomWord, isSource, TOPICS, type IdiomRow } from "../lib/idioms";
+import { homeIdiom, IDIOMS, idiomPage, idiomWord, isSource, TOPICS, type IdiomRow } from "../lib/idioms";
 import { DRAFTS, IDIOMS_ON } from "../lib/site";
 
 const all = raw as unknown as (IdiomRow & { example: string[]; note?: string[]; source?: string; words: string[]; approved: boolean })[];
@@ -38,5 +38,13 @@ describe("idioms and sayings", () => {
     expect(all.find((i) => i.slug === found("every little helps")[0])?.english).toMatch(/every little helps/i);
     expect(found("xyzxyz")).toEqual([]);
     expect(found(" ").length).toBe(all.length);
+  });
+  it("the home page has a new one every Monday in Malta, a year without repeating", () => {
+    const on = (iso: string) => homeIdiom(new Date(iso))?.slug;
+    expect(on("2027-01-03T22:59:00Z")).toBe("ghandu-l-faham-miblul");
+    expect(on("2027-01-03T23:01:00Z")).toBe("qam-mas-serduk");
+    const year = Array.from({ length: 52 }, (_, n) => homeIdiom(new Date(Date.UTC(2026, 11, 28 + n * 7, 12)))!);
+    expect(new Set(year.map((i) => i.slug)).size).toBe(52);
+    for (const i of year) expect(i.mt.length, i.mt).toBeLessThan(40);
   });
 });

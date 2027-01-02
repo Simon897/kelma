@@ -8,25 +8,20 @@ import type { IdiomRow, Topic } from "@/lib/idioms";
 import { href } from "@/lib/routes";
 import { BASE_PATH } from "@/lib/site";
 import { SiteFooter } from "../SiteFooter";
+import { Dice } from "./Dice";
 import { DraftNotice, IdiomHeader } from "./IdiomHeader";
 import { Keep } from "./Keep";
+import { TopicLinks } from "./TopicLinks";
 import s from "./idioms.module.css";
 
-const KINDS = ["", "idiom", "proverb"] as const;
-
-/** "Idjomi u Qwiel": every expression with its literal translation and meaning, a search in both languages, and filters. */
+/**
+ * "Idjomi u Qwiel": every expression with its literal translation and meaning, in a section for each topic (the user chose it among three,
+ * 2027-01-02), with a row of links that stays on screen, a search in both languages and a die.
+ */
 export function IdiomsPage({ lang, rows, topics }: { lang: Lang; rows: IdiomRow[]; topics: Topic[] }) {
   const d = t(lang);
-  const me = lang === "mt" ? 0 : 1;
   const [typed, setTyped] = useState("");
-  const [kind, setKind] = useState<(typeof KINDS)[number]>("");
-  const [topic, setTopic] = useState<Topic | "">("");
-  const shown = findIdioms(rows, typed).filter((r) => (!kind || r.kind === kind) && (!topic || r.topic === topic));
-  const clear = () => {
-    setTyped("");
-    setKind("");
-    setTopic("");
-  };
+  const found = typed.trim() ? findIdioms(rows, typed) : null;
 
   return (
     <div className={`${s.root} ${plexSerifBold.variable}`}>
@@ -41,64 +36,69 @@ export function IdiomsPage({ lang, rows, topics }: { lang: Lang; rows: IdiomRow[
         <div className={s.in}>
           <h1 className={`display-caps logo-caps page-title ${s.title}`}>{d.idTitle}</h1>
           <p className={s.sub}>{d.idSub}</p>
-          <search>
-            <div className={s.find}>
+          <div className={s.ways}>
+            <search className={s.find}>
               <input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={d.idFind} aria-label={d.idFind} autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="search" />
               <svg aria-hidden viewBox="0 0 24 24">
                 <circle cx="10" cy="10" r="6" />
                 <path d="m15 15 6 6" />
               </svg>
-            </div>
-          </search>
+            </search>
+            <Dice lang={lang} rows={rows} />
+          </div>
         </div>
       </div>
+      {!found && <TopicLinks lang={lang} topics={topics} />}
       <main className={s.in}>
-        <div className={s.filters}>
-          <div role="group" aria-label={d.idTitle} className={s.kinds}>
-            {KINDS.map((k) => (
-              <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
-                {k === "" ? d.idEvery : k === "idiom" ? d.idIdioms : d.idProverbs}
-              </button>
-            ))}
-          </div>
-          <select aria-label={d.idTopic} value={topic} onChange={(e) => setTopic(e.target.value as Topic | "")}>
-            <option value="">{d.idAnyTopic}</option>
-            {topics.map((x) => (
-              <option key={x} value={x}>
-                {d.idTopics[x]}
-              </option>
-            ))}
-          </select>
-          <p role="status" className={s.count}>
-            {shown.length ? d.idCount(shown.length) : d.idNone}
-          </p>
-        </div>
-        {shown.length ? (
-          <ul className={s.rows}>
-            {shown.map((r) => (
-              <li key={r.slug}>
-                <a href={`${BASE_PATH}${href("idioms", lang)}/${r.slug}`}>
-                  <h2 lang="mt">
-                    <Keep>{r.mt}</Keep>
-                  </h2>
-                  <p lang="en" className={s.literal}>
-                    {r.literal}
-                  </p>
-                  <p className={s.means}>{r.meaning[me]}</p>
-                  <svg aria-hidden viewBox="0 0 24 24">
-                    <path d="M4 12h15M13 5l7 7-7 7" />
-                  </svg>
-                </a>
-              </li>
-            ))}
-          </ul>
+        <p role="status" className={found ? s.count : "sr-only"}>
+          {found && (found.length ? d.idCount(found.length) : d.idNone)}
+        </p>
+        {found ? (
+          found.length ? (
+            <Rows lang={lang} rows={found} />
+          ) : (
+            <button type="button" onClick={() => setTyped("")} className={`btn-block ${s.all}`}>
+              {d.idClear}
+            </button>
+          )
         ) : (
-          <button type="button" onClick={clear} className={`btn-block ${s.all}`}>
-            {d.idClear}
-          </button>
+          topics.map((x) => {
+            const here = rows.filter((r) => r.topic === x);
+            return (
+              <section key={x} id={x} aria-labelledby={`${x}-t`} className={s.topic}>
+                <h2 id={`${x}-t`} tabIndex={-1}>
+                  {d.idTopics[x]} <span aria-label={d.idCount(here.length)}>{here.length}</span>
+                </h2>
+                <Rows lang={lang} rows={here} />
+              </section>
+            );
+          })
         )}
       </main>
       <SiteFooter lang={lang} />
     </div>
+  );
+}
+
+function Rows({ lang, rows }: { lang: Lang; rows: IdiomRow[] }) {
+  return (
+    <ul className={s.rows}>
+      {rows.map((r) => (
+        <li key={r.slug}>
+          <a href={`${BASE_PATH}${href("idioms", lang)}/${r.slug}`}>
+            <h3 lang="mt">
+              <Keep>{r.mt}</Keep>
+            </h3>
+            <p lang="en" className={s.literal}>
+              {r.literal}
+            </p>
+            <p className={s.means}>{r.meaning[lang === "mt" ? 0 : 1]}</p>
+            <svg aria-hidden viewBox="0 0 24 24">
+              <path d="M4 12h15M13 5l7 7-7 7" />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

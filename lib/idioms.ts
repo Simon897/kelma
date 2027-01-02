@@ -2,6 +2,7 @@ import idioms from "../data/source/idioms.json";
 import words from "../data/dizzjunarju/words.json";
 import type { Lang } from "./i18n";
 import { firstMeaning } from "./my-words";
+import { maltaDateParts } from "./day-index";
 import { plainMeaning } from "./plain-meaning";
 import { href } from "./routes";
 import { DRAFTS } from "./site";
@@ -70,11 +71,33 @@ const byWords = new Map((words as unknown as [string, string, string, string, nu
 /** In the order of the Maltese alphabet. */
 export const idiomRows = (): IdiomRow[] => IDIOMS.map(row).sort((a, b) => a.mt.localeCompare(b.mt, "mt"));
 
-/** The one the home page shows. */
-export const homeIdiom = (): IdiomRow | undefined => {
-  const i = IDIOMS.find((x) => x.slug === "ghandu-l-faham-miblul") ?? IDIOMS[0];
+/**
+ * The home page's expression, a new one every Monday (the user, 2027-01-02): short ones, a year of them, then from the top again.
+ * Put new ones at the end, so that the one on screen doesn't change in the middle of a week.
+ */
+const WEEKS = `
+  ghandu-l-faham-miblul qam-mas-serduk f-hakka-t-ghajn huta-barra-mill-ilma taqtax-qalbek hobza-u-sikkina hemm-bahar-jaqsam
+  daqqa-t-id isib-ix-xaghra-fl-ghagina tar-l-ghasfur erba-ghajnejn-ahjar-minn-tnejn johlom-bil-ftajjar hasel-idejh qisek-cawla
+  bahar-zejt min-ifittex-isib tefa-l-gebla-u-heba-idu kull-par-ghal-paru hawwadni-ha-nifhmek webbes-rasu il-ftira-shuna-tajba
+  qishom-kelb-u-qattus ghajnejh-ikbar-minn-zaqqu ebda-warda-bla-xewk jorqod-daqs-bumerin habbat-bieb-iehor dak-li-tizra-tahsad
+  rasu-fuq-ghonqu tilef-rasu beda-jberraq sab-kappell-jigih qalbu-thabbat-sitta-sitta mohhu-gidra idur-ma-kull-rih
+  kelb-rieqed-la-tqajmux habel-u-satal ahmar-qroll il-giddieb-ghomru-qasir minn-zmien-il-brodu fetah-bieb
+  cawla-bajda-ma-dehret-qatt ghamel-il-qalb x-hobz-jiekol bahri-tal-bnazzi kutu-kutu aktar-ma-tikber-aktar-titghallem
+  haseb-fil-boghod qisu-aringa bil-qatra-l-qatra-timtela-l-garra jilghabha-tal-ors iz-zejjed-hu-n-nieqes
+  qis-mitt-darba-u-aqta-darba
+`
+  .trim()
+  .split(/\s+/);
+const FIRST_MONDAY = Date.UTC(2026, 11, 28);
+
+/** The one the home page shows: of the day the site is built, which is every night just after midnight in Malta. */
+export function homeIdiom(now = new Date()): IdiomRow | undefined {
+  const { year, month, day } = maltaDateParts(now);
+  const week = Math.floor((Date.UTC(year, month - 1, day) - FIRST_MONDAY) / 604_800_000);
+  const slug = WEEKS[((week % WEEKS.length) + WEEKS.length) % WEEKS.length];
+  const i = IDIOMS.find((x) => x.slug === slug) ?? IDIOMS[0];
   return i && row(i);
-};
+}
 
 /** A word as the file names it, and what the dictionary says it means. */
 export function idiomWord(name: string): { w: string; hn: number; means: string } | null {

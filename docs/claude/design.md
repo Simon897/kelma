@@ -209,6 +209,15 @@ section or these pages ("they look low quality"), and no button that hides the m
   other drawings. She always faces the way she goes, and turns round first when the reader goes back in the middle of something.
 - **Her bowl** (`components/cat/bowl.ts`) is always full and never moves, and the food is a high heap of biscuits. She stops short of it and walks up, so no leg passes over it.
 - **No "Try:" words under the search**, and the line under the title begins "X'jgħid il-Malti" (the user, 2027-01-02).
+- **The list is in a section for each topic**, with a row of topic links that stays on screen (the user, 2027-01-02, chose it over a start set with topic tiles and over
+  groups by the things the expressions mention). No filter for idioms or sayings any more. Going to a topic adds no step to the browser's history.
+- **A die picks a random expression** (the user's idea, the same day, `components/idioms/Dice.tsx`): the home page's and dictionary's own die, no words on it. It shows
+  the expression under the search, so the reader can roll again. None comes
+  back before all the others have been shown.
+- **The home page's expression changes every Monday** (the user, 2027-01-02): a list of 52 short ones in `lib/idioms.ts`. The nightly build picks it, so nothing changes while
+  a page is open.
+- **The two sections' corners are round and flow into each other** (the user, 2027-01-02, was bothered by the hard steps where tab, strip and background met): the tabs reach the
+  screen's edges, and the other section's tab curves into its strip.
 - **For the next section:** one real object from the cat's day, in her own flat colours and soft gradients, light from above, no outlines or shine marks, sized against her.
 - **The expressions** are in `data/source/idioms.json`. The expression is anybody's, but meanings, literal translations, examples and notes are written here, never copied
   from a collection. Each was looked up in real Maltese texts first. `approved` stays false until the user says yes to it. Running or building the site with

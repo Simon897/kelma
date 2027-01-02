@@ -94,6 +94,10 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   getting it exactly right): ALWAYS take a meaning from someone who explains it, and where nobody does, ask the user instead of writing a guess as if it were finished.
 - An example can be correct and still be something nobody says (the expression was put after a colon at the end of a sentence, and one translation didn't match its Maltese): ALWAYS
   write an example as a sentence someone would say, with the word or expression working inside it, and check its translation against it part by part.
+- Something drawn again beside the site's own looks foreign (a new green dice button was made for the idioms, though the home page and the dictionary already share a dice): before
+  drawing an icon, a button or a control, ALWAYS search the site for one that does the same thing, and use that one as it is.
+- One language can look right while the other is broken (a button on the home page was stretched to twice its height in Maltese, where two buttons beside it take two lines; only
+  English had been checked on a phone): ALWAYS look at each changed page in both languages at 375 px.
 
 ## Guides
 

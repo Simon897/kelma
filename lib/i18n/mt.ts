@@ -398,13 +398,10 @@ export const mt = {
   idSub: "X'jgħid il-Malti, u x'irid ifisser.", // the first half is the user's (2027-01-02); REVIEW
   idAll: "Ara l-idjomi u l-qwiel",
   idFind: "Fittex idjoma jew tifsira",
-  idEvery: "Kollha",
-  idIdioms: "Idjomi",
-  idProverbs: "Qwiel",
+  idRoll: "Espressjoni bl-addoċċ", // REVIEW
   idIdiom: "idjoma",
   idProverb: "qawl",
   idTopic: "Suġġett", // REVIEW
-  idAnyTopic: "Kull suġġett",
   idTopics: { feelings: "Sentimenti", people: "Nies", family: "Familja", character: "Karattru", looks: "Dehra u kulur", speech: "Kliem", work: "Xogħol", money: "Flus", trouble: "Inkwiet", wisdom: "Għerf", time: "Żmien", weather: "Temp u baħar" },
   idCount: (n: number) => counted(n, "espressjonijiet", "espressjoni"),
   idNone: "Ma nstab xejn.",
