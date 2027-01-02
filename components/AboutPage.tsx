@@ -15,7 +15,7 @@ import { TextPage } from "./TextPage";
  * prose with links in it, so it lives here rather than in lib/i18n. Privacy has its own page (PrivacyPage.tsx).
  */
 
-const linkClass = "font-bold text-sea-deep underline underline-offset-2 hover:text-ink";
+const linkClass = "font-bold text-link underline underline-offset-2 hover:text-ink";
 
 function Email() {
   return <ContactEmail className={linkClass} />;

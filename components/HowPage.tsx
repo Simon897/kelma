@@ -92,7 +92,7 @@ export function HowPage({ lang }: { lang: Lang }) {
               href={GABRA_URL}
               target="_blank"
               rel="noopener"
-              className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2"
+              className="inline-flex min-h-11 items-center gap-2 font-bold text-link underline underline-offset-2"
             >
               {d.howSourceLink}
               <ArrowIcon className="size-4" />

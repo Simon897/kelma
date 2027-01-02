@@ -153,7 +153,7 @@ export function GherqResult({
                   <button
                     type="button"
                     onClick={onGiveUp}
-                    className="inline-flex min-h-11 items-center text-sm font-bold text-sea-deep underline underline-offset-2"
+                    className="inline-flex min-h-11 items-center text-sm font-bold text-link underline underline-offset-2"
                   >
                     {d.showBonus}
                   </button>
@@ -216,7 +216,7 @@ export function GherqResult({
             <div>
               <p className="text-xs font-semibold text-ink-soft">{newDay ? d.gherqNewRootReady : d.nextRootIn}</p>
               {newDay ? (
-                <button type="button" onClick={() => window.location.reload()} className="mt-1 font-bold text-sea-deep underline underline-offset-2">
+                <button type="button" onClick={() => window.location.reload()} className="mt-1 font-bold text-link underline underline-offset-2">
                   {d.playNew}
                 </button>
               ) : (

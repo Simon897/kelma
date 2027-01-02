@@ -21,7 +21,7 @@ export function Forward({ to, lang, label }: { to: PageKey; lang: Lang; label?: 
     <>
       <meta httpEquiv="refresh" content={`0; url=${asset(target)}`} />
       <main className="flex min-h-dvh items-center justify-center p-6">
-        <Link href={target} className="font-bold text-sea-deep underline underline-offset-2">
+        <Link href={target} className="font-bold text-link underline underline-offset-2">
           {label ?? t(lang).playKelma}
         </Link>
       </main>

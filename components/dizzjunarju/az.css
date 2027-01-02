@@ -105,7 +105,7 @@
   font-family: var(--serif);
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--color-sea-deep);
+  color: var(--color-link);
   overflow-wrap: anywhere;
 }
 .az-list a:hover {

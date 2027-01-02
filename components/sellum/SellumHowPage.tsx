@@ -71,7 +71,7 @@ export function SellumHowPage({ lang }: { lang: Lang }) {
         <Section title={d.howSourceTitle}>
           <p>{d.howSourceBody}</p>
           <p>
-            <a href={GABRA_URL} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2">
+            <a href={GABRA_URL} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 font-bold text-link underline underline-offset-2">
               {d.howSourceLink}
               <ArrowIcon className="size-4" />
             </a>

@@ -3,7 +3,7 @@
   margin: 4px 0 10px;
 }
 .wp .wp-in a {
-  color: var(--color-sea-deep);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

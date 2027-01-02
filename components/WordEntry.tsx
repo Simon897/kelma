@@ -45,7 +45,7 @@ export function WordEntry({
       )}
       {/* a plain link: word pages are built without Next's navigation files (lib/word-href.ts) */}
       {link && (
-        <a href={wordHref(...link)} className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2">
+        <a href={wordHref(...link)} className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold text-link underline underline-offset-2">
           {d.seeInDizzjunarju}
           <ArrowIcon className="size-4" />
         </a>
