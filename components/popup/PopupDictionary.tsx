@@ -162,7 +162,9 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
       if (gone || popup.current || !canvas.current || !page.current) return;
       // no 3D on this device, or the reader is saving data: don't fetch it
       const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-      if (saving || !document.createElement("canvas").getContext("webgl2")) return flatten();
+      // text set larger than 125%: the 3D page has one size and would cut it, the flat one grows
+      const large = parseFloat(getComputedStyle(document.documentElement).fontSize) > 20;
+      if (saving || large || !document.createElement("canvas").getContext("webgl2")) return flatten();
       try {
         const { createPopup } = await import("./popup-scene");
         if (gone || popup.current) return;
@@ -422,7 +424,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
         {d.dictTitle}
       </h2>
       {mode !== "flat" && <canvas ref={canvas} aria-hidden className={`absolute inset-0 size-full touch-pan-y touch-pinch-zoom ${mode === "3d" ? "" : "opacity-0"}`} />}
-      <div className="relative z-10 mx-auto flex w-full max-w-[44rem] items-center gap-2 px-4 pt-4 sm:gap-4">
+      <div className="relative z-10 mx-auto flex w-full max-w-[44rem] items-center gap-[8px] px-[16px] pt-4 sm:gap-[16px]">
         <form role="search" action={`${BASE_PATH}${dictionary}`} onSubmit={submit} className="relative min-w-0 flex-1">
           <label htmlFor="popup-q" className="sr-only">
             {d.dictSearch}
@@ -450,7 +452,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
               if (section.current!.getBoundingClientRect().top > 40) section.current!.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             }}
             onChange={(e) => look(e.target.value)}
-            className={`h-14 w-full text-ellipsis rounded-tile border-2 border-ink bg-field pl-3 ${q || kept ? "pr-23 sm:pr-29" : "pr-13 sm:pr-17" /* room for the × only while it shows, or the prompt is cut */} text-base font-semibold text-ink shadow-[0_3px_0_rgb(46_38_24/0.35)] placeholder:font-medium placeholder:text-ink-soft sm:h-16 sm:pl-5 sm:text-xl [&::-webkit-search-cancel-button]:hidden`}
+            className={`h-[56px] w-full text-ellipsis rounded-tile border-2 border-ink bg-field pl-[12px] ${q || kept ? "pr-[92px] sm:pr-[116px]" : "pr-[52px] sm:pr-[68px]" /* room for the × only while it shows, or the prompt is cut */} text-base font-semibold text-ink shadow-[0_3px_0_rgb(46_38_24/0.35)] placeholder:font-medium placeholder:text-ink-soft sm:h-[64px] sm:pl-[20px] sm:text-xl [&::-webkit-search-cancel-button]:hidden`}
           />
           {(q || kept) && (
             <button
@@ -460,15 +462,15 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
                 look("");
                 input.current?.focus();
               }}
-              className="absolute inset-y-0 right-12 flex w-11 items-center justify-center text-ink-soft hover:text-ink sm:right-16 sm:w-13"
+              className="absolute inset-y-0 right-[48px] flex w-[44px] items-center justify-center text-ink-soft hover:text-ink sm:right-[64px] sm:w-[52px]"
             >
-              <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" className="size-5">
+              <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" className="size-[20px]">
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
           )}
-          <button type="submit" aria-label={d.homeDictGo} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-tile border-2 border-ink bg-book text-limestone-50 hover:bg-book-deep sm:w-16">
-            <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" className="size-6">
+          <button type="submit" aria-label={d.homeDictGo} className="absolute inset-y-0 right-0 flex w-[48px] items-center justify-center rounded-r-tile border-2 border-ink bg-book text-limestone-50 hover:bg-book-deep sm:w-[64px]">
+            <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" className="size-[24px]">
               <rect x="4" y="4" width="11" height="11" />
               <path d="M15.5 15.5 20 20" />
             </svg>
@@ -476,7 +478,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
         </form>
         <button type="button" onClick={dice} aria-label={d.dictRandom} title={d.dictRandom} className="dict-dice shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
-          <img src={asset("/media/dizzjunarju-dice.webp")} alt="" width={56} height={56} draggable={false} className="block size-11 sm:size-15" />
+          <img src={asset("/media/dizzjunarju-dice.webp")} alt="" width={56} height={56} draggable={false} className="block size-[44px] sm:size-[60px]" />
         </button>
       </div>
 
@@ -502,7 +504,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
         )}
         <div className="relative grid h-full content-start gap-x-12 sm:grid-cols-2 lg:gap-x-20">
           <div aria-live="polite" className="min-w-0">
-            <p className="flex items-center justify-between gap-3 text-sm font-bold text-book sm:text-base">
+            <p className={`flex items-center justify-between gap-3 text-sm font-bold text-book sm:text-base ${flat ? "flex-wrap" : ""}`}>
               <span>
                 {label}
                 {ofToday && <span suppressHydrationWarning className="font-medium text-ink-soft max-lg:hidden"> · {today.date}</span>}
@@ -511,8 +513,8 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
             </p>
             {shown ? (
               <>
-                <p className="mt-0.5 flex items-baseline gap-2.5">
-                  <a href={wordHref(shown.w, shown.hn)} lang="mt" className={`${headword} ${shown.w.length > 17 ? "text-[1.1875rem]" : shown.w.length > 13 ? "text-[1.375rem]" : "text-[1.75rem]"} leading-tight underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-ink sm:text-4xl lg:text-5xl`}>
+                <p className={`mt-0.5 flex items-baseline gap-2.5 ${flat ? "flex-wrap" : ""}`}>
+                  <a href={wordHref(shown.w, shown.hn)} lang="mt" className={`${headword} ${shown.w.length > 13 ? "text-xl" : "text-[1.75rem]"} [overflow-wrap:anywhere] leading-tight underline decoration-ink/25 decoration-2 underline-offset-4 hover:decoration-ink sm:text-4xl lg:text-5xl`}>
                     {shown.w}
                     <Num hn={shown.hn} />
                   </a>
@@ -530,7 +532,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
                     <span lang="mt">{shown.typed.form}</span>: {shown.typed.means}
                   </p>
                 )}
-                <p className={`mt-1 ${shown.typed ? "line-clamp-1" : "line-clamp-2"} text-[1.0625rem] font-medium leading-snug sm:mt-2 sm:text-xl lg:text-2xl`}>{plainMeaning(shown.meanings.join("; "))}</p>
+                <p className={`mt-1 ${shown.typed ? "line-clamp-1" : "line-clamp-2"} text-base font-medium leading-snug sm:mt-2 sm:text-xl lg:text-2xl`}>{plainMeaning(shown.meanings.join("; "))}</p>
                 {forms.length > 0 && <Forms forms={forms} className="mt-1 truncate max-sm:hidden" />}
               </>
             ) : (
@@ -542,7 +544,7 @@ export function PopupDictionary({ lang, built }: { lang: Lang; built: { word: Ho
 
           <div className="min-w-0 max-sm:mt-1.5">
             {shown?.root && shown.family.length > 0 && (
-              <p className="flex min-h-11 items-center gap-2.5">
+              <p className={`flex min-h-11 items-center gap-2.5 ${flat ? "flex-wrap" : ""}`}>
                 <span className="text-base text-ink-soft">{d.rootLabel}</span>
                 <span lang="mt" className="flex gap-1">
                   {shown.root.split("-").map((r, i) => (

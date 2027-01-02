@@ -1,10 +1,10 @@
 /* "Idjomi u Qwiel" (IdiomsPage.tsx, IdiomPage.tsx): festa gold, the user's choice (2027-01-01), and no pictures */
 .root { min-height: 100svh; background: var(--color-limestone-50); color: var(--color-ink); overflow-x: clip; --gold: var(--color-tile-present); }
-.in { max-width: 70rem; margin-inline: auto; padding-inline: 1.25rem; }
+.in { max-width: 70rem; margin-inline: auto; padding-inline: 20px; }
 .draft { padding: 0.5rem 1.25rem; background: var(--color-ink); color: var(--color-limestone-50); font-weight: 600; text-align: center; text-wrap: balance; }
 
-.bar { display: flex; align-items: center; gap: 0.5rem; height: 3.5rem; }
-.logo { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-right: auto; }
+.bar { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+.logo { display: inline-flex; align-items: center; gap: 8px; min-height: 2.75rem; margin-right: auto; }
 .up { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; font-weight: 700; }
 .up:hover { text-decoration: underline; text-underline-offset: 4px; }
 .band { background: var(--gold); color: var(--color-tile-present-fg); }
@@ -14,14 +14,14 @@
 .sub { margin: 0.6rem 0 1.4rem; font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
 .find { display: flex; max-width: 39rem; border: 2px solid var(--color-ink); background: var(--color-field); color: var(--color-ink); }
 .find:focus-within { outline: 3px solid var(--color-ink); outline-offset: 2px; }
-.find input { flex: 1; min-width: 0; height: 3.25rem; padding-inline: 0.9rem; background: none; font-size: 1.125rem; outline: none; }
+.find input { flex: 1; min-width: 0; height: 3.25rem; padding-inline: 14px; background: none; font-size: 1.125rem; outline: none; }
 .find input::placeholder { color: var(--color-ink-soft); opacity: 1; }
-.find svg { width: 1.6rem; flex: none; margin: auto 0.9rem; fill: none; stroke: currentColor; stroke-width: 2.6; }
+.find svg { width: 26px; flex: none; margin: auto 14px; fill: none; stroke: currentColor; stroke-width: 2.6; }
 .tries { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; padding: 0.5rem 0 1.25rem; }
 .tries button { min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding-top: 1.5rem; }
-.kinds { display: flex; gap: 0.5rem; }
+.kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .kinds button, .filters select { min-height: 2.75rem; padding-inline: 1rem; border: 2px solid var(--color-ink); background: none; font-weight: 700; }
 .kinds button:hover { background: var(--color-limestone-200); }
 .kinds button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-limestone-50); }

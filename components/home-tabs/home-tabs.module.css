@@ -8,7 +8,7 @@
 .duo :focus-visible { outline-color: currentColor; }
 .scroller { display: grid; grid-template-columns: 100% 100%; grid-template-rows: auto 1fr auto; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .scroller::-webkit-scrollbar { display: none; }
-.panel { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; row-gap: 1.6rem; justify-self: center; width: 100%; max-width: 75rem; padding: 2.2rem 1.6rem 2.75rem; text-align: center; scroll-snap-align: center; scroll-snap-stop: always; }
+.panel { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 1.6rem; justify-self: center; width: 100%; max-width: 75rem; padding: 2.2rem 26px 2.75rem; text-align: center; scroll-snap-align: center; scroll-snap-stop: always; }
 .gold { color: var(--color-tile-present-fg); }
 .gold .sub { color: inherit; }
 .draft { margin-top: 0.6rem; font-weight: 600; text-wrap: balance; }
@@ -21,10 +21,10 @@
 .cat > * { position: absolute; inset: 0; }
 
 /* the next section showing at the edge */
-.edge { position: absolute; inset-block: 0; z-index: 3; width: 2.75rem; touch-action: pan-y; }
-.edge::before { content: ""; position: absolute; inset-block: 0; width: 0.75rem; background: var(--c); }
-.edge b { position: absolute; top: calc(var(--y, 300px) - 112px); display: grid; place-items: center; width: 2.5rem; height: 5.75rem; background: var(--c); color: var(--f); }
-.edge svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 3; }
+.edge { position: absolute; inset-block: 0; z-index: 3; width: 44px; touch-action: pan-y; }
+.edge::before { content: ""; position: absolute; inset-block: 0; width: 12px; background: var(--c); }
+.edge b { position: absolute; top: calc(var(--y, 300px) - 112px); display: grid; place-items: center; width: 40px; height: 92px; background: var(--c); color: var(--f); }
+.edge svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; }
 .edge em { display: none; font-size: 1rem; font-style: normal; font-weight: 700; white-space: nowrap; writing-mode: vertical-rl; }
 .right { right: 0; --c: var(--color-tile-present); --f: var(--color-tile-present-fg); }
 .left { left: 0; --c: var(--color-book); --f: var(--color-limestone-50); }
@@ -33,7 +33,7 @@
 .left svg { transform: scaleX(-1); }
 .edge[data-off] { visibility: hidden; pointer-events: none; }
 .edge[data-hint] b { animation: peek 1s 100ms cubic-bezier(0.3, 0, 0.2, 1); }
-@keyframes peek { 35%, 55% { width: 4.25rem; } }
+@keyframes peek { 35%, 55% { width: 68px; } }
 @media (min-width: 60rem) {
   .tabs { justify-content: flex-start; padding-inline: max(2rem, calc(50vw - 35.5rem)); }
   .tabs button { flex: none; padding-inline: 1.5rem; font-size: 1.125rem; }

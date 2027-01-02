@@ -42,8 +42,8 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           <LangToggle lang={lang} page="home" className="bg-limestone-50" />
         </div>
         {/* phones: the top padding clears the buttons in the corner, which are as wide as the wordmark */}
-        <div className="flex flex-col items-center px-4 pt-16 text-center sm:pt-14">
-          <h1 className="display-caps logo-caps text-[2.75rem] leading-none sm:text-7xl">{SITE_NAME}</h1>
+        <div className="flex flex-col items-center px-4 pt-[max(64px,4rem)] text-center sm:pt-14">
+          <h1 className="display-caps logo-caps text-[min(2.75rem,16vw)] leading-none sm:text-[min(4.5rem,15vw)]">{SITE_NAME}</h1>
           {/* Says what the site is, so the site's name and the Kelma game aren't confused. */}
           <p className="mt-1 text-sm font-semibold text-ink-soft sm:mt-2 sm:text-lg">{d.siteTagline}</p>
         </div>
