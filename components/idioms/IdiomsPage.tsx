@@ -15,7 +15,7 @@ import s from "./idioms.module.css";
 const KINDS = ["", "idiom", "proverb"] as const;
 
 /** "Idjomi u Qwiel": every expression with its literal translation and meaning, a search in both languages, and filters. */
-export function IdiomsPage({ lang, rows, topics, tries }: { lang: Lang; rows: IdiomRow[]; topics: Topic[]; tries: string[] }) {
+export function IdiomsPage({ lang, rows, topics }: { lang: Lang; rows: IdiomRow[]; topics: Topic[] }) {
   const d = t(lang);
   const me = lang === "mt" ? 0 : 1;
   const [typed, setTyped] = useState("");
@@ -49,14 +49,6 @@ export function IdiomsPage({ lang, rows, topics, tries }: { lang: Lang; rows: Id
                 <path d="m15 15 6 6" />
               </svg>
             </div>
-            <p className={s.tries}>
-              {d.idTry}
-              {tries.map((x) => (
-                <button key={x} type="button" onClick={() => (clear(), setTyped(x))}>
-                  {x}
-                </button>
-              ))}
-            </p>
           </search>
         </div>
       </div>
