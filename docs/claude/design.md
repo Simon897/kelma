@@ -208,6 +208,7 @@ section or these pages ("they look low quality"), and no button that hides the m
 - **One cat for every movement** (`components/cat/walking-cat.ts`, built on the sitting cat): she looked like three different cats when her run and her meal came from
   other drawings. She always faces the way she goes, and turns round first when the reader goes back in the middle of something.
 - **Her bowl** (`components/cat/bowl.ts`) is always full and never moves, and the food is a high heap of biscuits. She stops short of it and walks up, so no leg passes over it.
+- **No "Try:" words under the search**, and the line under the title begins "X'jgħid il-Malti" (the user, 2027-01-02).
 - **For the next section:** one real object from the cat's day, in her own flat colours and soft gradients, light from above, no outlines or shine marks, sized against her.
 - **The expressions** are in `data/source/idioms.json`. The expression is anybody's, but meanings, literal translations, examples and notes are written here, never copied
   from a collection. Each was looked up in real Maltese texts first. `approved` stays false until the user says yes to it. Running or building the site with

@@ -375,7 +375,6 @@ export const en: Dict = {
   idSub: "What Maltese people say, and what they really mean.",
   idAll: "See idioms and sayings",
   idFind: "Search idioms or meanings",
-  idTry: "Try:",
   idEvery: "All",
   idIdioms: "Idioms",
   idProverbs: "Sayings",

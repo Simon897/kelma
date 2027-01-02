@@ -395,10 +395,9 @@ export const mt = {
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
   // --- "Idjomi u Qwiel" (/idjomi) and its section of the home page. All new on 2027-01-01 ---
   idTitle: "Idjomi u Qwiel", // the user's name for it, 2026-12-31
-  idSub: "Dak li jgħidu l-Maltin, u x'iridu jfissru.",
+  idSub: "X'jgħid il-Malti, u x'irid ifisser.", // the first half is the user's (2027-01-02); REVIEW
   idAll: "Ara l-idjomi u l-qwiel",
   idFind: "Fittex idjoma jew tifsira",
-  idTry: "Ipprova:",
   idEvery: "Kollha",
   idIdioms: "Idjomi",
   idProverbs: "Qwiel",

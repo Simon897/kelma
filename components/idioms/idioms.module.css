@@ -7,7 +7,7 @@
 .logo { display: inline-flex; align-items: center; gap: 8px; min-height: 2.75rem; margin-right: auto; }
 .up { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; font-weight: 700; }
 .up:hover { text-decoration: underline; text-underline-offset: 4px; }
-.band { background: var(--gold); color: var(--color-tile-present-fg); }
+.band { padding-bottom: 1.75rem; background: var(--gold); color: var(--color-tile-present-fg); }
 .band :focus-visible { outline-color: var(--color-ink); }
 .sand { background: var(--color-bg); }
 .title { padding-top: 1.5rem; text-wrap: balance; }
@@ -17,8 +17,6 @@
 .find input { flex: 1; min-width: 0; height: 3.25rem; padding-inline: 14px; background: none; font-size: 1.125rem; outline: none; }
 .find input::placeholder { color: var(--color-ink-soft); opacity: 1; }
 .find svg { width: 26px; flex: none; margin: auto 14px; fill: none; stroke: currentColor; stroke-width: 2.6; }
-.tries { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; padding: 0.5rem 0 1.25rem; }
-.tries button { min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding-top: 1.5rem; }
 .kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; }
