@@ -1,6 +1,6 @@
 import { withoutArticle, type ExactResult } from "./dizzjunarju-book";
 import type { Lang } from "./i18n";
-import { SUGGEST_URL } from "./site";
+import { SUGGEST_URL, DRAFTS } from "./site";
 import { KEYS, readJSON, writeJSON } from "./storage";
 
 /** How long typing has to pause before a search counts as finished. */
@@ -44,7 +44,7 @@ export function reportMissed(word: string, lang: Lang): void {
   if (sent.includes(word)) return;
   writeJSON(KEYS.missedSent, [...sent, word].slice(-MAX_REMEMBERED));
   sentThisVisit++;
-  if (process.env.NODE_ENV === "development") {
+  if (process.env.NODE_ENV === "development" || DRAFTS) {
     console.debug("[missed search]", word);
     return;
   }

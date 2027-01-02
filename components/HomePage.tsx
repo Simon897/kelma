@@ -11,9 +11,11 @@ import { HomeStreet } from "./HomeStreet";
 import { LangToggle } from "./LangToggle";
 import { MyWordsMenu } from "./mywords/Ribbon";
 import { PopupDictionary } from "./popup/PopupDictionary";
+import { HomeTabs } from "./home-tabs/HomeTabs";
 import { HomeMalti } from "./malti/HomeMalti";
 import { RecentWords } from "./RecentWords";
 import { SiteFooter } from "./SiteFooter";
+import { homeIdiom } from "@/lib/idioms";
 import { homeWords } from "@/lib/recent-words";
 import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
 
@@ -27,6 +29,7 @@ import { plexSerifBoldLazy } from "@/lib/fonts-serif-word";
  */
 export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boolean }) {
   const d = t(lang);
+  const idiom = homeIdiom();
   return (
     // The footer sits at the bottom of the screen even when the page is shorter (tall or ultrawide screens).
     <div className="flex min-h-svh flex-col">
@@ -76,8 +79,8 @@ export function HomePage({ lang, redirect = true }: { lang: Lang; redirect?: boo
           </div>
         </div>
       </main>
-      {/* the way to the learners page, a section of its own (the user, 2026-12-31) */}
-      <HomeMalti lang={lang} />
+      {/* the way to the learners page, a section of its own (the user, 2026-12-31), and to the idioms beside it (2027-01-01) */}
+      {idiom ? <HomeTabs lang={lang} idiom={{ slug: idiom.slug, mt: idiom.mt, means: idiom.meaning[lang === "mt" ? 0 : 1] }} /> : <HomeMalti lang={lang} />}
       <SiteFooter lang={lang} />
     </div>
   );

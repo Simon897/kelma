@@ -5,13 +5,13 @@ import { t, type Lang } from "@/lib/i18n";
 import { href, type PageKey } from "@/lib/routes";
 import { KEYS, writeJSON } from "@/lib/storage";
 
-/** Goes to the same page in the other language and remembers the choice. */
-export function LangToggle({ lang, page, className = "" }: { lang: Lang; page: PageKey; className?: string }) {
+/** Goes to the same page in the other language and remembers the choice. `under` is the rest of the address, where a page has others under it ("/taqtax-qalbek"). */
+export function LangToggle({ lang, page, under = "", className = "" }: { lang: Lang; page: PageKey; under?: string; className?: string }) {
   const other: Lang = lang === "mt" ? "en" : "mt";
   const d = t(lang);
   return (
     <Link
-      href={href(page, other)}
+      href={href(page, other) + under}
       hrefLang={other}
       aria-label={d.switchLang}
       onClick={() => writeJSON(KEYS.lang, other)}

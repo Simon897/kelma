@@ -1,5 +1,5 @@
 import type { Lang } from "./i18n";
-import { SUGGEST_URL } from "./site";
+import { SUGGEST_URL, DRAFTS } from "./site";
 import { KEYS, readJSON, writeJSON } from "./storage";
 
 export type RejectedGame = "kelma" | "sellum";
@@ -18,7 +18,7 @@ export function reportRejected(word: string, game: RejectedGame, lang: Lang): vo
   const sent = readJSON<string[]>(KEYS.rejectedSent) ?? [];
   if (sent.includes(word)) return;
   writeJSON(KEYS.rejectedSent, [...sent, word].slice(-MAX_REMEMBERED));
-  if (process.env.NODE_ENV === "development") {
+  if (process.env.NODE_ENV === "development" || DRAFTS) {
     console.debug("[rejected]", word, game);
     return;
   }

@@ -1,4 +1,4 @@
-import { SITE_URL, SUGGEST_URL } from "./site";
+import { SITE_URL, SUGGEST_URL, DRAFTS } from "./site";
 
 /**
  * Finished games, counted per day in the user's Google Sheet (their yes, 2026-12-26): the "Game totals" tab,
@@ -43,7 +43,7 @@ export function gameTotals(p: AnalyticsEvent["game_end"]): Record<string, string
 }
 
 export function track<E extends keyof AnalyticsEvent>(event: E, props: AnalyticsEvent[E]): void {
-  if (process.env.NODE_ENV === "development") {
+  if (process.env.NODE_ENV === "development" || DRAFTS) {
     console.debug("[track]", event, props);
     return;
   }

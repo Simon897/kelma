@@ -119,6 +119,7 @@ on a laptop), the newest words, and the section that opens "Read and hear Maltes
 | 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
 | 2026-12-26 | The home page has too many things on it: featured cards for the word test, a line in place of the newest words, and small game tiles on phones were all tried and turned down. It stays as it was, **with one line at the very bottom**: "Learning Maltese?" and the link "Ipprova l-Malti tiegħek" / "Try out your Maltese" (the user's choice). The line opens a page of its own for the word test and the reader. |
 | 2026-12-31 | The line at the bottom of the home page gives way to a section of its own, with the cat ("She listens"). The page it opens is now only for reading and hearing Maltese, "Word by word" on green, and the word test is off the site. See below. |
+| 2027-01-01 | The learners section of the home page gets a neighbour, "Idjomi u Qwiel", on gold. See below. The user went through every expression one by one on 1 and 2 January, the page texts too; all 154 are approved. |
 | 2027-01-01 | The interface was reviewed against Apple's guidelines, and the user approved all four steps of the plan ("happy to do all 4 steps"): polish, not a redesign. See below. |
 
 ## Polish after Apple's guidelines · 1 January 2027
@@ -195,6 +196,25 @@ English to Maltese. "The most important thing is that users can instantly unders
   changes (`npm run dictionary` does it).
 - **The word test** ("How many Maltese words do you know?", 26 to 31 December 2026) was taken off the site by the user. Its addresses forward here, and
   its storage name, `kelma:word-test`, is never used again.
+
+## Idioms and sayings · 1 January 2027
+
+`/idjomi`, `/en/idioms` (`components/idioms/`): a searchable list, and a page for each expression. The user's choices: **gold**, **no pictures** on the home
+section or these pages ("they look low quality"), and no button that hides the meaning. More sections of this kind will follow, with one theme.
+
+- **The home page's two sections lie side by side** (`components/home-tabs/`): "Read and hear Maltese" on green, then the idioms. The user's idea: the page slides,
+  the cat runs along with it, and the colour fades. Tabs and a coloured edge show that there is a second section. It moves only when the reader taps or swipes, both
+  sections are in the page for search engines, and with reduced motion she is simply there.
+- **One cat for every movement** (`components/cat/walking-cat.ts`, built on the sitting cat): she looked like three different cats when her run and her meal came from
+  other drawings. She always faces the way she goes, and turns round first when the reader goes back in the middle of something.
+- **Her bowl** (`components/cat/bowl.ts`) is always full and never moves, and the food is a high heap of biscuits. She stops short of it and walks up, so no leg passes over it.
+- **For the next section:** one real object from the cat's day, in her own flat colours and soft gradients, light from above, no outlines or shine marks, sized against her.
+- **The expressions** are in `data/source/idioms.json`. The expression is anybody's, but meanings, literal translations, examples and notes are written here, never copied
+  from a collection. Each was looked up in real Maltese texts first. `approved` stays false until the user says yes to it. Running or building the site with
+  `NEXT_PUBLIC_DRAFTS=1` shows them all, marked as a draft and closed to search engines: that is the test site. The live site shows only approved ones.
+  An address (`slug`) is permanent once it is live.
+- **An example uses the expression inside a sentence**, as people talk ("għax", "imma"), not after a colon at the end (the user, 2027-01-01: "it doesn't reflect how
+  it would actually be used in real life"). Prefer a Maltese word to a loanword there: *bennej*, not *plamer*; *imgħallem*, not *maniġer*.
 
 ## My words (Kliemi) · 24 December 2026
 

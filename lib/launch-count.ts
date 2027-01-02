@@ -1,4 +1,4 @@
-import { SITE_URL, SUGGEST_URL } from "./site";
+import { SITE_URL, SUGGEST_URL, DRAFTS } from "./site";
 
 /**
  * Visits from the links the user posts (their yes, 2026-12-26). Cloudflare's visitor counts leave out
@@ -28,7 +28,7 @@ export function countLaunchVisit(): void {
   const w = window as Window & { __launchFrom?: string };
   const name = launchName(w.__launchFrom);
   delete w.__launchFrom;
-  if (!name || !SUGGEST_URL || window.location.host !== new URL(SITE_URL).host) return;
+  if (DRAFTS || !name || !SUGGEST_URL || window.location.host !== new URL(SITE_URL).host) return;
   try {
     // As in lib/analytics.ts: a "simple" request whose reply isn't needed.
     void fetch(SUGGEST_URL, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams({ kind: "from", from: name }) }).catch(() => {});

@@ -2,7 +2,7 @@ import { azHref } from "../lib/az-href";
 import { GAMES, type GameKey } from "../lib/carousel";
 import { t, type Lang } from "../lib/i18n";
 import { href, type PageKey } from "../lib/routes";
-import { BASE_PATH, SITE_NAME } from "../lib/site";
+import { BASE_PATH, IDIOMS_ON, SITE_NAME } from "../lib/site";
 import { COMMON_PATH } from "../lib/word-href";
 import { ContactEmail } from "./ContactEmail";
 import "./site-footer.css";
@@ -22,7 +22,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
     [d.footDictionary, [[d.footSearch, to("dizzjunarju")], [d.footAllWords, azHref()], [d.myTitle, to("myWords")]]],
     [d.footGames, GAMES.map((g) => [GAME_NAMES[g], to(g), "mt"])],
     // the page of common words is for people who search in English, so it has no Maltese version
-    [d.footLearn, [...(lang === "en" ? ([[d.footCommon, BASE_PATH + COMMON_PATH]] as [string, string][]) : []), [d.mlTitle, to("malti")]]],
+    [d.footLearn, [...(lang === "en" ? ([[d.footCommon, BASE_PATH + COMMON_PATH]] as [string, string][]) : []), [d.mlTitle, to("malti")], ...(IDIOMS_ON ? ([[d.idTitle, to("idioms")]] as [string, string][]) : [])]],
     [SITE_NAME, [[d.footAbout, to("about")], [d.privacyLink, to("privacy")]]],
   ];
   return (
