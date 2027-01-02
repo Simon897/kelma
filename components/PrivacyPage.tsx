@@ -57,7 +57,7 @@ export function PrivacyPage({ lang }: { lang: Lang }) {
           PURPOSE AND NONINFRINGEMENT.
         </p>
         <p>
-          {ask} <ContactEmail className="font-bold text-sea-deep underline underline-offset-2 hover:text-ink" />
+          {ask} <ContactEmail className="font-bold text-link underline underline-offset-2 hover:text-ink" />
         </p>
       </div>
     </TextPage>

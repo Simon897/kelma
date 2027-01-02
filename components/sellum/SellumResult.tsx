@@ -156,7 +156,7 @@ export function SellumResult({
             <div>
               <p className="text-xs font-semibold text-ink-soft">{newDay ? d.newWordReady : d.nextWordIn}</p>
               {newDay ? (
-                <button type="button" onClick={() => window.location.reload()} className="mt-1 font-bold text-sea-deep underline underline-offset-2">
+                <button type="button" onClick={() => window.location.reload()} className="mt-1 font-bold text-link underline underline-offset-2">
                   {d.playNew}
                 </button>
               ) : (

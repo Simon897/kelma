@@ -400,7 +400,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
                 endIntro();
                 setPanel("help");
               }}
-              className="font-bold text-sea-deep underline underline-offset-2"
+              className="font-bold text-link underline underline-offset-2"
             >
               {d.helpTitle}
             </button>
@@ -540,7 +540,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
                   {newDay ? d.gherqNewRootReady : d.nextRootIn}
                   <br />
                   {newDay ? (
-                    <button type="button" onClick={() => window.location.reload()} className="text-base font-bold text-sea-deep underline underline-offset-2">
+                    <button type="button" onClick={() => window.location.reload()} className="text-base font-bold text-link underline underline-offset-2">
                       {d.playNew}
                     </button>
                   ) : (
@@ -637,7 +637,7 @@ export function GherqGame({ lang }: { lang: Lang }) {
           <p>{d.gherqHelpCounts}</p>
           <p>{d.gherqHelpPoints}</p>
           <p>{d.gherqHelpFree}</p>
-          <Link href={href("gherqHow", lang)} className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2">
+          <Link href={href("gherqHow", lang)} className="inline-flex min-h-11 items-center gap-2 font-bold text-link underline underline-offset-2">
             {d.helpMore}
             <ArrowIcon className="size-4" />
           </Link>

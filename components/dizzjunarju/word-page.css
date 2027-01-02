@@ -206,7 +206,7 @@
 .wp-found strong {
   font-family: var(--serif);
   font-size: 1.125rem;
-  color: var(--color-sea-deep);
+  color: var(--color-link);
 }
 .wp-found small {
   font-size: 0.875rem;
@@ -392,16 +392,15 @@
 .wp-h2s {
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--color-book);
 }
 .wp-sub {
   font-size: 0.875rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: var(--color-book);
 }
 .wp-sub a {
+  color: var(--color-link);
   text-transform: none;
   letter-spacing: normal;
 }
@@ -416,7 +415,7 @@
   min-height: 44px;
   align-items: center;
   font-weight: 700;
-  color: var(--color-sea-deep);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -610,7 +609,7 @@
   content: "";
   width: 16px;
   height: 16px;
-  background: var(--color-sea-deep);
+  background: var(--color-link);
   -webkit-mask: var(--wp-arrow) center / contain no-repeat;
   mask: var(--wp-arrow) center / contain no-repeat;
 }
@@ -620,7 +619,7 @@
 .wp-list strong {
   font-family: var(--serif);
   font-size: 1.125rem;
-  color: var(--color-sea-deep);
+  color: var(--color-link);
 }
 .wp-list small {
   white-space: nowrap;

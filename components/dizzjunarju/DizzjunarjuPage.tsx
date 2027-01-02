@@ -61,7 +61,7 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
       <main className="mx-auto max-w-[1320px] pb-10 pt-1 min-[900px]:pt-4">
         <div className="flex flex-col items-center px-4 text-center min-[900px]:pb-5">
           {look && (
-            <Link href={href("dizzjunarju", lang)} className="mb-1 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-sea-deep underline underline-offset-2 min-[900px]:mb-3">
+            <Link href={href("dizzjunarju", lang)} className="mb-1 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-link underline underline-offset-2 min-[900px]:mb-3">
               <ArrowIcon className="size-4 rotate-180" />
               {d.dictBackToMain}
             </Link>
@@ -82,7 +82,7 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
 
         <div className="mt-6 flex flex-col items-center px-4 text-center text-sm leading-relaxed text-ink-soft">
           <p className="max-w-[60ch]">{d.dictCredit}</p>
-          <a href={GABRA_URL} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2">
+          <a href={GABRA_URL} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 font-bold text-link underline underline-offset-2">
             {d.howSourceLink}
             <ArrowIcon className="size-4" />
           </a>

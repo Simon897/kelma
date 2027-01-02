@@ -338,7 +338,7 @@ export function Game({ lang }: { lang: Lang }) {
                 <div>
                   <p className="text-xs font-semibold text-ink-soft">{newDay ? d.newWordReady : d.nextWordIn}</p>
                   {newDay ? (
-                    <button type="button" onClick={() => window.location.reload()} className="mt-1 font-bold text-sea-deep underline underline-offset-2">
+                    <button type="button" onClick={() => window.location.reload()} className="mt-1 font-bold text-link underline underline-offset-2">
                       {d.playNew}
                     </button>
                   ) : (
@@ -418,7 +418,7 @@ function ResultBar({
             {newDay ? d.newWordReady : d.nextWordIn}
             <br />
             {newDay ? (
-              <button type="button" onClick={() => window.location.reload()} className="text-base font-bold text-sea-deep underline underline-offset-2">
+              <button type="button" onClick={() => window.location.reload()} className="text-base font-bold text-link underline underline-offset-2">
                 {d.playNew}
               </button>
             ) : (
@@ -458,7 +458,7 @@ function HelpBody({ d, lang }: { d: ReturnType<typeof t>; lang: Lang }) {
           <p className="mt-1.5 text-sm">{r.text}</p>
         </div>
       ))}
-      <Link href={href("how", lang)} className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2">
+      <Link href={href("how", lang)} className="inline-flex min-h-11 items-center gap-2 font-bold text-link underline underline-offset-2">
         {d.helpMore}
         <ArrowIcon className="size-4" />
       </Link>

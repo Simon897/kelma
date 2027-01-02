@@ -298,7 +298,7 @@ export function SellumGame({ lang }: { lang: Lang }) {
                 {newDay ? d.newWordReady : d.nextWordIn}
                 <br />
                 {newDay ? (
-                  <button type="button" onClick={() => window.location.reload()} className="text-base font-bold text-sea-deep underline underline-offset-2">
+                  <button type="button" onClick={() => window.location.reload()} className="text-base font-bold text-link underline underline-offset-2">
                     {d.playNew}
                   </button>
                 ) : (
@@ -358,7 +358,7 @@ export function SellumGame({ lang }: { lang: Lang }) {
           <SmallLadder caption={d.sellumHelpGreen} />
           <p>{d.sellumHelpEdit}</p>
           <p>{d.sellumHelpLives}</p>
-          <Link href={href("sellumHow", lang)} className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2">
+          <Link href={href("sellumHow", lang)} className="inline-flex min-h-11 items-center gap-2 font-bold text-link underline underline-offset-2">
             {d.helpMore}
             <ArrowIcon className="size-4" />
           </Link>

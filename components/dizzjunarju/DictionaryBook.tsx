@@ -1345,7 +1345,7 @@ export class DictionaryBook extends Component<BookProps, { tick: number }> {
           this.closeSuggestions();
           openSuggestBox(this.q);
         }}
-        style={{ alignSelf: "flex-start", minHeight: 44, padding: 0, background: "none", border: 0, cursor: "pointer", textAlign: "left", fontSize: 15, lineHeight: "20px", fontWeight: 700, color: "var(--color-sea-deep)", textDecoration: "underline", textUnderlineOffset: 2 }}
+        style={{ alignSelf: "flex-start", minHeight: 44, padding: 0, background: "none", border: 0, cursor: "pointer", textAlign: "left", fontSize: 15, lineHeight: "20px", fontWeight: 700, color: "var(--color-link)", textDecoration: "underline", textUnderlineOffset: 2 }}
       >
         {this.props.d.dictEmptySuggest}
       </button>

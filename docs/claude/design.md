@@ -32,7 +32,9 @@ same change (to the "Kelma archive" folder on the Desktop if it isn't in git; ne
   uniform radii, fade-up-on-scroll).
 - **Tokens** are at the top of `app/globals.css`: page sand `--color-bg` #edd2a4, limestone 50–400, ink
   #2e2618 and ink-soft, sea (Sellum), soil (Għerq), tile-correct green (Kelma), luzzu red (Kobba), ochre,
-  book green (Dizzjunarju). Use tokens, not new hex values. Fonts: Bricolage Grotesque everywhere, and
+  book green (Dizzjunarju). Use tokens, not new hex values.
+  **Text that can be tapped is the book's green** (`--color-link`; the user, 2027-01-02, in place of the blue, which didn't fit): links with their underline, words
+  in lists with their arrow, never by colour alone. Headings on word pages are ink, not green (the home page still has two small green ones). The blue, sea, is Sellum's. Fonts: Bricolage Grotesque everywhere, and
   IBM Plex Serif for the dictionary's headwords and pages.
 - **Rules that don't bend:** phone first at 375 px wide; on the home page the dictionary's search box stays
   above the fold at 375×667, and the games come straight after the book; WCAG 2.2 AA contrast measured in code;
@@ -121,6 +123,7 @@ on a laptop), the newest words, and the section that opens "Read and hear Maltes
 | 2026-12-31 | The line at the bottom of the home page gives way to a section of its own, with the cat ("She listens"). The page it opens is now only for reading and hearing Maltese, "Word by word" on green, and the word test is off the site. See below. |
 | 2027-01-01 | The learners section of the home page gets a neighbour, "Idjomi u Qwiel", on gold. See below. The user went through every expression one by one on 1 and 2 January, the page texts too; all 154 are approved. |
 | 2027-01-01 | The interface was reviewed against Apple's guidelines, and the user approved all four steps of the plan ("happy to do all 4 steps"): polish, not a redesign. See below. |
+| 2027-01-02 | The user doubted the blue of links and words in lists, and chose the book's green from four colours shown on real pages (blue, green, dark terracotta red, plain ink). Word pages had mixed blue and green links. The blue buttons outside Sellum are not decided. |
 
 ## Polish after Apple's guidelines · 1 January 2027
 

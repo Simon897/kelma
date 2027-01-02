@@ -35,6 +35,8 @@
      rim around the pages. */
   --color-book: #275430;
   --color-book-deep: #1d4226;
+  /* Text that can be tapped: links, and words in lists (the user, 2027-01-02, in place of the blue). Sea stays Sellum's. */
+  --color-link: var(--color-book);
 
   /* the logo's green, the same in high contrast too */
   --color-brand: #427a35;

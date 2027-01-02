@@ -90,7 +90,7 @@ export function SuggestBox({ d, lang }: { d: Dict; lang: Lang }) {
                 setStatus({ s: "idle" });
                 requestAnimationFrame(() => wordInput.current?.focus());
               }}
-              className="min-h-11 font-bold text-sea-deep underline underline-offset-2"
+              className="min-h-11 font-bold text-link underline underline-offset-2"
             >
               {d.suggestAnother}
             </button>
