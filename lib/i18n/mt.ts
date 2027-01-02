@@ -395,32 +395,32 @@ export const mt = {
   homeRecentWords: "Kliem ġdid fid-dizzjunarju", // REVIEW
   // --- "Idjomi u Qwiel" (/idjomi) and its section of the home page. All new on 2027-01-01 ---
   idTitle: "Idjomi u Qwiel", // the user's name for it, 2026-12-31
-  idSub: "Dak li jgħidu l-Maltin, u x'iridu jfissru.", // REVIEW
-  idAll: "Ara l-idjomi u l-qwiel", // REVIEW
-  idFind: "Fittex idjoma jew tifsira", // REVIEW
-  idTry: "Ipprova:", // REVIEW
-  idEvery: "Kollha", // REVIEW
+  idSub: "Dak li jgħidu l-Maltin, u x'iridu jfissru.",
+  idAll: "Ara l-idjomi u l-qwiel",
+  idFind: "Fittex idjoma jew tifsira",
+  idTry: "Ipprova:",
+  idEvery: "Kollha",
   idIdioms: "Idjomi",
   idProverbs: "Qwiel",
   idIdiom: "idjoma",
   idProverb: "qawl",
   idTopic: "Suġġett", // REVIEW
-  idAnyTopic: "Kull suġġett", // REVIEW
-  idTopics: { feelings: "Sentimenti", people: "Nies", family: "Familja", character: "Karattru", looks: "Dehra u kulur", speech: "Kliem", work: "Xogħol", money: "Flus", trouble: "Inkwiet", wisdom: "Għerf", time: "Żmien", weather: "Temp u baħar" }, // REVIEW
-  idCount: (n: number) => counted(n, "espressjonijiet", "espressjoni"), // REVIEW
-  idNone: "Ma nstab xejn.", // REVIEW
-  idClear: "Ara kollha", // REVIEW
+  idAnyTopic: "Kull suġġett",
+  idTopics: { feelings: "Sentimenti", people: "Nies", family: "Familja", character: "Karattru", looks: "Dehra u kulur", speech: "Kliem", work: "Xogħol", money: "Flus", trouble: "Inkwiet", wisdom: "Għerf", time: "Żmien", weather: "Temp u baħar" },
+  idCount: (n: number) => counted(n, "espressjonijiet", "espressjoni"),
+  idNone: "Ma nstab xejn.",
+  idClear: "Ara kollha",
   idMeaning: "Tifsira",
-  idLiteral: "Kelma b'kelma", // REVIEW
-  idWords: "Kliem mid-dizzjunarju", // REVIEW
+  idLiteral: "Kelma b'kelma",
+  idWords: "Kliem mid-dizzjunarju",
   idExample: "Eżempju",
-  idEnglish: "Bl-Ingliż tgħid", // REVIEW
-  idAlso: "Mod ieħor kif tgħidha", // REVIEW
-  idPersons: "Tinbidel mal-persuna", // REVIEW
-  idFrom: "Aktar dwarha", // REVIEW
-  idSource: "Sors:", // REVIEW
-  idSimilar: "Espressjonijiet simili", // REVIEW
-  idNext: "Li jmiss", // REVIEW
+  idEnglish: "Bl-Ingliż tgħid",
+  idAlso: "Mod ieħor kif tgħidha",
+  idPersons: "Tinbidel mal-persuna",
+  idFrom: "Aktar dwarha",
+  idSource: "Sors:",
+  idSimilar: "Espressjonijiet simili",
+  idNext: "Li jmiss",
   idSeoTitle: (e: string) => `${e}: xi tfisser`, // REVIEW
   idSeo: (e: string, means: string) => `Xi tfisser “${e}”? ${means} Ara t-tifsira kelma b'kelma u eżempju bil-Malti u bl-Ingliż.`, // REVIEW
   idDraft: "Abbozz: dawn l-espressjonijiet għadhom ma ġewx approvati.", // REVIEW (the test site only)
