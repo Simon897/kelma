@@ -137,7 +137,7 @@ Apple fonts or Apple icons, and no dark version for now.
 - **Plain words:** the page says "verb", not "v. | verb"; "Everyday word" to "Rare word" (their wording, in both languages), not "Level 1 of 5"; and Ġabra's "sb." and "sth." are shown as "somebody" and "something" everywhere
   (`lib/plain-meaning.ts`). Only the showing changes: the data, saved words and the games' files keep Ġabra's text, so compare that.
 - **Pages cope with text at 200%** (the reader's own text size): sizes of text are in `rem`, boxes and icons in a page's header in px, and nothing
-  runs off the side at 375 px. The home page's part waits until Idjomi u Qwiel is in. The big book keeps its own fixed sizes: word pages have the same text.
+  runs off the side at 375 px. Above 125% the home page's pop-up book is the flat one, which grows with its text; the 3D page has one size and would cut it. The big book keeps its own fixed sizes: word pages have the same text.
 - **Sellum's help shows a small finished ladder**, with the letter that changed held up in each row, in place of two explanations.
 - **Fewer sizes of text:** 14, 16, 18, 20, 24 px and a page's title (`.page-title`: 36 px on a phone, 48 from a tablet up). Larger only for the
   home page's name and a word's own headword, smaller (12) for labels. Use one of these for anything new.
