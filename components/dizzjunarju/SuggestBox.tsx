@@ -76,10 +76,10 @@ export function SuggestBox({ d, lang }: { d: Dict; lang: Lang }) {
   return (
     <section ref={box} id="suggest" aria-labelledby={`${id}-title`} className="mx-auto mt-10 w-full max-w-[40rem] scroll-mt-6 px-4">
       <div className="felt-page rounded-[6px] px-5 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-7">
-        <h2 id={`${id}-title`} className="display-caps text-2xl leading-none sm:text-[1.75rem]">
+        <h2 id={`${id}-title`} className="display-caps text-2xl leading-none">
           {d.suggestTitle}
         </h2>
-        <p className="mt-2 text-sm leading-snug text-ink-soft sm:text-[0.9375rem]">{d.suggestBlurb}</p>
+        <p className="mt-2 text-sm leading-snug text-ink-soft">{d.suggestBlurb}</p>
 
         {status.s === "sent" ? (
           <div role="status" className="mt-5 flex flex-col items-start gap-3">

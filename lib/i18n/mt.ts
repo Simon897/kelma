@@ -166,7 +166,7 @@ export const mt = {
   playKelma: "Ilgħab Kelma", // REVIEW
   livesDist: "Riżultati", // REVIEW
   livesLost: "Tlift", // REVIEW
-  sellumHelpIntro: "Mill-kelma ta' fuq sal-kelma t'isfel f'4 tarġiet. F'kull tarġa biddel ittra waħda għall-ittra tal-kelma t'isfel f'dak il-post.", // REVIEW
+  sellumHelpIntro: "Mill-kelma ta' fuq sal-kelma t'isfel f'4 tarġiet.", // REVIEW
   sellumHelpEdit: "Ikteb il-kelma sħiħa, li tibdel ittra waħda biss mill-kelma ta' fuqha, u agħfas IKTEB.", // REVIEW
   sellumHelpLives: "Għandek 3 ħajjiet. Kelma li mhix fil-lista, jew kelma tajba li ma twasslekx, teħodlok ħajja.",
   sellumHelpGreen: "Ittra ħadra tfisser li diġà qiegħda f'postha fil-kelma t'isfel.", // REVIEW
@@ -283,7 +283,7 @@ export const mt = {
   dictNext: "Paġna li jmiss", // REVIEW
   dictJump: "Aqbeż għal ittra", // REVIEW
   dictLetter: (letter: string) => `Ittra ${letter}`, // REVIEW
-  dictLevel: (n: number) => `Livell ${n} minn 5`, // REVIEW
+  dictLevel: (n: number) => ["Kelma ta' kuljum", "Kelma komuni", "Kelma inqas komuni", "Kelma mhux komuni", "Kelma rari"][n - 1] ?? "", // agreed with the user, 2027-01-01
   dictRoot: "għerq",
   dictEmptyTitle: "Ma sibniex din il-kelma", // REVIEW
   dictEmptyBody: "Il-qattus fittex paġna paġna. Ipprova kitba oħra.", // REVIEW

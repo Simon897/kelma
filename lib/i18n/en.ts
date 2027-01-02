@@ -150,7 +150,7 @@ export const en: Dict = {
   playKelma: "Play Kelma",
   livesDist: "Results",
   livesLost: "Lost",
-  sellumHelpIntro: "Get from the top word to the bottom word in 4 steps. Each step changes one letter into the bottom word's letter in that place.",
+  sellumHelpIntro: "Get from the top word to the bottom word in 4 steps.",
   sellumHelpEdit: "Type the whole word, changing just one letter from the word above it, and press ENTER.",
   sellumHelpLives: "You have 3 lives. A word that isn't in the list, or a real word that can't get you there, costs a life.",
   sellumHelpGreen: "A green letter is already in the right place for the bottom word.",
@@ -262,7 +262,7 @@ export const en: Dict = {
   dictNext: "Next page",
   dictJump: "Jump to a letter",
   dictLetter: (letter: string) => `Letter ${letter}`,
-  dictLevel: (n: number) => `Level ${n} of 5`,
+  dictLevel: (n: number) => ["Everyday word", "Common word", "Less common word", "Uncommon word", "Rare word"][n - 1] ?? "", // agreed with the user, 2027-01-01
   dictRoot: "root",
   dictEmptyTitle: "We couldn't find that word",
   dictEmptyBody: "The cat looked page by page. Try another spelling.",

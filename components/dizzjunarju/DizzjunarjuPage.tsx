@@ -47,10 +47,10 @@ export function DizzjunarjuPage({ lang, book }: { lang: Lang; book?: SpecialBook
     <div className={`min-h-svh ${plexSerif.variable}`}>
       {/* Under 900px the book shows one page at a time (DictionaryBook's SINGLE_BELOW): the header is
           shorter and the title is for screen readers only, so the book fits the screen without scrolling. */}
-      <header className="mx-auto flex h-14 max-w-[1240px] items-center justify-between px-4 min-[900px]:h-16">
+      <header className="mx-auto flex min-h-[56px] max-w-[1240px] items-center justify-between px-4 min-[900px]:min-h-[64px]">
         <Link href={href("home", lang)} aria-label={d.homeAria} className="inline-flex min-h-11 items-center gap-2">
-          <Logo className="size-9" />
-          <span className="display-caps logo-caps text-xl">{SITE_NAME}</span>
+          <Logo className="size-[36px]" />
+          <span className="display-caps logo-caps text-[min(1.25rem,5.6vw)]">{SITE_NAME}</span>
         </Link>
         <span className="flex items-center gap-1">
           <MyWordsMenu lang={lang} />

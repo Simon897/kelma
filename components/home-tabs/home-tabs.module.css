@@ -17,7 +17,7 @@
 /* where she sits; on the gold, a little to the left, for her bowl */
 .spot { position: absolute; bottom: 0; left: 50%; }
 .gold .spot { left: calc(50% - 45px); }
-.cat, .bowl { position: absolute; top: 0; left: 0; z-index: 1; width: 10.5rem; aspect-ratio: 1; pointer-events: none; will-change: transform; }
+.cat, .bowl { position: absolute; top: 0; left: 0; z-index: 1; width: 168px; aspect-ratio: 1; pointer-events: none; will-change: transform; }
 .cat > * { position: absolute; inset: 0; }
 
 /* the next section showing at the edge */
@@ -25,7 +25,7 @@
 .edge::before { content: ""; position: absolute; inset-block: 0; width: 0.75rem; background: var(--c); }
 .edge b { position: absolute; top: calc(var(--y, 300px) - 112px); display: grid; place-items: center; width: 2.5rem; height: 5.75rem; background: var(--c); color: var(--f); }
 .edge svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 3; }
-.edge em { display: none; font-size: 1.0625rem; font-style: normal; font-weight: 700; white-space: nowrap; writing-mode: vertical-rl; }
+.edge em { display: none; font-size: 1rem; font-style: normal; font-weight: 700; white-space: nowrap; writing-mode: vertical-rl; }
 .right { right: 0; --c: var(--color-tile-present); --f: var(--color-tile-present-fg); }
 .left { left: 0; --c: var(--color-book); --f: var(--color-limestone-50); }
 .right::before, .right b { right: 0; }
@@ -42,7 +42,7 @@
   .gold { padding-inline: 4.5rem 2rem; }
   .gold .spot { left: calc(50% - 60px); }
   .means { min-height: 2.25rem; font-size: 1.5rem; }
-  .cat, .bowl { width: 13.125rem; }
+  .cat, .bowl { width: 210px; }
   .edge { width: 3.5rem; }
   .edge::before { width: 1rem; }
   .edge b { inset-block: 0; align-content: center; gap: 0.875rem; width: 3.25rem; height: auto; transition: width 200ms; }

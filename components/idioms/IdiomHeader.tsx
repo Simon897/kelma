@@ -14,8 +14,8 @@ export function IdiomHeader({ lang, slug }: { lang: Lang; slug?: string }) {
     <>
       <div className={s.bar}>
         <a href={BASE_PATH + href("home", lang)} aria-label={d.homeAria} className={s.logo}>
-          <Logo className="size-9" />
-          <span className="display-caps logo-caps text-xl max-[359px]:sr-only">{SITE_NAME}</span>
+          <Logo className="size-[36px]" />
+          <span className="display-caps logo-caps text-[min(1.25rem,5.6vw)] max-[359px]:sr-only">{SITE_NAME}</span>
         </a>
         <MyWordsMenu lang={lang} />
         <LangToggle lang={lang} page="idioms" under={slug && `/${slug}`} className="bg-limestone-50" />

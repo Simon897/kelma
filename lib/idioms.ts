@@ -2,6 +2,7 @@ import idioms from "../data/source/idioms.json";
 import words from "../data/dizzjunarju/words.json";
 import type { Lang } from "./i18n";
 import { firstMeaning } from "./my-words";
+import { plainMeaning } from "./plain-meaning";
 import { href } from "./routes";
 import { DRAFTS } from "./site";
 
@@ -81,7 +82,7 @@ export function idiomWord(name: string): { w: string; hn: number; means: string 
   const m = /^(.+)-(\d+)$/.exec(id);
   const [w, hn] = m ? [m[1], Number(m[2])] : [id, 0];
   const gloss = byWords.get(`${w}|${hn}`);
-  return gloss === undefined ? null : { w, hn, means: here ?? firstMeaning(gloss).replace(/\s*\([^)]*\)/g, "").split(";")[0] };
+  return gloss === undefined ? null : { w, hn, means: here ?? plainMeaning(firstMeaning(gloss)).replace(/\s*\([^)]*\)/g, "").split(";")[0] };
 }
 
 /** Everything the page of one expression shows, or null. */

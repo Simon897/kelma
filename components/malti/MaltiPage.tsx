@@ -122,14 +122,14 @@ export function MaltiPage({ lang }: { lang: Lang }) {
     <div className={`${s.root} ${plexSerifBold.variable} ${plexSerifMedium.variable}`}>
       <header className={s.header}>
         <Link href={href("home", lang)} aria-label={d.homeAria} className="mr-auto inline-flex min-h-11 items-center gap-2">
-          <Logo className="size-9" />
-          <span className="display-caps logo-caps text-xl max-[359px]:sr-only">{SITE_NAME}</span>
+          <Logo className="size-[36px]" />
+          <span className="display-caps logo-caps text-[min(1.25rem,5.6vw)] max-[359px]:sr-only">{SITE_NAME}</span>
         </Link>
         <MyWordsMenu lang={lang} />
         <LangToggle lang={lang} page="malti" className="bg-limestone-50" />
       </header>
       <main className={s.page}>
-        <h1 className={`display-caps logo-caps ${s.title}`}>{d.mlTitle}</h1>
+        <h1 className={`display-caps logo-caps page-title ${s.title}`}>{d.mlTitle}</h1>
         <p className={s.sub}>{d.mlSub}</p>
         {read ? (
           <Words key={read.n} text={read.text} lines={read.lines} spelt={read.words} spell={spell} listen={read.listen} lang={lang} onNew={back} onExample={nextExample} />

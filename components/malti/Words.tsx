@@ -13,9 +13,10 @@ import { SaveRibbon } from "../mywords/Ribbon";
 import { SayButton } from "../SayButton";
 import { NextIcon, PlayIcon, PrevIcon, StopIcon } from "./icons";
 import { LeftToday } from "./LeftToday";
-import { Switch } from "./Switch";
+import { Switch } from "../Switch";
 import { Whole } from "./Whole";
 import s from "./malti.module.css";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const why = (d: Dict, w: Why) => ({ long: d.mlOffline, text: d.rdEmpty, busy: d.mlBusy, visitor: d.mlEnough, resting: d.mlResting, offline: d.mlOffline })[w];
@@ -269,7 +270,7 @@ function Meaning({ entry, means, word, d, guess, part, from }: { entry: Entry; /
       )}
       {entry.written && <p className={s.how}>{d.rdWritten(entry.written)}.</p>}
       {guess && <p className={s.how}>{d.mlGuess}</p>}
-      {own && here === entry.full ? (
+      {own && here === plainMeaning(entry.full) ? (
         <p className={s.how}>
           <i>{pos}</i>
         </p>
@@ -283,7 +284,7 @@ function Meaning({ entry, means, word, d, guess, part, from }: { entry: Entry; /
               <i>{pos}</i>
             </>
           )}
-          : <span lang="en">{entry.full}</span>
+          : <span lang="en">{plainMeaning(entry.full)}</span>
         </p>
       )}
       {/* a plain link: word pages are built without Next's navigation files (lib/word-href.ts) */}

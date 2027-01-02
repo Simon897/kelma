@@ -6,6 +6,7 @@ import type { GherqWord } from "@/lib/gherq/game";
 import { isBonus, tiles } from "@/lib/gherq/game";
 import type { Dict } from "@/lib/i18n";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 const EASE = [0.45, 0, 0.2, 1] as const;
 
@@ -17,11 +18,11 @@ export function RootTiles({ root, size = "md", onSoil = false }: { root: string[
       ? "h-7 min-w-7 px-1 text-sm"
       : size === "scene"
         ? "h-7 min-w-7 px-1 text-sm md:h-10 md:min-w-10 md:px-1.5 md:text-xl phone-landscape:h-6 phone-landscape:min-w-6 phone-landscape:text-xs"
-        : "h-10 min-w-10 px-1.5 text-xl";
+        : "h-10 min-w-10 px-[6px] text-xl";
   return (
-    <div role="img" aria-label={root.join("-")} className={`flex items-center justify-center gap-1 ${onSoil ? "mx-auto w-fit rounded-tile bg-soil px-2 py-1" : ""}`}>
+    <div role="img" aria-label={root.join("-")} className={`flex items-center justify-center gap-[4px] ${onSoil ? "mx-auto w-fit rounded-tile bg-soil px-[8px] py-1" : ""}`}>
       {root.map((r, i) => (
-        <span key={i} aria-hidden className="flex items-center gap-1">
+        <span key={i} aria-hidden className="flex items-center gap-[4px]">
           {i > 0 && <span className={`font-bold ${onSoil ? "text-limestone-50" : "text-ink"}`}>-</span>}
           <span className={`stone inline-flex items-center justify-center rounded-tile border-2 border-ink bg-limestone-50 font-bold leading-none text-ink shadow-block-sm ${box}`}>{r}</span>
         </span>
@@ -169,7 +170,7 @@ function WordBadge({ word, d, got }: { word: GherqWord; d: Dict; got: boolean })
  * tablets up it is always in full. line-clamp is visual only, so screen readers get all of it.
  */
 function Gloss({ text, open, className = "" }: { text: string; open: boolean; className?: string }) {
-  return <span className={`block text-sm leading-snug ${open ? "" : "line-clamp-2 md:line-clamp-none"} ${className}`}>{text}</span>;
+  return <span className={`block text-sm leading-snug ${open ? "" : "line-clamp-2 md:line-clamp-none"} ${className}`}>{plainMeaning(text)}</span>;
 }
 
 /** A found word as a small dictionary entry: word in display caps, gloss beneath, points badge. */

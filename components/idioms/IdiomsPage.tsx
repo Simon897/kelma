@@ -39,7 +39,7 @@ export function IdiomsPage({ lang, rows, topics, tries }: { lang: Lang; rows: Id
       </header>
       <div className={s.band}>
         <div className={s.in}>
-          <h1 className={`display-caps logo-caps ${s.title}`}>{d.idTitle}</h1>
+          <h1 className={`display-caps logo-caps page-title ${s.title}`}>{d.idTitle}</h1>
           <p className={s.sub}>{d.idSub}</p>
           <search>
             <div className={s.find}>

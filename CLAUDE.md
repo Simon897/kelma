@@ -92,6 +92,8 @@ If a rule here already covers it, sharpen that rule instead of adding another.
   drawing, and NEVER swap between styles.
 - A few real uses show that an expression exists, not what it means ("ġab il-boċċa ħdejn il-likk" was explained as suiting yourself, guessed from two articles; it means
   getting it exactly right): ALWAYS take a meaning from someone who explains it, and where nobody does, ask the user instead of writing a guess as if it were finished.
+- An example can be correct and still be something nobody says (the expression was put after a colon at the end of a sentence, and one translation didn't match its Maltese): ALWAYS
+  write an example as a sentence someone would say, with the word or expression working inside it, and check its translation against it part by part.
 
 ## Guides
 

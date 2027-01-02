@@ -8,6 +8,7 @@ import { href } from "@/lib/routes";
 import { BASE_PATH } from "@/lib/site";
 import { enterHref, findWords, type Found } from "@/lib/word-find";
 import { wordHref } from "@/lib/word-href";
+import { plainMeaning } from "@/lib/plain-meaning";
 
 /**
  * The search box in every word page's header (the user, 2026-12-25): from one word to the next without going
@@ -147,7 +148,7 @@ export function WordSearch({ lang, d }: { lang: Lang; d: Dict }) {
                     {f.via && !f.means && ` (${f.via})`}
                   </small>
                 </span>
-                <span lang="en">{f.gloss}</span>
+                <span lang="en">{plainMeaning(f.gloss)}</span>
                 {f.means && (
                   <span lang="en" className="wp-means">
                     <b lang="mt">{f.via ?? f.w}</b>: {f.means}

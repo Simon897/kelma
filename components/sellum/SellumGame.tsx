@@ -35,11 +35,12 @@ import { Keyboard } from "../Keyboard";
 import { LangToggle } from "../LangToggle";
 import { HistoryLink } from "../HistoryLink";
 import { Modal } from "../Modal";
+import { SmallLadder } from "./ExampleLadder";
 import { LadderBoard, type RowView } from "./LadderBoard";
 import { SellumResult } from "./SellumResult";
 
 type Panel = "none" | "help" | "stats";
-const iconBtn = "inline-flex size-11 items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
+const iconBtn = "inline-flex size-[44px] items-center justify-center rounded-tile text-ink hover:bg-limestone-200 active:translate-y-px";
 const SEEN_HELP = "kelma:sellum:seen-help";
 
 export function SellumGame({ lang }: { lang: Lang }) {
@@ -319,19 +320,19 @@ export function SellumGame({ lang }: { lang: Lang }) {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="mx-auto flex h-14 w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
+      <header className="mx-auto flex min-h-[56px] w-full max-w-[500px] shrink-0 items-center gap-1 border-b-2 border-ink/80 px-2">
         <Link href={href("home", lang)} aria-label={d.homeAria} className={`${iconBtn} -ml-1`}>
-          <Logo className="size-8" />
+          <Logo className="size-[32px]" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate whitespace-nowrap pl-1 leading-none">
-          <span className="display-caps text-[0.85rem] tracking-normal">Sellum</span>
+          <span className="display-caps text-[min(0.875rem,5.6vw)] tracking-normal">Sellum</span>
         </h1>
         {puzzle && livesIcons}
         <button type="button" className={iconBtn} aria-label={d.helpAria} onClick={() => setPanel("help")}>
-          <HelpIcon className="size-6" />
+          <HelpIcon className="size-[24px]" />
         </button>
         <button type="button" className={iconBtn} aria-label={d.statsAria} onClick={() => setPanel("stats")}>
-          <StatsIcon className="size-6" />
+          <StatsIcon className="size-[24px]" />
         </button>
         <LangToggle lang={lang} page="sellum" />
       </header>
@@ -354,9 +355,9 @@ export function SellumGame({ lang }: { lang: Lang }) {
       <Modal open={panel === "help"} onClose={() => setPanel("none")} title={d.helpTitle} closeLabel={d.close}>
         <div className="space-y-3">
           <p>{d.sellumHelpIntro}</p>
+          <SmallLadder caption={d.sellumHelpGreen} />
           <p>{d.sellumHelpEdit}</p>
           <p>{d.sellumHelpLives}</p>
-          <p>{d.sellumHelpGreen}</p>
           <Link href={href("sellumHow", lang)} className="inline-flex min-h-11 items-center gap-2 font-bold text-sea-deep underline underline-offset-2">
             {d.helpMore}
             <ArrowIcon className="size-4" />
