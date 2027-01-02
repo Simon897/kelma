@@ -119,7 +119,7 @@ on a laptop), the newest words, and the section that opens "Read and hear Maltes
 | 2026-12-24 | "My words" (Kliemi): save a word with one tap, look through the saved ones as flashcards. See below. |
 | 2026-12-26 | The home page has too many things on it: featured cards for the word test, a line in place of the newest words, and small game tiles on phones were all tried and turned down. It stays as it was, **with one line at the very bottom**: "Learning Maltese?" and the link "Ipprova l-Malti tiegħek" / "Try out your Maltese" (the user's choice). The line opens a page of its own for the word test and the reader. |
 | 2026-12-31 | The line at the bottom of the home page gives way to a section of its own, with the cat ("She listens"). The page it opens is now only for reading and hearing Maltese, "Word by word" on green, and the word test is off the site. See below. |
-| 2027-01-01 | The learners section of the home page gets a neighbour, "Idjomi u Qwiel", on gold. See below. The user went through every expression one by one on 1 and 2 January, the page texts too; 153 went live first. |
+| 2027-01-01 | The learners section of the home page gets a neighbour, "Idjomi u Qwiel", on gold. See below. The user went through every expression one by one on 1 and 2 January, the page texts too; all 154 are approved. |
 | 2027-01-01 | The interface was reviewed against Apple's guidelines, and the user approved all four steps of the plan ("happy to do all 4 steps"): polish, not a redesign. See below. |
 
 ## Polish after Apple's guidelines · 1 January 2027
